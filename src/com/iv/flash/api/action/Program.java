@@ -349,6 +349,8 @@ public final class Program extends FlashObject {
         out.println( indent+"Actions: " );
         setPos(0);
 
+        String[] cpool = null;
+
         for(;;) {
             int offset = getPos();
             int code = getUByte();
@@ -397,7 +399,7 @@ public final class Program extends FlashObject {
                                 out.println( indent+"          NULL" );
                                 break;
                             case 3:
-                                out.println( indent+"          UNKNOWN" );
+                                out.println( indent+"          undefined" );
                                 break;
                             case 4:
                                 out.println( indent+"          register="+getUByte() );
@@ -419,7 +421,9 @@ public final class Program extends FlashObject {
                                 l-=4;
                                 break;
                             case 8:
-                                out.println( indent+"          pool_index="+getUByte() );
+                                int idx = getUByte();
+                                String val = cpool!=null&&idx<cpool.length? cpool[idx]: "<<<error>>>";
+                                out.println( indent+"          pool_index="+idx+" -> "+val );
                                 l--;
                                 break;
                         }
@@ -439,9 +443,10 @@ public final class Program extends FlashObject {
                     break;
                 case Actions.ConstantPool: {
                     int num = getUWord();
+                    cpool = new String[num];
                     out.println( "constants="+num );
                     for( int i=0; i<num; i++ ) {
-                        out.println( indent+"          constpool["+i+"]='"+getString()+"'" );
+                        out.println( indent+"          constpool["+i+"]='"+(cpool[i]=getString())+"'" );
                     }
                     break;
                 }

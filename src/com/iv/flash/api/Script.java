@@ -303,6 +303,9 @@ public final class Script extends FlashDef {
                 case Tag.DOACTION:
                     tFrame.addElement( DoAction.parse(p) );
                     break;
+                case Tag.INITCLIPACTION:
+                    tFrame.addElement( InitClipAction.parse(p) );
+                    break;
                 case Tag.TEMPLATECOMMAND: {
                     GenericCommand cmd = GenericCommand.parse(p);
                     if( cmd == null ) break;
@@ -394,6 +397,9 @@ public final class Script extends FlashDef {
                 case Tag.DEFINEFONTINFO:
                     FontDef.parseFontInfoTag( p );
                     break;
+                case Tag.DEFINEFONTINFO2:
+                    FontDef.parseFontInfoTag2( p );
+                    break;
                 case Tag.DEFINEFONT2:
                     p.addDef( FontDef.parse2( p ) );
                     break;
@@ -446,13 +452,6 @@ public final class Script extends FlashDef {
                     tFrame.addElement( ImportAssets.parse(p) );
                     break;
                     /* Unknown tags parsed here   */
-                //case 0x3b:
-                    //System.out.println("hhhh="+p.getUWord());
-                    //tFrame.addElement(new Program(p.getBuf(), p.getPos(), p.getTagEndPos()));
-                    //break;
-                case Tag.DEFINEFONTINFO2:
-                    FontDef.parseFontInfoTag2( p );
-                    break;
                 default:
                     Log.logRB(Resource.UNKNOWNTAG, new Object[] {Util.b2h(code)});
                     tFrame.addElement( p.newUnknownTag() );
