@@ -96,7 +96,7 @@ public class FOPHelper
 
     public void render() throws IVException, IOException, FOPException 
     {
-        FOPSWFRenderer renderer = new FOPSWFRenderer();
+        SWFRenderer renderer = new SWFRenderer();
         Driver driver = new Driver();
         XMLReader parser = ( XMLReader ) new SAXParser( );
 

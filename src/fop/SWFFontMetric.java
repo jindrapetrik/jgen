@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -46,7 +50,6 @@
 
 package com.iv.flash.fop;
 
-// * * JGenerator Imports
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.action.*;
@@ -56,7 +59,6 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 
-// * * Java Imports
 import java.io.*;
 import java.util.*;
 
@@ -64,53 +66,67 @@ import java.util.*;
  * Implementation of the FOP FontMetric interface. This class
  * returns information about Flash fonts to the FOP Framework.
  *
- * @author  Johan "Spocke" Sörlin
- * @version 1.0b
+ * @author Johan "Spocke" Sörlin
+ * @author James Taylor
  */
-public class SWFFontMetric implements org.apache.fop.layout.FontMetric {
+
+public class SWFFontMetric implements org.apache.fop.layout.FontMetric
+{
+	private String fontName = null;
+	private Font flashFont = null;
+	private int widths[] = null;
+    
 	/**
-	 * 
+	 * Create a new SWFFontMetric for the given font filename 
 	 */
-	public SWFFontMetric( String font_name ) {
-		this.fontName = font_name;
-		this.flashFont = null;
-		this.widths = null;
+
+	public SWFFontMetric( String fontName ) 
+    {
+		this.fontName = fontName;
 	}
 
-	public int getAscender( int size ) {
-		Font	font = getFont( );
-		int		realAscent;
+	public int getAscender( int size ) 
+    {
+		Font font = getFont( );
+		int realAscent;
 
 		realAscent = font.ascent - (font.descent + font.leading);
 
 		return size * realAscent;
 	}
 
-	public int getCapHeight( int size ) {
+	public int getCapHeight( int size ) 
+    {
 		return this.getAscender( size );
 	}
 
-	public int getDescender( int size ) {
+	public int getDescender( int size ) 
+    {
 		Font font = getFont( );
 
 		return (-1 * size * font.descent);
 	}
 
-	public int getFirstChar( )  {
+	public int getFirstChar( )  
+    {
 		return 0;
 	}
 
-	public int getLastChar( ) {
+	public int getLastChar( ) 
+    {
 		return 255;
 	}
 
-	public int[] getWidths( int size ) {
+	public int[] getWidths( int size ) 
+    {
 		Font font = getFont( );
 
-		if( this.widths == null ) {
+		if( this.widths == null ) 
+        {
 			this.widths = new int[255];
 
-			for( int i=0; i<this.widths.length; i++ ) {
+			for( int i=0; i<this.widths.length; i++ ) 
+            {
 				int code = font.getIndex( (char) i );
 				this.widths[i] = size * (font.getAdvanceValue( code )*2);
 			}
@@ -119,13 +135,17 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric {
 		return this.widths;
 	}
 
-	public int getXHeight( int size ) {
+	public int getXHeight( int size ) 
+    {
 		Font font = getFont( );
 
-		return (size + (font.ascent*1000) + (font.descent*1000)) * 1000;
+		return ( size 
+                 + ( font.ascent * 1000 ) 
+                 + ( font.descent * 1000 ) ) * 1000;
 	}
 
-	public int width( int i, int size ) {
+	public int width( int i, int size ) 
+    {
 		Font font = getFont( );
 		int width, code;
 
@@ -133,61 +153,26 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric {
 		width = font.getAdvanceValue( code );
 
 		// * * If space divide?
-		if (i <= 32)
-			width = (int) (width / 1.4f);
+        
+		if ( i <= 32 )
+        {
+		    width = ( int ) ( width / 1.4f );
+        }
 
 		return width * size;
 	}
 
-	private Font getFont( ) {
-		if( this.flashFont == null )
-			this.flashFont = loadFont( this.fontName );
+    /**
+     * Return the Font object for this metric.
+     */
 
-		return this.flashFont;
+	public Font getFont() 
+    {
+		if ( flashFont == null )
+        {
+			flashFont = FontDef.load( fontName );
+        }
+
+		return flashFont;
 	}
-
-	/**
-	 * Returns the JGen installation directory.
-	 *
-	 * @return  Flash AlphaColor instance
-	 */
-	private String getInstallDir( ) {
-		if( installDir == null ) {
-			installDir = System.getProperty( "com.iv.flash.installDir" );
-
-			if( installDir == null )
-				installDir = System.getProperty( "iv.flash.installDir" );
-
-			if( installDir == null )
-				System.out.println( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
-		}
-
-		return this.installDir;
-	}
-
-	/**
-	 * Returns a specific font by name from the JGen fonts directory.
-	 *
-	 * @param font_name font to load
-	 * @return font loaded from "fonts" in the JGen directory.
-	 */
-	private Font loadFont( String font_name ) {
-		String path;
-
-		// * * Setup fonts path using OS specific separators
-		path = this.getInstallDir( );
-		path += java.io.File.separator;
-		path += "fonts";
-		path += java.io.File.separator;
-		path += font_name;
-
-		// * * Load and set the font as the current font
-		return FontDef.load( path, FlashFile.newFlashFile( ) );
-	}
-
-	// * * Private class methods
-	private String				fontName;
-	private Font				flashFont;
-	private int					widths[];
-	private static String		installDir = null;
 }

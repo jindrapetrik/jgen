@@ -62,8 +62,8 @@ import java.util.*;
  * This is a helper class for the SWFRenderer, this does all
  * JGen specific calls, like drawing lines etc etc.
  *
- * @author  Johan "Spocke" Sörlin
- * @version 1.0b
+ * @author Johan "Spocke" Sörlin
+ * @author James Taylor
  */
 
 public class FOPScriptBuilder
@@ -85,10 +85,6 @@ public class FOPScriptBuilder
     private int maxPageWidth = 0;
     private int maxPageHeight = 0;
     
-    // TEMPORARY
-
-    FlashFile flashFile = new FlashFile();
-
 	/**
 	 * Constructs a new FOPScriptBuilder
 	 *
@@ -97,8 +93,6 @@ public class FOPScriptBuilder
 	public FOPScriptBuilder() 
     {
         script = new Script( 0 );
-
-		loadFont( "Arial.fft" );
 	}
 
     public void startPage( int width, int height )
@@ -210,7 +204,7 @@ public class FOPScriptBuilder
 	 * @param r red color channel
 	 * @param g green color channel
 	 * @param b blue color channel
-	 * @param name font name
+	 * @param fontMetric font metric
 	 * @param size font size in FOP points
 	 * @param underlined underlined text element
 	 */
@@ -218,7 +212,9 @@ public class FOPScriptBuilder
 	public void addText( String string, 
                          int x, int y, 
                          float r, float g, float b, 
-                         String name, int size, boolean underlined ) 
+                         SWFFontMetric fontMetric, 
+                         int size, 
+                         boolean underlined ) 
     {
 		x = millipointsToTwixels( x );
 		y = millipointsToTwixels( y );
@@ -231,14 +227,9 @@ public class FOPScriptBuilder
 
         // Build text
 
-        // FIXME: Does this need to be smarter about determining whether the
-        //        font is already loaded? It seems that the file doesn't have
-        //        a bunch of extra fontdefs in it, so probably not. Should
-        //        investigate.
+        currentFont = fontMetric.getFont();
 
-        loadFont( name );
-
-		Text text = Text.newText( );
+		Text text = Text.newText();
         
 		TextItem item = new TextItem( string, currentFont, size, new AlphaColor( r, g, b ) );
         
@@ -260,17 +251,7 @@ public class FOPScriptBuilder
 		currentFrame.addInstance( text, layerCount++, position, null );
 	}
 
-	/**
-	 * Loads a specific font by name fron the JGen fonts directory and sets it as the
-	 * current font.
-     *
-	 * @param fontName font to load
-	 */
 
-	private void loadFont( String fontName ) 
-    {
-        this.currentFont = FontDef.load( fontName );
-	}
 
     /**
      * Convert millipoints ( unit of formatting used by most parts of FOP ) to
