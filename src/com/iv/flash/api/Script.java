@@ -536,9 +536,7 @@ public final class Script extends FlashDef {
                     cmd.doCommand(file, localContext!=null?localContext:fakeContext, this, 0);
                     localContext = fakeContext.getContext();
                 } catch( Exception e ) {
-                    Log.log( new IVException(Resource.ERRDOCMD, new Object[] {
-                                file.getFullName(), this.getName(),
-                                "0", cmd.getCommandName() }, e) );
+                    Log.logRB(Resource.ERRDOCMD, new Object[] {file.getFullName(), getName(), "0", cmd.getCommandName()}, e);
                 }
             }
         }

@@ -69,20 +69,19 @@ import org.w3c.dom.*;
 public class DataSourceHelper {
 
     /**
-     * Return context data.<p>
      * Reads datasource from given url, detects it's type: xml or text
-     * and creates either xml Node or array of strings.<P>
+     * and creates either LineReader (text) or else (xml)<P>
      * Datasources can be specified by url or inline. If url starts
      * with '#' then this is inline datasource which is completely given
-     * in the utl string.
+     * in the url string.
      *
      * @param surl      url or inline datasource
      * @param flashFile current flash file from which this datasource is requested
-     * @return either Node or String[][]
-     * @exception IVException
+     * @return either LineReader (plain datasource) or IVUrl
      * @exception IOException
+     * @exception IVException
      */
-    public static Object getContextData( String surl, FlashFile flashFile )
+    public static Object readContextData( String surl, FlashFile flashFile )
         throws IVException, IOException
     {
         if( surl == null || surl.length() == 0 ) {
@@ -119,10 +118,34 @@ public class DataSourceHelper {
 
         if( dsrc instanceof BufferedUrl ) {
             BufferedUrl burl = (BufferedUrl) dsrc;
-            if( burl.getFlashBuffer().getByteAt(0) != '<' ) {
+            byte[] buf = burl.getFlashBuffer().getBuf();
+            System.out.println("0="+buf[0]+", 1="+buf[1]+", 2="+buf[2]);
+            if( !(buf.length > 3 && (buf[0] == '<' || (buf[0] == -1 && buf[1] == -2 && buf[2] == '<'))) ) {
                 dsrc = new InputStreamLineReader(burl.getInputStream(), flashFile.getEncoding());
             }
         }
+
+        return dsrc;
+    }
+
+    /**
+     * Return context data.<p>
+     * Reads datasource from given url, detects it's type: xml or text
+     * and creates either xml Node or array of strings.<P>
+     * Datasources can be specified by url or inline. If url starts
+     * with '#' then this is inline datasource which is completely given
+     * in the utl string.
+     *
+     * @param surl      url or inline datasource
+     * @param flashFile current flash file from which this datasource is requested
+     * @return either Node or String[][]
+     * @exception IVException
+     * @exception IOException
+     */
+    public static Object getContextData( String surl, FlashFile flashFile )
+        throws IVException, IOException
+    {
+        Object dsrc = readContextData(surl, flashFile);
 
         if( dsrc instanceof LineReader ) {
             DataSource ds = new DataSource( (LineReader) dsrc );
@@ -131,7 +154,7 @@ public class DataSourceHelper {
         } else {
             try {
                 return XMLHelper.getNode( (IVUrl) dsrc );
-            } catch( Exception e ) {
+            } catch( Exception e ) {    // otherwise it requires xml libs to be in classpath
                 if( e instanceof IOException ) throw (IOException) e;
                 throw new IVException(e);
             }

@@ -189,59 +189,7 @@ public abstract class ContextFactory
     public static Object readContext( String surl,
                                       FlashFile flashFile ) throws IVException, java.io.IOException
     {
-        if( surl == null || surl.length() == 0 )
-        {
-            throw new IOException( "null datasource" );
-        }
-
-        Object dsrc = null;
-
-        if( surl.charAt( 0 ) == '#' )
-        {
-            if( surl.charAt(1) == '<' )
-            {
-                // xml datasource
-                dsrc = new BufferedUrl(
-                    new FlashBuffer( surl.substring(1).getBytes() ) );
-            }
-            else
-            {
-                // text datasource
-                dsrc = new NativeLineReader(surl);
-            }
-        }
-        else
-        {
-            int idx = surl.indexOf(';');
-
-            if( idx == -1 )
-            {
-                dsrc = new BufferedUrl( surl, flashFile );
-            }
-            else
-            {
-                StringTokenizer st = new StringTokenizer(surl, ";");
-                IVVector urls = new IVVector();
-                while( st.hasMoreTokens() )
-                {
-                    IVUrl url = IVUrl.newUrl( st.nextToken(), flashFile );
-                    urls.addElement(url);
-                }
-                dsrc = new MultipleUrlsReader( urls, flashFile.getEncoding() );
-            }
-        }
-
-        if( dsrc instanceof BufferedUrl )
-        {
-            BufferedUrl burl = (BufferedUrl) dsrc;
-
-            if( burl.getFlashBuffer().getByteAt(0) != '<' )
-            {
-                dsrc = new InputStreamLineReader(burl.getInputStream(), flashFile.getEncoding());
-            }
-        }
-
-        return dsrc;
+        return DataSourceHelper.readContextData(surl, flashFile);
     }
 
     /**
