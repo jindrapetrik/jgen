@@ -151,6 +151,11 @@ public class ASAssembler {
         p.body().writeByte(Actions.Trace);
     }
 
+    public void trace( String msg ) {
+        push(msg);
+        trace();
+    }
+
     /**
      * Adds two values. Can be used for strings as well.
      * <P>
@@ -214,6 +219,22 @@ public class ASAssembler {
     public void divide() {
         flush_stack();
         p.divide();
+    }
+
+    /**
+     * Decrements value on the stack
+     */
+    public void decrement() {
+        flush_stack();
+        p.body().writeByte(Actions.Decrement);
+    }
+
+    /**
+     * Increments value on the stack
+     */
+    public void increment() {
+        flush_stack();
+        p.body().writeByte(Actions.Increment);
     }
 
     /**
@@ -1059,6 +1080,15 @@ public class ASAssembler {
     }
 
     /**
+     * Pushes a register to the stack.
+     *
+     * @param data register number to push
+     */
+    public void push( byte data ) {
+        delayed_stack.addElement(new Byte(data));
+    }
+
+    /**
      * Pushes an double to the stack.
      *
      * @param data double to push
@@ -1067,6 +1097,18 @@ public class ASAssembler {
         if( data instanceof String ) push( (String)data );
         else if( data instanceof Expr ) ((Expr)data).eval(this);
         else delayed_stack.addElement(data);
+    }
+
+    /**
+     * Stores value on the stack in the specified register
+     * <P>
+     * The register can be pushed on the stack using Character wrapper
+     *
+     * @param reg_num register number
+     */
+    public void storeRegister( int reg_num ) {
+        flush_stack();
+        p.storeRegister(reg_num);
     }
 
     /**
@@ -1323,7 +1365,7 @@ public class ASAssembler {
         getVar(array_name);
         push(index);
         push(value);
-        getMember();
+        setMember();
     }
 
     /**
@@ -1356,7 +1398,12 @@ public class ASAssembler {
             }
             push(args.length);
         }
+        push(class_name);
         newObject();
+    }
+
+    public void newObject( String class_name ) {
+        newObject(class_name, null);
     }
 
     public void newObject( String class_name, Object arg ) {
@@ -1557,7 +1604,7 @@ public class ASAssembler {
     public void defineFunction( String func_name, String[] parms ) {
         flush_stack();
         FlashBuffer fob = p.body();
-        fob.writeByte(Actions.DefineFunction|0x80);     // 0x80 - with length
+        fob.writeByte(Actions.DefineFunction);
         int pos = fob.getPos();
         fob.writeWord(0);       // size - will be stored later
         fob.writeStringZ(func_name);

@@ -156,6 +156,7 @@ public final class Program extends FlashObject {
             boolean isFRef = new_offs[curPos] == -1;
             new_offs[curPos] = fob.getPos();
             if( isFRef ) resolveForwardReferences(forward_refs, fob);
+            if( curPos >= getBodySize() ) break;
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
@@ -356,6 +357,7 @@ public final class Program extends FlashObject {
 
         for(;;) {
             int offset = getPos();
+            if( offset >= getBodySize() ) break;
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
@@ -461,6 +463,11 @@ public final class Program extends FlashObject {
                     }
                     break;
                 }
+                case Actions.StoreRegister: {
+                    int num = getUByte();
+                    out.println("register="+num);
+                    break;
+                }
                 // name (STR), parmsNum (WORD), parms (STR*parmsNum), codeSize (WORD)  /*, code (UI8*codeSize)*/
                 case Actions.DefineFunction: {
                     String name = getString();
@@ -490,10 +497,12 @@ public final class Program extends FlashObject {
         setPos(0);
 
         for(;;) {
+            int pos = getPos();
+            if( pos >= getBodySize() ) return true;
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
-            int pos = getPos();
+            pos = getPos();
 
             switch( code ) {
                 case Actions.None:
@@ -1216,6 +1225,17 @@ public final class Program extends FlashObject {
     }
 
     /**
+     * Stores value on the stack in the specified register, stack does not change
+     *
+     * @param reg_num register number (can be pushed later using Character wrapper)
+     */
+    public void storeRegister( int reg_num ) {
+        body.writeByte(Actions.StoreRegister);
+        body.writeWord(1);
+        body.writeByte(reg_num);
+    }
+
+    /**
      * Pops a value from the stack.
      * @since flash 4
      */
@@ -1287,6 +1307,7 @@ public final class Program extends FlashObject {
      * <ul>
      * <li>String  - is pushed as string
      * <li>Integer - is pushed as int
+     * <li>Character - is pushed as register
      * <li>Double  - is pushed as double
      * <li>Float   - is pushed as float
      * <li>Boolean - is pushed as bool
@@ -1307,6 +1328,9 @@ public final class Program extends FlashObject {
             } else if( o instanceof Float ) {
                 fb.writeByte(1);
                 fb.writeDWord( Float.floatToIntBits(((Float)o).floatValue()) );
+            } else if( o instanceof Character ) {
+                fb.writeByte(4);
+                fb.writeByte( (int) (((Character)o).charValue()) );
             } else if( o instanceof Boolean ) {
                 fb.writeByte(5);
                 fb.writeByte(((Boolean)o).booleanValue()?1:0);
@@ -1342,6 +1366,7 @@ public final class Program extends FlashObject {
      * <ul>
      * <li>String  - is pushed as string
      * <li>Integer - is pushed as int
+     * <li>Character - is pushed as register
      * <li>Double  - is pushed as double
      * <li>Float   - is pushed as float
      * <li>Boolean - is pushed as bool
@@ -1362,6 +1387,10 @@ public final class Program extends FlashObject {
             body.writeWord(4+1);
             body.writeByte(1);
             body.writeDWord( Float.floatToIntBits(((Float)o).floatValue()) );
+        } else if( o instanceof Character ) {
+            body.writeWord(1+1);
+            body.writeByte(4);
+            body.writeByte( (int) (((Character)o).charValue()) );
         } else if( o instanceof Boolean ) {
             body.writeWord(1+1);
             body.writeByte(5);
@@ -1552,7 +1581,8 @@ public final class Program extends FlashObject {
     public void gotoFrameAndPlay() {
         body.writeByte( Actions.GotoExpression );
         body.writeWord(1);
-        body.writeByte(0x80);
+        //body.writeByte(0x80);
+        body.writeByte(1);      // it seems this one works better
     }
 
     /**
@@ -1709,6 +1739,9 @@ public final class Program extends FlashObject {
     }
     protected final int getPos() {
         return body.getPos();
+    }
+    protected final int getBodySize() {
+        return body.getSize();
     }
     protected final void setPos( int pos ) {
         body.setPos(pos);
