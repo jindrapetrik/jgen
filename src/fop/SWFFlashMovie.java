@@ -290,42 +290,28 @@ public class SWFFlashMovie {
 	/**
 	 * Loads a specific font by name fron the JGen fonts directory and sets it as the
 	 * current font.
+     *
+     * FIXME: This is similar to code in InsertTextCommand. An extract method
+     *        refactoring is probably appropriate. Perhaps a new method of 
+     *        FontDef?
 	 *
-	 * @param font_name font to load
+	 * @param fontName font to load
 	 */
-	private void loadFont( String font_name ) {
-		String path;
+	private void loadFont( String fontName ) {
+    
+        fontName = Util.translatePath( fontName );
+        
+        File fontFile = new File( fontName );
+        
+        if( !fontFile.exists() ) {
+            fontName = Util.concatFileNames( PropertyManager.fontPath, fontName );
+            fontFile = new File( Util.installDir, fontName );
+        }
+        
+        fontName = fontFile.getAbsolutePath();
 
-		// * * Setup fonts path using OS specific separators
-		path = this.getInstallDir( );
-		path += java.io.File.separator;
-		path += "fonts";
-		path += java.io.File.separator;
-		path += font_name;
-
-		// * * Load and set the font as the current font
-		this.currentFont = FontDef.load( path, this.flashFile );
+        this.currentFont = FontDef.load( fontName, this.flashFile );
 	}
-
-	/**
-	 * Returns the JGen installation directory.
-	 *
-	 * @return JGen home 
-	 */
-	private String getInstallDir( ) {
-		if( this.installDir == null ) {
-			this.installDir = System.getProperty( "com.iv.flash.installDir" );
-
-			if( this.installDir == null )
-				this.installDir = System.getProperty( "iv.flash.installDir" );
-
-			if( this.installDir == null )
-				System.out.println( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
-		}
-
-		return this.installDir;
-	}
-
 
 	// * * Private class data
 	private FlashFile	flashFile;
