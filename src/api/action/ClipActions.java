@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,28 +55,66 @@ import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 
+/**
+ * Collection of clip actions {link ClipAction}
+ *
+ * @author Dmitry Skavish
+ */
 public class ClipActions extends FlashItem {
 
-    private int prefix;     // it's always a zero word, but since it's not documented it's safer to keep it
-    private int mask;      // mask of handlers
-    private IVVector clip_actions;
-    
+    private int prefix;         // it's always a zero word, but since it's not documented it's safer to keep it
+    private int mask;           // mask of handlers
+    private IVVector clip_actions;  // vector of ClipAction
+
     public ClipActions() {}
 
-    public void setPrefix( int prefix ) { this.prefix = prefix; }
-    public int getPrefix() { return prefix; }
+    public void setPrefix( int prefix ) {
+        this.prefix = prefix;
+    }
 
-    public void setMask( int mask ) { this.mask = mask; }
-    public int getMask() { return mask; }
-    
+    public int getPrefix() {
+        return prefix;
+    }
+
+    /**
+     * Sets what events this collection handles
+     *
+     * @param mask   mask of events (see flags of {@link ClipAction})
+     */
+    public void setMask( int mask ) {
+        this.mask = mask;
+    }
+
+    /**
+     * Gets mask of handled events
+     *
+     * @return mask of handled events
+     */
+    public int getMask() {
+        return mask;
+    }
+
+    /**
+     * Adds ClipAction to this collection
+     *
+     * @param action specified clip actions
+     */
     public void addAction( ClipAction action ) {
         if( clip_actions == null ) {
             clip_actions = new IVVector();
         }
         clip_actions.addElement( action );
     }
-    public IVVector getActions() { return clip_actions; }
-    
+
+    /**
+     * Returns all clip actions of this collection.
+     *
+     * @return all clip actions of this collection.
+     */
+    public IVVector getActions() {
+        return clip_actions;
+    }
+
     public static ClipActions parse( Parser p ) {
         ClipActions a = new ClipActions();
         a.clip_actions = new IVVector();
@@ -90,7 +132,7 @@ public class ClipActions extends FlashItem {
         }
         return a;
     }
-    
+
     public void write( FlashOutput fob ) {
         fob.writeWord( prefix );
         fob.writeWord( mask );

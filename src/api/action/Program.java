@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -52,7 +56,12 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 
 /**
- * Wrapper of ActionScript bytecode
+ * Wrapper of ActionScript bytecode.
+ * <P>
+ * The bytecodes are not parsed into some objects but rather
+ * kept in their "bytecoded" form. Parsing the stuff is very
+ * simple and straightforward and due to the nature of JGenerator
+ * this is what we need most of the time.
  *
  * @author Dmitry Skavish
  */
@@ -84,14 +93,33 @@ public final class Program extends FlashObject {
 
     private FlashBuffer body;
 
+    /**
+     * Creates empty program of default capacity.
+     */
     public Program() {
         body = new FlashBuffer(50);
     }
 
+    /**
+     * Creates program from specified flashbuffer.
+     * <P>
+     * Specified flashbuffer is not copied but directly used.
+     *
+     * @param body   flashbuffer containing actionscript bytecode
+     */
     protected Program( FlashBuffer body ) {
         this.body = body;
     }
 
+    /**
+     * Creates program from specified buffer of bytecodes.
+     * <P>
+     * The bytecodes from the buffer copied into internal flashbuffer
+     *
+     * @param buf    buffer containing bytecodes
+     * @param start  offset in the buffer
+     * @param end    end offset in the buffer
+     */
     public Program( byte[] buf, int start, int end ) {
         int bufLength = end-start;
         byte[] myBuf = new byte[bufLength];
@@ -99,6 +127,11 @@ public final class Program extends FlashObject {
         body = new FlashBuffer( myBuf, bufLength );
     }
 
+    /**
+     * Gets length of the program
+     *
+     * @return length of the program
+     */
     public int getLength() {
         return body.getSize();
     }
@@ -107,45 +140,17 @@ public final class Program extends FlashObject {
         return -1;
     }
 
-    /* --------------------------------------------------------------------------------
-     * Generating stuff
-     * -------------------------------------------------------------------------------- */
-    static class ForwardRef {
-        ForwardRef next;
-        int jumpOffset;
-        int targetOffset;
-        ForwardRef( int jumpOffset, int targetOffset ) {
-            this.jumpOffset = jumpOffset;
-            this.targetOffset = targetOffset;
-        }
-    }
-
-    private void addForwardRef( ForwardRef[] forward_refs, ForwardRef fref ) {
-        fref.next = forward_refs[0];
-        forward_refs[0] = fref;
-    }
-
-    // resolve forward references
-    private void resolveForwardReferences( ForwardRef[] forward_refs, FlashBuffer fob ) {
-        ForwardRef pred = null;
-        ForwardRef cur = forward_refs[0];
-        int curPos = getPos();
-        while( cur != null ) {
-            if( cur.targetOffset == curPos ) {
-                fob.writeWordAt( fob.getPos()-cur.jumpOffset-2, cur.jumpOffset );
-                cur = cur.next;
-                if( pred == null ) {
-                    forward_refs[0] = cur;
-                } else {
-                    pred.next = cur;
-                }
-                continue;
-            }
-            pred = cur;
-            cur = cur.next;
-        }
-    }
-
+    /**
+     * Applies specified context to this program
+     * <P>
+     * Searches for all possible generator variables in this program
+     * data and applies specified context to them.<br>
+     * Since changing the data may change the offsets used in the program
+     * to perform gotos and jumps the special care taken to resolve forward
+     * references in the bytecode.
+     *
+     * @param context specified generator context
+     */
     public void apply( Context context ) {
         int[] new_offs = new int[getLength()];
         FlashBuffer fob = new FlashBuffer(getLength()+10);
@@ -219,17 +224,31 @@ public final class Program extends FlashObject {
                             int type = getUByte();
                             fb.writeByte( type );
                             switch( type ) {
-                                case 0:
+                                case 0: // string
                                     fb.writeStringZ( context.apply( getString() ) );
                                     break;
-                                case 1:
+                                case 1: // float
                                     fb.writeDWord( getUDWord() );
                                     break;
-                                case 8:
+                                case 2: // NULL??
+                                    break;
+                                case 3: // ??
+                                    break;
+                                case 4: // register
                                     fb.writeByte( getUByte() );
                                     break;
-                                case 7:
+                                case 5: // boolean
+                                    fb.writeByte( getUByte() );
+                                    break;
+                                case 6: // double
                                     fb.writeDWord( getUDWord() );
+                                    fb.writeDWord( getUDWord() );
+                                    break;
+                                case 7: // int
+                                    fb.writeDWord( getUDWord() );
+                                    break;
+                                case 8: // dictionary lookup
+                                    fb.writeByte( getUByte() );
                                     break;
                                 default:
                                     // since we don't know what is this it's safer to skip everything
@@ -319,31 +338,6 @@ public final class Program extends FlashObject {
         body = fob;
     }
 
-    public final String getString() {
-        return body.getString();
-    }
-    public final int getByte() {
-        return body.getByte();
-    }
-    public final int getUByte() {
-        return body.getUByte();
-    }
-    public final int getWord() {
-        return body.getWord();
-    }
-    public final int getUWord() {
-        return body.getUWord();
-    }
-    public final int getUDWord() {
-        return body.getUDWord();
-    }
-    public final int getPos() {
-        return body.getPos();
-    }
-    public final void setPos( int pos ) {
-        body.setPos(pos);
-    }
-
     public void write( FlashOutput fob ) {
         fob.writeFOB( body );
     }
@@ -381,7 +375,6 @@ public final class Program extends FlashObject {
                     out.println( "label='"+getString()+"'" );
                     break;
                 case Actions.PushData: {
-                    // INCORRECT parsing, but we don't care much since it's not critical
                     int type = getUByte();
                     if( type == 0 ) {
                         out.println( "value(string)='"+getString()+"'" );
@@ -392,12 +385,33 @@ public final class Program extends FlashObject {
                         int l = length;
                         for(;;) {
                             l--;
-                            if( type == 8 ) {
-                                out.println( indent+"          pool_index="+getUByte() );
-                                l--;
-                            } else if( type == 7 ) {
-                                out.println( indent+"          const="+getUDWord() );
-                                l-=4;
+                            switch( type ) {
+                                case 2:
+                                    out.println( indent+"          NULL" );
+                                    break;
+                                case 3:
+                                    out.println( indent+"          UNKNOWN" );
+                                    break;
+                                case 4:
+                                    out.println( indent+"          register="+getUByte() );
+                                    l--;
+                                    break;
+                                case 5:
+                                    out.println( indent+"          boolean="+(getUByte()!=0) );
+                                    l--;
+                                    break;
+                                case 6:
+                                    out.println( indent+"          double="+Util.d2h(getUDWord())+Util.d2h(getUDWord()) );
+                                    l-=8;
+                                    break;
+                                case 7:
+                                    out.println( indent+"          int="+getUDWord() );
+                                    l-=4;
+                                    break;
+                                case 8:
+                                    out.println( indent+"          pool_index="+getUByte() );
+                                    l--;
+                                    break;
                             }
                             if( l <= 0 ) break;
                             type = getUByte();
@@ -498,210 +512,963 @@ public final class Program extends FlashObject {
         return new Program( body.getCopy() );
     }
 
-    /* ------------------------------------------------------------------------- */
-    /* API                                                                       */
-    /* ------------------------------------------------------------------------- */
+    // ------------------------------------------------------------------------- //
+    // API                                                                       //
+    // ------------------------------------------------------------------------- //
+
+    /**
+     * End of the program
+     * @since flash 3
+     */
     public void none() {
         body.writeByte( Actions.None );
     }
+
+    /**
+     * Instructs the player to go to the next frame in the current movie.
+     * @since flash 3
+     */
     public void nextFrame() {
         body.writeByte( Actions.NextFrame );
     }
+
+    /**
+     * Instructs the player to go to the previous frame in the current movie.
+     * @since flash 3
+     */
     public void prevFrame() {
         body.writeByte( Actions.PrevFrame );
     }
+
+    /**
+     * Instructs the player to start playing at the current frame.
+     * @since flash 3
+     */
     public void play() {
         body.writeByte( Actions.Play );
     }
+
+    /**
+     * Instructs the player to stop playing the movie at the current frame.
+     * @since flash 3
+     */
     public void stop() {
         body.writeByte( Actions.Stop );
     }
+
+    /**
+     * Gets a variable’s value.
+     * <P>
+     * <OL>
+     * <LI>Pops name off the stack, which is a string naming the variable to get.
+     * <LI>Pushes the value of the variable to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void eval() {
         body.writeByte( Actions.Eval );
     }
+
+    /**
+     * An equivalent of {@link #eval}.
+     *
+     * @see #eval
+     * @since flash 4
+     */
     public void getVar() {
         eval();
     }
+
+    /**
+     * Sets a variable.
+     * <P>
+     * <OL>
+     * <LI>Pops value off the stack.
+     * <LI>Pops name off the stack, which is a string naming the variable to set.
+     * <LI>Sets the variable name in the current execution context to value.
+     * </OL>
+     * A variable in another execution context may be referenced by prefixing the variable name with
+     * the target path and a colon. For example: /A/B:FOO references variable FOO in movie
+     * clip with target path /A/B.
+     * @since flash 4
+     */
     public void setVar() {
         body.writeByte( Actions.SetVariable );
     }
+
+    /**
+     * Toggle the display between high and low quality.
+     * @since flash 3
+     */
     public void toggleQuality() {
         body.writeByte( Actions.ToggleQuality );
     }
+
+    /**
+     * Instructs the player to stop playing all sounds.
+     * @since flash 3
+     */
     public void stopSounds() {
         body.writeByte( Actions.StopSounds );
     }
+
+    /**
+     * Adds two numbers.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>The numbers are added.
+     * <LI>Pushes the result, A+B, to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void add() {
         body.writeByte( Actions.Add );
     }
+
+    /**
+     * Subtracts two numbers.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>A is subtracted from B.
+     * <LI>Pushes the result, A-B, to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void subtract() {
         body.writeByte( Actions.Subtract );
     }
+
+    /**
+     * Multiplies two numbers.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>The numbers are multiplied.
+     * <LI>Pushes the result, A*B, to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void multiply() {
         body.writeByte( Actions.Multiply );
     }
+
+    /**
+     * Divides two numbers.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>B is divided by A.
+     * <LI>Pushes the result, B/A, to the stack.
+     * <LI>If A is zero, the result is the string #ERROR#.
+     * </OL>
+     * Note: When playing a Flash 5 .SWF, NaN, Infinity or –Infinity is pushed to the stack instead of #ERROR#.
+     * @since flash 4
+     */
     public void divide() {
         body.writeByte( Actions.Divide );
     }
+
+    /**
+     * Tests two numbers for equality.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>The numbers are compared for equality.
+     * <LI>If the numbers are equal, a 1 (TRUE) is pushed to the stack.
+     * <LI>Otherwise, a 0 is pushed to the stack.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, true is pushed to the stack instead of 1,
+     * and false is pushed to the stack instead of 0.
+     * @since flash 4
+     */
     public void equal() {
         body.writeByte( Actions.Equal );
     }
+
+    /**
+     * Tests if a number is less than another number.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>The numbers are compared for equality.
+     * <LI>If B < A, a 1 is pushed to the stack; otherwise, a 0 is pushed to the stack.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, true is pushed to the stack instead of 1,
+     * and false is pushed to the stack instead of 0.
+     * @since flash 4
+     */
     public void lessThan() {
         body.writeByte( Actions.LessThan );
     }
+
+    /**
+     * Performs a logical AND of two numbers.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>If both numbers are nonzero, a 1 is pushed to the stack; otherwise, a 0 is pushed to the stack.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, true is pushed to the stack instead of 1,
+     * and false is pushed to the stack instead of 0.
+     * @since flash 4
+     */
     public void logicalAnd() {
         body.writeByte( Actions.LogicalAnd );
     }
+    /**
+     * Performs a logical OR of two numbers.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>If either numbers is nonzero, a 1 is pushed to the stack; otherwise, a 0 is pushed to the stack.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, true is pushed to the stack instead of 1,
+     * and false is pushed to the stack instead of 0.
+     * @since flash 4
+     */
     public void logicalOr() {
         body.writeByte( Actions.LogicalOr );
     }
+
+    /**
+     * Performs a logical NOT of a number.
+     * <P>
+     * Note that in Macromedia Flash 5 .SWF files, the ActionNot action
+     * converts its argument to a boolean, and pushes a result of type boolean.
+     * In Macromedia Flash 4 .SWF files, the argument and result are numbers.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are converted to floating-point; non-numeric values evaluate to 0.
+     * <LI>The numbers are compared for equality.
+     * <LI>If the numbers are equal, a 1 (TRUE) is pushed to the stack.
+     * <LI>Otherwise, a 0 is pushed to the stack.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, true is pushed to the stack instead of 1,
+     * and false is pushed to the stack instead of 0.
+     * @since flash 4
+     */
     public void logicalNot() {
         body.writeByte( Actions.LogicalNot );
     }
+
+    /**
+     * Tests two strings for equality.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>A and B are compared as strings. The comparison is case-sensitive.
+     * <LI>If the strings are equal, a 1 (TRUE) is pushed to the stack.
+     * <LI>Otherwise, a 0 is pushed to the stack.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, true is pushed to the stack instead of 1,
+     * and false is pushed to the stack instead of 0.
+     * @since flash 4
+     */
     public void stringEqual() {
         body.writeByte( Actions.StringEqual );
     }
+
+    /**
+     * Computes the length of a string.
+     * <P>
+     * <OL>
+     * <LI>Pops a string off the stack.
+     * <LI>The length of the string is calculated and pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void stringLength() {
         body.writeByte( Actions.StringLength );
     }
+
+    /**
+     * Tests if a string is less than another string.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>If B < A using a byte-by-byte comparison, a 1 is pushed to the stack;
+     *     otherwise, a 0 is pushed to the stack.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, true is pushed to the stack instead of 1,
+     * and false is pushed to the stack instead of 0.
+     * @since flash 4
+     */
     public void stringLessThan() {
         body.writeByte( Actions.StringLessThan );
     }
+
+    /**
+     * Extracts a substring from a string.
+     * <P>
+     * <OL>
+     * <LI>Pops number <B>count</B> off the stack.
+     * <LI>Pops number <B>index</B> off the stack.
+     * <LI>Pops string <B>string</B> off the stack.
+     * <LI>The substring of <B>string</B> starting at the <B>index</B>’th character and
+     *     <B>count</B> characters in length is pushed to the stack.
+     * <LI>If either <B>index</B> or <B>count</B> do not evaluate to integers, the result
+     *     is the empty string.
+     * </OL>
+     * @since flash 4
+     */
     public void subString() {
         body.writeByte( Actions.SubString );
     }
+
+    /**
+     * Concatenates two strings.
+     * <P>
+     * <OL>
+     * <LI>Pops value A off the stack.
+     * <LI>Pops value B off the stack.
+     * <LI>The concatenation BA is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void addString() {
         body.writeByte( Actions.StringConcat );
     }
+
+    /**
+     * Computes the length of a string, multi-byte aware.
+     * <P>
+     * <OL>
+     * <LI>Pops a string off the stack.
+     * <LI>The length of the string in characters is calculated and pushed to the stack.
+     * <LI>This is a multi-byte aware version of ActionStringLength.
+     *     On systems with double-byte support, a double-byte character is counted as a single character.
+     * </OL>
+     * @since flash 4
+     */
     public void mbLength() {
         body.writeByte( Actions.MBLength );
     }
+
+    /**
+     * Converts ASCII to character code, multi-byte aware.
+     * <P>
+     * <OL>
+     * <LI>Pops value off the stack.
+     * <LI>The value is converted from a number to the corresponding character.
+     *     If the character is a 16-bit value (>= 256), a double-byte character
+     *     is constructed with the first byte containing the high-order byte,
+     *     and the second byte containing the low-order byte.
+     * <LI>The resulting character is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void mbChr() {
         body.writeByte( Actions.MBChr );
     }
+
+    /**
+     * Converts character code to ASCII, multi-byte aware.
+     * <P>
+     * <OL>
+     * <LI>Pops value off the stack.
+     * <LI>The first character of value is converted to a numeric character code.
+     *     If the first character of value is a double-byte character, a 16-bit value
+     *     is constructed with the first byte as the high order byte and the second byte
+     *     as the low order byte.
+     * <LI>The resulting character code is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void mbOrd() {
         body.writeByte( Actions.MBOrd );
     }
+
+    /**
+     * Extracts a substring from a string, multi-byte aware.
+     * <P>
+     * <OL>
+     * <LI>Pops number <B>count</B> off the stack.
+     * <LI>Pops number <B>index</B> off the stack.
+     * <LI>Pops string <B>string</B> off the stack.
+     * <LI>The substring of <B>string</B> starting at the <B>index</B>’th character and
+     *     <B>count</B> characters in length is pushed to the stack.
+     * <LI>If either <B>index</B> or <B>count</B> do not evaluate to integers, the result
+     *     is the empty string.
+     * <LI>This is a multi-byte aware version of ActionStringExtract. index and count are
+     *     treated as character indices, counting double-byte characters as single characters.
+     * </OL>
+     * @since flash 4
+     */
     public void mbSubString() {
         body.writeByte( Actions.MBSubString );
     }
+
+    /**
+     * Converts to integer.
+     * <P>
+     * <OL>
+     * <LI>Pops a value off the stack.
+     * <LI>The value is converted to a number.
+     * <LI>Next, any digits after the decimal point are discarded, resulting in an integer.
+     * <LI>The resulting integer is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void toInt() {
         body.writeByte( Actions.Int );
     }
+
+    /**
+     * Converts character code to ASCII.
+     * <P>
+     * <OL>
+     * <LI>Pops value off the stack.
+     * <LI>The first character of value is converted to a numeric ASCII character code.
+     * <LI>The resulting character code is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void ord() {
         body.writeByte( Actions.Ord );
     }
+
+    /**
+     * Converts ASCII to character code.
+     * <P>
+     * <OL>
+     * <LI>Pops value off the stack.
+     * <LI>The value is converted from a number to the corresponding ASCII character..
+     * <LI>The resulting character is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void chr() {
         body.writeByte( Actions.Chr );
     }
+
+    /**
+     * Set current context, stack-based
+     * <P>
+     * <OL>
+     * <LI>Pops target off the stack and makes it the current active context.
+     * <LI>This action behaves exactly like the original ActionSetTarget from
+     *     Macromedia Flash 3, but is stack-based to enable the target path to be the
+     *     result of expression evaluation.
+     * </OL>
+     * @since flash 4
+     */
     public void setTarget() {
         body.writeByte( Actions.SetTargetExpression );
     }
+
+    /**
+     * Gets a movie property
+     * <P>
+     * <OL>
+     * <LI>Pops index off the stack.
+     * <LI>Pops target off the stack.
+     * <LI>Retrieves the value of the property enumerated as index from
+     *     the movie clip with target path target and pushes the value to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void getProperty() {
         body.writeByte( Actions.GetProperty );
     }
+
+    /**
+     * Sets a movie property.
+     * <P>
+     * <OL>
+     * <LI>Pops value off the stack.
+     * <LI>Pops index off the stack.
+     * <LI>Pops target off the stack.
+     * <LI>Sets the property enumerated as index in the movie clip
+     *     with target path target to the value value.
+     * </OL>
+     * @since flash 4
+     */
     public void setProperty() {
         body.writeByte( Actions.SetProperty );
     }
+
+    /**
+     * Clones a sprite.
+     * <P>
+     * <OL>
+     * <LI>Pops depth off the stack.
+     * <LI>Pops target off the stack.
+     * <LI>Pops source off the stack.
+     * <LI>Duplicates movie clip source, giving the new instance
+     *     the name target, at z-order depth depth.
+     * </OL>
+     * @since flash 4
+     */
     public void cloneClip() {
         body.writeByte( Actions.DuplicateClip );
     }
+
+    /**
+     * Removes a clone sprite.
+     * <P>
+     * <OL>
+     * <LI>Pops target off the stack.
+     * <LI>Removes the clone movie clip identified by target path target.
+     * </OL>
+     * @since flash 4
+     */
     public void removeClip() {
         body.writeByte( Actions.RemoveClip );
     }
+
+    /**
+     * Starts dragging a movie clip.
+     * <P>
+     * <OL>
+     * <LI>Pops target off the stack. target identifies the movie clip to be dragged.
+     * <LI>Pops lockcenter off the stack. If lockcenter evaluates to a nonzero value, the center of the dragged movie clip is locked to the mouse position. Otherwise, the movie clip moves
+     *     relatively to the mouse position when the drag started.
+     * <LI>Pops constrain off the stack.
+     * <LI>If constrain evaluates to a nonzero value:
+     *     <OL>
+     *     <LI>Pops y2 off the stack.
+     *     <LI>Pops x2 off the stack.
+     *     <LI>Pops y1 off the stack.
+     *     <LI>Pops x1 off the stack.
+     *     </OL>
+     * </OL>
+     * @since flash 4
+     */
     public void startDrag() {
         body.writeByte( Actions.StartDragMovie );
     }
+
+    /**
+     * Ends drag operation.
+     * <P>
+     * <OL>
+     * <LI>Ends the drag operation in progress, if any.
+     * </OL>
+     * @since flash 4
+     */
     public void endDrag() {
         body.writeByte( Actions.StopDragMovie );
     }
+
+    /**
+     * Calculates a random number.
+     * <P>
+     * <OL>
+     * <LI>Pops maximum off the stack.
+     * <LI>Calculates a random number, an integer in the range 0 ... (maximum-1)
+     * <LI>This random number is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void random() {
         body.writeByte( Actions.Random );
     }
+
+    /**
+     * Reports milliseconds since player started.
+     * <P>
+     * <OL>
+     * <LI>Calculates the number of milliseconds since the Player was started (an integer).
+     * <LI>This number is pushed to the stack.
+     * </OL>
+     * @since flash 4
+     */
     public void getTimer() {
         body.writeByte( Actions.GetTimer );
     }
+
+    /**
+     * Instructs the player to go to the specified frame in the current movie.
+     *
+     * @param frame  frame number
+     * @since flash 3
+     */
     public void gotoFrame( int frame ) {
         body.writeByte( Actions.GotoFrame );
         body.writeWord(2);
         body.writeWord(frame);
     }
+
+    /**
+     * Instructs the player to get the URL specified by UrlString.
+     * The URL can be of any type, including an HTML file, an image
+     * or another SWF movie. If the movie is playing in a browser,
+     * the URL will be displayed in the frame specified by TargetString.
+     * The special target names _level0 and _level1 are used to load another
+     * SWF movie into levels 0 and 1 respectively.
+     *
+     * @param url    specified url
+     * @param target target
+     * @since flash 3
+     */
     public void getURL( String url, String target ) {
         body.writeByte( Actions.GetURL );
         body.writeWord(url.length()+target.length()+2);  // 2 - length of end zeroes
         body.writeStringZ(url);
         body.writeStringZ(target);
     }
+
+    /**
+     * Instructs the player to wait until the specified frame,
+     * otherwise skip the specified number of actions.
+     *
+     * @param frame  specified frame
+     * @param skip   specified number of actions to skip
+     * @since flash 3
+     */
     public void waitForFrame( int frame, int skip ) {
         body.writeByte( Actions.WaitForFrame );
         body.writeWord(3);
         body.writeWord(frame);
         body.writeByte(skip);
     }
+
+    /**
+     * Instructs the player to change the context of subsequent actions,
+     * so they apply to a named object (TargetName) rather than the current movie.
+     * <P>
+     * For example, the SetTarget action can be used to control the timeline of a sprite
+     * object.  The following sequence of actions sends a sprite called "spinner" to the
+     * first frame in its timeline:<BR>
+     * <OL>
+     * <LI>SetTarget "spinner"
+     * <LI>GotoFrame zero
+     * <LI>SetTarget "" (empty string)
+     * <LI>End of actions. (Action code = 0)
+     * </OL>
+     * <P>
+     * All actions following SetTarget "spinner" apply to the spinner
+     * object until SetTarget "", which sets the action context back to
+     * the current movie.
+     * For a complete discussion of target names see DefineSprite.
+     *
+     * @param target name of the target
+     * @since flash 3
+     */
     public void setTarget( String target ) {
         body.writeByte( Actions.SetTarget );
         body.writeWord(target.length()+1);  // 1 - length of end zero
         body.writeStringZ(target);
     }
+
+    /**
+     * Instructs the player to go to frame associated with the specified label.
+     * A label can be attached to a frame with the FrameLabel tag.
+     *
+     * @param label  specified frame label
+     * @since flash 3
+     */
     public void gotoLabel( String label ) {
         body.writeByte( Actions.GotoLabel );
         body.writeWord(label.length()+1);  // 1 - length of end zero
         body.writeStringZ(label);
     }
+
+    /**
+     * Pops a value from the stack.
+     * @since flash 4
+     */
     public void pop() {
         body.writeByte( Actions.Pop );
     }
+
+    /**
+     * Pushes a string to the stack.
+     *
+     * @param data   string to push
+     * @since flash 4
+     */
     public void push( String data ) {
         body.writeByte( Actions.PushData );
         body.writeWord(data.length()+1+1);
         body.writeByte(0);
         body.writeStringZ(data);
     }
-    public void push( int data ) {
+
+    /**
+     * Pushes a float to the stack.
+     *
+     * @param data   float to push
+     * @since flash 4
+     */
+    public void push( float data ) {
         body.writeByte( Actions.PushData );
         body.writeWord(4+1);
         body.writeByte(1);
-        body.writeDWord(data);
+        body.writeDWord( Float.floatToIntBits(data) );
     }
+
+    /**
+     * Unconditional branch.
+     * <P>
+     * <OL>
+     * <LI>BranchOffset bytes are added to the instruction pointer in the execution stream.
+     * <LI>The offsets is a signed quantity, enabling branches from –32,768 bytes to 32,767 bytes.
+     * <LI>An offset of 0 points to the action directly after the ActionJump action.
+     * </OL>
+     *
+     * @param offset specified offset
+     * @since flash 4
+     */
     public void jump( int offset ) {
         body.writeByte( Actions.Jump );
         body.writeWord(2);
         body.writeWord(offset);
     }
+
+    /**
+     * Conditional Test and Branch.
+     * <P>
+     * <OL>
+     * <LI>Pops Condition, a number, off the stack.
+     * <LI>Tests if Condition is nonzero: If Condition is nonzero,
+     *     BranchOffset bytes are added to the instruction pointer in the execution stream.
+     * </OL>
+     * Note: When playing a Macromedia Flash 5 .SWF, Condition is converted to a boolean and compared to true, not 0.
+     * The offset is a signed quantity, enabling branches from –32768 bytes to 32767 bytes.
+     * An offset of 0 points to the action directly after the ActionIf action.
+     *
+     * @param offset specified offset
+     * @since flash 4
+     */
     public void jumpIfTrue( int offset ) {
         body.writeByte( Actions.JumpIfTrue );
         body.writeWord(2);
         body.writeWord(offset);
     }
+
+    /**
+     * Calls a subroutine.
+     * <P>
+     * <OL>
+     * <LI>Pops a value off the stack.
+     * <LI>This value should be either a string matching a frame label, or a number
+     *     indicating a frame number.
+     * <LI>The value may be prefixed by a target string identifying the movie clip that
+     *     contains the frame being called.
+     * <LI>If the frame is successfully located, the actions in the target frame are executed.
+     *     After the actions in the target frame are executed, execution resumes at the instruction
+     *     after the ActionCall instruction.
+     * <LI>If the frame cannot be found, nothing happens.
+     * <LI>NOTE: This action's tag (0x9E) has the high bit set, which will waste a few bytes in SWF file size.
+     *     This is a bug.
+     * </OL>
+     * @since flash 4
+     */
     public void callFrame() {
         body.writeByte( Actions.CallFrame );
         body.writeWord(0);
     }
-    // method: 0 - none, 1 - GET, 2 - POST
+
+    /**
+     * Get URL, stack-based.
+     * <P>
+     * <OL>
+     * <LI>Pops window off the stack. window specifies the target window,
+     *     which may be an empty string to indicate the current window.
+     * <LI>Pops url off the stack. url which specifies the URL to be retrieved.
+     * </OL>
+     *
+     * @param method Method specifies the method to use for the HTTP request.
+     *               <UL>
+     *               <LI>A value of 0 indicates that this is not a form request,
+     *               so the movie clip’s variables should not be encoded and submitted.
+     *               <LI>A value of 1 specifies a HTTP GET request.
+     *               <LI>A value of 2 specifies a HTTP POST request.
+     *               <LI>If method is 1 (GET) or 2 (POST), the variables in the current
+     *               movie clip are submitted to the URL using the standard
+     *               x-www-urlencoded encoding and the HTTP request method specified by method.
+     *               </UL>
+     * @since flash 4
+     */
+    public void getURL( int method ) {
+        body.writeByte( Actions.GetURL2 );
+        body.writeWord(1);
+        body.writeByte(method);
+    }
+
+    /**
+     * Get URL using GET method, stack-based.
+     * <P>
+     * <OL>
+     * <LI>Pops window off the stack. window specifies the target window,
+     *     which may be an empty string to indicate the current window.
+     * <LI>Pops url off the stack. url which specifies the URL to be retrieved.
+     * </OL>
+     *
+     * @see #getURL(int)
+     * @since flash 4
+     */
     public void getURL_GET() {
-        body.writeByte( Actions.GetURL2 );
-        body.writeWord(1);
-        body.writeByte(1);
+        getURL(1);
     }
+
+    /**
+     * Get URL using POST method, stack-based.
+     * <P>
+     * <OL>
+     * <LI>Pops window off the stack. window specifies the target window,
+     *     which may be an empty string to indicate the current window.
+     * <LI>Pops url off the stack. url which specifies the URL to be retrieved.
+     * </OL>
+     *
+     * @see #getURL(int)
+     * @since flash 4
+     */
     public void getURL_POST() {
-        body.writeByte( Actions.GetURL2 );
-        body.writeWord(1);
-        body.writeByte(2);
+        getURL(2);
     }
+
+    /**
+     * Go to frame and stop, stack-based.
+     * <P>
+     * <OL>
+     * <LI>Pops <b>frame</b> off the stack.
+     * <LI>If <b>frame</b> is a number, the next frame of the movie to be displayed
+     *     will be the <b>frame</b>’th frame in the current movie clip.
+     * <LI>If <b>frame</b> is a string, <b>frame</b> is treated as a frame label.
+     *     If the specified label exists in the current movie clip,
+     *     the labeled frame will become the current frame. Otherwise, the action is ignored.
+     * <LI>Either a frame or a number may be prefixed by a target path, e.g. /MovieClip:3 or /MovieClip:FrameLabel
+     * </OL>
+     * @since flash 4
+     */
     public void gotoFrameAndStop() {
         body.writeByte( Actions.GotoExpression );
         body.writeWord(1);
         body.writeByte(0x00);
     }
+
+    /**
+     * Go to frame and play, stack-based.
+     * <P>
+     * <OL>
+     * <LI>Pops <b>frame</b> off the stack.
+     * <LI>If <b>frame</b> is a number, the next frame of the movie to be displayed
+     *     will be the <b>frame</b>’th frame in the current movie clip.
+     * <LI>If <b>frame</b> is a string, <b>frame</b> is treated as a frame label.
+     *     If the specified label exists in the current movie clip,
+     *     the labeled frame will become the current frame. Otherwise, the action is ignored.
+     * <LI>Either a frame or a number may be prefixed by a target path, e.g. /MovieClip:3 or /MovieClip:FrameLabel
+     * </OL>
+     * @since flash 4
+     */
     public void gotoFrameAndPlay() {
         body.writeByte( Actions.GotoExpression );
         body.writeWord(1);
         body.writeByte(0x80);
     }
+
+    /**
+     * Wait for a frame to be loaded, stack-based.
+     * <P>
+     * <OL>
+     * <LI>Pops frame off the stack.
+     * <LI>If the frame identified by frame has been loaded, SkipCount
+     *     actions following the current one are skipped.
+     * <LI>frame is evaluated in the same way as the {@link #gotoFrameAndPlay} action.
+     * </OL>
+     *
+     * @param skip   specified number of actions to skip
+     * @since flash 4
+     */
     public void waitForFrameAndSkip( int skip ) {
         body.writeByte( Actions.WaitForFrameExpression );
         body.writeWord(1);
         body.writeByte(skip);
+    }
+
+    /* --------------------------------------------------------------------------------
+     * Generating stuff
+     * -------------------------------------------------------------------------------- */
+    static class ForwardRef {
+        ForwardRef next;
+        int jumpOffset;
+        int targetOffset;
+        ForwardRef( int jumpOffset, int targetOffset ) {
+            this.jumpOffset = jumpOffset;
+            this.targetOffset = targetOffset;
+        }
+    }
+
+    private void addForwardRef( ForwardRef[] forward_refs, ForwardRef fref ) {
+        fref.next = forward_refs[0];
+        forward_refs[0] = fref;
+    }
+
+    // resolve forward references
+    private void resolveForwardReferences( ForwardRef[] forward_refs, FlashBuffer fob ) {
+        ForwardRef pred = null;
+        ForwardRef cur = forward_refs[0];
+        int curPos = getPos();
+        while( cur != null ) {
+            if( cur.targetOffset == curPos ) {
+                fob.writeWordAt( fob.getPos()-cur.jumpOffset-2, cur.jumpOffset );
+                cur = cur.next;
+                if( pred == null ) {
+                    forward_refs[0] = cur;
+                } else {
+                    pred.next = cur;
+                }
+                continue;
+            }
+            pred = cur;
+            cur = cur.next;
+        }
+    }
+
+    // --------------------------------------------------------------------------------- //
+    //                                     R E A D E R                                   //
+    // --------------------------------------------------------------------------------- //
+
+    protected final String getString() {
+        return body.getString();
+    }
+    protected final int getByte() {
+        return body.getByte();
+    }
+    protected final int getUByte() {
+        return body.getUByte();
+    }
+    protected final int getWord() {
+        return body.getWord();
+    }
+    protected final int getUWord() {
+        return body.getUWord();
+    }
+    protected final int getDWord() {
+        return body.getDWord();
+    }
+    protected final int getUDWord() {
+        return body.getUDWord();
+    }
+    protected final int getPos() {
+        return body.getPos();
+    }
+    protected final void setPos( int pos ) {
+        body.setPos(pos);
     }
 
 }
