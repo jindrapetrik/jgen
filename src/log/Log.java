@@ -56,6 +56,11 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 
+/**
+ * Logger
+ *
+ * @author Dmitry Skavish
+ */
 public class Log {
 
     public static final int VERBOSE_HIGH   = 3;
@@ -68,39 +73,100 @@ public class Log {
     private static PrintWriter err = new PrintWriter( System.err, true );
     private static String logFileName;
 
+    /**
+     * Sets log to console
+     */
     public static void setLogToConsole() {
-        logger = new ConsoleLogger();
+        setLogger( new ConsoleLogger() );
     }
 
+    /**
+     * Sets log to file
+     * <P>
+     * File specified in property com.iv.flash.logFile
+     *
+     * @param commit true - immediate commit to file, false - delayed commit
+     */
     public static void setLogToFile( boolean commit ) {
         String fileName = PropertyManager.getProperty( "com.iv.flash.logFile", "logs/generator.log" );
-        logger = new FileLogger(fileName, commit);
+        setLogger( new FileLogger(fileName, commit) );
     }
 
+    /**
+     * Sets custom logger
+     *
+     * @param customLogger custom logger
+     */
     public static void setLogger( Logger customLogger ) {
         logger = customLogger;
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @return message which has been logged
+     */
     public static String log( String key ) {
         return _log( getMessage( key, null ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p0     parameter
+     * @return message which has been logged
+     */
     public static String log( String key, Object p0 ) {
         return _log( getMessage( key, new Object[] { p0 } ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @return message which has been logged
+     */
     public static String log( String key, Object p0, Object p1 ) {
         return _log( getMessage( key, new Object[] { p0, p1 } ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @param p2     parameter
+     * @return message which has been logged
+     */
     public static String log( String key, Object p0, Object p1, Object p2 ) {
         return _log( getMessage( key, new Object[] { p0, p1, p2 } ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p      array of parameters
+     * @return message which has been logged
+     */
     public static String log( String key, Object[] p ) {
         return _log( getMessage( key, p ) );
     }
 
+    /**
+     * Logs IVException
+     * <P>
+     * IVException contains message with parameters inside
+     * and probably nested exception
+     *
+     * @param e      exception to log
+     * @return message which has been logged
+     */
     public static String log( IVException e ) {
         String key = e.getMessageKey();
         Object[] parms = e.getParameters();
@@ -110,6 +176,12 @@ public class Log {
         return msg;
     }
 
+    /**
+     * Logs Exception
+     *
+     * @param e      exception to log
+     * @return message which has been logged
+     */
     public static String log( Exception e ) {
         if( e instanceof IVException ) return log( (IVException) e );
         ByteArrayOutputStream bas = new ByteArrayOutputStream();
@@ -122,36 +194,94 @@ public class Log {
         return _log( bas.toString() );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key ) {
         return log( key ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p0     parameter
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object p0 ) {
         return log( key, p0 ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object p0, Object p1 ) {
         return log( key, p0, p1 ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @param p2     parameter
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object p0, Object p1, Object p2 ) {
         return log( key, p0, p1, p2 ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p      array of parameters
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object[] p ) {
         return log( key, p ) + log( e );
     }
 
-    public static void err( String s ) {
-        System.err.println( s );
+    /**
+     * Prints specified message to console
+     *
+     * @param msg    specified message
+     */
+    public static void err( String msg ) {
+        System.err.println( msg );
     }
 
+    /**
+     * Prints specified exception to console
+     *
+     * @param e      specified Exception
+     */
     public static void err( Exception e ) {
         System.err.println( e.getLocalizedMessage() );
         e.printStackTrace(System.err);
     }
 
-    public static void err( String msg, Exception e ) {
+    /**
+     * Prints specified exception and message to console
+     *
+     * @param e      specified Exception
+     * @param msg    specified message
+     */
+    public static void err( Exception e, String msg ) {
         err( msg );
         err( e );
     }

@@ -99,7 +99,7 @@ public class Util {
                 }
             }
             if( installDir == null ) {
-                Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
+                Log.err( Resource.get(Resource.ERRSETPROPERTY) );
                 System.exit(2);
             }
         }
@@ -124,7 +124,7 @@ public class Util {
             pathSeparator = System.getProperty("path.separator",":").charAt(0);
             lineSeparator = System.getProperty("line.separator","\n");
         } catch( Throwable e ) {
-            Log.err( "Cannot retrieve system properties, using defaults" );
+            Log.err( Resource.get(Resource.CANTLOADSYSPROPS) );
         }
 
         PropertyManager.init();

@@ -150,4 +150,8 @@ public class IVException extends Exception {
         if( msg == null || msg.length() == 0 ) return "";
         return msg;
     }
+
+    public String getLocalizedMessage() {
+        return getMessage();
+    }
 }

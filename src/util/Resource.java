@@ -106,7 +106,12 @@ public class Resource extends ListResourceBundle {
         INVLMP3FREQUENCY    = "1_028",
         NOGRAPHCONTEXT      = "1_029",
         NOMATCHINGCONTEXTS  = "1_02a",
-        EXPECTSTDCONTEXT    = "1_02b";
+        EXPECTSTDCONTEXT    = "1_02b",
+        CANTCREATELOGFILE   = "1_02c",
+        CANTWRITELOGFILE    = "1_02d",
+        ERRSETPROPERTY      = "1_02e",
+        CANTLOADPROPERTIES  = "1_02f",
+        CANTLOADSYSPROPS    = "1_030";
 
     private static final Object[][] contents = {
         {INFINITELOOP        , "Infinite loop in script processing"},
@@ -153,6 +158,11 @@ public class Resource extends ListResourceBundle {
         {NOGRAPHCONTEXT      , "Current context has no GraphContext ancestor"},
         {NOMATCHINGCONTEXTS  , "No ancestor provided a match for '&0'"},
         {EXPECTSTDCONTEXT    , "Text (tabular) context has been expected"},
+        {CANTCREATELOGFILE   , "Cannot create log file"},
+        {CANTWRITELOGFILE    , "Cannot write to log file"},
+        {ERRSETPROPERTY      , "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed"},
+        {CANTLOADPROPERTIES  , "Cannot load properties file"},
+        {CANTLOADSYSPROPS    , "Cannot retrieve system properties, using defaults"},
     };
 
     public Object[][] getContents() {

@@ -120,7 +120,8 @@ public class FileLogger extends Logger {
 
     protected void writeToLog( RandomAccessFile file, String msg, Date date ) {
         if( msg == null || msg.length() == 0 ) return;
-        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
+        //SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
+        DateFormat formatter = SimpleDateFormat.getDateTimeInstance();
         String dateStr = formatter.format( date );
         StringTokenizer st = new StringTokenizer(msg, "\r\n", false);
         while( st.hasMoreTokens() ) {
@@ -141,13 +142,12 @@ public class FileLogger extends Logger {
                 writer.write( "<---------------------------  JGenerator Log file  ------------------------------->"+Util.lineSeparator );
                 writer.close();
             } catch( IOException ee ) {
-                Log.err( "Cannot create log file", ee );
+                Log.err( ee, Resource.get(Resource.CANTCREATELOGFILE) );
                 return null;
             }
             return open();
-        }
-        catch( IOException e ) {
-            Log.err( e );
+        } catch( IOException e ) {
+            Log.err( e, Resource.get(Resource.CANTWRITELOGFILE) );
             return null;
         }
     }
@@ -164,7 +164,7 @@ public class FileLogger extends Logger {
         try {
             raf.write( msg.getBytes() );
         } catch( IOException e ) {
-            Log.err( msg, e );
+            Log.err( e, msg );
         }
     }
 }

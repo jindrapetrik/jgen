@@ -100,13 +100,7 @@ public final class RaceTest {
 
     public static void main( String[] args ) {
 
-        String installDir = System.getProperty("com.iv.flash.installDir");
-        if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
-        if( installDir == null ) {
-            Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
-            System.exit(2);
-        }
-        Util.init(installDir);
+        Util.init();
         Log.setLogToConsole();
 
         String outFileName = null;
