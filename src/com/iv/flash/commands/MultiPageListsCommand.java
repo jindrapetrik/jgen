@@ -83,8 +83,6 @@ import javax.servlet.http.HttpServletRequest;
 /** MultiPage Lists JGenerator Object
  * @author  William L. Thomson Jr.
  * @company Obsidian-Studios Inc.
- * @version 1.2
- * @date December 16, 2002
  */
 
 public class MultiPageListsCommand extends GenericCommand {
@@ -113,7 +111,7 @@ public class MultiPageListsCommand extends GenericCommand {
         next_symbol_name = getParameter(context,"next_symbol","");
         num_of_nums = getIntParameter(context,"num_of_nums",10);
         prev_symbol_name = getParameter(context,"prev_symbol","");
-        padding = getIntParameter(context,"padding",40);
+        padding = getIntParameter(context,"padding",2)*20;
         top = getBoolParameter(context,"top",false);
         window = getParameter(context,"window","_blank");
         if(data_source.equals("")) Log.error("MultiPageListsCommand Error\nA data source was not specified in authoring environment.");
