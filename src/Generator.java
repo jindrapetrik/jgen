@@ -73,7 +73,7 @@ public final class Generator {
 
     public static void help() {
         System.err.println( "JGenerator Version "+Util.getVersion() );
-        System.err.println( "Copyright (c) Dmitry Skavish, 2000. All rights reserved." );
+        System.err.println( "Copyright (c) Dmitry Skavish, 2000-2001. All rights reserved." );
         System.err.println( "" );
         System.err.println( "Usage: jgenerate [options] <filename.swt>" );
         System.err.println( "" );
@@ -85,21 +85,6 @@ public final class Generator {
         System.err.println( "    -dump <filename>       dump template content into specified file" );
         System.err.println( "    -time                  print processing time" );
         System.err.println( "    -credits               print credits" );
-        System.err.println( "" );
-        System.exit(1);
-    }
-
-    public static void printCredits() {
-        System.err.println( "" );
-        System.err.println( "The JGenerator was created by Dmitry Skavish (skavish@usa.net)" );
-        System.err.println( "" );
-        System.err.println( "Special thanx to the following people:" );
-        System.err.println( "" );
-        System.err.println( "  David Michie for swfparser.cpp" );
-        System.err.println( "  Mike Schrag for some inspirational ideas" );
-        System.err.println( "" );
-        System.err.println( "Contributors:" );
-        System.err.println( "" );
         System.err.println( "" );
         System.exit(1);
     }
@@ -148,8 +133,6 @@ public final class Generator {
                     value = value.substring(1, value.length()-1);
                 }
                 context.setValue(name, Util.processEscapes(value) );
-            } else if( args[i].equals("-credits") ) {
-                printCredits();
             } else {
                 inFileName = args[i];
                 if( i != l ) err( "Too many parameters" );
