@@ -311,19 +311,6 @@ public final class Frame extends IVVector {
     }
 
     /**
-     * Applies specified context to all the object from this frame
-     *
-     * @param context specified context
-     */
-    public void apply( Context context ) {
-        name = context.apply(name);
-        for( int i=0; i<top; i++ ) {
-            FlashObject fo = (FlashObject) objects[i];
-            fo.apply(context);
-        }
-    }
-
-    /**
      * Processes all the scripts from this frame in the specified context
      *
      * @param file    flash file to be used for processing scripts
@@ -334,13 +321,20 @@ public final class Frame extends IVVector {
         name = context.apply( name );
         for( int i=0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
-            if( !(fo instanceof Instance) ) continue;
-            Instance instance = (Instance) fo;
-            if( instance.isScript() && !instance.isCommand() ) {
-                Script script = instance.getScript();
-                if( script.isProcessed() ) continue;
-                file.processScript(script, context);
-            }
+            fo.process(file,context);
+        }
+    }
+
+    /**
+     * Applies specified context to all the object from this frame
+     *
+     * @param context specified context
+     */
+    public void apply( Context context ) {
+        name = context.apply(name);
+        for( int i=0; i<top; i++ ) {
+            FlashObject fo = (FlashObject) objects[i];
+            fo.apply(context);
         }
     }
 
