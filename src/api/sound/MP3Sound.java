@@ -23,12 +23,12 @@ public class MP3Sound extends Sound
 
     public static MP3Sound newMP3Sound( String filename ) throws IVException, IOException 
     {
-        return newMP3Sound( IVUrl.newUrl( filename ) );
+        return newMP3Sound( IVUrl.newUrl( filename ), false );
     }
 
     /** Create MP3Sound from URL */
 
-    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException 
+    public static MP3Sound newMP3Sound( IVUrl url, boolean cache ) throws IVException, IOException 
     {
         byte [] buffer;
 

@@ -41,7 +41,8 @@ public class MP3SoundCommand extends GenericCommand
 
         try
         {
-            sound = MP3Sound.newMP3Sound( filename );
+            IVUrl url = IVUrl.newUrl( filename, file );
+            sound = MP3Sound.newMP3Sound( url, cache );
         }
         catch( IOException e ) 
         {
