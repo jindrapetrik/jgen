@@ -19,19 +19,41 @@
     <property name="name" value="jgenerator"/>
     <property name="version" value="1.3.0"/>
     
+    <!-- Build options - comment them out to disable -->
+
+    <property name="build.includes.servlet" value="true"/>
+    
+    <!-- Build classpath -->
+
+    <property name="build.classpath" 
+              value="${classpath}:${lib.dir}/xalan.jar:${lib.dir}/xerces.jar:${addpath}"/>
+    
+    <!-- Final jar name -->
+    
     <property name="jar" value="jgen.jar"/>
-        <property name="src.dir" value="src"/>
+
+    <!-- Base directories -->
+
+    <property name="src.dir" value="src"/>
     <property name="examples.dir" value="examples"/>
-    <property name="lib.dir" value="lib"/>    <property name="fonts.dir" value="fonts"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="fonts.dir" value="fonts"/>
     <property name="ext.dir" value="ext"/>
+
+    <!-- Build directories -->
 
     <property name="build.dir" value="build"/>
     <property name="build.src" value="${build.dir}/src"/>
     <property name="build.classes" value="${build.dir}/classes"/>
     <property name="build.lib" value="${build.dir}/lib"/>
-    <property name="build.docs" value="${build.dir}/docs"/>    <property name="build.apidocs" value="${build.dir}/api"/>
+    <property name="build.docs" value="${build.dir}/docs"/>
+    <property name="build.apidocs" value="${build.dir}/api"/>
+    
+    <!-- Dist directory -->
     
     <property name="dist.base.dir" value="dist"/>
+    
+    <!-- Dist filenames -->
     
     <property name="dist.dir" value="${dist.base.dir}/${name}-${version}"/>
     <property name="dist.src.dir" value="${dist.base.dir}/${name}-src-${version}"/>
@@ -71,18 +93,32 @@
     <!-- Compile entire source tree                                          -->
     <!-- =================================================================== -->
     
-    <target name="compile" depends="prepare, prepare.src">
+    <target name="compile" depends="prepare, prepare.src, compile.base, compile.servlet"/>
+    
+    <target name="compile.base">
 
         <javac srcdir="${build.src}" 
                destdir="${build.classes}"
                includes="**/*.java"
+               excludes="com/iv/flash/servlet/**"
 
                optimize="on"
 
-               classpath="${classpath}:${lib.dir}/xalan.jar:${lib.dir}/xerces.jar:${addpath}"/>
+               classpath="${build.classpath}"/>
 
     </target>
-  
+
+    <target name="compile.servlet" if="build.includes.servlet">
+
+        <javac srcdir="${build.src}" 
+               destdir="${build.classes}"
+               includes="com/iv/flash/servlet/**"
+
+               optimize="on"
+
+               classpath="${build.classpath}"/>
+
+    </target>
     <!-- =================================================================== -->
     <!-- Creates the JAR                                                     -->
     <!-- =================================================================== -->
@@ -95,7 +131,7 @@
     </target>
  
     <!-- =================================================================== -->
-    <!-- Generate docs                                                  -->
+    <!-- Generate docs                                                       -->
     <!-- =================================================================== -->
     
     <target name="docs" depends="prepare.docs">
@@ -112,7 +148,7 @@
 
         <javadoc
             packagenames="com.iv.flash.*"
-            classpath="${classpath}:${lib.dir}/xalan.jar:${lib.dir}/xerces.jar:${addpath}"
+            classpath="${build.classpath}"
 
             destdir="${build.apidocs}"
             sourcepath="${build.src}"
