@@ -28,7 +28,9 @@ public class MP3Helper
     private int bitrate;
     private int frequency;
     private int pad;
-    private int framesize;
+    private int frameSize;
+
+    private int samplesPerFrame;
 
     // Counts samples read _so far_
 
@@ -38,7 +40,9 @@ public class MP3Helper
 
     /* MP3 has a constant number of samples per frame */
 
-    private static int SAMPLES_PER_FRAME = 1152;
+    private static int SAMPLES_PER_FRAME_V1 = 1152;
+    private static int SAMPLES_PER_FRAME_V2 = 576;
+
 
     /* Flash only supports mpeg audio layer 3, so only the bitrates for layer 3
      * are included here. Row 1 is for version 1, row 2 is for version 2 and 2.5 
@@ -111,6 +115,8 @@ public class MP3Helper
 
         mode = ( header[1] >>> 3 ) & 0x03;
 
+        samplesPerFrame = ( mode == 3 ) ? SAMPLES_PER_FRAME_V1 : SAMPLES_PER_FRAME_V2;
+
         layer = ( header[1] >>> 1 ) & 0x03;
 
         // Only layer 3 files are valid for the flash player
@@ -143,11 +149,11 @@ public class MP3Helper
 
         // Increment the sample counter
 
-        samples += SAMPLES_PER_FRAME;
+        samples += samplesPerFrame;
 
         // Calculate the frame size
 
-        framesize = ( ( ( mode == 3 ) ? 144 : 72 ) * bitrate * 1000 / frequency + pad );
+        frameSize = ( ( ( mode == 3 ) ? 144 : 72 ) * bitrate * 1000 / frequency + pad );
 
         return header;
     }
@@ -215,9 +221,9 @@ public class MP3Helper
             return null;
         }
 
-        int datasize = framesize - header.length;
+        int datasize = frameSize - header.length;
 
-        frame = new byte[ framesize ];
+        frame = new byte[ frameSize ];
 
         System.arraycopy( header, 0, frame, 0, header.length );
 
@@ -240,4 +246,8 @@ public class MP3Helper
     /** Samples accessor */
 
     public int getSamples() { return samples; }
+
+    /** SamplesPerFrame accessor */
+
+    public int getSamplesPerFrame() { return samplesPerFrame; }
 }

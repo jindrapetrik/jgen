@@ -38,33 +38,59 @@ public class MP3SoundCommand extends GenericCommand
         // Load the MP3 
 
         MP3Sound sound;
+		
+        IVUrl url = IVUrl.newUrl( filename, file );
 
-        try
-        {
-            IVUrl url = IVUrl.newUrl( filename, file );
-            sound = MP3Sound.newMP3Sound( url, cache );
-        }
-        catch( IOException e ) 
-        {
-            throw new IVException( e, "errCmdFileRead", filename, "MP3Sound" );
-        }
-
-        // Set the delay if provided
-
-        if ( delay != 0 )
-        {
-            sound.setDelaySeek( delay );
-        }
-
-        // Fill in the template
-        
         Script script = getInstance().copyScript();
+            
+        if ( stream )
+        {
+            SoundStreamBuilder ssb;
 
-        SoundInfo soundInfo = SoundInfo.newSoundInfo( 0 );
+            try
+            {
+                ssb = new SoundStreamBuilder( url, file.getFrameRate() );
+
+                SoundStreamHead head = ssb.getSoundStreamHead();
+
+                script.newFrame().addFlashObject( head );
+
+                SoundStreamBlock block;
+
+                while ( ( block = ssb.getNextSoundStreamBlock() ) != null )
+                {
+                    script.newFrame().addFlashObject( block );
+                }
+            }
+            catch( IOException e ) 
+            {
+                throw new IVException( e, "errCmdFileRead", filename, "MP3Sound" );
+            }
+        }
+        else
+        {
+            try
+            {
+                sound = MP3Sound.newMP3Sound( url, cache );
+            }
+            catch( IOException e ) 
+            {
+                throw new IVException( e, "errCmdFileRead", filename, "MP3Sound" );
+            }
+        
+            // Set the delay if provided
+
+            if ( delay != 0 )
+            {
+                sound.setDelaySeek( delay );
+            }
+
+            SoundInfo soundInfo = SoundInfo.newSoundInfo( 0 );
        				
-        StartSound startSound = StartSound.newStartSound( sound, soundInfo );
+            StartSound startSound = StartSound.newStartSound( sound, soundInfo );
 
-        script.newFrame().addFlashObject( startSound );
+            script.newFrame().addFlashObject( startSound );
+        }
 
         if( instancename != null ) 
         {

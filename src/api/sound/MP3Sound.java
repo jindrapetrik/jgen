@@ -16,8 +16,8 @@ import java.io.*;
 
 public class MP3Sound extends Sound 
 {
-    int delaySeek;
-    DataMarker data;
+    public int delaySeek;
+    public DataMarker data;
 
     /** Create MP3Sound from file */
 

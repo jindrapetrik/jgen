@@ -23,11 +23,13 @@ public abstract class Sound extends FlashDef
     public static final int RATE_22  = 2;
     public static final int RATE_44  = 3;
 
-    protected int compressFormat;
-    protected int rate;
-    protected boolean isSample16bit;
-    protected boolean isStereo;
-    protected int sampleCount;
+    public static final int [] rates = { 5500, 11025, 22050, 44100 };
+    
+    public int compressFormat;
+    public int rate;
+    public boolean isSample16bit;
+    public boolean isStereo;
+    public int sampleCount;
 
     public int getTag() 
     {
