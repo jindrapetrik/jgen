@@ -66,62 +66,7 @@ import java.util.*;
  *
  * @author Dmitry Skavish
  */
-public class Resource_fr extends ListResourceBundle {
-
-    public static final String INFINITELOOP         = "0_000";
-    public static final String GENCMDERR            = "2_001";
-    public static final String UNKNOWNTAG           = "2_002";
-    public static final String UNKNOWNGENTEXT       = "2_003";
-    public static final String CMDNOTFOUND          = "1_004";
-    public static final String CMDNOTCREATED        = "1_005";
-    public static final String ERRCMDFILEREAD       = "1_006";
-    public static final String CMDSCRIPTNOTFOUND    = "1_007";
-    public static final String INVALRATEVALUE       = "1_008";
-    public static final String INVALURL             = "1_009";
-    public static final String ERRDATAREAD          = "1_00a";
-    public static final String INVALDATASOURCE      = "1_00b";
-    public static final String INVALALPHA           = "1_00c";
-    public static final String COLNOTFOUNDCMD       = "1_00d";
-    public static final String ERRPARSETEMPLATE     = "0_00e";
-    public static final String CANTREADHEADER       = "0_00f";
-    public static final String ILLEGALHEADER        = "0_010";
-    public static final String FILETOOSHORT         = "0_011";
-    public static final String FILETOOBIG           = "0_012";
-    public static final String ERRWRITINGFILE       = "1_013";
-    public static final String ERRREADINGFILE       = "1_014";
-    public static final String FILENOTFOUND         = "1_015";
-    public static final String UNKNOWNERROR         = "1_016";
-    public static final String REENCODINGJPEG       = "3_018";
-    public static final String INVLEXTERNALFONT     = "1_019";
-    public static final String CLIPORDEFSYM         = "1_01a";
-    public static final String ROWSORCOLS           = "1_01b";
-    public static final String BORDERTOOTHICK       = "1_01c";
-    public static final String PROCESSREQUEST       = "3_01d";
-    public static final String ERRREADINGGIF        = "1_01e";
-    public static final String ERRREADINGJPG        = "1_01f";
-    public static final String ERRDOCMD             = "1_020";
-    public static final String ERRREADINGPNG        = "1_021";
-    public static final String UNSUPMEDIA           = "1_022";
-    public static final String NOTEXT               = "1_023";
-    public static final String CONNECTINGTO         = "3_024";
-    public static final String RETRIEVINGCONTENT    = "3_025";
-    public static final String INVLMP3LAYER         = "1_026";
-    public static final String INVLMP3              = "1_027";
-    public static final String INVLMP3FREQUENCY     = "1_028";
-    public static final String NOGRAPHCONTEXT       = "1_029";
-    public static final String NOMATCHINGCONTEXTS   = "1_02a";
-    public static final String EXPECTSTDCONTEXT     = "1_02b";
-    public static final String ERRSETPROPERTY       = "1_02e";
-    public static final String CANTLOADPROPERTIES   = "1_02f";
-    public static final String CANTLOADSYSPROPS     = "1_030";
-    public static final String SQLQUERY             = "3_031";
-    public static final String BADHIGHORLOW         = "1_032";
-    public static final String PROCESSERROR         = "1_033";
-    public static final String REQUESTFROM          = "3_034";
-    public static final String COLNOTFOUNDCMD1      = "1_035";
-    public static final String RESCALINGJPEG        = "3_036";
-    public static final String JSERROR              = "1_037";
-    public static final String SENDERROR            = "1_038";
+public class Resource_fr extends Resource {
 
     private static final Object[][] contents = {
         {INFINITELOOP        , "Boucle sans fin pendant le traitement du script"},
@@ -182,20 +127,6 @@ public class Resource_fr extends ListResourceBundle {
 
     public Object[][] getContents() {
         return contents;
-    }
-
-    public static String get( String key ) {
-        return bundle.getString(key);
-    }
-
-    private static ResourceBundle bundle;
-
-    public static ResourceBundle getInstance() {
-        return bundle;
-    }
-
-    static {
-        bundle = ResourceBundle.getBundle( Resource.class.getName() );
     }
 
 }
