@@ -58,6 +58,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
+import com.iv.flash.commands.*;
 
 /**
  * Command-line (offline) generator.
@@ -75,7 +76,9 @@ public final class Generator {
         Log.setLogToConsole();
 
         CommandExecutor executor = new OfflineCommandExecutor();
-        CommandContext context = new CommandContext( executor );
+        Context context = new CommandContext( executor );
+
+        GenericCommand setenv_cmd = null;
 
         // parse options
         int l = args.length-1;
@@ -92,6 +95,16 @@ public final class Generator {
                 dumpFileName = args[++i];
             } else if( args[i].equals("-time") ) {
                 startTime = System.currentTimeMillis();
+            } else if( args[i].equals("-setenv1") ) {
+                if( i == l ) err( "Datasource for -setenv1 is not specified" );
+                if( setenv_cmd != null ) err( "Datasource is already specified" );
+                setenv_cmd = new SetEnvironmentCommand();
+                setenv_cmd.addParameter( "datasource", args[++i] );
+            } else if( args[i].equals("-setenv2") ) {
+                if( i == l ) err( "Datasource for -setenv1 is not specified" );
+                if( setenv_cmd != null ) err( "Datasource is already specified" );
+                setenv_cmd = new SetEnvironment2Command();
+                setenv_cmd.addParameter( "datasource", args[++i] );
             } else if( args[i].equals("-param") ) {
                 if( i+2 > l ) err( "Error declaring parameter" );
                 String name = args[++i];
@@ -119,7 +132,22 @@ public final class Generator {
         try {
             file = FlashFile.parse( inFileName );
 
+            // set parsed file to command executor
             executor.setFlashFile(file);
+
+            // load environment
+            if( setenv_cmd != null ) {
+                try {
+                    FakeContext fakeContext = new FakeContext(context);
+                    setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
+                    Context myContext = fakeContext.getContext();
+                    myContext.setParent( context );
+                    context = myContext;
+                } catch( Exception e ) {
+                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                                file.getFullName(), "", "0", setenv_cmd.getCommandName() } ));
+                }
+            }
 
             if( dumpFileName != null ) dump( file, dumpFileName );
 
@@ -144,23 +172,6 @@ public final class Generator {
             System.err.println( "Processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
         }
 
-    }
-
-    public class OfflineCommandExecutor extends CommandExecutor {
-
-        public String setOutputFile( Vector parms ) {
-            String name = (String) parms.elementAt(0);
-            outFileName = name;
-            return outFileName;
-        }
-
-        public String getOutputFile() {
-            return outFileName;
-        }
-
-        public String getInputFile() {
-            return inFileName;
-        }
     }
 
     public static void main( String[] args ) {
@@ -206,6 +217,43 @@ public final class Generator {
     public static void err( String msg ) {
         Log.err( msg );
         help();
+    }
+
+    /**
+     * Offline command executor.
+     * <P>
+     * Adds additional commands for offline version of generator
+     */
+    public class OfflineCommandExecutor extends CommandExecutor {
+
+        /**
+         * Sets output file name
+         *
+         * @param name   output file name
+         * @return output file name
+         */
+        public String setOutputFile( String name ) {
+            outFileName = name;
+            return outFileName;
+        }
+
+        /**
+         * Returns output file name
+         *
+         * @return output file name
+         */
+        public String getOutputFile() {
+            return outFileName;
+        }
+
+        /**
+         * Returns input file name
+         *
+         * @return input file name
+         */
+        public String getInputFile() {
+            return inFileName;
+        }
     }
 
 }

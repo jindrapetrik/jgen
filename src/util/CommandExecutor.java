@@ -101,13 +101,6 @@ public class CommandExecutor {
      * @return result of the command execution
      */
     public String execute( String name, Vector parms ) {
-        /*System.out.println( "executor: name='"+name+"'" );
-        System.out.println( "executor: parms="+(parms!=null?String.valueOf(parms.size()):"null") );
-        if( parms != null ) {
-            for( int i=0; i<parms.size(); i++ ) {
-                System.out.println( "    parm["+i+"]='"+parms.elementAt(i)+"'" );
-            }
-        }*/
         try {
             Class c = getClass();
             Method m;
@@ -137,6 +130,15 @@ public class CommandExecutor {
         }
     }
 
+    /*---------------------------------------------------------------------------------*/
+    /*                                   C O M M A N D S                               */
+    /*---------------------------------------------------------------------------------*/
+
+    /**
+     * Returns current time and date
+     *
+     * @return current time and date
+     */
     public String date() {
         return new Date().toLocaleString();
     }
@@ -156,6 +158,11 @@ public class CommandExecutor {
         return formatter.format( new Date() );
     }
 
+    /**
+     * Return JGenerator version
+     *
+     * @return JGenerator version
+     */
     public String version() {
         return Util.getVersion();
     }
