@@ -87,4 +87,7 @@ public final class DataMarker {
         return new ByteArrayInputStream(buffer,start,end-start);
     }
 
+    public void printContent( PrintStream out ) {
+        Util.dump(buffer, start, length(), out);
+    }
 }

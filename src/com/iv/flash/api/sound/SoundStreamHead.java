@@ -14,7 +14,7 @@ import com.iv.flash.api.*;
 
 public class SoundStreamHead extends FlashObject
 {
-                                       // 4 bits ( reserved, always 0 )
+    public int reserved;                                   // 4 bits ( reserved, always 0 )
     public int playbackRate;           // 2 bits
     public boolean isPlayback16bit;    // 1 bit
     public boolean isPlaybackStereo;   // 1 bit
@@ -28,8 +28,12 @@ public class SoundStreamHead extends FlashObject
 
                                        // Total: 4 bytes
 
+    private DataMarker data;
+    private int tagCode = -1;
+
     public int getTag()
     {
+        if( tagCode != -1 ) return tagCode;
         if ( streamCompression == Sound.COMPRESS_ADPCM
              && streamRate     == Sound.RATE_5_5
              && isStream16bit  == true )
@@ -46,9 +50,11 @@ public class SoundStreamHead extends FlashObject
     {
         SoundStreamHead o = new SoundStreamHead();
 
+        o.tagCode = p.getTagCode();
         p.initBits();
 
-        p.skipBits( 4 ); // Reserved
+        //p.skipBits( 4 ); // Reserved
+        o.reserved = p.getBits(4);
 
         o.playbackRate = p.getBits( 2 );
         o.isPlayback16bit = p.getBool();
@@ -62,16 +68,18 @@ public class SoundStreamHead extends FlashObject
 
         o.streamSampleCount = p.getUWord();
 
+        o.data = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
         return o;
     }
 
     public void write( FlashOutput fob )
     {
-        fob.writeTag( getTag(), 4 );
+        fob.writeTag( getTag(), 4+data.length() );
 
         fob.initBits(); // Prepare to write to bit buffer
 
-        fob.writeBits( 0, 4 ); // Reserved
+        //fob.writeBits( 0, 4 ); // Reserved
+        fob.writeBits(reserved, 4);
 
         fob.writeBits( playbackRate, 2 );
         fob.writeBool( isPlayback16bit );
@@ -87,6 +95,7 @@ public class SoundStreamHead extends FlashObject
         fob.flushBits(); // End of second byte
 
         fob.writeWord( streamSampleCount );
+        data.write(fob);
     }
 
     public boolean isConstant()

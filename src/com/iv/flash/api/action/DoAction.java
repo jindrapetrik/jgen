@@ -99,6 +99,7 @@ public class DoAction extends FlashObject {
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"DoAction:" );
         program.printContent( out, indent+"   " );
+        //Util.dump(program.body().getBuf(), 0, program.body().getSize(), out);
     }
 
     public void apply( Context context ) {

@@ -415,14 +415,14 @@ public final class Font {
 
     public void printContent( PrintStream out, String indent, int id ) {
         out.println( indent+"Font: id="+id+", fontName="+fontName+", flags="+Util.w2h(flags)+", nGlyph="+(glyphOffsets.length-1) );
-
+        /*
         out.println( indent+"  Glyphs:" );
         BareShape[] shapes = getGlyphs();
         for( int i=0; i<shapes.length; i++ ) {
             out.println( indent+"    i="+i+", code="+codeTable[i]);
             shapes[i].printContent(out, indent+"      ");
         }
-
+        */
         out.print( indent+"  CodeTable:" );
         for( int i=0; i<codeTable.length; i++ ) {
             if( (i%10) == 0 ) {

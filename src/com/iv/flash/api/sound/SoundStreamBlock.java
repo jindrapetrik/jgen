@@ -32,7 +32,9 @@ public class SoundStreamBlock extends FlashObject
 
     public void write( FlashOutput fob )
     {
-        fob.writeTag( getTag(), data.length() );
+        // sometimes sound does not play if we generate short tag
+        // it seems to be a player's bug
+        fob.writeLongTag( getTag(), data.length() );
 
         data.write(fob);
     }
@@ -58,5 +60,6 @@ public class SoundStreamBlock extends FlashObject
     public void printContent( PrintStream out, String indent )
     {
         out.println( indent + "SoundStreamBlock" );
+        data.printContent(out);
     }
 }
