@@ -177,23 +177,14 @@ public class MP3Helper
     {
         byte[] header = new byte[ 4 ];
 
-        header[ 0 ] = 0;
-
-        while ( ( header[ 0 ] & 0xFF ) != 0xFF )
+        while ( in.read( header, 0, 1 ) == 1 )
         {
-            if ( in.read( header, 0, 1 ) != 1 )
+            if ( (header[0] & 0xFF) == 0xFF )
             {
-                throw new IVException( Resource.INVLMP3 );
-            }
-        }
-
-        header[1] = 0;
-
-        while ( ( header[ 1 ] & 0xE0 ) != 0xE0 )
-        {
-            if ( in.read( header, 1, 1 ) != 1 )
-            {
-                throw new IVException( Resource.INVLMP3 );
+                if ( in.read( header, 1, 1 ) != 1 )
+                    throw new IVException( Resource.INVLMP3 );
+                if ( (header[1] & 0xE0) == 0xE0 )
+                    break;
             }
         }
 
