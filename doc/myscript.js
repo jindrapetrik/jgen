@@ -47,18 +47,17 @@ document.writeln( "    <td align=left valign=top>" );
 }
 
 function footer() {
-document.writeln( "	</td>" );
+document.writeln( " </td>" );
 document.writeln( "  </tr>" );
 document.writeln( "  <tr>" );
 document.writeln( "    <td>&nbsp;</td>" );
-document.writeln( "	<td>" );
-document.writeln( "<br>	" );
+document.writeln( " <td>" );
 document.writeln( "<img src=\"images/blackdot.gif\" width=605 height=1>" );
 document.writeln( "<table border=0 cellpadding=0 cellspacing=0 width=605>" );
 document.writeln( "<tr><td class=copyright align=left valign=top>Copyright (c) <a href=\"mailto:skavish@usa.net\">Dmitry Skavish</a> 2000</td>" );
 document.writeln( "<td class=copyright align=right valign=top>Design by <a href=\"mailto:skavishka@hotmail.com\">Katya Skavish</a></td></tr>" );
 document.writeln( "</table>" );
-document.writeln( "	</td>" );
+document.writeln( " </td>" );
 document.writeln( "  </tr>" );
 document.writeln( "</table>" );
 
