@@ -1,7 +1,7 @@
 [Begin_Command]
 	Name						Insert Media
 	Type						1
-	Token						com.iv.flash.commands.InsertMedia
+	Token						com.iv.flash.commands.InsertMediaCommand
 	Resource					Generator.Rsrc
 	ResID						321
 	
