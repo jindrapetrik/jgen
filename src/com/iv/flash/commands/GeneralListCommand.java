@@ -79,6 +79,10 @@ public class GeneralListCommand extends GenericCommand {
     protected int winWidth;
     protected int winHeight;
 
+    protected boolean isSetFileSize;
+    protected int fileWidthAdd;
+    protected int fileHeightAdd;
+
     protected void initParms( Context context ) throws IVException {
         datasource   = getParameter( context, "datasource", "" );
         halign       = getParameter( context, "halign" );
@@ -91,6 +95,11 @@ public class GeneralListCommand extends GenericCommand {
         String spacing = getParameter( context, "spacing", "auto" );
         isVertical = orient.equalsIgnoreCase("vertical");
         isFixed    = spacing.equalsIgnoreCase("fixed");
+
+        if( (isSetFileSize=getBoolParameter(context, "setfilesize", false)) ) {
+            fileWidthAdd = getIntParameter(context, "filewidthadd", 0)*20;
+            fileHeightAdd = getIntParameter(context, "fileheightadd", 0)*20;
+        }
     }
 
     protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
@@ -207,6 +216,18 @@ public class GeneralListCommand extends GenericCommand {
 
         if( instancename != null ) {
             mainInst.name = instancename;
+        }
+
+        if( isSetFileSize ) {
+            int width = fileWidthAdd, height = fileHeightAdd;
+            if( isVertical ) {
+                height += listSize;
+                width += winWidth;
+            } else {
+                width += listSize;
+                height += winHeight;
+            }
+            file.setFrameSize(GeomHelper.newRectangle(0, 0, width, height));
         }
 
         return listScript;

@@ -118,5 +118,27 @@
         ValueList               @itemname
         HelpString              An xpath expression on current node returning a string to be used as the instance of corresponding list's item so that it can be used with actions such as Tell Target and Set Property.
 
+    [Value]
+        Name                    Set movie size
+        Type                    List
+        Token                   setfilesize
+        DValue                  false
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether to set movie size equal to this list size.
+
+    [Value]
+        Name                    Add to movie width
+        Type                    String
+        Token                   filewidthadd
+        DValue                  0
+        HelpString              If 'Set movie size' is true then change movie width by this number. It can be negative.
+
+    [Value]
+        Name                    Add to movie height
+        Type                    String
+        Token                   fileheightadd
+        DValue                  0
+        HelpString              If 'Set movie size' is true then change movie height by this number. It can be negative.
 
 [End_Command]

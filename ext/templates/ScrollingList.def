@@ -1,0 +1,108 @@
+/* This is the definition for the Scrolling List template command */
+[Begin_Command]
+    Name                        Scrolling List
+    Type                        1
+    Token                       com.macromedia.generator.commands.ScrollingListCommand
+    InfoURL                     html/ScrollingList.htm
+    Resource                    Generator.Rsrc
+    ResID                       311
+
+    [Value]
+        Name                    Data Source
+        Type                    Browse
+        Token                   datasource
+        DValue
+        HelpString              The data file for the scrolling list. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Field can also hold data formatted in the # style.
+
+    [Value]
+        Name                    Orientation
+        Type                    List
+        Token                   orient
+        DValue                  horizontal
+        ValueList               horizontal
+        ValueList               vertical
+        HelpString              Specifies whether elements in the scrolling list are arranged vertically or horizontally.
+
+    [Value]
+        Name                    Mask to box
+        Type                    List
+        Token                   mask
+        DValue                  true
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether to crop the display. True shows only data that fits inside the object's bounding box.  False displays all data.
+
+    [Value]
+        Name                    Step size
+        Type                    String
+        Token                   stepsize
+        DValue                  4
+        HelpString              Specifies the number of pixels that the scrolling list should scroll in a single frame in the Timeline.
+
+    [Value]
+        Name                    Spacing
+        Type                    List
+        Token                   spacing
+        DValue                  auto
+        ValueList               auto
+        ValueList               fixed
+        HelpString              Specifies scrolling list element spacing. Auto inserts the number of pixels specified in Item Space between elements. Fixed positions elements using Item Space between the registration (center) points.
+
+    [Value]
+        Name                    Item space
+        Type                    String
+        Token                   itemspace
+        DValue                  0
+        HelpString              Specifies the number of pixels to place between items in the scrolling list.
+
+    [Value]
+        Name                    Horizontal Alignment
+        Type                    List
+        Token                   halign
+        DValue                  left
+        ValueList               left
+        ValueList               center
+        ValueList               right
+        HelpString              Specifies horizontal alignment for the center points of symbols displayed in scrolling list. 
+
+    [Value]
+        Name                    Vertical Alignment
+        Type                    List
+        Token                   valign
+        DValue                  top
+        ValueList               top
+        ValueList               center
+        ValueList               bottom
+        HelpString              Specifies vertical alignment for the center points of symbols displayed in scrolling list. 
+
+    [Value]
+        Name                    Instance name
+        Type                    String
+        Token                   instancename
+        DValue                  
+        HelpString              Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+    [Value]
+        Name                    Set movie size
+        Type                    List
+        Token                   setfilesize
+        DValue                  false
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether to set movie size equal to this list size.
+
+    [Value]
+        Name                    Add to movie width
+        Type                    String
+        Token                   filewidthadd
+        DValue                  0
+        HelpString              If 'Set movie size' is true then change movie width by this number. It can be negative.
+
+    [Value]
+        Name                    Add to movie height
+        Type                    String
+        Token                   fileheightadd
+        DValue                  0
+        HelpString              If 'Set movie size' is true then change movie height by this number. It can be negative.
+
+[End_Command]

@@ -97,6 +97,10 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     protected String sortby;
     protected String itemname;
 
+    protected boolean isSetFileSize;
+    protected int fileWidthAdd;
+    protected int fileHeightAdd;
+
     protected void initParms( Context context ) throws IVException
     {
         super.initParms( context );
@@ -144,6 +148,11 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         clip = getParameter( context, "clip", "name()" );
         sortby = getParameter( context, "sortby", "'none'" );
         itemname = getParameter( context, "itemname", null );
+
+        if( (isSetFileSize=getBoolParameter(context, "setfilesize", false)) ) {
+            fileWidthAdd = getIntParameter(context, "filewidthadd", 0)*20;
+            fileHeightAdd = getIntParameter(context, "fileheightadd", 0)*20;
+        }
     }
 
     protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException
@@ -314,6 +323,18 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         if ( instancename != null )
         {
             mainInst.name = instancename;
+        }
+
+        if( isSetFileSize ) {
+            int width = fileWidthAdd, height = fileHeightAdd;
+            if( orient == ORIENT_VERT ) {
+                height += listSize;
+                width += winWidth;
+            } else {
+                width += listSize;
+                height += winHeight;
+            }
+            file.setFrameSize(GeomHelper.newRectangle(0, 0, width, height));
         }
 
         return listScript;
