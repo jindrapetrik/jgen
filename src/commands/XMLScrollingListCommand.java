@@ -74,9 +74,9 @@ public class XMLScrollingListCommand extends GeneralXMLListCommand {
         firstFrame.addInstance(listScript, 1, new Matrix(), null, "contents" );
 
         if( stepsize > 0 ) {
-            if( isVertical ) {
+            if ( orient == ORIENT_VERT ) {
                 listSize -= winHeight;
-            } else {
+            } else if ( orient == ORIENT_HORIZ ) {
                 listSize -= winWidth;
             }
             int scrollFrames = listSize/stepsize;
@@ -86,9 +86,9 @@ public class XMLScrollingListCommand extends GeneralXMLListCommand {
                 Frame scrollFrame = myScript.newFrame();
                 Matrix matrix = new Matrix();
                 current -= stepsize;
-                if( isVertical ) {
+                if ( orient == ORIENT_VERT ) {
                     matrix.setTranslateY(current);
-                } else {
+                } else if ( orient == ORIENT_HORIZ ) {
                     matrix.setTranslateX(current);
                 }
                 scrollFrame.addInstance(1, matrix);

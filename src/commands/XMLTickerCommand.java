@@ -76,11 +76,23 @@ public class XMLTickerCommand extends GeneralXMLListCommand {
         for( int i=0; i<scrollFrames; i++ ) {
             Frame scrollFrame = myScript.newFrame();
             Matrix m = new Matrix();
-            if( isVertical ) m.setTranslateY(current); else m.setTranslateX(current);
+
+            if ( orient == ORIENT_VERT ) {
+                m.setTranslateY(current); 
+            } else if ( orient == ORIENT_HORIZ ) {
+                m.setTranslateX(current);
+            }
+            
             if( i==0 ) scrollFrame.addInstance(listScript, 1, m, null, "contents" );
             else scrollFrame.addInstance(1, m);
             m = new Matrix();
-            if( isVertical ) m.setTranslateY(current+listSize); else m.setTranslateX(current+listSize);
+            
+            if ( orient == ORIENT_VERT ) {
+                m.setTranslateY(current+listSize); 
+            } else if ( orient == ORIENT_HORIZ ) {
+                m.setTranslateX(current+listSize);
+            }
+            
             if( i==0 ) scrollFrame.addInstance(listScript, 2, m, null, "contents2" );
             else scrollFrame.addInstance(2, m);
             current -= stepsize;
