@@ -109,15 +109,15 @@ public abstract class IVUrl {
             } catch( Exception e ) {
                 throw new IVException(e);
             }
-        } else if( surl.startsWith("fgfilter:///") ) {
+        } else if( surl.startsWith("fgfilter:///") )
             return new FilterUrl( surl, flashFile );
-        } else if( surl.startsWith("fgftp:///") ) {
-            return null;//new FTPURL( surl );
-        }
         else {
             try {
                 URL url = new URL(surl);
-                return new URLUrl( url );
+                if ( surl.startsWith("ftp://") )
+                    return new FTPUrl( url );
+                else
+                    return new URLUrl( url );
             } catch( MalformedURLException e ) {
                 return new FileUrl( surl, flashFile );
             }

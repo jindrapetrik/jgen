@@ -1,108 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <!-- =================================================================== -->
 <!-- Build file for JGenerator - for use with Jakarta Ant                -->
 <!-- =================================================================== -->
-
 <!-- 
 
   Default behavior is to compile. packages target builds all release packages.
   
   -->
-
-<project name="" default="compile" basedir="."> 
-
-    <!-- Load Properties -->
-
-    <!-- Allow any user specific values to override the defaults -->
-    <property file="${user.home}/build.properties" />
-
-    <!-- Set default values for the build -->
-    <property file="build.properties" />
-
-    <!-- Build classpath -->
-
-    <path id="classpath">
-        <pathelement location="${servlet.jar}"/>
-        <pathelement location="${xerces.jar}"/>
-        <pathelement location="${xalan.jar}"/>
-        <pathelement location="${xmlapi.jar}"/>
-        <pathelement location="${resin.jar}"/>
-        <pathelement location="${fop.jar}"/>
-        <pathelement location="${batik.jar}"/>
-        <pathelement location="${commons-jpath.jar}"/>
-        <pathelement location="${junit.jar}"/>
-        <pathelement location="${log4j.jar}"/>
-        <pathelement location="${jaxen-core.jar}"/>
-        <pathelement location="${jaxen-dom.jar}"/>
-        <pathelement location="${saxpath.jar}"/>
-        <pathelement location="${js.jar}"/>
-    </path>
-
-    <!-- Fileset that determines what parts of source are built -->
-
-    <fileset id="source" dir="${src.dir}">
-    
-        <exclude name="com/iv/flash/servlet/**" unless="build.includes.servlet"/>
-        <exclude name="com/iv/flash/xml/apache/**" unless="build.includes.apache"/>
-        <exclude name="com/iv/flash/xml/caucho/**" unless="build.includes.caucho"/>
-        <exclude name="com/iv/flash/xml/jaxen/**" unless="build.includes.jaxen"/>
-        <exclude name="com/iv/flash/js/**" unless="build.includes.js"/>
-        <exclude name="com/iv/flash/url/JSUrl.java" unless="build.includes.js"/>
-        
-        <exclude name="**/*Test.java" unless="build.includes.tests"/>
-        
-    </fileset>
-
-    <!-- =================================================================== -->
-    <!-- Prepares the build directories                                      -->
-    <!-- =================================================================== -->
-
-    <target name="prepare">
-    
-        <mkdir dir="${build.dir}"/>
-        <mkdir dir="${build.classes}"/>
-        <mkdir dir="${build.lib}"/>
-        
-    </target>
-    
-    <target name="prepare.docs" depends="prepare">
-    
-        <mkdir dir="${build.docs}"/>
-        <mkdir dir="${build.apidocs}"/>
-        
-    </target>
-    
-    <target name="prepare.src" depends="prepare">
-    
-        <mkdir dir="${build.src}"/>
-        
-        <copy todir="${build.src}">
-            <fileset refid="source"/>
-        </copy>
-        
-    </target>
-
-    <!-- =================================================================== -->
-    <!-- Compile entire source tree                                          -->
-    <!-- =================================================================== -->
-      
-    <target name="compile" depends="prepare, prepare.src">
-        <javac srcdir="${build.src}" 
-               destdir="${build.classes}"
-               debug="${debug}"
-               deprecation="${deprecation}"
-               optimize="${optimize}">
-            <classpath refid="classpath"/>
-        </javac>
-
-    </target>
-
-    <!-- =================================================================== -->
-    <!-- Runs the unit tests - Broken                                        -->
-    <!-- =================================================================== -->
-
-    <!--
+<project name="" default="compile" basedir=".">
+   <!-- Load Properties -->
+   <!-- Allow any user specific values to override the defaults -->
+   <property file="${user.home}/build.properties"/>
+   <!-- Set default values for the build -->
+   <property file="build.properties"/>
+   <!-- Build classpath -->
+   <path id="classpath">
+      <pathelement location="${servlet.jar}"/>
+      <pathelement location="${xerces.jar}"/>
+      <pathelement location="${xalan.jar}"/>
+      <pathelement location="${xmlapi.jar}"/>
+      <pathelement location="${resin.jar}"/>
+      <pathelement location="${fop.jar}"/>
+      <pathelement location="${batik.jar}"/>
+      <pathelement location="${commons-jpath.jar}"/>
+      <pathelement location="${junit.jar}"/>
+      <pathelement location="${log4j.jar}"/>
+      <pathelement location="${jaxen-core.jar}"/>
+      <pathelement location="${jaxen-dom.jar}"/>
+      <pathelement location="${saxpath.jar}"/>
+      <pathelement location="${js.jar}"/>
+      <pathelement location="${ftp.jar}"/>
+   </path>
+   <!-- Fileset that determines what parts of source are built -->
+   <fileset id="source" dir="${src.dir}">
+      <exclude name="com/iv/flash/servlet/**" unless="build.includes.servlet"/>
+      <exclude name="com/iv/flash/xml/apache/**" unless="build.includes.apache"/>
+      <exclude name="com/iv/flash/xml/caucho/**" unless="build.includes.caucho"/>
+      <exclude name="com/iv/flash/xml/jaxen/**" unless="build.includes.jaxen"/>
+      <exclude name="com/iv/flash/js/**" unless="build.includes.js"/>
+      <exclude name="com/iv/flash/url/JSUrl.java" unless="build.includes.js"/>
+      <exclude name="**/*Test.java" unless="build.includes.tests"/>
+   </fileset>
+   <!-- =================================================================== -->
+   <!-- Prepares the build directories                                      -->
+   <!-- =================================================================== -->
+   <target name="prepare">
+      <mkdir dir="${build.dir}"/>
+      <mkdir dir="${build.classes}"/>
+      <mkdir dir="${build.lib}"/>
+   </target>
+   <target name="prepare.docs" depends="prepare">
+      <mkdir dir="${build.docs}"/>
+      <mkdir dir="${build.apidocs}"/>
+   </target>
+   <target name="prepare.src" depends="prepare">
+      <mkdir dir="${build.src}"/>
+      <copy todir="${build.src}">
+         <fileset refid="source"/>
+      </copy>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Compile entire source tree                                          -->
+   <!-- =================================================================== -->
+   <target name="compile" depends="prepare, prepare.src">
+      <javac srcdir="${build.src}" destdir="${build.classes}" debug="${debug}" deprecation="${deprecation}" optimize="${optimize}">
+         <classpath refid="classpath"/>
+      </javac>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Runs the unit tests - Broken                                        -->
+   <!-- =================================================================== -->
+   <!--
     
     <target name="unittests" depends="compile">
         <junit printsummary="true">
@@ -123,195 +91,126 @@
     </target>
 
     -->
-
-    <!-- =================================================================== -->
-    <!-- Creates the JAR                                                     -->
-    <!-- =================================================================== -->
-
-    <target name="jar" depends="compile">
-  
-        <jar jarfile="${build.lib}/${jar}" basedir="${build.classes}"/>
-        <copy file="${build.lib}/${jar}" todir="${lib.dir}" />
-
-    </target>
- 
-    <!-- =================================================================== -->
-    <!-- Generate docs                                                       -->
-    <!-- =================================================================== -->
-    
-    <target name="docs" depends="prepare.docs">
-    
-        <!-- No processing needed to build docs -->
-    
-    </target>
-  
-    <!-- =================================================================== -->
-    <!-- Creates the API documentation                                       -->
-    <!-- =================================================================== -->
-
-    <target name="javadocs" depends="prepare.docs">
-
-        <javadoc
-            packagenames="com.iv.flash.*"
-            destdir="${build.apidocs}"
-            sourcepath="${build.src}"
-            protected="true"
-            author="true"
-            version="true"
-            use="true">
-
-            <classpath refid="classpath"/>
-        </javadoc>
-  
-    </target>
-    
-    <!-- =================================================================== -->
-    <!-- Build the distribution tree                                         -->
-    <!-- =================================================================== -->
-    
-    <target name="dist" depends="jar,docs">
-    
-        <mkdir dir="${dist.dir}"/>
-        <mkdir dir="${dist.dir}/bin"/>
-        <mkdir dir="${dist.dir}/lib"/>
-        <mkdir dir="${dist.dir}/logs"/>
-        <mkdir dir="${dist.dir}/docs"/>
-        <mkdir dir="${dist.dir}/fonts"/>
-        <mkdir dir="${dist.dir}/ext"/>
-        
-        <copy todir="${dist.dir}/bin">
-            <fileset dir="bin"/>
-        </copy>
-        
-        <fixcrlf srcdir="${dist.dir}/bin" includes="jgenerate" cr="remove"/>
-        <fixcrlf srcdir="${dist.dir}/bin" includes="jgenerate.cmd" cr="add"/>
-        
-        <copy todir="${dist.dir}/docs">
-            <fileset dir="doc"/>
-        </copy>
-        
-        <copy todir="${dist.dir}/fonts">
-            <fileset dir="${fonts.dir}"/>
-        </copy>
-        
-        <copy todir="${dist.dir}/ext">
-            <fileset dir="${ext.dir}"/>
-        </copy>
-        
-        <copy file="${build.lib}/${jar}" tofile="${dist.dir}/lib/${jar}"/>
-
-        <copy file="${fop.jar}" todir="${dist.dir}/lib" />
-        <copy file="${xalan.jar}" todir="${dist.dir}/lib" />
-        <copy file="${xerces.jar}" todir="${dist.dir}/lib" />
-        <copy file="${log4j.jar}" todir="${dist.dir}/lib" />
-        
-        <copy file="LICENSE" todir="${dist.dir}"/>
-        <copy file="iv.properties" todir="${dist.dir}"/>
-        
-    </target>
-    
-    <!-- =================================================================== -->
-    <!-- Packages the distribution with ZIP                                  -->
-    <!-- =================================================================== -->
-    
-    <target name="dist-zip" depends="dist">
-    
-        <zip zipfile="${name}-${version}.zip" basedir="${dist.base.dir}" includes="${name}-${version}/**"/>
-        
-    </target>
-    
-    <!-- =================================================================== -->
-    <!-- Packages the distribution with TAR-GZIP                             -->
-    <!-- =================================================================== -->
-    
-    <target name="dist-tgz" depends="dist">
-    
-        <tar tarfile="${name}-${version}.tar" basedir="${dist.base.dir}" includes="${name}-${version}/**"/>
-        <gzip zipfile="${name}-${version}.tar.gz" src="${name}-${version}.tar"/>
-        
-    </target>
-    
-    <!-- =================================================================== -->
-    <!-- Builds the source release dist                                      -->
-    <!-- =================================================================== -->
-    
-    <target name="dist-src" depends="prepare.src,javadocs">
-    
-        <mkdir dir="${dist.src.dir}" />
-        <mkdir dir="${dist.src.dir}/bin"/>
-        <mkdir dir="${dist.src.dir}/docs"/>
-        <mkdir dir="${dist.src.dir}/docs/api"/>
-        <mkdir dir="${dist.src.dir}/examples"/>
-        <mkdir dir="${dist.src.dir}/ext"/>
-
-        <copy todir="${dist.src.dir}/bin">
-            <fileset dir="bin"/>
-        </copy>
-
-        <fixcrlf srcdir="${dist.src.dir}/bin" includes="jgenerate" cr="remove"/>
-        <fixcrlf srcdir="${dist.src.dir}/bin" includes="jgenerate.cmd" cr="add"/>
-
-        <copy todir="${dist.src.dir}/src">
-            <fileset dir="${build.src}"/>
-        </copy>
-        
-        <copy todir="${dist.src.dir}/docs/api">
-            <fileset dir="${build.apidocs}"/>
-        </copy>
-
-        <copy todir="${dist.src.dir}/examples">
-            <fileset dir="${examples.dir}"/>
-        </copy>
-
-        <copy todir="${dist.src.dir}/ext">
-            <fileset dir="${ext.dir}"/>
-        </copy>
-
-        <copy file="LICENSE" todir="${dist.src.dir}"/>
-        <copy file="build.xml" todir="${dist.src.dir}"/>
-        
-    </target>
-    
-    <!-- =================================================================== -->
-    <!-- Packages the distribution with ZIP                                  -->
-    <!-- =================================================================== -->
-    
-    <target name="dist-src-zip" depends="dist-src">
-    
-        <zip zipfile="${name}-src-${version}.zip" basedir="${dist.base.dir}" includes="${name}-src-${version}/**"/>
-        
-    </target>
-    
-    <!-- =================================================================== -->
-    <!-- Packages the distribution with TAR-GZIP                             -->
-    <!-- =================================================================== -->
-    
-    <target name="dist-src-tgz" depends="dist-src">
-    
-        <tar tarfile="${name}-src-${version}.tar" basedir="${dist.base.dir}" includes="${name}-src-${version}/**"/>
-        <gzip zipfile="${name}-src-${version}.tar.gz" src="${name}-src-${version}.tar"/>
-        
-    </target>
-
-    <!-- =================================================================== -->
-    <!-- Builds all release packages                                         -->
-    <!-- =================================================================== -->
-    
-    <target name="packages" depends="dist-zip,dist-tgz,dist-src-zip,dist-src-tgz"/>
-
-    <!-- =================================================================== -->
-    <!-- Cleans everything:                                                  -->
-    <!-- =================================================================== -->
-  
-    <target name="clean">
-  
-        <delete dir="${build.dir}"/>
-        <delete dir="${dist.base.dir}"/>
-        
-        <delete>
-            <fileset dir="." includes="*.zip,*.tar,*.tar.gz" />
-        </delete>
-
-    </target>
-      
+   <!-- =================================================================== -->
+   <!-- Creates the JAR                                                     -->
+   <!-- =================================================================== -->
+   <target name="jar" depends="compile">
+      <jar jarfile="${build.lib}/${jar}" basedir="${build.classes}"/>
+      <copy file="${build.lib}/${jar}" todir="${lib.dir}"/>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Generate docs                                                       -->
+   <!-- =================================================================== -->
+   <target name="docs" depends="prepare.docs"><!-- No processing needed to build docs --></target>
+   <!-- =================================================================== -->
+   <!-- Creates the API documentation                                       -->
+   <!-- =================================================================== -->
+   <target name="javadocs" depends="prepare.docs">
+      <javadoc packagenames="com.iv.flash.*" destdir="${build.apidocs}" sourcepath="${build.src}" protected="true" author="true" version="true" use="true">
+         <classpath refid="classpath"/>
+      </javadoc>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Build the distribution tree                                         -->
+   <!-- =================================================================== -->
+   <target name="dist" depends="jar,docs">
+      <mkdir dir="${dist.dir}"/>
+      <mkdir dir="${dist.dir}/bin"/>
+      <mkdir dir="${dist.dir}/lib"/>
+      <mkdir dir="${dist.dir}/logs"/>
+      <mkdir dir="${dist.dir}/docs"/>
+      <mkdir dir="${dist.dir}/fonts"/>
+      <mkdir dir="${dist.dir}/ext"/>
+      <copy todir="${dist.dir}/bin">
+         <fileset dir="bin"/>
+      </copy>
+      <fixcrlf srcdir="${dist.dir}/bin" includes="jgenerate" cr="remove"/>
+      <fixcrlf srcdir="${dist.dir}/bin" includes="jgenerate.cmd" cr="add"/>
+      <copy todir="${dist.dir}/docs">
+         <fileset dir="doc"/>
+      </copy>
+      <copy todir="${dist.dir}/fonts">
+         <fileset dir="${fonts.dir}"/>
+      </copy>
+      <copy todir="${dist.dir}/ext">
+         <fileset dir="${ext.dir}"/>
+      </copy>
+      <copy file="${build.lib}/${jar}" tofile="${dist.dir}/lib/${jar}"/>
+      <copy file="${fop.jar}" todir="${dist.dir}/lib"/>
+      <copy file="${xalan.jar}" todir="${dist.dir}/lib"/>
+      <copy file="${xerces.jar}" todir="${dist.dir}/lib"/>
+      <copy file="${log4j.jar}" todir="${dist.dir}/lib"/>
+      <copy file="LICENSE" todir="${dist.dir}"/>
+      <copy file="iv.properties" todir="${dist.dir}"/>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Packages the distribution with ZIP                                  -->
+   <!-- =================================================================== -->
+   <target name="dist-zip" depends="dist">
+      <zip zipfile="${name}-${version}.zip" basedir="${dist.base.dir}" includes="${name}-${version}/**"/>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Packages the distribution with TAR-GZIP                             -->
+   <!-- =================================================================== -->
+   <target name="dist-tgz" depends="dist">
+      <tar tarfile="${name}-${version}.tar" basedir="${dist.base.dir}" includes="${name}-${version}/**"/>
+      <gzip zipfile="${name}-${version}.tar.gz" src="${name}-${version}.tar"/>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Builds the source release dist                                      -->
+   <!-- =================================================================== -->
+   <target name="dist-src" depends="prepare.src,javadocs">
+      <mkdir dir="${dist.src.dir}"/>
+      <mkdir dir="${dist.src.dir}/bin"/>
+      <mkdir dir="${dist.src.dir}/docs"/>
+      <mkdir dir="${dist.src.dir}/docs/api"/>
+      <mkdir dir="${dist.src.dir}/examples"/>
+      <mkdir dir="${dist.src.dir}/ext"/>
+      <copy todir="${dist.src.dir}/bin">
+         <fileset dir="bin"/>
+      </copy>
+      <fixcrlf srcdir="${dist.src.dir}/bin" includes="jgenerate" cr="remove"/>
+      <fixcrlf srcdir="${dist.src.dir}/bin" includes="jgenerate.cmd" cr="add"/>
+      <copy todir="${dist.src.dir}/src">
+         <fileset dir="${build.src}"/>
+      </copy>
+      <copy todir="${dist.src.dir}/docs/api">
+         <fileset dir="${build.apidocs}"/>
+      </copy>
+      <copy todir="${dist.src.dir}/examples">
+         <fileset dir="${examples.dir}"/>
+      </copy>
+      <copy todir="${dist.src.dir}/ext">
+         <fileset dir="${ext.dir}"/>
+      </copy>
+      <copy file="LICENSE" todir="${dist.src.dir}"/>
+      <copy file="build.xml" todir="${dist.src.dir}"/>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Packages the distribution with ZIP                                  -->
+   <!-- =================================================================== -->
+   <target name="dist-src-zip" depends="dist-src">
+      <zip zipfile="${name}-src-${version}.zip" basedir="${dist.base.dir}" includes="${name}-src-${version}/**"/>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Packages the distribution with TAR-GZIP                             -->
+   <!-- =================================================================== -->
+   <target name="dist-src-tgz" depends="dist-src">
+      <tar tarfile="${name}-src-${version}.tar" basedir="${dist.base.dir}" includes="${name}-src-${version}/**"/>
+      <gzip zipfile="${name}-src-${version}.tar.gz" src="${name}-src-${version}.tar"/>
+   </target>
+   <!-- =================================================================== -->
+   <!-- Builds all release packages                                         -->
+   <!-- =================================================================== -->
+   <target name="packages" depends="dist-zip,dist-tgz,dist-src-zip,dist-src-tgz"/>
+   <!-- =================================================================== -->
+   <!-- Cleans everything:                                                  -->
+   <!-- =================================================================== -->
+   <target name="clean">
+      <delete dir="${build.dir}"/>
+      <delete dir="${dist.base.dir}"/>
+      <delete>
+         <fileset dir="." includes="*.zip,*.tar,*.tar.gz"/>
+      </delete>
+   </target>
 </project>
