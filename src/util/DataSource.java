@@ -77,8 +77,14 @@ public class DataSource {
             }
 
             if( curLine.size() > 0 ) {
-                String[] sa = new String[curLine.size()];
+                int size = curLine.size();
+                if( lines.size() > 0 ) {
+                    int s = ((String[])lines.elementAt(0)).length;
+                    if( s > size ) size = s;
+                }
+                String[] sa = new String[size];
                 curLine.copyInto(sa);
+                for( int k=curLine.size(); k<size; k++ ) { sa[k] = ""; }
                 lines.addElement(sa);
             }
 
