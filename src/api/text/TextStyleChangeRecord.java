@@ -150,8 +150,8 @@ public final class TextStyleChangeRecord extends FlashItem {
         out.println( indent+"TextStyleChangeRecord: " );
         if( font != null ) out.println( indent+"    font="+font.getFontName()+", height="+height );
         if( color != null ) color.printContent(out, indent+"    ");
-        if( xOffset != 0 ) out.println( indent+"    xOffset="+xOffset );
-        if( yOffset != 0 ) out.println( indent+"    yOffset="+yOffset );
+        if( xOffset != Integer.MAX_VALUE ) out.println( indent+"    xOffset="+xOffset );
+        if( yOffset != Integer.MAX_VALUE ) out.println( indent+"    yOffset="+yOffset );
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {

@@ -160,12 +160,25 @@ public final class LazyText extends FlashDef implements TextBlock {
 
         // get textrecords
         Font curFont = null;
+        boolean isData = false;
         for(;;) {
             int flags = p.getUByte();
             if( flags == 0 ) {
                 break;
             }
-            if( (flags&0x80) != 0 ) {
+            //if( (flags&0x80) != 0 ) {
+            if( isData || (flags&0x80) == 0 ) {
+                TextRecord tr = new TextRecord( flags );    // flags contains number of glyphs
+                records.addElement(tr);
+                // glyph record
+                p.initBits();
+                for( int i=0; i<flags; i++ ) {
+                    int idx = p.getBits(nGlyphBits);
+                    int adv = p.getSBits(nAdvanceBits);
+                    char ch = (char) curFont.codeTable[idx];   // codetable has to be already setup
+                    tr.add(ch, idx, adv);
+                }
+            } else {
                 // control record
                 TextStyleChangeRecord ts = new TextStyleChangeRecord();
                 records.addElement(ts);
@@ -187,18 +200,8 @@ public final class LazyText extends FlashDef implements TextBlock {
                 if( (flags&HAS_FONT) != 0 ) {
                     ts.setHeight( p.getUWord() );
                 }
-            } else {
-                TextRecord tr = new TextRecord( flags );    // flags contains number of glyphs
-                records.addElement(tr);
-                // glyph record
-                p.initBits();
-                for( int i=0; i<flags; i++ ) {
-                    int idx = p.getBits(nGlyphBits);
-                    int adv = p.getSBits(nAdvanceBits);
-                    char ch = (char) curFont.codeTable[idx];   // codetable has to be already setup
-                    tr.add(ch, idx, adv);
-                }
             }
+            isData = !isData;
         }
     }
 
