@@ -547,7 +547,9 @@ public final class Script extends FlashDef {
 
         Frame lastFrame = newFrame();
         removeAllInstances(lastFrame);
-        lastFrame.append( scTm.getFrameAt(0) );
+        Frame firstFrame = scTm.getFrameAt(0);
+        lastFrame.setName( firstFrame.getName() );
+        lastFrame.append( firstFrame );
 
         for( int i=1; i<scTm.getFrameCount(); i++ ) {
             Frame frame = scTm.getFrameAt(i);
