@@ -66,20 +66,14 @@ public abstract class Context {
         return parent;
     }
 
-    public final String getValue( String name ) {
+    public String getValue( String name ) {
         if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
-        Context context = this;
-        do {
-            String value = context._getValue( name );
-            if( value != null ) return value;
-            context = context.getParent();
-        } while( context != null );
-        return null;
+        return _getValue( name );
     }
 
     public void setValue( String name, String value ) {}
 
-    protected abstract String _getValue( String name );
+    public abstract String _getValue( String name );
 
     /**
      * Apply this context to the given string
@@ -89,6 +83,7 @@ public abstract class Context {
         int start = s.indexOf('{');
         if( start == -1 ) return s;
 
+        //System.out.println( "apply("+s+")" );
         int pos = 0;
         int from = 0;
         int slen = s.length();
@@ -113,6 +108,7 @@ public abstract class Context {
                 // get variable name
                 String varName = new String( sa, pos+1, end-start1 );
                 String value = getValue( varName );
+                //System.out.println( "   apply.getValue("+varName+")="+value );
 
                 if( value != null ) {
                     int vlen = value.length();

@@ -139,6 +139,10 @@ public abstract class IVUrl {
         return getName();
     }
     
+    public String getRef() {
+        return null;
+    }
+    
     public int hashCode() {
         return getName().hashCode();
     }

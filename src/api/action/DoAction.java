@@ -56,11 +56,23 @@ public class DoAction extends FlashObject {
     public Program program;
 
     public DoAction() {}
+    
+    public DoAction( Program program ) {
+        this.program = program;
+    }
 
     public int getTag() {
         return Tag.DOACTION;
     }
 
+    public Program getProgram() {
+        return program;
+    }
+    
+    public void setProgram( Program program ) {
+        this.program = program;
+    }
+    
     public static DoAction parse( Parser p ) {
         DoAction o = new DoAction();
         o.program = new Program(p.getBuf(), p.getPos(), p.getTagEndPos());

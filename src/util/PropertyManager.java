@@ -95,12 +95,14 @@ public class PropertyManager {
         loadCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
         loadCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
         loadCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
+        loadCacheProperties( getXMLCacheSettings(), "com.iv.flash.xml" );
     }
     
     public static void save() throws IOException {
         saveCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
         saveCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
         saveCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
+        saveCacheProperties( getXMLCacheSettings(), "com.iv.flash.xml" );
         setProperty( "com.iv.flash.varCaseSensitive", varCaseSensitive );
         setProperty( "com.iv.flash.showErrorsInline", showErrorsInline );
         // has to be replaced with store
@@ -157,6 +159,10 @@ public class PropertyManager {
     
     public static CacheSettings getMediaCacheSettings() {
         return MediaCache.getSettings();
+    }
+    
+    public static CacheSettings getXMLCacheSettings() {
+        return XMLCache.getSettings();
     }
     
 }

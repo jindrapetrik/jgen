@@ -68,8 +68,12 @@ public class StandardContext extends Context {
         table.put(name, value);
     }
 
-    protected String _getValue( String name ) {
-        return (String) table.get(name);
+    public String _getValue( String name ) {
+        String value = (String) table.get(name);
+        if( value != null ) return value;
+        Context parent = getParent();
+        if( parent != null ) return parent._getValue( name );
+        return null;
     }
 
     private StandardContext( StandardContext from ) {

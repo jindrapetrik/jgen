@@ -79,6 +79,10 @@ public class URLUrl extends IVUrl {
         return url.toExternalForm();
     }
 
+    public String getRef() {
+        return url.getRef();
+    }
+    
     public long lastModified() {
         return lastModified;
     }

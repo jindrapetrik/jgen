@@ -82,7 +82,7 @@
 
                optimize="on"
 
-               classpath="${classpath}:${addpath}"/>
+               classpath="${classpath}:${lib.dir}/xalan.jar:${lib.dir}/xerces.jar:${addpath}"/>
 
     </target>
   

@@ -87,6 +87,8 @@ public final class GetUrl {
             }
             is.close();
             out.close();
+            
+            System.out.println( "url.getRef():"+url.getRef() );
         } catch( Exception e ) {
             err( e.getMessage() );
         }

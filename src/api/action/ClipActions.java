@@ -59,6 +59,20 @@ public class ClipActions extends FlashItem {
     
     public ClipActions() {}
 
+    public void setPrefix( int prefix ) { this.prefix = prefix; }
+    public int getPrefix() { return prefix; }
+
+    public void setMask( int mask ) { this.mask = mask; }
+    public int getMask() { return mask; }
+    
+    public void addAction( ClipAction action ) {
+        if( clip_actions == null ) {
+            clip_actions = new IVVector();
+        }
+        clip_actions.addElement( action );
+    }
+    public IVVector getActions() { return clip_actions; }
+    
     public static ClipActions parse( Parser p ) {
         ClipActions a = new ClipActions();
         a.clip_actions = new IVVector();
