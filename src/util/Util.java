@@ -198,7 +198,7 @@ public class Util {
      * @return color
      */
     public static AlphaColor toColor( String v, AlphaColor def ) {
-        if( v == null ) return def;
+        if( v == null || v.length() == 0 ) return def;
         if( v.charAt(0) == '#' ) {
             try {
                 int rgba = Integer.parseInt( v.substring(1), 16 );
