@@ -269,6 +269,14 @@ public class PropertyManager {
         return Util.toDouble( getProperty(property), def );
     }
 
+    public static Object getObjectProperty( Object key ) {
+        return myProperties.get(key);
+    }
+
+    public static void setObjectProperty( Object key, Object value ) {
+        myProperties.put(key, value);
+    }
+
     /**
      * Returns request cache settings.
      *

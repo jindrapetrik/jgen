@@ -176,7 +176,7 @@ public class Resource extends ListResourceBundle {
         {BADHIGHORLOW        , "Command {0}: Either HIGH or LOW is not extreme value in row {1} of datasource {2}"},
         {PROCESSERROR        , "Error processing template ''{0}''"},
         {SENDERROR           , "Error writing to output stream during processing of template ''{0}''"},
-        {REQUESTFROM         , "*\nProcessing request from ''{0}''"},
+        {REQUESTFROM         , "Processing request from ''{0}''"},
         {JSERROR             , "JavaScript: {0}"},
     };
 

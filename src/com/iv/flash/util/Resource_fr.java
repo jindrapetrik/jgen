@@ -121,7 +121,7 @@ public class Resource_fr extends Resource {
         {BADHIGHORLOW        , "Commande {0} : Soit 'HIGH' soit 'LOW' n'est pas une valeur limite dans la ligne {1} de la source de donn\u00E9es {2}"},
         {PROCESSERROR        , "Erreur de traitement du mod\u00E8le ''{0}''"},
         {SENDERROR           , "Erreur d'\u00E9criture du flux de sortie pendant le traitement du mod\u00E9le ''{0}''"},
-        {REQUESTFROM         , "*\nTraitement de la requ\u00EAte depuis ''{0}''"},
+        {REQUESTFROM         , "Traitement de la requ\u00EAte depuis ''{0}''"},
         {JSERROR             , "JavaScript: {0}"},
     };
 
