@@ -56,6 +56,7 @@ import java.net.*;
 import java.sql.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.log.*;
 
 /**
  * Implementation of fgjdbc:// url
@@ -172,7 +173,8 @@ public class JDBCUrl extends IVUrl {
                 String[] line = new String[numCols];
                 for( int i=0; i<numCols; i++ ) {
                     Object o = rs.getObject(i+1);
-                    line[i] = o == null? "": Util.processEscapes(o.toString());
+                    String s = res2string(o);
+                    line[i] = Util.processEscapes(s);
                 }
                 lines.addElement(line);
             }
@@ -188,5 +190,11 @@ public class JDBCUrl extends IVUrl {
         } catch( Exception e ) {
             throw new IOException( e.getMessage() );
         }
+    }
+
+    private String res2string( Object o ) {
+        if( o == null ) return "";
+        if( o instanceof byte[] ) return new String((byte[])o);
+        return o.toString();
     }
 }

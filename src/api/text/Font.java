@@ -70,6 +70,7 @@ public final class Font {
     public int[] codeTable;
     public int blankPos = 0;
     public int[] advanceTable;
+    public byte[] boundsBuffer;
     public int boundsOffset;
     public int boundsLength;
     public int ascent;
@@ -80,18 +81,24 @@ public final class Font {
     public int[] kernRightCodes;
     public int[] kernAdjustment;
 
-    public Font() {}
+    public Font() {
+        init( null );
+    }
 
     public static Font createDummyFont( String fontName ) {
         Font f = new Font();
-        f.flags = HAS_LAYOUT | ANSI;
-        f.fontName = fontName;
-        f.codeTable = new int[] { ' ' };
-        f.advanceTable = new int[] { 0 };
-        f.kernRightCodes = f.kernAdjustment = f.kernLeftCodes = new int[] { 0 };
-        f.fileBuffer = new byte[0];
-        f.glyphOffsets = new int[] { 0, 0 };
+        f.init( fontName );
         return f;
+    }
+
+    private void init( String fontName ) {
+        flags = HAS_LAYOUT | ANSI;
+        fontName = fontName;
+        codeTable = new int[] { ' ' };
+        advanceTable = new int[] { 0 };
+        kernRightCodes = kernAdjustment = kernLeftCodes = new int[] { 0 };
+        fileBuffer = new byte[0];
+        glyphOffsets = new int[] { 0, 0 };
     }
 
     public int getNGlyph() {

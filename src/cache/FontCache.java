@@ -66,9 +66,10 @@ public class FontCache extends GenericCache {
     }
 
     /**
-     * Get cached font
+     * Gets cached font.
      *
-     * @param key cache key
+     * @param fontName font key
+     * @return found font
      */
     public static Font getFont( String fontName ) {
         CacheItem item = instance.getItem( fontName );
@@ -77,10 +78,10 @@ public class FontCache extends GenericCache {
      }
 
     /**
-     * Add font to cache
+     * Adds font to cache.
      *
-     * @param key cache key
-     * @param font Font to add
+     * @param fontName font key
+     * @param font     font to add
      */
     public static void addFont( String fontName, Font font ) {
         long now = System.currentTimeMillis();
@@ -88,6 +89,17 @@ public class FontCache extends GenericCache {
         int size = font.getFontSize();
         CacheItem item = new CacheItem( fontName, font, size, now, expire );
         instance.addItem( item );
+    }
+
+    /**
+     * Removes font from cache.
+     *
+     * @param fontName font key
+     */
+    public static void removeFont( String fontName ) {
+        CacheItem item = instance.getItem( fontName );
+        if( item == null ) return;
+        instance.removeItem( item );
     }
 
 }

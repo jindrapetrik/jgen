@@ -95,51 +95,11 @@ public final class FontDef extends FlashDef {
     }
 
     public void setWriteLayout( boolean v ) {
-      this.isWriteLayout = v;
+        isWriteLayout = v;
     }
 
     public boolean isWriteLayout() {
-      return this.isWriteLayout;
-    }
-
-    /**
-     * Parse  DefineFontInfo tag
-     */
-    public static void parseInfo( Parser p ) {
-        // get id
-        int fontId = p.getUWord();
-        FontDef fontDef = (FontDef) p.getDef(fontId);
-        String fontName = p.getString( p.getUByte() );
-        int flags = p.getUByte();
-        String ext = ((flags&0x04)!=0?"%i":"") + ((flags&0x02)!=0?"%b":"");
-        String key = fontName+ext;
-
-        Font font1 = FontCache.getFont( key );
-        if( font1 != null ) {
-            fontDef.font = font1;
-        } else {
-            Font font = fontDef.font;
-            FontCache.addFont(key, font);
-            font.fontName = fontName;
-            font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
-                          ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
-                          ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
-            // get code table
-            int nGlyph = font.getNGlyph()-1;
-            int[] codeTable = new int[nGlyph];
-            if( (font.flags&Font.WIDE_CODES) != 0 ) {
-                for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUWord();
-            } else {
-                for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUByte();
-            }
-            font.codeTable = codeTable;
-            for( int i=0; i<nGlyph; i++ ) {
-                if( codeTable[i] == ' ' ) {
-                    font.blankPos = i;
-                    break;
-                }
-            }
-        }
+        return isWriteLayout;
     }
 
     /**
@@ -206,6 +166,52 @@ public final class FontDef extends FlashDef {
     }
 
     /**
+     * Parse  DefineFontInfo tag
+     */
+    public static void parseInfo( Parser p ) {
+        // get id
+        int fontId = p.getUWord();
+        FontDef fontDef = (FontDef) p.getDef(fontId);
+        String fontName = p.getString( p.getUByte() );
+        int flags = p.getUByte();
+        String ext = ((flags&0x04)!=0?"%i":"") + ((flags&0x02)!=0?"%b":"");
+        String key = fontName+ext;
+
+        Font font2 = FontCache.getFont( key );
+
+        boolean isNeedMerge = font2 != null;
+
+        Font font = fontDef.font;
+        font.fontName = fontName;
+        font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
+                      ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
+                      ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
+        // get code table
+        int nGlyph = font.getNGlyph()-1;
+        int[] codeTable = new int[nGlyph];
+        if( (font.flags&Font.WIDE_CODES) != 0 ) {
+            for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUWord();
+        } else {
+            for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUByte();
+        }
+        font.codeTable = codeTable;
+        for( int i=0; i<nGlyph; i++ ) {
+            if( codeTable[i] == ' ' ) {
+                font.blankPos = i;
+                break;
+            }
+        }
+
+        if( isNeedMerge ) {
+            font = mergeFonts( font, font2 );
+            FontCache.removeFont( key );
+        }
+
+        FontCache.addFont( key, font );
+        fontDef.font = font;
+    }
+
+    /**
      * Parse  DefineFont2 tag
      */
     public static FontDef parse2( Parser p ) {
@@ -219,15 +225,24 @@ public final class FontDef extends FlashDef {
         // check if this font is in cache
         String ext = ((flags&Font.ITALIC)!=0?"%i":"")+((flags&Font.BOLD)!=0?"%b":"");
         String key = fontName+ext;
-        Font font = FontCache.getFont( key );
-        if( font != null ) return new FontDef( font, id );
+        Font font2 = FontCache.getFont( key );
 
-        font = new Font();
-        font.flags = flags;
-        font.fontName = fontName;
-
+        Font font = new Font();
         // get offset table and shape table
         int nGlyph = p.getUWord();
+
+        boolean isNeedMerge = false;
+        // check if these fonts have the same number of glyphs
+        if( font2 != null ) {
+            if( (nGlyph+1) == font2.getNGlyph() && flags == font2.flags ) {
+                return new FontDef( font2, id );
+            }
+            // need to merge these two fonts
+            isNeedMerge = true;
+        }
+
+        font.flags = flags;
+        font.fontName = fontName;
         font.fileBuffer = p.getBuf();
         int tableOffset = p.getPos();
         int[] glyphOffsets = new int[nGlyph+1]; // +1 because we need last offset
@@ -271,6 +286,7 @@ public final class FontDef extends FlashDef {
             font.advanceTable = advanceTable;
 
             // skip bounds table, we do not need it (do we ?)
+            font.boundsBuffer = p.getBuf();
             font.boundsOffset = p.getPos();
             for( int i=0; i<nGlyph; i++ ) Rect.skip(p);
             font.boundsLength = p.getPos()-font.boundsOffset;
@@ -293,6 +309,11 @@ public final class FontDef extends FlashDef {
                     font.kernAdjustment[i] = p.getWord();
                 }
             }
+        }
+
+        if( isNeedMerge ) {
+            font = mergeFonts( font, font2 );
+            FontCache.removeFont( key );
         }
 
         FontCache.addFont( key, font );
@@ -389,7 +410,7 @@ public final class FontDef extends FlashDef {
             for( int i=0; i<nGlyph; i++ ) fob.writeWord( font.advanceTable[i] );
 
             // copy bounds table
-            fob.writeArray( font.fileBuffer, font.boundsOffset, font.boundsLength );
+            fob.writeArray( font.boundsBuffer, font.boundsOffset, font.boundsLength );
 
             // write kerning tables
             int nKern = font.kernLeftCodes.length;
@@ -410,6 +431,134 @@ public final class FontDef extends FlashDef {
         }
 
         fob.writeLongTagAt(Tag.DEFINEFONT2, fob.getPos()-pos-6, pos);
+    }
+
+    /**
+     * Merge two fonts
+     *
+     * @param f1     font to merge
+     * @param f2     font to merge
+     * @return new merged font
+     */
+    public static Font mergeFonts( Font f1, Font f2 ) {
+        System.out.println( "Merging fonts: "+f2.getFontName() );
+        int flags = f2.flags | f1.flags;
+
+        boolean f1_hasLayout = (f1.flags&Font.HAS_LAYOUT) != 0;
+        boolean f2_hasLayout = (f2.flags&Font.HAS_LAYOUT) != 0;
+        if( f1_hasLayout && !f2_hasLayout ) {
+            Font f = f1; f1 = f2; f2 = f;
+            boolean fb = f1_hasLayout; f1_hasLayout = f2_hasLayout; f2_hasLayout = fb;
+        }
+
+        // merge code tables
+        int[] codeTable1 = f1.codeTable;
+        int[] codeTable2 = f2.codeTable;
+        int n = 0;
+        int[] codeTable_tmp = new int[codeTable1.length];
+        int[] indexes = new int[codeTable1.length];
+        for( int i=0; i<codeTable1.length; i++ ) {
+            int code = codeTable1[i];
+            int j=0;
+            for( ; j<codeTable2.length; j++ ) {
+                if( codeTable2[j] == code ) break;
+            }
+            if( j == codeTable2.length ) {
+                codeTable_tmp[n] = code;
+                indexes[n] = i;
+                n++;
+            }
+        }
+        if( n == 0 ) return f2;
+
+        int nGlyph = codeTable2.length+n;
+        int[] codeTable = new int[nGlyph];
+        System.arraycopy( codeTable2, 0, codeTable, 0, codeTable2.length );
+        System.arraycopy( codeTable_tmp, 0, codeTable, codeTable2.length, n );
+
+        // merge glyphs
+        int f1_start = f1.glyphOffsets[0];
+        int f1_end   = f1.glyphOffsets[codeTable1.length];
+        int f2_start = f2.glyphOffsets[0];
+        int f2_end   = f2.glyphOffsets[codeTable2.length];
+        int totalSize = f1_end-f1_start + f2_end-f2_start;
+        byte[] fileBuffer = new byte[ totalSize ];
+        int[] glyphOffsets = new int[ nGlyph + 1 ];
+        int offset = f2_end-f2_start;
+        // copy glyphoffset and shapes from f2
+        System.arraycopy( f2.fileBuffer, f2_start, fileBuffer, 0, offset );
+        int gln = 0;
+        for( ; gln<codeTable2.length; gln++ ) {
+            int off = f2.glyphOffsets[gln] - f2_start;
+            glyphOffsets[gln] = off;
+        }
+        // copy glyphoffsets and shapes from f1
+        for( int i=0; i<n; i++, gln++ ) {
+            int idx = indexes[i];
+            int start = f1.glyphOffsets[idx];
+            int end   = f1.glyphOffsets[idx+1];
+            int size  = end-start;
+            System.arraycopy( f1.fileBuffer, start,
+                              fileBuffer, offset, size );
+            glyphOffsets[gln] = offset;
+            offset += size;
+        }
+        glyphOffsets[gln] = offset;
+
+        int[] advanceTable = null;
+        int[] kernLeftCodes = f2.kernLeftCodes;
+        int[] kernRightCodes = f2.kernRightCodes;
+        int[] kernAdjustment = f2.kernAdjustment;
+        int ascent  = f2.ascent;
+        int descent = f2.descent;
+        int leading = f2.leading;
+        // 2 cases:
+        //  - no fonts have layouts
+        //  - at least f2 has layout
+        if( f1_hasLayout || f2_hasLayout ) {
+            if( f1_hasLayout ) {
+                // merge two layouts
+                // extend advancetable and boundstable
+                advanceTable = new int[nGlyph];
+                int off = codeTable2.length;
+                System.arraycopy( f2.advanceTable, 0, advanceTable, 0, off );
+                for( int i=0; i<n; i++, off++ ) {
+                    int idx = indexes[i];
+                    int adv = f1.advanceTable[idx];
+                    advanceTable[off] = adv;
+                }
+            } else {
+                // use f2 layout
+                // extend advancetable and boundstable
+                advanceTable = new int[nGlyph];
+                System.arraycopy( f2.advanceTable, 0, advanceTable, 0, codeTable2.length );
+                for( int i=codeTable2.length; i<nGlyph; i++ ) {
+                    advanceTable[i] = 500;
+                }
+            }
+        }
+
+        Font font = new Font();
+        font.fontName = f2.fontName;
+        // store new data to f2 font
+        for( int i=0; i<nGlyph; i++ ) {
+            if( codeTable[i] == ' ' ) {
+                font.blankPos = i;
+                break;
+            }
+        }
+        font.ascent = ascent;
+        font.descent = descent;
+        font.leading = leading;
+        font.kernAdjustment = kernAdjustment;
+        font.kernLeftCodes = kernLeftCodes;
+        font.kernRightCodes = kernRightCodes;
+        font.advanceTable = advanceTable;
+        font.flags = flags;
+        font.codeTable = codeTable;
+        font.glyphOffsets = glyphOffsets;
+        font.fileBuffer = fileBuffer;
+        return font;
     }
 
     public void printContent( PrintStream out, String indent ) {
