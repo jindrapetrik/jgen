@@ -82,7 +82,12 @@ public class GeneratorServlet extends HttpServlet {
 
     public void init( ServletConfig config ) throws ServletException {
         super.init( config );
-        Util.init( getInitParameter("com.iv.flash.installDir") );
+        String installDir = getInitParameter("com.iv.flash.virtualInstallDir");
+        if (installDir != null)
+            installDir = config.getServletContext().getRealPath(installDir);
+        else
+            installDir = getInitParameter("com.iv.flash.installDir");
+        Util.init( installDir );
         Log.setLogToFile( false );  // false means delayed commit
         StatManager.init();
         maxThreads = PropertyManager.getIntProperty( "com.iv.flash.maxThreads", 0 );
