@@ -53,6 +53,7 @@ package com.iv.flash.fop;
 import org.xml.sax.InputSource;
 
 import org.apache.fop.configuration.*;
+import org.apache.fop.fo.properties.*;
 import org.apache.fop.layout.*;
 import org.apache.fop.layout.inline.*;
 import org.apache.fop.messaging.MessageHandler;
@@ -210,31 +211,36 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         int oldX = this.currentACPosX;
         int oldY = this.currentPosY;
 
-        if ( area.getPosition() == org.apache.fop.fo.properties.Position.ABSOLUTE )
+        if ( area.getPosition() == Position.ABSOLUTE )
         {
-            this.currentPosY = area.getYPosition() - 2 * area.getPaddingTop() - 2 * area.getBorderTopWidth();
+            this.currentPosY = area.getYPosition() 
+                               - ( 2 * area.getPaddingTop() )
+                               - ( 2 * area.getBorderTopWidth() );
+                               
             this.currentACPosX = area.getXPosition();
         }
-        else if ( area.getPosition() == org.apache.fop.fo.properties.Position.RELATIVE )
+        else if ( area.getPosition() == Position.RELATIVE )
         {
             this.currentPosY -= area.getYPosition();
             this.currentACPosX += area.getXPosition();
         }
-        else if ( area.getPosition() == org.apache.fop.fo.properties.Position.STATIC )
+        else if ( area.getPosition() == Position.STATIC )
         {
-            this.currentPosY -= area.getPaddingTop() + area.getBorderTopWidth();
-            this.currentACPosX += area.getPaddingLeft() + area.getBorderLeftWidth();
+            this.currentPosY -= ( area.getPaddingTop() 
+                                  + area.getBorderTopWidth() );
+                                
+            this.currentACPosX += ( area.getPaddingLeft() 
+                                    + area.getBorderLeftWidth() );
         }
 
         drawFrame( area );
+
         renderChildren( area );
 
-        if ( area.getPosition() != org.apache.fop.fo.properties.Position.STATIC )
-        {
-            this.currentPosY = oldX;
-            this.currentACPosX = oldY;
-        }
-        else
+        this.currentACPosX = oldX;
+        this.currentPosY = oldY;
+        
+        if ( area.getPosition() == Position.STATIC )
         {
             this.currentPosY -= area.getHeight();
         }
@@ -248,8 +254,10 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
     public void renderBodyAreaContainer( BodyAreaContainer area )
     {
-        renderAreaContainer( area.getBeforeFloatReferenceArea( ) );
-        renderAreaContainer( area.getFootnoteReferenceArea( ) );
+        renderAreaContainer( area.getBeforeFloatReferenceArea() );
+        renderAreaContainer( area.getFootnoteReferenceArea() );
+
+        // Children are span areas? ( see AWTRenderer )
 
         renderChildren( area );
     }
@@ -262,6 +270,8 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
     public void renderSpanArea( SpanArea area )
     {
+        // Children are column areas? ( see AWTRenderer )
+
         renderChildren( area );
     }
 
@@ -277,6 +287,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
                               + area.getBorderTopWidth() );
 
         drawFrame( area );
+
         renderChildren( area );
         
         this.currentPosY -= ( area.getPaddingBottom()
@@ -291,7 +302,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
     public void renderDisplaySpace( DisplaySpace space )
     {
-        this.currentPosY -= space.getSize();
+        currentPosY -= space.getSize();
     }
 
     /**
@@ -300,7 +311,10 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      * @param area area passed from FOP framework
      */
 
-    public void renderSVGArea( SVGArea area ) { }
+    public void renderSVGArea( SVGArea area ) 
+    { 
+        currentPosX += area.getContentWidth();
+    }
 
     /**
      * render a foreign object area -- Empty
@@ -316,7 +330,10 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      * @param area area passed from FOP framework
      */
 
-    public void renderImageArea( ImageArea area ) { }
+    public void renderImageArea( ImageArea area ) 
+    { 
+        currentPosY -= area.getHeight();
+    }
 
     /**
      * render the given word area
@@ -485,12 +502,22 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
     /**
      * render the leader area
      *
+     * FIXME: Rule style is currently ignored.
+     *
      * @param area leader area passed from FOP framework
      */
 
     public void renderLeaderArea( LeaderArea area )
     {
-        this.currentPosX += area.getContentWidth( );
+        flashMovie.addRect( currentPosX,
+                            currentPosY,
+                            area.getLeaderLength(),
+                            area.getRuleThickness(),
+                            area.getRed(),
+                            area.getGreen(),
+                            area.getBlue() );
+    
+        this.currentPosX += area.getContentWidth();
     }
 
     /**
