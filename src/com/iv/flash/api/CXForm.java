@@ -282,6 +282,20 @@ public final class CXForm extends FlashItem {
     }
 
     /**
+     * Transforms specified color without alpha
+     *
+     * @param color  specified color to be transformed
+     * @return new transformed color
+     */
+    public AlphaColor transformColor( AlphaColor color ) {
+        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256)+rAdd, 255));
+        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256)+gAdd, 255));
+        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256)+bAdd, 255));
+
+        return new AlphaColor(r, g, b, 255);
+    }
+
+    /**
      * Transforms specified color
      *
      * @param color  specified color to be transformed
@@ -295,6 +309,11 @@ public final class CXForm extends FlashItem {
         int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256)+bAdd, 255));
 
         return new Color(r, g, b);
+    }
+
+    public Color transformColor( Color color ) {
+        if( color instanceof AlphaColor ) return transformColor((AlphaColor) color);
+        return transform(color);
     }
 
     public static CXForm parse( Parser p, boolean withAlpha ) {

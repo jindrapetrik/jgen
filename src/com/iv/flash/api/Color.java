@@ -169,7 +169,7 @@ public class Color extends FlashItem {
      * @return new color
      */
     public Color brighter( double f ) {
-        return CXForm.newBrightness(f, hasAlpha()).transform(this);
+        return CXForm.newBrightness(f, hasAlpha()).transformColor(this);
     }
 
     /**
