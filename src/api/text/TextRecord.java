@@ -69,7 +69,7 @@ public final class TextRecord extends FlashItem {
     private int size;           // size of the text (number of characters)
     private char[] text;        // the text itself ('size' characters)
     private int[] indexes;      // indexes of the text in font's codetable
-    private int[] advances;     // advance values of the text
+    private int[] advances;     // advance values of the text in TWIXELS!
 
     public TextRecord() {}
 

@@ -50,10 +50,12 @@
 
 package com.iv.flash.api.shape;
 
+import java.io.PrintStream;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import java.io.PrintStream;
 
 /**
  * Shape.
@@ -100,7 +102,7 @@ public final class Shape extends FlashDef {
 
     private ShapeStyle shapeStyle = new ShapeStyle();   // collection of fill and line styles
     private IVVector shapeRecords = new IVVector();     // collection of shape records
-    private Rect bounds;                                // bounding box of this shape
+    private Rectangle2D bounds;                         // bounding box of this shape
 
     // temp variables used to track pen movement
     private int lastX = Integer.MAX_VALUE;
@@ -154,7 +156,8 @@ public final class Shape extends FlashDef {
     }
 
     /**
-     * Draws curve record.
+     * Draws curve record.<p>
+     * All coordinates are in twixels.
      *
      * @param cx     X control point
      * @param cy     Y control point
@@ -168,7 +171,8 @@ public final class Shape extends FlashDef {
     }
 
     /**
-     * Draws a straight line from current position to the specified one.
+     * Draws a straight line from current position to the specified one.<p>
+     * All coordinates are in twixels.
      *
      * @param x      X coordinate draw the line to
      * @param y      Y coordinate draw the line to
@@ -192,6 +196,7 @@ public final class Shape extends FlashDef {
      * <P>
      * Moves pen to start of the line (if needed) and draws
      * the line to its end.
+     * All coordinates are in twixels.
      *
      * @param x1     X of the beginning of the line
      * @param y1     Y of the beginning of the line
@@ -207,6 +212,7 @@ public final class Shape extends FlashDef {
      * Draws a rectangle specified by its top-left and bottom-right corners.
      * <p>
      * Draws up to four lines.
+     * All coordinates are in twixels.
      *
      * @param x1     leftmost X
      * @param y1     topmost Y
@@ -224,15 +230,17 @@ public final class Shape extends FlashDef {
      * Draws a rectangle specified by {@link Rect} structure.
      * <p>
      * Draws up to four lines.
+     * All coordinates are in twixels.
      *
      * @param r      specified rectangle
      */
-    public void rectangle( Rect r ) {
-        rectangle( r.getXMin(), r.getYMin(), r.getXMax(), r.getYMax() );
+    public void rectangle( Rectangle2D r ) {
+        rectangle( (int)r.getMinX(), (int)r.getMinY(), (int)r.getMaxX(), (int)r.getMaxY() );
     }
 
     /**
-     * Moves pen to the specified position.
+     * Moves pen to the specified position.<p>
+     * All coordinates are in twixels.
      *
      * @param x      new current X
      * @param y      new current Y
@@ -353,7 +361,7 @@ public final class Shape extends FlashDef {
 
     public void write( FlashOutput main ) {
         FlashOutput fob = new FlashOutput(main,100);
-        bounds.write(fob);
+        fob.write( bounds );
         shapeStyle.write(fob);
         int nFillBits = shapeStyle.calcNFillBits();
         int nLineBits = shapeStyle.calcNLineBits();
@@ -378,7 +386,7 @@ public final class Shape extends FlashDef {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"Shape("+Tag.tagNames[getTag()]+"): id="+getID()+", name='"+getName()+"'" );
-        bounds.printContent( out, indent+"   " );
+        out.println( indent+"   "+bounds );
         shapeStyle.printContent(out, indent+"    " );
         for( int i=0; i<shapeRecords.size(); i++ ) {
             FlashItem item = (FlashItem) shapeRecords.elementAt(i);
@@ -390,7 +398,7 @@ public final class Shape extends FlashDef {
         return true;
     }
 
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         return bounds;
     }
 
@@ -399,13 +407,13 @@ public final class Shape extends FlashDef {
      *
      * @param bounds new bounding box
      */
-    public void setBounds( Rect bounds ) {
+    public void setBounds( Rectangle2D bounds ) {
         this.bounds = bounds;
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
-        ((Shape)item).bounds = (Rect) bounds.getCopy(copier);
+        ((Shape)item).bounds = (Rectangle2D) bounds.clone();
         ((Shape)item).shapeStyle = (ShapeStyle) shapeStyle.getCopy(copier);
         ((Shape)item).shapeRecords = shapeRecords.getCopy(copier);
         return item;
@@ -423,7 +431,7 @@ public final class Shape extends FlashDef {
         emptyShape.setLineStyle( new LineStyle(1, new AlphaColor(0,0,0,0) ) );
         emptyShape.moveTo(0,0);
         emptyShape.lineTo(0,0);
-        emptyShape.setBounds( new Rect(0,0,0,0) );
+        emptyShape.setBounds( GeomHelper.newRectangle(0,0,0,0) );
         return emptyShape;
     }
 }

@@ -50,6 +50,7 @@
 
 package com.iv.flash.api.button;
 
+import java.awt.geom.AffineTransform;
 import java.io.PrintStream;
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
@@ -65,12 +66,12 @@ public class ButtonRecord extends FlashItem {
     private int states;
     private FlashDef def;
     private int layer;
-    private Matrix matrix;
+    private AffineTransform matrix;
     private CXForm cxform;
 
     public ButtonRecord() {}
 
-    public ButtonRecord( int states, FlashDef def, int layer, Matrix matrix, CXForm cxform ) {
+    public ButtonRecord( int states, FlashDef def, int layer, AffineTransform matrix, CXForm cxform ) {
         setStates( states );
         setDef( def );
         setLayer( layer );
@@ -81,20 +82,20 @@ public class ButtonRecord extends FlashItem {
     public void setStates( int states ) { this.states = states; }
     public void setDef( FlashDef def ) { this.def = def; }
     public void setLayer( int layer ) { this.layer = layer; }
-    public void setMatrix( Matrix matrix ) { this.matrix = matrix; }
+    public void setMatrix( AffineTransform matrix ) { this.matrix = matrix; }
     public void setCXForm( CXForm cxform ) { this.cxform = cxform; }
 
     public int getStates() { return states; }
     public FlashDef getDef() { return def; }
     public int getLayer() { return layer; }
-    public Matrix getMatrix() { return matrix; }
+    public AffineTransform getMatrix() { return matrix; }
     public CXForm getCXForm() { return cxform; }
 
     public void write( FlashOutput fob ) {
         fob.writeByte( states );
         fob.writeDefID( def );
         fob.writeWord( layer );
-        matrix.write( fob );
+        fob.write( matrix );
         cxform.write( fob );
     }
 
@@ -107,7 +108,7 @@ public class ButtonRecord extends FlashItem {
         br.states = states;
         br.def = copier.copy(def);
         br.layer = layer;
-        br.matrix = (Matrix) matrix.getCopy(copier);
+        br.matrix = (AffineTransform) matrix.clone();
         br.cxform = (CXForm) cxform.getCopy(copier);
         return br;
     }

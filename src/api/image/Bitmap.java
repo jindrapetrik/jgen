@@ -51,6 +51,7 @@
 package com.iv.flash.api.image;
 
 import java.io.*;
+import java.awt.geom.*;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
@@ -78,14 +79,14 @@ public abstract class Bitmap extends FlashDef {
     }
 
     /**
-     * Return width of the bitmap in pixels (not twixels)
+     * Return width of the bitmap in pixels
      */
-    public int getWidth() { return getBounds().getWidth(); }
+    public int getWidth() { return (int) getBounds().getWidth(); }
 
     /**
-     * Return height of the bitmap in pixels (not twixels)
+     * Return height of the bitmap in pixels
      */
-    public int getHeight() { return getBounds().getHeight(); }
+    public int getHeight() { return (int) getBounds().getHeight(); }
 
     /**
      * Return size of the image in bytes, which it's occupied in memory
@@ -105,8 +106,8 @@ public abstract class Bitmap extends FlashDef {
     /**
      * Create instance of this bitmap
      *
-     * @param width if scale is true it's width of target image (there is no resampling, just transformation)
-     * @param height if scale is true it's height of target image (there is no resampling, just transformation)
+     * @param width if scale is true it's width of target image in twixels (there is no resampling, just transformation)
+     * @param height if scale is true it's height of target image in twixels (there is no resampling, just transformation)
      * @param scale if true then transform (scale) image to fit width and height (there is no resampling, just transformation)
      * @param center if true then transform (translate) image so that its origin in the center
      * @return newly created instance (can be added to a frame)
@@ -120,14 +121,16 @@ public abstract class Bitmap extends FlashDef {
         shape.setFillStyle0( 0 );
         shape.setFillStyle1( FillStyle.newClippedBitmap(this) );
         shape.rectangle(0, 0, bmWidth, bmHeight);
-        shape.setBounds( new Rect(0, 0, bmWidth, bmHeight) );
+        shape.setBounds( GeomHelper.newRectangle(0, 0, bmWidth, bmHeight) );
 
-        Matrix myMatrix = new Matrix();
+        AffineTransform myMatrix;
         if( scale ) {
-            myMatrix.scale( (double)width/bmWidth, (double)height/bmHeight );
+            myMatrix = AffineTransform.getScaleInstance( (double)width/bmWidth, (double)height/bmHeight );
+        } else {
+            myMatrix = new AffineTransform();
         }
         if( center ) {
-            myMatrix.translate( -(myMatrix.getScaleX()*bmWidth)/2, -(myMatrix.getScaleY()*bmHeight)/2 );
+            myMatrix.translate( -bmWidth/2, -bmHeight/2 );
         }
 
         Instance inst = new Instance();

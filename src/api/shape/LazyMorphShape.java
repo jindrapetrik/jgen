@@ -50,14 +50,16 @@
 
 package com.iv.flash.api.shape;
 
+import java.awt.geom.*;
+import java.io.PrintStream;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import java.io.PrintStream;
 import com.iv.flash.api.*;
 
 public class LazyMorphShape extends LazyShape {
 
-    public Rect endBounds;
+    public Rectangle2D endBounds;
 
     public LazyMorphShape() {}
 
@@ -76,8 +78,8 @@ public class LazyMorphShape extends LazyShape {
         for( int i=0; i<nFills; i++ ) {
             int fillStyle = p.getUByte();
             if( (fillStyle&0x10) != 0 ) { // gradient
-                Matrix.skip(p);
-                Matrix.skip(p);
+                p.skipMatrix();
+                p.skipMatrix();
                 // Get the number of colors.
                 int nColors = p.getUByte();
                 // Get each of the colors.
@@ -92,8 +94,8 @@ public class LazyMorphShape extends LazyShape {
                 int id = p.getUWord();
                 FlashDef def = p.getDef(id);
                 shape.addBitmap(def, id_pos);
-                Matrix.skip(p);
-                Matrix.skip(p);
+                p.skipMatrix();
+                p.skipMatrix();
             } else { // A solid color
                 AlphaColor.skip(p);
                 AlphaColor.skip(p);
@@ -105,8 +107,8 @@ public class LazyMorphShape extends LazyShape {
         LazyMorphShape shape = new LazyMorphShape();
         shape.tagCode = p.getTagCode();
         shape.setID( p.getUWord() );
-        shape.bounds = Rect.parse(p);
-        shape.endBounds = Rect.parse(p);
+        shape.bounds = p.getRect();
+        shape.endBounds = p.getRect();
         // skip the data
         shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
         extractBitmaps( p, shape );
@@ -114,10 +116,15 @@ public class LazyMorphShape extends LazyShape {
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( tagCode, 2+bounds.getSize()+endBounds.getSize()+data.length() );
+        fob.writeTag( tagCode,
+            2 +
+            GeomHelper.getSize(bounds) +
+            GeomHelper.getSize(endBounds) +
+            data.length()
+        );
         fob.writeDefID( this );
-        bounds.write(fob);
-        endBounds.write(fob);
+        fob.write(bounds);
+        fob.write(endBounds);
         int pos = fob.getPos();
         data.write( fob );
         if( bitmaps != null ) {
@@ -132,16 +139,16 @@ public class LazyMorphShape extends LazyShape {
         return true;
     }
 
-    public Rect getBounds() {
-        Rect r = (Rect) bounds.getCopy(null);
-        r.add(endBounds);
-        return r;
+    public Rectangle2D getBounds() {
+        Rectangle2D dst = GeomHelper.newRectangle();
+        Rectangle2D.union( bounds, endBounds, dst );
+        return dst;
     }
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"LazyMorphShape: id="+getID()+", name='"+getName()+"'" );
-        bounds.printContent( out, indent+"   " );
-        endBounds.printContent( out, indent+"   " );
+        out.println( indent+"   "+bounds );
+        out.println( indent+"   "+endBounds );
         if( bitmaps != null ) {
             out.print( indent+"    bitmaps used: " );
             for( int i=0; i<bitmaps.size(); i++ ) {
@@ -154,7 +161,7 @@ public class LazyMorphShape extends LazyShape {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
-        ((LazyMorphShape)item).endBounds = (Rect) endBounds.getCopy(copier);
+        ((LazyMorphShape)item).endBounds = (Rectangle2D) endBounds.clone();
         return item;
     }
 

@@ -50,6 +50,7 @@
 
 package com.iv.flash.commands;
 
+import java.awt.geom.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
@@ -75,16 +76,10 @@ public class InsertMovieClipCommand extends GenericCommand {
         Instance inst = getInstance();
         inst.setScript( script );
         if( scale ) {
-            Rect rect = script.getBounds();
-            int width = rect.getXMax() - rect.getXMin();
-            int height = rect.getYMax() - rect.getYMin();
-            /*    Matrix m = new Matrix();
-                  m.setScaleX( 2048.0/width  );
-                  m.setScaleY( 2048.0/height );
-                  inst.matrix = inst.matrix.multiply(m);*/
-            Matrix m = inst.matrix;
-            m.setScaleX( 2048.0*m.getScaleX()/width  );
-            m.setScaleY( 2048.0*m.getScaleY()/height );
+            Rectangle2D rect = script.getBounds();
+            double width  = rect.getWidth();
+            double height = rect.getHeight();
+            inst.matrix.scale( 2048.0/width, 2048.0/height );
         }
 
         if( instancename != null ) {

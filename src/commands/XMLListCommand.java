@@ -51,6 +51,8 @@
 package com.iv.flash.commands;
 
 import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
@@ -70,7 +72,7 @@ public class XMLListCommand extends GeneralXMLListCommand {
 
         Script script = getInstance().copyScript();
         Frame listFrame = script.newFrame();
-        listFrame.addInstance( listScript, 1, new Matrix(), null, "contents" );
+        listFrame.addInstance( listScript, 1, new AffineTransform(), null, "contents" );
 
         addMask( parent, frameNum );
     }

@@ -50,6 +50,10 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
+import java.awt.geom.*;
+import java.lang.reflect.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
@@ -57,8 +61,6 @@ import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
-import java.io.*;
-import java.lang.reflect.*;
 import com.iv.flash.context.Context;
 import com.iv.flash.context.ContextFactory;
 
@@ -176,7 +178,7 @@ public class GenericCommand {
         return -1;
     }
 
-    public Shape getMask( Rect r ) {
+    public Shape getMask( Rectangle2D r ) {
         Shape s = new Shape();
         s.setFillStyle0( FillStyle.newSolid( AlphaColor.white ) );
         s.setFillStyle1( 0 );
@@ -184,70 +186,6 @@ public class GenericCommand {
         s.rectangle(r);
         s.setBounds(r);
         return s;
-    }
-
-    /**
-     * Discard 'scale' of the matrix<BR>
-     * - retrieve scale of the matrix and create new one
-     * which is descale of the first and then multiply them
-     * in right order
-     *
-     * @param m      matrix to discard scale from
-     * @return same matrix but scale is 1
-     */
-    public Matrix deScaleMatrix( Matrix m ) {
-        final int c1 = 10000;
-        Matrix m1 = new Matrix();
-        boolean mult = false;
-        double sz = getDist( m.transform( new Rect( 0, 0, 0, c1 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleY( c1/sz );
-            mult = true;
-        }
-        sz = getDist( m.transform( new Rect( 0, 0, c1, 0 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleX( c1/sz );
-            mult = true;
-        }
-        if( mult ) return m.multiply(m1);
-        return m;
-    }
-
-    /**
-     * Discard 'rotate' of the matrix<BR>
-     * - retrieve scale and transform of the matrix and create
-     * new one from them
-     *
-     * @param m      matrix to discard rotate from
-     * @return same matrix but without rotate
-     */
-    public Matrix deRotateMatrix( Matrix m ) {
-        if( m.getRotateSkew0() == 0.0 && m.getRotateSkew1() == 0.0 ) return m;
-        final int c1 = 10000;
-        Matrix m1 = new Matrix();
-        double sz = getDist( m.transform( new Rect( 0, 0, 0, c1 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleY( sz/c1 );
-        }
-        sz = getDist( m.transform( new Rect( 0, 0, c1, 0 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleX( sz/c1 );
-        }
-        m1.setTranslateX( m.getTranslateX() );
-        m1.setTranslateY( m.getTranslateY() );
-        return m1;
-    }
-
-    /**
-     * Return distance between two points defined by the Rect
-     *
-     * @param r      rectangle which defines two points
-     * @return distance
-     */
-    public double getDist( Rect r ) {
-        double dx = r.getWidth();
-        double dy = r.getHeight();
-        return Math.sqrt( dx*dx + dy*dy );
     }
 
     public Font getFont( FlashFile file, String fontName ) {
@@ -258,7 +196,7 @@ public class GenericCommand {
         return null;
     }
 
-    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rect rect ) {
+    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rectangle2D rect ) {
         Text text = Text.newText();
         TextItem item = new TextItem( msg, font, size, color );
         text.addTextItem( item );
@@ -267,10 +205,10 @@ public class GenericCommand {
     }
 
     public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, int width, int height ) {
-        return newText( file, msg, font, size, color, new Rect(0,0,width,height) );
+        return newText( file, msg, font, size, color, GeomHelper.newRectangle(0,0,width,height) );
     }
 
-    public Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rect rect ) {
+    public Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rectangle2D rect ) {
         Font font = getFont( file, fontName );
         if( font == null ) return null;
         return newText( file, msg, font, size, color, rect );

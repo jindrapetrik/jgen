@@ -79,9 +79,9 @@ public final class StrightEdgeRecord extends FlashItem {
     public static final int VERT_LINE    = 1;
     public static final int HORIZ_LINE   = 2;
 
-    private int type;       // type of this record
-    private int deltaX;     // delta X
-    private int deltaY;     // delta Y
+    private int type;         // type of this record
+    private int deltaX;       // delta X
+    private int deltaY;       // delta Y
 
     public StrightEdgeRecord() {}
 

@@ -80,25 +80,26 @@ public class MovieSetCommand extends GenericCommand {
             file.setFrameRate( ((int)f) << 8 );
         }
 
+        double mywidth  = file.getFrameSize().getWidth();
+        double myheight = file.getFrameSize().getHeight();
+
         if( width != null ) {
-            int v;
             if( width.equalsIgnoreCase("default") ) {
-                v = 550;
+                mywidth = 550*20;
             } else {
-                v = Util.toInt(width, 550);
+                mywidth = Util.toInt(width, 550)*20;
             }
-            file.getFrameSize().setXMax( v*20 );
         }
 
         if( height != null ) {
-            int v;
             if( height.equalsIgnoreCase("default") ) {
-                v = 400;
+                myheight = 400*20;
             } else {
-                v = Util.toInt(height, 400);
+                myheight = Util.toInt(height, 400)*20;
             }
-            file.getFrameSize().setYMax( v*20 );
         }
+
+        file.getFrameSize().setFrame( 0, 0, mywidth, myheight );
 
         if( color != null ) {
             Color c;

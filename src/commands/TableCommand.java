@@ -60,6 +60,7 @@ import com.iv.flash.context.Context;
 import java.io.*;
 import java.text.*;
 import java.util.*;
+import java.awt.geom.*;
 
 /*
  * 03/23/2001 fixed some problems with help from Patrick Talbot
@@ -94,8 +95,9 @@ public class TableCommand extends GenericCommand {
     protected String[] clabels;         // labels for columns
 
     protected int tableSize; // in twips
-    protected Rect winBounds;
     protected int cellWidth, cellHeight;
+    protected int winWidth;
+    protected int winHeight;
 
     public TableCommand() {}
 
@@ -148,41 +150,46 @@ public class TableCommand extends GenericCommand {
         instancename = getParameter( context, "instancename" );
     }
 
-    protected Instance putSymbolInCell( Frame frame, FlashDef sym, Rect rect, int layer, int sizing, boolean prop ) {
-        Matrix m = new Matrix();
-        m.translate(rect.getXMin(), rect.getYMin());
+    protected Instance putSymbolInCell( Frame frame, FlashDef sym, Rectangle2D rect, int layer, int sizing, boolean prop ) {
+        double
+            scaleX = 1.0,
+            scaleY = 1.0,
+            translateX = rect.getMinX(),
+            translateY = rect.getMinY();
+
         switch( sizing ) {
             case FIXED:
                 break;
             case AUTO: {
-                Rect b = sym.getBounds();
-                double xk = (double)cellWidth/b.getWidth();
-                double yk = (double)cellHeight/b.getHeight();
+                Rectangle2D b = sym.getBounds();
+                double xk = cellWidth/b.getWidth();
+                double yk = cellHeight/b.getHeight();
                 if( prop ) {
                     double k = Math.min(xk,yk);
-                    m.scale(k);
+                    scaleX = scaleY = k;
                 } else {
-                    m.scale( xk, yk );
+                    scaleX = xk;
+                    scaleY = yk;
                 }
                 break;
             }
             case HALF:
-                m.scale( 0.5 );
+                scaleX = scaleY = 0.5;
                 break;
             case DOUBLE:
-                m.scale( 2.0 );
+                scaleX = scaleY = 2.0;
                 break;
         }
+
+        AffineTransform m = new AffineTransform(scaleX,0,0,scaleY,translateX,translateY);
         return frame.addInstance(sym, layer, m, null);
     }
 
-    protected Rect getCellRect( int col, int row ) {
-        Rect r = new Rect();
-        r.setXMin( borderthickness+(cellWidth+borderthickness)*col );
-        r.setYMin( borderthickness+(cellHeight+borderthickness)*row );
-        r.setXMax( r.getXMin()+cellWidth );
-        r.setYMax( r.getYMin()+cellHeight );
-        return r;
+    protected Rectangle2D getCellRect( int col, int row ) {
+        int xmin = borderthickness+(cellWidth+borderthickness)*col;
+        int ymin = borderthickness+(cellHeight+borderthickness)*row;
+
+        return GeomHelper.newRectangle(xmin,ymin,cellWidth,cellHeight);
     }
 
     protected Script makeTable( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
@@ -199,11 +206,11 @@ public class TableCommand extends GenericCommand {
             throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
         }
 
-        winBounds = new Rect(-1024, -1024, 1024, 1024);
         Instance mainInst = getInstance();
-        winBounds = mainInst.matrix.transform(winBounds); // main window
-        int winWidth = winBounds.getWidth();
-        int winHeight = winBounds.getHeight();
+        Rectangle2D winBounds = GeomHelper.getTransformedSize( mainInst.matrix,
+            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) ); // mask of the list
+        winWidth = (int) winBounds.getWidth();
+        winHeight = (int) winBounds.getHeight();
 
         int clipIdx = findColumn( "clip", data );
 
@@ -243,7 +250,7 @@ public class TableCommand extends GenericCommand {
         }
 
         // buidl grid cells
-        Rect[][] cellRects = new Rect[totalCols][totalRows];
+        Rectangle2D[][] cellRects = new Rectangle2D[totalCols][totalRows];
         for( int c=0; c<totalCols; c++ ) {
             for( int r=0; r<totalRows; r++ ) {
                 cellRects[c][r] = getCellRect( c, r );
@@ -258,10 +265,10 @@ public class TableCommand extends GenericCommand {
             shape.setLineStyle(fullColor);
             for( int c=0; c<totalCols; c++ ) {
                 for( int r=0; r<totalRows; r++ ) {
-                    Rect rect = cellRects[c][r];
-                    shape.moveTo(rect.getXMin(), rect.getYMax());
-                    shape.lineTo(rect.getXMin(), rect.getYMin());
-                    shape.lineTo(rect.getXMax(), rect.getYMin());
+                    Rectangle2D rect = cellRects[c][r];
+                    shape.moveTo((int)rect.getMinX(), (int)rect.getMaxY());
+                    shape.lineTo((int)rect.getMinX(), (int)rect.getMinY());
+                    shape.lineTo((int)rect.getMaxX(), (int)rect.getMinY());
                 }
             }
             // draw main table with full color
@@ -273,10 +280,10 @@ public class TableCommand extends GenericCommand {
             shape.setLineStyle(reducedColor);
             for( int c=0; c<totalCols; c++ ) {
                 for( int r=0; r<totalRows; r++ ) {
-                    Rect rect = cellRects[c][r];
-                    shape.moveTo(rect.getXMax(), rect.getYMin());
-                    shape.lineTo(rect.getXMax(), rect.getYMax());
-                    shape.lineTo(rect.getXMin(), rect.getYMax());
+                    Rectangle2D rect = cellRects[c][r];
+                    shape.moveTo((int)rect.getMaxX(), (int)rect.getMinY());
+                    shape.lineTo((int)rect.getMaxX(), (int)rect.getMaxY());
+                    shape.lineTo((int)rect.getMinX(), (int)rect.getMaxY());
                 }
             }
             // draw main table with reduced color
@@ -285,8 +292,8 @@ public class TableCommand extends GenericCommand {
             shape.lineTo(winWidth, 0);
 
             // add shape to frame
-            frame.addInstance(shape, 2, new Matrix(), null);
-            shape.setBounds( new Rect(0, 0, winWidth, winHeight) );
+            frame.addInstance(shape, 2, new AffineTransform(), null);
+            shape.setBounds( GeomHelper.newRectangle(0, 0, winWidth, winHeight) );
         }
 
         Script defSymbol = null;
@@ -319,8 +326,8 @@ public class TableCommand extends GenericCommand {
                 int nLabels = Math.min(totalRows, rlabels.length);
                 for( int i=0; i<nLabels; i++ ) {
                     String label = rlabels[i];
-                    Rect r = cellRects[0][i+rbase];
-                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, r.getWidth(), r.getHeight() );
+                    Rectangle2D r = cellRects[0][i+rbase];
+                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight() );
                     ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
                     putSymbolInCell( frame, text, r, layer++, labelsizing, true );
                 }
@@ -330,8 +337,8 @@ public class TableCommand extends GenericCommand {
                 int nLabels = Math.min(totalCols, clabels.length);
                 for( int i=0; i<nLabels; i++ ) {
                     String label = clabels[i];
-                    Rect r = cellRects[i+cbase][0];
-                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, r.getWidth(), r.getHeight() );
+                    Rectangle2D r = cellRects[i+cbase][0];
+                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight() );
                     ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
                     putSymbolInCell( frame, text, r, layer++, labelsizing, true );
                 }
@@ -345,8 +352,7 @@ public class TableCommand extends GenericCommand {
             Script template;
             if( defSymbol != null ) {
                 template = defSymbol;
-            }
-            else {
+            } else {
                 String clipName = data[r][clipIdx];
                 template = file.getScript(clipName);
                 if( template == null ) {
@@ -358,18 +364,19 @@ public class TableCommand extends GenericCommand {
 
             Instance myInst = putSymbolInCell( frame, myScript, cellRects[col][row], layer++, sizing, true );
 
-            Matrix matrix = myInst.matrix;
+            double translateX = 0.0, translateY = 0.0;
             if( halign.equalsIgnoreCase("right") ) {
-                matrix.translateX( cellWidth );
+                translateX = cellWidth;
             } else if( halign.equalsIgnoreCase("center") ) {
-                matrix.translateX( cellWidth/2 );
+                translateX = cellWidth/2;
             }
 
             if( valign.equalsIgnoreCase("bottom") ) {
-                matrix.translateY( cellHeight );
+                translateY = cellHeight;
             } else if( valign.equalsIgnoreCase("center") ) {
-                matrix.translateY( cellHeight/2 );
+                translateY = cellHeight/2;
             }
+            mainInst.matrix.preConcatenate(AffineTransform.getTranslateInstance(translateX,translateY));
 
             col++;
             if( col >= totalCols ) {
@@ -385,9 +392,10 @@ public class TableCommand extends GenericCommand {
 
     protected void addMask( Script parent, int frameNum ) {
         // adding mask
+        Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
         int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
         Frame maskFrame = parent.getFrameAt(frameNum);
-        Instance maskInst = maskFrame.addInstance( getMask(winBounds), maskDepth, new Matrix(), null);
+        Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);
         maskInst.clip = getInstance().depth;
     }
 
@@ -396,10 +404,9 @@ public class TableCommand extends GenericCommand {
 
         Script tableScript = makeTable( file, context, parent, frameNum );
 
-        Matrix mainMatrix = new Matrix();
-        mainMatrix.setTranslateX( winBounds.getXMin() );
-        mainMatrix.setTranslateY( winBounds.getYMin() );
-        getInstance().matrix = mainMatrix;
+        GeomHelper.deScaleMatrix( getInstance().matrix );
+        getInstance().matrix.translate( -winWidth/2, -winHeight/2 );
+        //getInstance().matrix = AffineTransform.getTranslateInstance(winBounds.getMinX(), winBounds.getMinY());
 
         if( instancename != null ) {
             getInstance().name = instancename;

@@ -53,6 +53,7 @@ package com.iv.flash.api.image;
 import java.io.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.Raster;
+import java.awt.geom.*;
 import com.iv.flash.url.*;
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
@@ -65,7 +66,7 @@ public class JPEGBitmap extends Bitmap {
     private static final String jpegTablesName = "%JPEGTABLES$JPEGTABLES%";
     private DataMarker data;
     private FlashItem jpegTables;
-    private Rect bounds;
+    private Rectangle2D bounds;
     private JPEGInfo info;
 
     /** true - ready to be generated, false - not ready, has to be converted */
@@ -102,7 +103,7 @@ public class JPEGBitmap extends Bitmap {
         return data.buffer.length;
     }
 
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         if( bounds != null ) return bounds;
         parseData();
         return bounds;
@@ -137,7 +138,7 @@ public class JPEGBitmap extends Bitmap {
 
     private void parseData() {
         info = JPEGHelper.getInfo(data.buffer, data.start, data.end);
-        bounds = new Rect(0,0,info.width,info.height);
+        bounds = GeomHelper.newRectangle(0,0,info.width,info.height);
 
         // check if it's not progressive jpeg or gray
         if( info.type == 0 && info.num_comps == 3 ) {
@@ -155,7 +156,7 @@ public class JPEGBitmap extends Bitmap {
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( is );
             BufferedImage image = decoder.decodeAsBufferedImage();
 
-            bounds = new Rect(0,0,image.getWidth(),image.getHeight());
+            bounds = GeomHelper.newRectangle(0,0,image.getWidth(),image.getHeight());
 
             FlashBuffer fob = new FlashBuffer(size);
             OutputStream os = fob.getOutputStream();
@@ -191,7 +192,7 @@ public class JPEGBitmap extends Bitmap {
         super.copyInto( item, copier );
         ((JPEGBitmap)item).data = (DataMarker) data.getCopy();
         ((JPEGBitmap)item).jpegTables = jpegTables;
-        ((JPEGBitmap)item).bounds = (Rect) bounds.getCopy(copier);
+        ((JPEGBitmap)item).bounds = (Rectangle2D) bounds.clone();
         ((JPEGBitmap)item).readyToGen = readyToGen;
         ((JPEGBitmap)item).info = info!=null?info.getCopy():null;
         return item;

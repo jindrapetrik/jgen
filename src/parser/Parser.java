@@ -71,10 +71,6 @@ public final class Parser extends FlashBuffer {
     public Parser() {
     }
 
-    public boolean getBool() {
-        return getBits(1) == 1;
-    }
-
     public int getTag() {
         tagStartPos = getPos();
         int code = getUWord();
@@ -204,7 +200,7 @@ public final class Parser extends FlashBuffer {
         setPos(8);
 
         // get frame size
-        file.setFrameSize( Rect.parse(this) );
+        file.setFrameSize( getRect() );
 
         // get frame rate
         file.setFrameRate( getUWord() );

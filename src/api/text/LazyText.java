@@ -50,11 +50,13 @@
 
 package com.iv.flash.api.text;
 
+import java.io.*;
+import java.util.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import java.io.*;
-import java.util.*;
 
 /**
  * This class represents DefineText tag.
@@ -72,8 +74,8 @@ public final class LazyText extends FlashDef implements TextBlock {
     public static final int HAS_XOFFSET = 0x01;
 
     public boolean withAlpha;                   // true if color with alpha
-    public Rect bounds;                         // bounds of the text
-    public Matrix matrix;                       // matrix of the text
+    public Rectangle2D bounds;                  // bounds of the text
+    public AffineTransform matrix;              // matrix of the text
     public IVVector records = new IVVector();   // vector of TextRecord's and TextStyleChangeRecord's
 
     public LazyText() {}
@@ -82,11 +84,11 @@ public final class LazyText extends FlashDef implements TextBlock {
         this.withAlpha = withAlpha;
     }
 
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         return bounds;
     }
 
-    public void setBounds( Rect bounds ) {
+    public void setBounds( Rectangle2D bounds ) {
         this.bounds = bounds;
     }
 
@@ -126,11 +128,11 @@ public final class LazyText extends FlashDef implements TextBlock {
         records.addElement(record);
     }
 
-    public void setMatrix( Matrix matrix ) {
+    public void setMatrix( AffineTransform matrix ) {
         this.matrix = matrix;
     }
 
-    public Matrix getMatrix() {
+    public AffineTransform getMatrix() {
         return matrix;
     }
 
@@ -149,8 +151,8 @@ public final class LazyText extends FlashDef implements TextBlock {
         // get id
         setID( p.getUWord() );
         // get bounds and matrix
-        bounds = Rect.parse(p);
-        matrix = Matrix.parse(p);
+        bounds = p.getRect();
+        matrix = p.getMatrix();
 
         // get nBits
         int nGlyphBits = p.getUByte();
@@ -204,8 +206,8 @@ public final class LazyText extends FlashDef implements TextBlock {
         int start = fob.getPos();     // save for tag
         fob.skip( 6 );    // 6 - long tag
         fob.writeDefID( this );
-        bounds.write(fob);
-        matrix.write(fob);
+        fob.write(bounds);
+        fob.write(matrix);
 
         // update indexes from font and calculate maximum index and advance value
         int maxIdx = Integer.MIN_VALUE;
@@ -243,8 +245,8 @@ public final class LazyText extends FlashDef implements TextBlock {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"LazyText: id="+getID() );
-        bounds.printContent(out, indent+"    ");
-        matrix.printContent(out, indent+"    ");
+        out.println( indent+"    "+bounds );
+        out.println( indent+"    "+matrix );
         records.printContent( out, indent+"    " );
     }
 
@@ -308,8 +310,8 @@ public final class LazyText extends FlashDef implements TextBlock {
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((LazyText)item).withAlpha = withAlpha;
-        ((LazyText)item).bounds = (Rect) bounds.getCopy(copier);
-        ((LazyText)item).matrix = (Matrix) matrix.getCopy(copier);
+        ((LazyText)item).bounds = (Rectangle2D) bounds.clone();
+        ((LazyText)item).matrix = (AffineTransform) matrix.clone();
         ((LazyText)item).records = records.getCopy(copier);
         return item;
     }

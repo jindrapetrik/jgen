@@ -411,7 +411,7 @@ public class GeneratorServlet extends HttpServlet {
 
         FlashFile file = FlashFile.newFlashFile();
 
-        file.setFrameSize( new Rect(0,0,0,0) );
+        file.setFrameSize( GeomHelper.newRectangle(0,0,0,0) );
         file.setMainScript( script );
 
         return file.generate();

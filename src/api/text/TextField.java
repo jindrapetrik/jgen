@@ -50,11 +50,13 @@
 
 package com.iv.flash.api.text;
 
+import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.context.Context;
-import java.io.*;
 
 /**
  * Text field.
@@ -77,9 +79,9 @@ public final class TextField extends FlashDef {
     public static final int HASMAXLENGTH = 0x0002;
     public static final int HASFONT      = 0x0001;
 
-    private Rect bounds;        // text field's bounds
+    private Rectangle2D bounds; // text field's bounds
     private Font font;          // font
-    private int height;         // font's height
+    private int height;         // font's height in twixels
     private AlphaColor color;   // text color
     private int maxlength;      // maximum length of the text
     private int align;          // 0-left,1-right,2-center,3-justify
@@ -247,7 +249,7 @@ public final class TextField extends FlashDef {
      *
      * @param bounds text field bounds
      */
-    public void setBounds( Rect bounds ) {
+    public void setBounds( Rectangle2D bounds ) {
         this.bounds = bounds;
     }
 
@@ -256,7 +258,7 @@ public final class TextField extends FlashDef {
      *
      * @return bounds
      */
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         return bounds;
     }
 
@@ -313,7 +315,7 @@ public final class TextField extends FlashDef {
         // get id
         o.setID( p.getUWord() );
         // get bounds
-        o.bounds = Rect.parse(p);
+        o.bounds = p.getRect();
 
         // get flags
         int flags = o.flags = p.getUWord();
@@ -372,8 +374,8 @@ public final class TextField extends FlashDef {
             fob.skip(2);
         }
 
-        fob.writeDefID( this );
-        bounds.write(fob);
+        fob.writeDefID(this);
+        fob.write(bounds);
         fob.writeWord(flags);
 
         if( (flags&HASFONT) != 0 ) {
@@ -414,7 +416,7 @@ public final class TextField extends FlashDef {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"TextField: id="+getID()+", flags="+Util.w2h(flags) );
-        bounds.printContent(out, indent+"    ");
+        out.println( indent+"    "+bounds );
 
         if( (flags&HASFONT) != 0 ) {
             out.println( indent+"    font="+font.getFontName()+" height="+height );
@@ -455,7 +457,7 @@ public final class TextField extends FlashDef {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
-        ((TextField)item).bounds = (Rect) bounds.getCopy(copier);
+        ((TextField)item).bounds = (Rectangle2D) bounds.clone();
         ((TextField)item).font = font;
         ((TextField)item).height = height;
         ((TextField)item).color = (AlphaColor) color.getCopy(copier);

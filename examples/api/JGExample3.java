@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -46,6 +46,7 @@
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
@@ -77,9 +78,9 @@ public class JGExample3 extends JGExample {
         Script script = new Script(1);      // create main script with 1 frame
         script.setMain();
         file.setMainScript( script );       // set main script for the file
-        
+
         Frame frame = script.newFrame();        // create new frame and add to the end of the timeline
-        
+
         // load font from external font file
         Font font = FontDef.load( "AgencyGFB.fft", file );
         // create new text block
@@ -89,15 +90,15 @@ public class JGExample3 extends JGExample {
         // add the item to the text block
         text.addTextItem( item );
         // set text block bounds in which text will be layed out
-        text.setBounds( new Rect(0, 0, 100*20, 100*20) );
-        
+        text.setBounds( GeomHelper.newRectangle(0, 0, 100*20, 100*20) );
+
         // add instance of the text to the frame, to layer 1, with id matrix and color transform
-        frame.addInstance(text, 1, new Matrix(), null);
-        
+        frame.addInstance(text, 1, new AffineTransform(), null);
+
         // generate swf
         generate( "example3.swf", file );
     }
-    
+
     public static void main( String[] args ) {
         init();
         JGExample ex = new JGExample3( "This is a text" );

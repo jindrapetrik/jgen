@@ -50,8 +50,9 @@
 
 package com.iv.flash.api.shape;
 
-import com.iv.flash.util.*;
+import java.awt.geom.*;
 import java.io.PrintStream;
+import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.image.*;
 
@@ -84,7 +85,7 @@ public final class FillStyle extends FlashItem {
 
     private int type;               // type of this fillstyle
     private AlphaColor color;       // color of this fillstyle
-    private Matrix matrix;          // matrix of this fillstyle
+    private AffineTransform matrix; // matrix of this fillstyle
     private Gradient gradient;      // gradient of this fillstyle
     private Bitmap bitmap;          // bitmap of this fillstyle
 
@@ -104,10 +105,10 @@ public final class FillStyle extends FlashItem {
         this.color = color;
     }
 
-    public Matrix getMatrix() {
+    public AffineTransform getMatrix() {
         return matrix;
     }
-    public void setMatrix( Matrix matrix ) {
+    public void setMatrix( AffineTransform matrix ) {
         this.matrix = matrix;
     }
 
@@ -145,7 +146,7 @@ public final class FillStyle extends FlashItem {
      * @param matrix   matrix of gradient fill
      * @return linear gradient fill
      */
-    public static FillStyle newLinearGradient( Gradient gradient, Matrix matrix ) {
+    public static FillStyle newLinearGradient( Gradient gradient, AffineTransform matrix ) {
         FillStyle fs = new FillStyle();
         fs.setGradient( gradient );
         fs.setMatrix( matrix );
@@ -160,7 +161,7 @@ public final class FillStyle extends FlashItem {
      * @param matrix   matrix of gradient fill
      * @return radial gradient fill
      */
-    public static FillStyle newRadialGradient( Gradient gradient, Matrix matrix ) {
+    public static FillStyle newRadialGradient( Gradient gradient, AffineTransform matrix ) {
         FillStyle fs = new FillStyle();
         fs.setGradient( gradient );
         fs.setMatrix( matrix );
@@ -175,7 +176,7 @@ public final class FillStyle extends FlashItem {
      * @param matrix matrix of bitmap fill
      * @return tiled bitmap fill
      */
-    public static FillStyle newTiledBitmap( Bitmap bitmap, Matrix matrix ) {
+    public static FillStyle newTiledBitmap( Bitmap bitmap, AffineTransform matrix ) {
         FillStyle fs = new FillStyle();
         fs.setBitmap( bitmap );
         fs.setMatrix( matrix );
@@ -190,7 +191,7 @@ public final class FillStyle extends FlashItem {
      * @param matrix matrix of bitmap fill
      * @return clipped bitmap fill
      */
-    public static FillStyle newClippedBitmap( Bitmap bitmap, Matrix matrix ) {
+    public static FillStyle newClippedBitmap( Bitmap bitmap, AffineTransform matrix ) {
         FillStyle fs = new FillStyle();
         fs.setBitmap( bitmap );
         fs.setMatrix( matrix );
@@ -200,31 +201,23 @@ public final class FillStyle extends FlashItem {
 
     /**
      * Creates new tiled bitmap fill with default tranformation matrix.
-     * <p>
-     * Default matrix translates from pixels space to twixels space.
      *
      * @param bitmap bitmap of bitmap fill
      * @return tiled bitmap fill
      */
     public static FillStyle newTiledBitmap( Bitmap bitmap ) {
-        Matrix matrix = new Matrix();
-        matrix.setScaleX(20.0);
-        matrix.setScaleY(20.0);
+        AffineTransform matrix = AffineTransform.getScaleInstance(20.0, 20.0);
         return newTiledBitmap( bitmap, matrix );
     }
 
     /**
      * Creates new clipped bitmap fill with default tranformation matrix.
-     * <p>
-     * Default matrix translates from pixels space to twixels space.
      *
      * @param bitmap bitmap of bitmap fill
      * @return clipped bitmap fill
      */
     public static FillStyle newClippedBitmap( Bitmap bitmap ) {
-        Matrix matrix = new Matrix();
-        matrix.setScaleX(20.0);
-        matrix.setScaleY(20.0);
+        AffineTransform matrix = AffineTransform.getScaleInstance(20.0, 20.0);
         return newClippedBitmap( bitmap, matrix );
     }
 
@@ -236,13 +229,13 @@ public final class FillStyle extends FlashItem {
                 break;
             case LINEAR_GRADIENT:
             case RADIAL_GRADIENT:
-                matrix.write(fob);
+                fob.write( matrix );
                 gradient.write(fob);
                 break;
             case TILED_BITMAP:
             case CLIPPED_BITMAP:
                 fob.writeDefID( bitmap );
-                matrix.write(fob);
+                fob.write( matrix );
                 break;
         }
     }
@@ -255,22 +248,22 @@ public final class FillStyle extends FlashItem {
                 break;
             case LINEAR_GRADIENT:
                 out.println( indent+"FillStyle (LINEAR_GRADIENT):" );
-                matrix.printContent(out, indent+"    ");
+                out.println( indent+"    "+matrix );
                 gradient.printContent(out, indent+"    ");
                 break;
             case RADIAL_GRADIENT:
                 out.println( indent+"FillStyle (RADIAL_GRADIENT):" );
-                matrix.printContent(out, indent+"    ");
+                out.println( indent+"    "+matrix );
                 gradient.printContent(out, indent+"    ");
                 break;
             case TILED_BITMAP:
                 out.println( indent+"FillStyle (TILED_BITMAP):" );
-                matrix.printContent(out, indent+"    ");
+                out.println( indent+"    "+matrix );
                 out.println( indent+"    bitmapID="+bitmap.getID() );
                 break;
             case CLIPPED_BITMAP:
                 out.println( indent+"FillStyle (CLIPPED_BITMAP):" );
-                matrix.printContent(out, indent+"    ");
+                out.println( indent+"    "+matrix );
                 out.println( indent+"    bitmapID="+bitmap.getID() );
                 break;
         }
@@ -285,12 +278,12 @@ public final class FillStyle extends FlashItem {
             case LINEAR_GRADIENT:
             case RADIAL_GRADIENT:
                 ((FillStyle)item).gradient = (Gradient) gradient.getCopy(copier);
-                ((FillStyle)item).matrix = (Matrix) matrix.getCopy(copier);
+                ((FillStyle)item).matrix = (AffineTransform) matrix.clone();
                 break;
             case TILED_BITMAP:
             case CLIPPED_BITMAP:
                 ((FillStyle)item).bitmap = (Bitmap) copier.copy(bitmap);
-                ((FillStyle)item).matrix = (Matrix) matrix.getCopy(copier);
+                ((FillStyle)item).matrix = (AffineTransform) matrix.clone();
                 break;
         }
         return item;

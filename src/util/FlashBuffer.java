@@ -50,6 +50,8 @@
 
 package com.iv.flash.util;
 
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 import java.io.*;
 import com.iv.flash.api.*;
 
@@ -671,6 +673,15 @@ public class FlashBuffer {
     }
 
     /**
+     * Reads one bit and returns it as boolean
+     *
+     * @return true - if bit is 1, false - if bit is 0
+     */
+    public boolean getBool() {
+        return getBits(1) == 1;
+    }
+
+    /**
      * Reads bytes into given FlashBuffer.
      *
      * @param fob    flash buffer where to read bytes
@@ -870,4 +881,153 @@ public class FlashBuffer {
             writeArray(b,off,len);
         }
     }
+
+    /*-----------------------------------------------------------------------
+     *                       AffineTransform
+     *-----------------------------------------------------------------------*/
+
+    public AffineTransform getMatrix() {
+        initBits();
+
+        double m00;   // scale x
+        double m10;   // skew0 (y shear)
+        double m01;   // skew1 (x shear)
+        double m11;   // scale y
+        double m02;   // translate x
+        double m12;   // trasnlate y
+
+        // Scale terms
+        if( getBool() ) {
+            int nBits = getBits(5);
+            m00 = Util.fixed2double(getSBits(nBits));
+            m11 = Util.fixed2double(getSBits(nBits));
+        } else {
+            m00 = 1.0;
+            m11 = 1.0;
+        }
+
+        // Rotate/skew terms
+        if( getBool() ) {
+            int nBits = getBits(5);
+            m10 = Util.fixed2double(getSBits(nBits));
+            m01 = Util.fixed2double(getSBits(nBits));
+        } else {
+            m10 = 0.0;
+            m01 = 0.0;
+        }
+
+        // Translate terms
+        int nBits = getBits(5);
+        m02 = getSBits(nBits);
+        m12 = getSBits(nBits);
+
+        AffineTransform m = new AffineTransform( m00, m10, m01, m11, m02, m12 );
+        return m;
+    }
+
+    /**
+     * Skips MATRIX tag without creating Matrix object
+     */
+    public void skipMatrix() {
+        initBits();
+        // Scale terms
+        if( getBool() ) {
+            int nBits = getBits(5);
+            skipBits(nBits+nBits);
+        }
+        // Rotate/skew terms
+        if( getBool() ) {
+            int nBits = getBits(5);
+            skipBits(nBits+nBits);
+        }
+        // Translate terms
+        int nBits = getBits(5);
+        skipBits(nBits+nBits);
+    }
+
+    public void write( AffineTransform m ) {
+        initBits();
+
+        double m00 = m.getScaleX();
+        double m10 = m.getShearY();
+        double m01 = m.getShearX();
+        double m11 = m.getScaleY();
+        double m02 = m.getTranslateX();
+        double m12 = m.getTranslateY();
+
+        if( m00 != 1.0 || m11 != 1.0 ) {
+            writeBit(1);
+            int i_scaleX = Util.double2fixed(m00);
+            int i_scaleY = Util.double2fixed(m11);
+            int nBits = Util.getMinBitsS( Util.getMax(i_scaleX,i_scaleY) );
+            writeBits(nBits, 5);
+            writeBits(i_scaleX, nBits);
+            writeBits(i_scaleY, nBits);
+        } else {
+            writeBit(0);
+        }
+
+        if( m10 != 0.0 || m01 != 0.0 ) {
+            writeBit(1);
+            int i_rotateSkew0 = Util.double2fixed(m10);
+            int i_rotateSkew1 = Util.double2fixed(m01);
+            int nBits = Util.getMinBitsS( Util.getMax(i_rotateSkew0,i_rotateSkew1) );
+            writeBits(nBits, 5);
+            writeBits(i_rotateSkew0, nBits);
+            writeBits(i_rotateSkew1, nBits);
+        } else {
+            writeBit(0);
+        }
+
+        int i_translateX = (int) m02;
+        int i_translateY = (int) m12;
+        int nBits = Util.getMinBitsS( Util.getMax(i_translateX,i_translateY) );
+        writeBits(nBits, 5);
+        writeBits(i_translateX, nBits);
+        writeBits(i_translateY, nBits);
+        flushBits();
+    }
+
+    /*-----------------------------------------------------------------------
+     *                       Rectangle2D
+     *-----------------------------------------------------------------------*/
+
+    public Rectangle2D getRect() {
+        initBits();
+        int nBits = getBits(5);
+        int xmin = getSBits(nBits);
+        int xmax = getSBits(nBits);
+        int ymin = getSBits(nBits);
+        int ymax = getSBits(nBits);
+
+        Rectangle2D r = GeomHelper.newRectangle( xmin, ymin, xmax-xmin, ymax-ymin );
+        return r;
+    }
+
+    /**
+     * Skips rectangle
+     */
+    public void skipRect() {
+        initBits();
+        int nBits = getBits(5);
+        skip( ((5+(nBits*4))+7)/8 - 1  );
+    }
+
+    public void write( Rectangle2D r ) {
+        initBits();
+
+        int xmin = (int) r.getMinX();
+        int xmax = (int) r.getMaxX();
+        int ymin = (int) r.getMinY();
+        int ymax = (int) r.getMaxY();
+
+        int nBits = Util.getMinBitsS( Util.getMax(xmin,xmax,ymin,ymax) );
+        writeBits( nBits, 5 );
+        writeBits( xmin, nBits );
+        writeBits( xmax, nBits );
+        writeBits( ymin, nBits );
+        writeBits( ymax, nBits );
+        flushBits();
+    }
+
 }

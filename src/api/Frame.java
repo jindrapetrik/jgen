@@ -57,6 +57,9 @@ import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.context.Context;
+
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 import java.io.*;
 import java.util.*;
 
@@ -130,7 +133,7 @@ public final class Frame extends IVVector {
      * @return added instance
      * @see Instance
      */
-    public Instance addInstance( FlashDef def, int depth, Matrix matrix, CXForm cxform ) {
+    public Instance addInstance( FlashDef def, int depth, AffineTransform matrix, CXForm cxform ) {
         Instance inst = new Instance();
         inst.def = def;
         inst.depth = depth;
@@ -154,7 +157,7 @@ public final class Frame extends IVVector {
      * @return added instance
      * @see Instance
      */
-    public Instance addInstance( FlashDef def, int depth, Matrix matrix, CXForm cxform, String name ) {
+    public Instance addInstance( FlashDef def, int depth, AffineTransform matrix, CXForm cxform, String name ) {
         Instance inst = new Instance();
         inst.def = def;
         inst.depth = depth;
@@ -175,7 +178,7 @@ public final class Frame extends IVVector {
      * @param matrix transformation matrix for the instance (optional)
      * @return added instance
      */
-    public Instance addInstance( int depth, Matrix matrix ) {
+    public Instance addInstance( int depth, AffineTransform matrix ) {
         Instance inst = new Instance();
         inst.depth = depth;
         inst.matrix = matrix;
@@ -379,10 +382,10 @@ public final class Frame extends IVVector {
                         Shape shape = new Shape();
                         shape.setLineStyle( new LineStyle(20, AlphaColor.black) );
                         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( 150, 150, 150, 150 ) ) );
-                        Rect r = new Rect(-1024, -1024, 1024, 1024);
+                        Rectangle2D r = GeomHelper.newRectangle(-1024, -1024, 2048, 2048);
                         shape.rectangle(r);
                         shape.setBounds(r);
-                        fr.addInstance(shape, 1, new Matrix(), null);
+                        fr.addInstance(shape, 1, new AffineTransform(), null);
 
                         FlashFile defFile = file.getDefaultSymbolFile();
                         if( defFile != null ) {
@@ -392,8 +395,8 @@ public final class Frame extends IVVector {
                                 Text text = Text.newText();
                                 TextItem item = new TextItem( msg, font, 8*20, AlphaColor.black );
                                 text.addTextItem( item );
-                                text.setBounds( (Rect) r.getCopy(null) );
-                                Matrix m = new Matrix();
+                                text.setBounds( (Rectangle2D) r.clone() );
+                                AffineTransform m = new AffineTransform();
                                 m.translate(-1024, -1024);
                                 fr.addInstance(text, 2, m, null);
                             }
@@ -415,10 +418,10 @@ public final class Frame extends IVVector {
      *
      * @param rect   specified bounds
      */
-    public void addBounds( Rect rect ) {
+    public void addBounds( Rectangle2D rect ) {
         for( int i=0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
-            rect.add( fo.getBounds() );
+            GeomHelper.add( rect, fo.getBounds() );
         }
     }
 

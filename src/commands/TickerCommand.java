@@ -51,6 +51,8 @@
 package com.iv.flash.commands;
 
 import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
@@ -75,12 +77,21 @@ public class TickerCommand extends GeneralListCommand {
         int current = 0;
         for( int i=0; i<scrollFrames; i++ ) {
             Frame scrollFrame = myScript.newFrame();
-            Matrix m = new Matrix();
-            if( isVertical ) m.setTranslateY(current); else m.setTranslateX(current);
+            AffineTransform m;
+
+            if( isVertical )
+                m = AffineTransform.getTranslateInstance(0,current);
+            else
+                m = AffineTransform.getTranslateInstance(current,0);
+
             if( i==0 ) scrollFrame.addInstance(listScript, 1, m, null, "contents" );
             else scrollFrame.addInstance(1, m);
-            m = new Matrix();
-            if( isVertical ) m.setTranslateY(current+listSize); else m.setTranslateX(current+listSize);
+
+            if( isVertical )
+                m = AffineTransform.getTranslateInstance(0,current+listSize);
+            else
+                m = AffineTransform.getTranslateInstance(current+listSize,0);
+
             if( i==0 ) scrollFrame.addInstance(listScript, 2, m, null, "contents2" );
             else scrollFrame.addInstance(2, m);
             current -= stepsize;

@@ -50,6 +50,8 @@
 
 package com.iv.flash.commands;
 
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
@@ -75,29 +77,22 @@ public class SetScaleCommand extends GenericCommand {
 
         double xscale  = parseNumber( getParameter( context, "xscale" ),  1.0 );
         double yscale  = parseNumber( getParameter( context, "yscale" ),  1.0 );
-        double xoffset = parseNumber( getParameter( context, "xoffset" ), 0.0 );
-        double yoffset = parseNumber( getParameter( context, "yoffset" ), 0.0 );
         double rotate  = parseNumber( getParameter( context, "rotate" ),  0.0 );
+        double xoffset = parseNumber( getParameter( context, "xoffset" ), 0.0 ) * 20.0;
+        double yoffset = parseNumber( getParameter( context, "yoffset" ), 0.0 ) * 20.0;
 
-        Matrix m = new Matrix();
-        m.setScaleX(xscale);
-        m.setScaleY(yscale);
+        // M = T x I x S x R,
+        // where T: translation, I: instance matrix, S: scaling, R: rotation
+
+        inst.matrix.preConcatenate( AffineTransform.getTranslateInstance( xoffset, yoffset ) );
+
+        inst.matrix.scale( xscale, yscale );
 
         if( rotate != 0.0 ) {
-            Matrix mm = new Matrix();
-            double angle = (rotate/180)*Math.PI;
-            double sin = Math.sin(angle);
-            double cos = Math.cos(angle);
-            mm.setScaleX(cos);
-            mm.setScaleY(cos);
-            mm.setRotateSkew0(sin);
-            mm.setRotateSkew1(-sin);
-            m = mm.multiply(m);
+            double theta = (rotate/180)*Math.PI;
+            inst.matrix.rotate( theta );
         }
 
-        inst.matrix = inst.matrix.multiply(m);
-        inst.matrix.setTranslateX( inst.matrix.getTranslateX()+xoffset*20.0 );
-        inst.matrix.setTranslateY( inst.matrix.getTranslateY()+yoffset*20.0 );
     }
 
 }

@@ -55,6 +55,8 @@ import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.AffineTransform;
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -66,7 +68,7 @@ import java.util.*;
  */
 public class Util {
 
-    public static String genVersion = "1.3.1";
+    public static String genVersion = "1.4-dev";
 
     public static String javaVersion = "1.2";
     public static String installDir;
@@ -474,6 +476,11 @@ public class Util {
         return getMinBitsU( v )+1;
     }
 
+    private static final int[] BITS_LENGTH = {
+    //  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F
+        0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4
+    };
+
     /**
      * Returns number of significant bits for unsigned integer.
      *
@@ -496,30 +503,94 @@ public class Util {
         return n;
     }
 
-    private static final int[] BITS_LENGTH = {
-    //  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F
-        0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4
-    };
+    /* --------------------------------------------------------------------------
+     * Double, float, fixed, twips conversion helpers
+     * -------------------------------------------------------------------------- */
 
-    private static final double FRACTION = (double) 0x10000;
+    private static final double FRACTION_DBL = (double) 0x10000;
+    private static final float  FRACTION_FLT = (float) 0x10000;
 
+    /**
+     * Converts fixed Flash value into double
+     *
+     * @param value  fixed Flash value
+     * @return double value
+     */
     public static double fixed2double( int value ) {
-        return (double)value / FRACTION;
+        return (double)value / FRACTION_DBL;
     }
 
+    /**
+     * Converts fixed Flash value into float
+     *
+     * @param value  fixed Flash value
+     * @return float value
+     */
+    public static float fixed2float( int value ) {
+        return (float)value / FRACTION_FLT;
+    }
+
+    /**
+     * Converts double to fixed value
+     *
+     * @param value  double value
+     * @return fixed value
+     */
+    public static int double2fixed( double value ) {
+        return (int) (value * FRACTION_DBL);
+    }
+
+    /**
+     * Converts float to fixed value
+     *
+     * @param value  float value
+     * @return fixed value
+     */
+    public static int float2fixed( float value ) {
+        return (int) (value * FRACTION_FLT);
+    }
+
+    /**
+     * Converts twips to double
+     *
+     * @param value  twips value
+     * @return double value
+     */
     public static double twips2double( int value ) {
         return (double)value / 20.0;
     }
 
+    /**
+     * Converts twips to float
+     *
+     * @param value  twips value
+     * @return float value
+     */
+    public static float twips2float( int value ) {
+        return (float)value / 20.0f;
+    }
+
+    /**
+     * Converts double to twips
+     *
+     * @param value  double value
+     * @return twips value
+     */
     public static int double2twips( double value ) {
         return (int) (value * 20.0);
     }
 
-    public static int double2fixed( double value ) {
-        return (int) (value * FRACTION);
+    /**
+     * Converts float to twips
+     *
+     * @param value  float value
+     * @return twips value
+     */
+    public static int float2twips( float value ) {
+        return (int) (value * 20.0f);
     }
 
-    public static final char[] digits = {
+    private static final char[] digits = {
         '0' , '1' , '2' , '3' , '4' , '5' ,
         '6' , '7' , '8' , '9' , 'a' , 'b' ,
         'c' , 'd' , 'e' , 'f'

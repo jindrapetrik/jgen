@@ -78,7 +78,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Creates line style of specified color and width
      *
-     * @param width  width in twixels
+     * @param width  width in pixels
      * @param color  line color
      */
     public LineStyle( int width, AlphaColor color ) {
@@ -89,7 +89,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Returns width of this linestyle.
      *
-     * @return width of this linestyle in twixels.
+     * @return width of this linestyle in pixels.
      */
     public int getWidth() {
         return width;
@@ -98,7 +98,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Sets width of this linestyle
      *
-     * @param width  width of this linestyle in twixels
+     * @param width  width of this linestyle in pixels
      */
     public void setWidth( int width ) {
         this.width = width;

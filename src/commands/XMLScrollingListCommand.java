@@ -51,6 +51,8 @@
 package com.iv.flash.commands;
 
 import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.action.*;
@@ -71,7 +73,7 @@ public class XMLScrollingListCommand extends GeneralXMLListCommand {
 
         Script myScript = getInstance().copyScript();
         Frame firstFrame = myScript.newFrame();
-        firstFrame.addInstance(listScript, 1, new Matrix(), null, "contents" );
+        firstFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents" );
 
         if( stepsize > 0 ) {
             if ( orient == ORIENT_VERT ) {
@@ -84,12 +86,15 @@ public class XMLScrollingListCommand extends GeneralXMLListCommand {
 
             for( int i=0; i<scrollFrames; i++ ) {
                 Frame scrollFrame = myScript.newFrame();
-                Matrix matrix = new Matrix();
+                AffineTransform matrix;
                 current -= stepsize;
                 if ( orient == ORIENT_VERT ) {
-                    matrix.setTranslateY(current);
+                    matrix = AffineTransform.getTranslateInstance(0,current);
                 } else if ( orient == ORIENT_HORIZ ) {
-                    matrix.setTranslateX(current);
+                    matrix = AffineTransform.getTranslateInstance(current,0);
+                } else {
+                    // ????
+                    matrix = new AffineTransform();
                 }
                 scrollFrame.addInstance(1, matrix);
             }

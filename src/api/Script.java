@@ -51,6 +51,9 @@
 package com.iv.flash.api;
 
 import java.io.*;
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.AffineTransform;
+
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.parser.*;
@@ -599,8 +602,8 @@ public final class Script extends FlashDef {
      *
      * @return bounds of this script
      */
-    public Rect getBounds() {
-        Rect rect = new Rect(true);
+    public Rectangle2D getBounds() {
+        Rectangle2D rect = GeomHelper.newRectangle();
         IVVector layers = new IVVector();
         for( int i=0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
@@ -609,27 +612,24 @@ public final class Script extends FlashDef {
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
                     int layer = inst.depth;
-                    Rect bounds = null;
+                    Rectangle2D bounds = null;
                     FlashDef def = inst.def;
                     if( def != null ) {
                         bounds = def.getBounds();
                         layers.setElementAt(bounds, layer);
                     } else if( inst.matrix != null ) {
-                        bounds = (Rect) layers.elementAt(layer);
+                        bounds = (Rectangle2D) layers.elementAt(layer);
                     }
                     if( inst.matrix != null && bounds != null ) {
-                        Rect trans = bounds.getTrans();
-                        bounds = inst.matrix.transform(bounds);
-                        trans = inst.matrix.transform(trans);
-                        bounds.addTrans(trans);
+                        bounds = GeomHelper.calcBounds( inst.matrix, bounds );
                     }
-                    rect.add(bounds);
+                    GeomHelper.add( rect, bounds );
                 } else if( fo instanceof RemoveObject ) {
                     RemoveObject ro = (RemoveObject) fo;
                     int layer = ro.depth;
                     layers.setElementAt(null, layer);
                 } else {
-                    rect.add( fo.getBounds() );
+                    GeomHelper.add( rect, fo.getBounds() );
                 }
             }
         }

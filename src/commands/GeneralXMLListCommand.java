@@ -58,6 +58,7 @@ import com.iv.flash.context.*;
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 public class GeneralXMLListCommand extends GenericXMLCommand {
 
@@ -157,10 +158,10 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         }
 
         Instance mainInst = getInstance();
-        Matrix deRotate = deRotateMatrix( mainInst.matrix );
-        Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024)); // mask of the list
-        winWidth = winBounds.getWidth();
-        winHeight = winBounds.getHeight();
+        Rectangle2D winBounds = GeomHelper.getTransformedSize( mainInst.matrix,
+            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) ); // mask of the list
+        winWidth = (int) winBounds.getWidth();
+        winHeight = (int) winBounds.getHeight();
 
         Script listScript = new Script(1);
         Frame frame = listScript.newFrame();
@@ -210,18 +211,19 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                     delta = getIntParameter( myContext, "itemspace", 0 ) * 20;
                 }
 
-                Matrix matrix = new Matrix();
-                matrix.translate(x,y);
-                Instance scInst = frame.addInstance( script, i, matrix, null );
+                int dx = x;
+                int dy = y;
+                // we will set matrix later
+                Instance scInst = frame.addInstance( script, i, null, null );
 
                 if( itemname != null )
                 {
                     scInst.name = evalStringParameter( myContext, itemname, "item"+i );
                 }
 
-                Rect bounds = script.getBounds();
-                int width = bounds.getWidth();
-                int height = bounds.getHeight();
+                Rectangle2D bounds = script.getBounds();
+                int width = (int) bounds.getWidth();
+                int height = (int) bounds.getHeight();
 
                 if ( orient == ORIENT_VERT )
                 {
@@ -263,21 +265,25 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
                 if ( s_halign.equalsIgnoreCase( "right" ) )
                 {
-                    matrix.translateX( shiftX );
+                    dx += shiftX;
                 }
                 else if ( s_halign.equalsIgnoreCase("center") )
                 {
-                    matrix.translateX( shiftX / 2 );
+                    dx += shiftX / 2;
                 }
 
                 if ( s_valign.equalsIgnoreCase("bottom") )
                 {
-                    matrix.translateY( shiftY );
+                    dy += shiftY;
                 }
                 else if ( s_valign.equalsIgnoreCase("center") )
                 {
-                    matrix.translateY( shiftY / 2 );
+                    dy += shiftY / 2;
                 }
+
+                // set matrix
+                AffineTransform matrix = AffineTransform.getTranslateInstance(dx,dy);
+                scInst.matrix = matrix;
             }
 
             i++;
@@ -294,10 +300,8 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
             listSize = x - STARTX;
         }
 
-        Matrix myMatrix = new Matrix();
-        myMatrix.translate( - winWidth / 2, - winHeight / 2 );
-        mainInst.matrix = deScaleMatrix( mainInst.matrix );
-        mainInst.matrix = mainInst.matrix.multiply( myMatrix );
+        GeomHelper.deScaleMatrix( mainInst.matrix );
+        mainInst.matrix.translate( -winWidth/2, -winHeight/2 );
 
         if ( instancename != null )
         {
@@ -312,8 +316,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         if ( mask )
         {
             // adding mask
-
-            Rect mask_rect = new Rect(0, 0, winWidth, winHeight);
+            Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
             int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
             Frame maskFrame = parent.getFrameAt(frameNum);
             Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);

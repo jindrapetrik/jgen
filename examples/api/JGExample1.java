@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -46,6 +46,7 @@
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
@@ -77,40 +78,40 @@ public class JGExample1 extends JGExample {
         Script script = new Script(1);      // create main script with 1 frame
         script.setMain();
         file.setMainScript( script );       // set main script for the file
-        
+
         Frame frame = script.newFrame();        // create new frame and add to the end of the timeline
-        
+
         // create shape rectangle
-        Shape shape = new Shape();                                      
-        
+        Shape shape = new Shape();
+
         // set fill and line style
-        shape.setLineStyle( new LineStyle( stroke_width, stroke_color ) );  
-        shape.setFillStyle0( FillStyle.newSolid( rect_color ) );         
-        
+        shape.setLineStyle( new LineStyle( stroke_width, stroke_color ) );
+        shape.setFillStyle0( FillStyle.newSolid( rect_color ) );
+
         /* the following code is equivalent to the above but more generic
-        
+
             // add stroke color and size (linestyle)
-            int line_style = shape.addLineStyle( new LineStyle( stroke_width, stroke_color ) );  
+            int line_style = shape.addLineStyle( new LineStyle( stroke_width, stroke_color ) );
             // add fill color
-            int fill_style = shape.addFillStyle( FillStyle.newSolid( rect_color ) );         
+            int fill_style = shape.addFillStyle( FillStyle.newSolid( rect_color ) );
             // choose previously added line and fill styles
             shape.setLineStyle( line_style );
             shape.setFillStyle0( fill_style );
-            
+
         */
-        
-        Rect r = new Rect( 0, 0, rect_size, rect_size );                // create Rect for the rectangle
+
+        Rectangle2D r = GeomHelper.newRectangle( 0, 0, rect_size, rect_size ); // create Rect for the rectangle
         //s.rectangle( rect_size, rect_size, rect_size, rect_size );
         shape.rectangle( r );                                           // draw rectangle (it's rather square :))
         shape.setBounds( r );                                           // set bounding box for the shape
-        
+
         // add instance of the shape to the frame, to layer 1, with id matrix and color transform
-        frame.addInstance(shape, 1, new Matrix(), null);
-        
+        frame.addInstance(shape, 1, new AffineTransform(), null);
+
         // generate swf
         generate( "example1.swf", file );
     }
-    
+
     public static void main( String[] args ) {
         init();
         JGExample ex = new JGExample1( 50*20, 6*20, AlphaColor.red, AlphaColor.blue );

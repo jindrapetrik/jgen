@@ -51,6 +51,8 @@
 package com.iv.flash.commands;
 
 import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.action.*;
@@ -71,7 +73,7 @@ public class ScrollingListCommand extends GeneralListCommand {
 
         Script myScript = getInstance().copyScript();
         Frame firstFrame = myScript.newFrame();
-        firstFrame.addInstance(listScript, 1, new Matrix(), null, "contents" );
+        firstFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents" );
 
         if( stepsize > 0 ) {
             if( isVertical ) {
@@ -84,12 +86,12 @@ public class ScrollingListCommand extends GeneralListCommand {
 
             for( int i=0; i<scrollFrames; i++ ) {
                 Frame scrollFrame = myScript.newFrame();
-                Matrix matrix = new Matrix();
+                AffineTransform matrix;
                 current -= stepsize;
                 if( isVertical ) {
-                    matrix.setTranslateY(current);
+                    matrix = AffineTransform.getTranslateInstance(0,current);
                 } else {
-                    matrix.setTranslateX(current);
+                    matrix = AffineTransform.getTranslateInstance(current,0);
                 }
                 scrollFrame.addInstance(1, matrix);
             }

@@ -55,7 +55,9 @@ import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.context.Context;
+
 import java.io.*;
+import java.awt.geom.*;
 
 public class XMLTickerCommand extends GeneralXMLListCommand {
 
@@ -75,26 +77,30 @@ public class XMLTickerCommand extends GeneralXMLListCommand {
         int current = 0;
         for( int i=0; i<scrollFrames; i++ ) {
             Frame scrollFrame = myScript.newFrame();
-            Matrix m = new Matrix();
+            AffineTransform m;
 
             if ( orient == ORIENT_VERT ) {
-                m.setTranslateY(current); 
+                m = AffineTransform.getTranslateInstance(0,current);
             } else if ( orient == ORIENT_HORIZ ) {
-                m.setTranslateX(current);
+                m = AffineTransform.getTranslateInstance(current,0);
+            } else {
+                m = new AffineTransform();  // ?????
             }
-            
+
             if( i==0 ) scrollFrame.addInstance(listScript, 1, m, null, "contents" );
             else scrollFrame.addInstance(1, m);
-            m = new Matrix();
-            
+
             if ( orient == ORIENT_VERT ) {
-                m.setTranslateY(current+listSize); 
+                m = AffineTransform.getTranslateInstance(0,current+listSize);
             } else if ( orient == ORIENT_HORIZ ) {
-                m.setTranslateX(current+listSize);
+                m = AffineTransform.getTranslateInstance(current+listSize,0);
+            } else {
+                m = new AffineTransform();  // ?????
             }
-            
+
             if( i==0 ) scrollFrame.addInstance(listScript, 2, m, null, "contents2" );
             else scrollFrame.addInstance(2, m);
+
             current -= stepsize;
         }
 

@@ -346,7 +346,7 @@ public final class FontDef extends FlashDef {
             // skip bounds table, we do not need it (do we ?)
             font.boundsBuffer = p.getBuf();
             font.boundsOffset = p.getPos();
-            for( int i=0; i<nGlyph; i++ ) Rect.skip(p);
+            for( int i=0; i<nGlyph; i++ ) p.skipRect();
             font.boundsLength = p.getPos()-font.boundsOffset;
 
             // get kerning table
