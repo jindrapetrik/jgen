@@ -46,6 +46,8 @@
 
 package com.iv.flash.util;
 
+import com.iv.flash.log.*;
+
 public class IVException extends Exception {
 
     private String key;
@@ -119,4 +121,9 @@ public class IVException extends Exception {
         return key;
     }
 
+    public String getMessage() {
+        String msg = Log.getMessage( key, parms );
+        if( msg == null || msg.length() == 0 ) return "";
+        return msg;
+    }
 }

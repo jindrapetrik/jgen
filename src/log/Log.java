@@ -157,7 +157,7 @@ public class Log {
 
     /* ------------------------------------------------------------------------------- */
 
-    private static String getMessage( String key, Object[] parms ) {
+    public static String getMessage( String key, Object[] parms ) {
         if( key == null ) return null;
         Message m = (Message) messages.get(key);
         if( m == null ) {

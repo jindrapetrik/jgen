@@ -70,6 +70,7 @@ public final class FlashFile {
     private Script main;
     private int processCount = 0;
     private boolean isTemplate = false;
+    private FlashFile defaultSymbolFile;
 
     // all definitions defined in the file
     private IVMap defsByID = new IVMap();
@@ -193,7 +194,7 @@ public final class FlashFile {
     /**
      * Adds external file to the file (if it is not here yet)
      */
-    public FlashFile addExternalFile( String fileName, boolean cache ) throws IVException {
+    public synchronized FlashFile addExternalFile( String fileName, boolean cache ) throws IVException {
         try {
             IVUrl url = IVUrl.newUrl(fileName, this);
             fileName = url.getName();
@@ -213,17 +214,38 @@ public final class FlashFile {
         }
     }
 
-    public FlashFile loadDefaultSymbolFile() {
+    public synchronized FlashFile getDefaultSymbolFile() {
+        if( defaultSymbolFile != null ) return defaultSymbolFile;
         String fileName = PropertyManager.getProperty("com.iv.flash.defaultSymbolFile","bin/DefaultSymbolFile.swt");
         fileName = Util.getSysFile(fileName).getAbsolutePath();
         try {
-            return addExternalFile( fileName, true );
+            defaultSymbolFile = addExternalFile( fileName, true );
+            return defaultSymbolFile;
         } catch( IVException e ) {
             Log.log(e);
             return null;
         }
     }
 
+    public Font getFont( String name ) {
+        for( Enumeration e = defsByID.values(); e.hasMoreElements(); ) {
+            FlashDef def = (FlashDef) e.nextElement();
+            if( def instanceof FontDef ) {
+                Font font = ((FontDef)def).getFont();
+                if( font.getFontName().equalsIgnoreCase(name) ) return font;
+            }
+        }
+        if( externalFiles.size() > 0 ) {
+            Enumeration files = externalFiles.elements();
+            while( files.hasMoreElements() ) {
+                FlashFile file = (FlashFile) files.nextElement();
+                Font font = file.getFont( name );
+                if( font != null ) return font;
+            }
+        }
+        return null;
+    }
+    
     /**
      * Returns all fonts defined within the file
      */
@@ -232,7 +254,7 @@ public final class FlashFile {
         Enumeration e = definitions();
         while( e.hasMoreElements() ) {
             FlashDef def = (FlashDef) e.nextElement();
-            if( def instanceof FontDef ) v.addElement(def);
+            if( def instanceof FontDef ) v.addElement( ((FontDef)def).getFont() );
         }
         return v;
     }

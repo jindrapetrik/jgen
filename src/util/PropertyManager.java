@@ -59,6 +59,7 @@ import java.util.*;
 public class PropertyManager {
 
     public static boolean varCaseSensitive = false;
+    public static boolean showErrorsInline = true;
 
     private static Properties myProperties;
 
@@ -81,6 +82,7 @@ public class PropertyManager {
     public static void init() {
         load();
         varCaseSensitive = getBoolProperty( "com.iv.flash.varCaseSensitive", false );
+        showErrorsInline = getBoolProperty( "com.iv.flash.showErrorsInline", true );
     }
 
     public static void load() {
@@ -100,6 +102,7 @@ public class PropertyManager {
         saveCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
         saveCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
         setProperty( "com.iv.flash.varCaseSensitive", varCaseSensitive );
+        setProperty( "com.iv.flash.showErrorsInline", showErrorsInline );
         // has to be replaced with store
         myProperties.save( new FileOutputStream( Util.getSysFile( "iv.properties" ) ), "" );
     }

@@ -231,4 +231,16 @@ public final class Shape extends FlashDef {
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new Shape(), copier );
     }
+    
+    private static Shape emptyShape;
+    
+    public synchronized static Shape getEmptyShape() {
+        if( emptyShape != null ) return emptyShape;
+        emptyShape = new Shape();
+        emptyShape.setLineStyle( new LineStyle(1, new AlphaColor(0,0,0,0) ) );
+        emptyShape.moveTo(0,0);
+        emptyShape.lineTo(0,0);
+        emptyShape.setBounds( new Rect(0,0,0,0) );
+        return emptyShape;
+    }
 }

@@ -199,7 +199,7 @@ public class TableCommand extends GenericCommand {
                 }
             }
             // load default symbol file
-            file.loadDefaultSymbolFile();
+            file.getDefaultSymbolFile();
         }
 
 

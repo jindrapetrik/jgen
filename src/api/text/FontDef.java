@@ -154,7 +154,7 @@ public final class FontDef extends FlashDef {
         } catch( IVException e ) {
             Log.log(e);
             // load default symbol file and pick first font from it
-            fontFile = file.loadDefaultSymbolFile();
+            fontFile = file.getDefaultSymbolFile();
         }
         if( fontFile != null ) {
             IVVector v = fontFile.getLocalFonts();
@@ -162,8 +162,7 @@ public final class FontDef extends FlashDef {
                 Log.log( "invlExternalFonts", fontFileName );
                 return null;
             }
-            FontDef fontDef = (FontDef) v.elementAt(0);
-            return fontDef.font;
+            return (Font) v.elementAt(0);
         }
         return null;
 //      return Font.createDummyFont( fontFileName );

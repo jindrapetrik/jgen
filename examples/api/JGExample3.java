@@ -88,7 +88,7 @@ public class JGExample3 extends JGExample {
         TextItem item = new TextItem( str, font, 36*20, AlphaColor.red );
         // add the item to the text block
         text.addTextItem( item );
-        // set text block bounds in which layout the text
+        // set text block bounds in which text will be layed out
         text.setBounds( new Rect(0, 0, 100*20, 100*20) );
         
         // add instance of the text to the frame, to layer 1, with id matrix and color transform

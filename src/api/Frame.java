@@ -49,6 +49,8 @@ package com.iv.flash.api;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
 import com.iv.flash.log.*;
+import com.iv.flash.api.shape.*;
+import com.iv.flash.api.text.*;
 import java.io.*;
 import java.util.*;
 
@@ -243,11 +245,46 @@ public final class Frame extends IVVector {
                     cmd.doCommand( file, context, parent, frame );
                 } catch( Exception e ) {
                     Log.log( new IVException(e, "errDoCmd", new Object[] { 
-                                file.getFullName(), parent.getName(), 
-                                String.valueOf(frame+1), cmd.getCommandName() } ));
+                             file.getFullName(), parent.getName(), 
+                             String.valueOf(frame+1), cmd.getCommandName() } ));
+                    
                     // if command failed remove the instance
-                    removeFlashObjectAt( i );
-                    i--;
+                    // removeFlashObjectAt( i );
+                    // i--;
+                    
+                    if( PropertyManager.showErrorsInline ) {
+                        // create script with gray rectangle and text in place of the placeholder
+                        Script script = new Script(1);
+                        Frame fr = script.newFrame();
+                        Shape shape = new Shape();
+                        shape.setLineStyle( new LineStyle(20, AlphaColor.black) );
+                        shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( 150, 150, 150, 150 ) ) );
+                        Rect r = new Rect(-1024, -1024, 1024, 1024);
+                        shape.rectangle(r);
+                        shape.setBounds(r);
+                        fr.addInstance(shape, 1, new Matrix(), null);
+                        
+                        FlashFile defFile = file.getDefaultSymbolFile();
+                        if( defFile != null ) {
+                            Font font = defFile.getFont( "Arial" );
+                            if( font != null ) {
+                                String msg = cmd.getCommandName()+" : "+e.getMessage();
+                                Text text = Text.newText();
+                                TextItem item = new TextItem( msg, font, 8*20, AlphaColor.black );
+                                text.addTextItem( item );
+                                text.setBounds( (Rect) r.getCopy(null) );
+                                Matrix m = new Matrix();
+                                m.translate(-1024, -1024);
+                                fr.addInstance(text, 2, m, null);
+                            }
+                        }
+                        instance.def = script;
+                        instance.command = null;
+                    } else {
+                        // just put empty shape as a definition for the instance
+                        instance.def = Shape.getEmptyShape();
+                        instance.command = null;
+                    }
                 }
             }
         }

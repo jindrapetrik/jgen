@@ -62,6 +62,7 @@ public final class AlphaColor extends Color {
     public static final AlphaColor red   = new AlphaColor( 255, 0, 0 );
     public static final AlphaColor blue  = new AlphaColor( 0, 0, 255 );
     public static final AlphaColor green = new AlphaColor( 0, 255, 0 );
+    public static final AlphaColor gray  = new AlphaColor( 150, 150, 150 );
 
     private int a;
 
