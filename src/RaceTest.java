@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -194,7 +194,7 @@ public final class RaceTest {
                 FlashOutput fb = getFob( fobs, i );
                 try {
                     BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( i+"_"+outFileName ) );
-                    bos.write( fb.getBuf(), 0, fb.getPos() );
+                    bos.write( fb.getBuf(), 0, fb.getSize() );
                     bos.close();
                 } catch( Exception e ) {
                     Log.log(e);
@@ -222,7 +222,7 @@ public final class RaceTest {
          }
          return null;
     }
-    
+
     private static FlashOutput process( String myFileName, Context myContext, int ii, boolean v ) {
          try {
              long startTime = System.currentTimeMillis();
@@ -243,7 +243,7 @@ public final class RaceTest {
          }
          return null;
     }
-    
+
     private static boolean compare( FlashOutput fob1, FlashOutput fob2 ) {
         int size = fob1.getSize();
         if( size != fob2.getSize() ) return false;
@@ -254,7 +254,7 @@ public final class RaceTest {
         }
         return true;
     }
-    
+
     private static FlashOutput getFob( FlashOutput[] fobs, int i ) {
         while( fobs[i] == null ) {
             try {

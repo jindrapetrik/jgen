@@ -58,6 +58,10 @@ import com.iv.flash.api.shape.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.api.button.*;
 
+/**
+ * Flash movie clip<br>
+ * Consists of timeline, background color and movie level generator commands
+ */
 public final class Script extends FlashDef {
 
     private Timeline timeline;
@@ -434,6 +438,12 @@ public final class Script extends FlashDef {
         timeline.apply(context);
     }
 
+    /**
+     * Return true if the movie clip is constant to generator,
+     * i.e. after processing by generator the movie clip will remain the same
+     *
+     * @return true if the movie clip is constant
+     */
     public boolean isConstant() {
         return timeline.isConstant();
     }
@@ -458,10 +468,21 @@ public final class Script extends FlashDef {
         return copyInto( new Script(), copier );
     }
 
+    /**
+     * Copy the movie clip
+     *
+     * @return copy of the movie clip
+     */
     public Script copyScript() {
         return (Script) getCopy( new ScriptCopier() );
     }
 
+    /**
+     * Append given clip to the end of the movie clip
+     * removing all hanging instances
+     *
+     * @param sc     movie clip to be appended
+     */
     public void appendScript( Script sc ) {
         Timeline scTm = sc.getTimeline();
 
@@ -476,7 +497,10 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Traverse the script and for every hanging instance put "removeinstance" in the given frame
+     * Traverse the script and for every hanging instance
+     * (instance which was not removed) put "removeobject" in the given frame
+     *
+     * @param lastFrame frame to put "removeobjects" tags to
      */
     public void removeAllInstances( Frame lastFrame ) {
         IVVector layers = new IVVector();
@@ -504,6 +528,11 @@ public final class Script extends FlashDef {
         }
     }
 
+    /**
+     * Calculate bounds of the movie clip
+     *
+     * @return bounds of the movie clip
+     */
     public Rect getBounds() {
         Rect rect = new Rect(true);
         IVVector layers = new IVVector();
@@ -523,7 +552,10 @@ public final class Script extends FlashDef {
                         bounds = (Rect) layers.elementAt(layer);
                     }
                     if( inst.matrix != null && bounds != null ) {
+                        Rect trans = bounds.getTrans();
                         bounds = inst.matrix.transform(bounds);
+                        trans = inst.matrix.transform(trans);
+                        bounds.addTrans(trans);
                     }
                     rect.add(bounds);
                 } else if( fo instanceof RemoveObject ) {
@@ -539,7 +571,11 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Reserve 'num' layers beginning from 'from'
+     * Reserve specified number of layers beginning from given layer
+     *
+     * @param from   reserve layer beginning from this one (excluded)
+     * @param num    number of layers to be reserved
+     * @return 'from' layer
      */
     public int reserveLayers( int from, int num ) {
         for( int i=0; i<timeline.getFrameCount(); i++ ) {
@@ -579,14 +615,30 @@ public final class Script extends FlashDef {
         return max;
     }
 
+    /**
+     * Return number of frames in the movie
+     *
+     * @return number of frames
+     */
     public int getFrameCount() {
         return timeline.getFrameCount();
     }
 
+    /**
+     * Return frame at given index
+     *
+     * @param frame  frame number
+     * @return frame at given index
+     */
     public Frame getFrameAt( int frame ) {
         return timeline.getFrameAt(frame);
     }
 
+    /**
+     * Create new frame and add it to the end of the timeline
+     *
+     * @return new frame
+     */
     public Frame newFrame() {
         return timeline.newFrame();
     }

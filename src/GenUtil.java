@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -60,18 +60,18 @@ import com.iv.flash.log.*;
  * Usage:<br>
  * <pre>
  *   // install directory "c:\\jgenerator-v1.1.3" and log to console
- *   GenUtil.init( "c:\\jgenerator-v1.1.3", false ); 
+ *   GenUtil.init( "c:\\jgenerator-v1.1.3", false );
  *   ...
  *   try {
  *     // parse file
  *     Object flashFile = GenUtil.parse( "d:\\templates\\cooltemplate.swt" );<br>
  *
  *     // define parameters. if your parameters are case unsensitive, you have to set
- *     // property iv.flash.varCaseSensitive in iv.properties file to false and add the 
+ *     // property iv.flash.varCaseSensitive in iv.properties file to false and add the
  *     // parameters' names in uppercase
  *     Hashtable parms = new Hashtable();
  *     parms.put( "DATASRC", "fgjdbc:///?driver=oracle.jdbc.driver.OracleDriver&url=jdbc:oracle:thin:username/password@lifu:1521:rs8i&query=select+*+from+flashtest+where+id>1" );<br>
- *   
+ *
  *     // process file with given parameters
  *     GenUtil.process( flashFile, parms );<br>
  *
@@ -87,7 +87,7 @@ import com.iv.flash.log.*;
  *  } catch( IVException e ) {
  *    Log.log( e );
  *  }
- * 
+ *
  * </pre>
  */
 public final class GenUtil {
@@ -95,7 +95,7 @@ public final class GenUtil {
     /**
      * Parse specified .swt file and return instance of FlashFile object
      *
-     * @param name name of .swt file to parse. name may be absolute or relative. in last case it's 
+     * @param name name of .swt file to parse. name may be absolute or relative. in last case it's
      *             relative from the current directory.
      * @return instance of FlashFile.
      * @exception IVException thrown if some generator problems occured
@@ -124,7 +124,7 @@ public final class GenUtil {
 
     /**
      * Generate .swf file from given FlashFile
-     * 
+     *
      * @param file FlashFile object ibtained from process method
      * @return InputStream (ByteArrayInputStream)
      * @author Dmitry Skavish
@@ -132,7 +132,7 @@ public final class GenUtil {
      */
     public static InputStream generate( Object file ) throws IVException {
         FlashOutput fout = ((FlashFile)file).generate();
-        return new ByteArrayInputStream(fout.getBuf(), 0, fout.getPos());
+        return new ByteArrayInputStream(fout.getBuf(), 0, fout.getSize());
     }
 
     /**

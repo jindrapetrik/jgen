@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -74,15 +74,15 @@ public final class FlashFile {
 
     // all definitions defined in the file
     private IVMap defsByID = new IVMap();
-    
+
     // all definitions defined and named in the file
     private Hashtable defsByName = new Hashtable();
-    
+
     // all external media loaded from within the file
     private Hashtable externalFiles = new Hashtable();
 
     public FlashFile() {}
-    
+
     public String getFileName() {
         return fileName;
     }
@@ -255,7 +255,7 @@ public final class FlashFile {
         }
         return null;
     }
-    
+
     /**
      * Returns all fonts defined within the file
      */
@@ -332,7 +332,7 @@ public final class FlashFile {
     }
 
     /**
-     * Generates file into FlashOutput structure 
+     * Generates file into FlashOutput structure
      */
     public FlashOutput generate() throws IVException {
         FlashOutput fob = new FlashOutput( getFileSize() );
@@ -354,7 +354,7 @@ public final class FlashFile {
         main.generate( fob );
 
         // write file size
-        fob.writeDWordAt( fob.getPos(), 4 );
+        fob.writeDWordAt( fob.getSize(), 4 );
 
         return fob;
     }
@@ -364,7 +364,7 @@ public final class FlashFile {
      */
     public static FlashFile parse( String fileName, InputStream is ) throws IVException {
         FlashFile file = newFlashFileForParse( fileName );
-        
+
         try {
             Parser parser = new Parser();
             parser.parseStream( is, file );
@@ -409,7 +409,7 @@ public final class FlashFile {
         file.setFrameSize( new Rect(0, 0, 540*20, 400*20) );
         file.setFrameRate( 12<<8 );
         file.setFileSize( 100 );    // does not have much sense
-        
+
         return file;
     }
 
@@ -429,7 +429,7 @@ public final class FlashFile {
         flashFile.setFileDir( dir );
         return flashFile;
     }
-    
+
     /**
      * Copy file
      *
@@ -444,11 +444,11 @@ public final class FlashFile {
         file.setFileSize( fileSize );
         file.processCount = processCount;
         file.isTemplate = isTemplate;
-      
+
         // copy main script
         ScriptCopier copier = new ScriptCopier();
         file.main = (Script) main.getCopy( copier );
-        
+
         // copier now contains all copied definitions
         // copy defsByID
         for( Enumeration e = defsByID.values(); e.hasMoreElements(); ) {
@@ -456,7 +456,7 @@ public final class FlashFile {
             FlashDef myDef = copier.get( def );
             if( myDef != null ) file.defsByID.add( myDef );
         }
-        
+
         // copy defsByName
         for( Enumeration e = defsByName.keys(); e.hasMoreElements(); ) {
             Object key = e.nextElement();
@@ -464,13 +464,13 @@ public final class FlashFile {
             FlashDef myDef = copier.get( def );
             if( myDef != null ) file.defsByName.put( key, myDef );
         }
-        
+
         // it's enough just to clone external files
         file.externalFiles = (Hashtable) externalFiles.clone();
-        
+
         return file;
     }
-    
+
     public void printContent( PrintStream out ) {
         out.println( "Flash: version="+version+" size="+getFileSize() );
         out.println( "  frame: ("+(frameSize.getXMin()/20)+","+(frameSize.getYMin()/20)+") "+

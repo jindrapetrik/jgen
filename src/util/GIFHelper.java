@@ -143,20 +143,34 @@ public class GIFHelper
         return (transparentIndex > -1);
     }
 
-  /**
-  * Launch the loadGIF routine
-  */
-    public void doRead(byte[] buffer) throws IOException {
-        input = (InputStream) new ByteArrayInputStream(buffer, 0, buffer.length);
+    /**
+     * Launch the loadGIF routine
+     *
+     * @param buffer
+     * @exception IOException
+     */
+    public void doRead( byte[] buffer ) throws IOException {
+        doRead( new ByteArrayInputStream(buffer, 0, buffer.length) );
+    }
+
+    public void doRead( FlashBuffer fob ) throws IOException {
+        doRead( fob.getInputStream() );
+    }
+
+    public void doRead( InputStream input ) throws IOException {
+        this.input = input;
         loadGIF(input);
     }
 
-  /**
-   * Performs the ZLib compression.
-   *
-   * Everything from here is the private implementation of the reader
-   * But we don't want to disturb other classes with that stuff, do we ?
-   */
+    /**
+     * Performs the ZLib compression.<br>
+     *
+     * <p>Everything from here is the private implementation of the reader
+     * But we don't want to disturb other classes with that stuff, do we ?
+     *
+     * @return
+     * @exception IOException
+     */
     private int deflate() throws IOException {
         int retour = 0;
         int plus = 0;
@@ -164,16 +178,16 @@ public class GIFHelper
             plus++;
         int maxpixels = bytePixels.length;
         int falsewidth = width;
-		int added = 0;
+        int added = 0;
         if (width % 4 > 0)
-		{
-			while (falsewidth % 4 > 0)
-			{
-				falsewidth++;
-				added++;
-			}
-			maxpixels = falsewidth * height;
-		}
+        {
+            while (falsewidth % 4 > 0)
+            {
+                falsewidth++;
+                added++;
+            }
+            maxpixels = falsewidth * height;
+        }
         byte[] map = new byte[colorMapSize*(3+plus) + maxpixels];
         for (int i = 0; i < colorMapSize; i++)
         {
@@ -202,19 +216,19 @@ public class GIFHelper
             }
         }
         if (width % 4 > 0)
-		{
-			byte[] tempPixels = new byte[maxpixels];
-			int idTemp = 0;
-			int idByte = 0;
-			for (int h = 0; h < height; h++)
-			{
-				for (int w = 0; w < width; w++)
-					tempPixels[idTemp++] = bytePixels[idByte++];
-				for (int i = 0; i < added; i++)
-					tempPixels[idTemp++] = 0x00;
-			}
-			bytePixels = tempPixels;
-		}
+        {
+            byte[] tempPixels = new byte[maxpixels];
+            int idTemp = 0;
+            int idByte = 0;
+            for (int h = 0; h < height; h++)
+            {
+                for (int w = 0; w < width; w++)
+                    tempPixels[idTemp++] = bytePixels[idByte++];
+                for (int i = 0; i < added; i++)
+                    tempPixels[idTemp++] = 0x00;
+            }
+            bytePixels = tempPixels;
+        }
         System.arraycopy(bytePixels,0,map,(colorMapSize*(3+plus)),bytePixels.length);
         Deflater def = new Deflater();
         def.setInput(map);
@@ -229,7 +243,7 @@ public class GIFHelper
  * A few things had been commented out because it wasn't needed
  ******************************************************************************/
 
-	// Where the xvgif.c translation starts
+    // Where the xvgif.c translation starts
 
     private int bitOffset = 0;                  // Bit Offset of next code
     private int XC = 0;                         // Output X coords of current pixel
@@ -268,7 +282,7 @@ public class GIFHelper
     private void loadGIF (InputStream input) throws IOException
     {
         if (!(input instanceof BufferedInputStream))
-        	input = new BufferedInputStream (input);
+            input = new BufferedInputStream (input);
 
         // Use a DataInputStream to have EOFException if file  is corrupted
         DataInputStream dataInput = new DataInputStream (input);
@@ -704,7 +718,7 @@ public class GIFHelper
                     bytePixels [npixels + i] = 0;
         }
 
-		/* This was part of the original GIFReader, used to make an RGB Image
+        /* This was part of the original GIFReader, used to make an RGB Image
         // But we don't need the following since we only compute the bytePixels Array
         // fill in the GifImage structure
 

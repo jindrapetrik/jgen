@@ -56,6 +56,19 @@ import com.iv.flash.url.*;
 import com.iv.flash.log.*;
 import java.io.*;
 
+/**
+ * Insert Media generator command<BR>
+ * Insert gif, jpg, png, swf or swt<BR>
+ * Detect media type from its data, not from extension<BR>
+ *
+ * <P>if 'scalex' or 'scaley' are not null, then scale width or/and height
+ * of the image accordingly, the placeholder's scaling is ignored
+ * <P>if both 'scalex' and 'scaley' are null then check 'scale'. if it's true
+ * then scale image to the placeholder size, if scale is false then leave the
+ * image as is and ignore the placeholder's scaling
+ *
+ * @author Dmitry Skavish
+ */
 public class InsertMediaCommand extends GenericCommand {
 
     public InsertMediaCommand() {}
@@ -65,8 +78,8 @@ public class InsertMediaCommand extends GenericCommand {
         boolean cache   = getBoolParameter( context, "cache", false );
         boolean scale   = getBoolParameter( context, "scale", false );
         boolean expand  = getBoolParameter( context, "expand", false );
-        int scaletox    = getIntParameter( context, "scalex", -1 );
-        int scaletoy    = getIntParameter( context, "scaley", -1 );
+        int scaletox    = getIntParameter( context, "scalex", -1 ) * 20;
+        int scaletoy    = getIntParameter( context, "scaley", -1 ) * 20;
         String halign   = getParameter( context, "halign", "left" );
         String valign   = getParameter( context, "valign", "top" );
         boolean mask    = getBoolParameter( context, "mask", false );
@@ -78,19 +91,21 @@ public class InsertMediaCommand extends GenericCommand {
 
         IVUrl url = IVUrl.newUrl(filename, file);
         filename = url.getName();
-        
+
         Object media = null;
-        
+
         // check in cache first
         if( cache ) {
             media = MediaCache.getMedia( filename );
         }
 
-        // check may be it's in external files 
+        boolean inExternals = false;
+        // check may be it's in external files
         if( media == null ) {
             media = file.getExternalFile( filename );
+            inExternals = media != null;
         }
-        
+
         // read from url
         if( media == null ) {
             InputStream is = null;
@@ -105,11 +120,13 @@ public class InsertMediaCommand extends GenericCommand {
                     if( is != null ) is.close();
                 } catch( IOException e ) {}
             }
-            
+
             // detect media type
             if( fb.getUByte() == 'F' ) {    // check for swf format
                 if( fb.getUByte() == 'W' && fb.getUByte() == 'S' ) {
                     media = FlashFile.parse(filename, fb);
+                    file.addExternalFile(filename, (FlashFile) media);
+                    inExternals = true;
                 } else {
                     throw new IVException( "unsupMedia", filename );
                 }
@@ -119,32 +136,28 @@ public class InsertMediaCommand extends GenericCommand {
                     throw new IVException( "unsupMedia", filename );
                 }
             }
+            MediaCache.addMedia(url, media, fb.getSize(), cache);
         }
-        
+
+        Script script;
+        int width, height;
+
         if( media instanceof FlashFile ) {
+            // insert flash movie
             FlashFile flashFile = (FlashFile) media;
-            Script script = flashFile.getMainScript();
+            if( !inExternals ) file.addExternalFile(filename, flashFile);
+            script = flashFile.getMainScript();
             script.resetMain();
             if( flashFile.isTemplate() ) {
                 script = script.copyScript();
                 file.processScript(script, context);
             }
-            inst.setScript( script );
 
             Rect r = flashFile.getFrameSize();  // script.getBounds();
-            int width = r.getWidth();
-            int height = r.getHeight();
+            width = r.getWidth();   // in twixels
+            height = r.getHeight(); // in twixels
 
-            Matrix my = new Matrix();
-            if( scale ) {
-                my.setScaleX( 2048.0/width );
-                my.setScaleY( 2048.0/height );
-            }
-            my.setTranslateX( -(my.getScaleX()*width)/2 );
-            my.setTranslateY( -(my.getScaleY()*height)/2 );
-
-            inst.matrix = inst.matrix.multiply(my);
-
+            // expand frames
             if( expand ) {
                 int total = parent.getFrameCount();
                 int myTotal = script.getFrameCount();
@@ -153,15 +166,70 @@ public class InsertMediaCommand extends GenericCommand {
                     for( int i=0; i<numberToAdd; i++ ) parent.newFrame();
                 }
             }
-            
-        } else {
-            Bitmap bitmap = (Bitmap) media;
-            Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );
 
-            Script script = inst.copyScript();
+        } else {
+            // insert image file
+            Bitmap bitmap = (Bitmap) media;
+            Instance myInst = bitmap.newInstance();
+            width = bitmap.getWidth()*20;   // now in twixels
+            height = bitmap.getHeight()*20; // now in twixels
+
+            script = inst.copyScript();
             Frame myFrame = script.newFrame();
             myFrame.addInstance( myInst, 1 );
         }
+
+        inst.setScript( script );
+
+        Matrix myMatrix = new Matrix();
+        if( scaletox >= 0 || scaletoy >= 0 ) {
+            if( scaletox >= 0 ) {
+                myMatrix.setScaleX( (double) scaletox / width );
+                width = scaletox;
+            }
+            if( scaletoy >= 0 ) {
+                myMatrix.setScaleY( (double) scaletoy / height );
+                height = scaletoy;
+            }
+            scale = false;  // just to make sure
+        } else if( scale ) {
+            myMatrix.setScaleX( 2048.0/width );
+            myMatrix.setScaleY( 2048.0/height );
+        }
+
+        if( !scale ) {
+            // remove rotation from instance's matrix
+            Matrix deRotate = deRotateMatrix( inst.matrix );
+            // placeholder's bounds
+            Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024));
+            int winWidth = winBounds.getWidth();
+            int winHeight = winBounds.getHeight();
+
+            // horizontal alignment
+            if( halign.equalsIgnoreCase( "left" ) ) {
+                myMatrix.translateX( -winWidth/2 );
+            } else if( halign.equalsIgnoreCase( "right" ) ) {
+                myMatrix.translateX( -width+winWidth/2 );
+            } else {    // center
+                myMatrix.translateX( -width/2 );
+            }
+
+            // vertical alignment
+            if( valign.equalsIgnoreCase( "top" ) ) {
+                myMatrix.translateY( -winHeight/2 );
+            } else if( valign.equalsIgnoreCase( "bottom" ) ) {
+                myMatrix.translateY( -height+winHeight/2 );
+            } else {    // center
+                myMatrix.translateY( -height/2 );
+            }
+
+            inst.matrix = deScaleMatrix( inst.matrix );
+        } else {
+            myMatrix.setTranslateX( -1024 );    // -(myMatrix.getScaleX()*width)/2
+            myMatrix.setTranslateY( -1024 );    // -(myMatrix.getScaleY()*height)/2
+        }
+
+        inst.matrix = inst.matrix.multiply(myMatrix);
 
         if( instancename != null ) {
             inst.name = instancename;

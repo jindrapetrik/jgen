@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,6 +50,9 @@ import java.io.*;
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 
+/**
+ * Rectangle defined by it's top-left and bottom-right corners
+ */
 public final class Rect extends FlashItem {
 
     int xmin;
@@ -58,7 +61,6 @@ public final class Rect extends FlashItem {
     int ymax;
 
     public Rect() {}
-
 
     public Rect( int xmin, int ymin, int xmax, int ymax ) {
         this.xmin = xmin;
@@ -165,6 +167,44 @@ public final class Rect extends FlashItem {
         if( xmin > r.xmin ) xmin = r.xmin;
         if( ymin > r.ymin ) ymin = r.ymin;
         if( xmax < r.xmax ) xmax = r.xmax;
+        if( ymax < r.ymax ) ymax = r.ymax;
+    }
+
+    /**
+     * Create the same rectangle but defined by opposite corners:
+     * bottom-left and top-right (swap Ys)
+     *
+     * @return
+     */
+    public Rect getTrans() {
+        Rect r = new Rect();
+
+        r.xmin = xmin;
+        r.ymin = ymax;
+
+        r.xmax = xmax;
+        r.ymax = ymin;
+
+        return r;
+    }
+
+    /**
+     * Add bottom-left, top-right rectangle to this one
+     *
+     * @param r
+     */
+    public void addTrans( Rect r ) {
+        if( r == null ) return;
+        if( xmin > r.xmin ) xmin = r.xmin;
+        if( xmin > r.xmax ) xmin = r.xmax;
+
+        if( ymin > r.ymin ) ymin = r.ymin;
+        if( ymin > r.ymax ) ymin = r.ymax;
+
+        if( xmax < r.xmin ) xmax = r.xmin;
+        if( xmax < r.xmax ) xmax = r.xmax;
+
+        if( ymax < r.ymin ) ymax = r.ymin;
         if( ymax < r.ymax ) ymax = r.ymax;
     }
 

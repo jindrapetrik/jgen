@@ -182,7 +182,7 @@ public class LLBitmap extends Bitmap {
         LLBitmap bitmap = new LLBitmap();
         try {
             GIFHelper gh = new GIFHelper();
-            gh.doRead(fob.getBuf());
+            gh.doRead(fob);
             bitmap.setWidth(gh.getWidth());
             bitmap.setHeight(gh.getHeight());
             bitmap.setFormat(3); // GIF image are always 8 bits
@@ -211,7 +211,7 @@ public class LLBitmap extends Bitmap {
         LLBitmap bitmap = new LLBitmap();
         try {
             PNGHelper pnh = new PNGHelper();
-            pnh.setInputBuffer(fob.getBuf());
+            pnh.setInputBuffer(fob);
             bitmap.setZLibData(pnh.getZlibData());
             bitmap.setWidth(pnh.getWidth());
             bitmap.setHeight(pnh.getHeight());

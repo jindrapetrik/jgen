@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -69,8 +69,8 @@ public class GenericCommand {
 
     public GenericCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) 
-        throws IVException 
+    public void doCommand( FlashFile file, Context context, Script parent, int frame )
+        throws IVException
     {
     }
 
@@ -186,6 +186,70 @@ public class GenericCommand {
         return s;
     }
 
+    /**
+     * Discard 'scale' of the matrix<BR>
+     * - retrieve scale of the matrix and create new one
+     * which is descale of the first and then multiply them
+     * in right order
+     *
+     * @param m      matrix to discard scale from
+     * @return same matrix but scale is 1
+     */
+    public Matrix deScaleMatrix( Matrix m ) {
+        final int c1 = 10000;
+        Matrix m1 = new Matrix();
+        boolean mult = false;
+        double sz = getDist( m.transform( new Rect( 0, 0, 0, c1 ) ) );
+        if( Math.abs(sz-c1) > 1e-2 ) {
+            m1.setScaleY( c1/sz );
+            mult = true;
+        }
+        sz = getDist( m.transform( new Rect( 0, 0, c1, 0 ) ) );
+        if( Math.abs(sz-c1) > 1e-2 ) {
+            m1.setScaleX( c1/sz );
+            mult = true;
+        }
+        if( mult ) return m.multiply(m1);
+        return m;
+    }
+
+    /**
+     * Discard 'rotate' of the matrix<BR>
+     * - retrieve scale and transform of the matrix and create
+     * new one from them
+     *
+     * @param m      matrix to discard rotate from
+     * @return same matrix but without rotate
+     */
+    public Matrix deRotateMatrix( Matrix m ) {
+        if( m.getRotateSkew0() == 0.0 && m.getRotateSkew1() == 0.0 ) return m;
+        final int c1 = 10000;
+        Matrix m1 = new Matrix();
+        double sz = getDist( m.transform( new Rect( 0, 0, 0, c1 ) ) );
+        if( Math.abs(sz-c1) > 1e-2 ) {
+            m1.setScaleY( sz/c1 );
+        }
+        sz = getDist( m.transform( new Rect( 0, 0, c1, 0 ) ) );
+        if( Math.abs(sz-c1) > 1e-2 ) {
+            m1.setScaleX( sz/c1 );
+        }
+        m1.setTranslateX( m.getTranslateX() );
+        m1.setTranslateY( m.getTranslateY() );
+        return m1;
+    }
+
+    /**
+     * Return distance between two points defined by the Rect
+     *
+     * @param r      rectangle which defines two points
+     * @return distance
+     */
+    public double getDist( Rect r ) {
+        double dx = r.getWidth();
+        double dy = r.getHeight();
+        return Math.sqrt( dx*dx + dy*dy );
+    }
+
     public Font getFont( FlashFile file, String fontName ) {
         FlashFile defFile = file.getDefaultSymbolFile();
         if( defFile != null ) {
@@ -269,7 +333,7 @@ public class GenericCommand {
         cmd.setType( flags );
 
         /* parse parameters, idx = index of blank
-         * 
+         *
          * format:
          *  commandname name1="value1" name2="value/n/rvalue/n/rvalue\"value\"" name3="value3"
          */

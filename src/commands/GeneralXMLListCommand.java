@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -72,8 +72,9 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     protected int order;    // 0 - none, -1 descending, +1 - ascending
 
     protected int listSize; // in twips
-    protected Rect winBounds;
-    
+    protected int winWidth;
+    protected int winHeight;
+
     protected XPath halign;
     protected XPath valign;
     protected XPath itemspace;
@@ -95,7 +96,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         if( sorder.equalsIgnoreCase("descending") ) order = -1;
         else if( sorder.equalsIgnoreCase("ascending") ) order = 1;
         else order = 0;
-        
+
         halign       = getXPathParameter( context, "halign", "'left'" );
         valign       = getXPathParameter( context, "valign", "'top'" );
         itemspace    = getXPathParameter( context, "itemspace", "0" );
@@ -106,12 +107,14 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
     protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         XMLContext xcontext = getXMLContext( file, context );
-        
+
         NodeList nl = select( xcontext );
-        
-        winBounds = new Rect(-1024, -1024, 1024, 1024);
+
         Instance mainInst = getInstance();
-        winBounds = mainInst.matrix.transform(winBounds); // mask of the list
+        Matrix deRotate = deRotateMatrix( mainInst.matrix );
+        Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024)); // mask of the list
+        winWidth = winBounds.getWidth();
+        winHeight = winBounds.getHeight();
 
         Script listScript = new Script(1);
         Frame frame = listScript.newFrame();
@@ -162,15 +165,15 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
                 String s_halign = evalStringParameter( myContext, halign, "left" );
                 String s_valign = evalStringParameter( myContext, valign, "top" );
-                
+
                 // alignment
                 double shiftX, shiftY;
                 if( isVertical ) {
-                    shiftX = winBounds.getWidth();
+                    shiftX = winWidth;
                     shiftY = height;
                 } else {
                     shiftX = width;
-                    shiftY = winBounds.getHeight();
+                    shiftY = winHeight;
                 }
                 if( s_halign.equalsIgnoreCase("right") ) {
                     matrix.translateX( shiftX );
@@ -193,10 +196,10 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
             listSize = x-STARTX;
         }
 
-        Matrix mainMatrix = new Matrix();
-        mainMatrix.setTranslateX( winBounds.getXMin() );
-        mainMatrix.setTranslateY( winBounds.getYMin() );
-        mainInst.matrix = mainMatrix;
+        Matrix myMatrix = new Matrix();
+        myMatrix.translate( -winWidth/2, -winHeight/2 );
+        mainInst.matrix = deScaleMatrix( mainInst.matrix );
+        mainInst.matrix = mainInst.matrix.multiply(myMatrix);
 
         if( instancename != null ) {
             mainInst.name = instancename;
@@ -208,9 +211,10 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     protected void addMask( Script parent, int frameNum ) {
         if( mask ) {
             // adding mask
+            Rect mask_rect = new Rect(0, 0, winWidth, winHeight);
             int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
             Frame maskFrame = parent.getFrameAt(frameNum);
-            Instance maskInst = maskFrame.addInstance( getMask(winBounds), maskDepth, new Matrix(), null);
+            Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);
             maskInst.clip = getInstance().depth;
         }
     }

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,74 +50,106 @@ import java.io.*;
 import com.iv.flash.api.*;
 
 /**
- * Wrapper around array of bytes.
+ * Wrapper of array of bytes.<br>
  * Provides reading and writing flash related data types.
  *
+ * @author Dmitry Skavish
+ * @see FlashOutput
  */
 public class FlashBuffer {
 
+    // bit buffer and position
     private int bitBuf;
     private int bitPos;
+
+    // byte array
     private byte buf[];
+
+    // current position in the buffer for reading and writing
     private int pos;
+
+    // size of the buffer
+    private int size;
 
     public FlashBuffer() {
     }
-    
+
     /**
-     * Allocate buffer of give size. Set current writer pos to zero.
+     * Allocate buffer of given capacity. Set current position and size to zero.
      *
-     * @param size size in byte of allocated buffer
+     * @param capacity capacity allocated buffer in bytes
      */
-    public FlashBuffer( int size ) {
-        this( new byte[size] );
+    public FlashBuffer( int capacity ) {
+        this( new byte[capacity], 0, 0 );
     }
 
     /**
-     * Init buffer from given one. Set current writer pos to zero.
+     * Create buffer from given one.<br>
+     * Set current position to zero and size to the size of the buffer.
      *
      * @param buf buffer to init from
      */
     public FlashBuffer( byte[] buf ) {
-        init( buf, 0 );
+        this( buf, 0, buf.length );
     }
 
     /**
-     * Init buffer from given one. Set current writer pos to given value
+     * Create buffer from given one of specified size.<br>
+     * Set current position to zero and size to given value.
      *
      * @param buf buffer to init from
-     * @param size size of filled buffer (writer pos)
+     * @param size size of buffer
      */
     public FlashBuffer( byte[] buf, int size ) {
-        init( buf, size );
+        this( buf, 0, size );
     }
 
     /**
-     * Create FlashBuffer from input stream
+     * Create buffer from given one of specified size and position.<br>
+     *
+     * @param buf    buffer to init from
+     * @param pos    current position
+     * @param size   size of filled buffer (writer pos)
+     */
+    public FlashBuffer( byte[] buf, int pos, int size ) {
+        init( buf, pos, size );
+    }
+
+    /**
+     * Create FlashBuffer from input stream.<BR>
+     * Read InputStream into the buffer, set current position
+     * to zero and size to the size of data read.
+     *
+     * @param is     InputStream to read from
+     * @exception IOException
      */
     public FlashBuffer( InputStream is ) throws IOException {
         int count = is.available();
         if( count <= 0 ) count = 4096;
         buf = new byte[count+10];
-        pos = is.read(buf);
-        if( pos == buf.length ) {
+        size = is.read(buf);
+        if( size == buf.length ) {
             int left = 0;
             do {
                 ensureCapacity( buf.length+4096*4 );
-                left = buf.length - pos;
-                count = is.read( buf, pos, left );
-                pos += count;
+                left = buf.length - size;
+                count = is.read( buf, size, left );
+                size += count;
             } while( count == left );
         }
+        pos = 0;
+        bitBuf = 0;
+        bitPos = 0;
     }
 
-    protected void init( byte[] buf, int pos ) {
+    protected void init( byte[] buf, int pos, int size ) {
         this.buf = buf;
         this.pos = pos;
+        this.size = size;
         this.bitBuf = 0;
         this.bitPos = 0;
     }
-    
+
     /**
      * Ensure that the buffer will accept at least 'cap' bytes more
      *
@@ -137,26 +169,42 @@ public class FlashBuffer {
     public FlashBuffer getCopy() {
         byte[] myBuf = new byte[buf.length];
         System.arraycopy(buf, 0, myBuf, 0, buf.length);
-        return new FlashBuffer( myBuf, pos );
+        return new FlashBuffer( myBuf, pos, size );
     }
 
     /**
      * Return current read/write position
+     *
+     * @return current read/write position
      */
     public final int getPos() {
         return pos;
     }
 
+    /**
+     * Return size of the buffer
+     *
+     * @return size of the buffer
+     */
     public final int getSize() {
-        return pos;
+        return size;
     }
 
     public final void setPos( int pos ) {
         this.pos = pos;
+        if( pos > size ) size = pos;
+    }
+
+    public final void incPos() {
+        if( ++pos > size ) size = pos;
+    }
+
+    public final void setSize( int size ) {
+        this.size = size;
     }
 
     public final void skip( int inc ) {
-        pos += inc;
+        setPos( pos + inc );
     }
 
     public final byte[] getBuf() {
@@ -166,15 +214,37 @@ public class FlashBuffer {
     /*-----------------------------------------------------------------------
      *                       W R I T E R
      *-----------------------------------------------------------------------*/
+
+    /**
+     * Write byte at specified position.<BR>
+     * Do not change current position.
+     *
+     * @param b      byte to write
+     * @param pos    position to write
+     */
     public final void writeByteAt( int b, int pos ) {
         buf[pos] = (byte) b;
     }
 
+    /**
+     * Write word at specified position.<BR>
+     * Do not change current position.
+     *
+     * @param b      word to write
+     * @param pos    position to write
+     */
     public final void writeWordAt( int b, int pos ) {
         buf[pos] = (byte) b;
         buf[pos+1] = (byte) (b>>8);
     }
 
+    /**
+     * Write dword at specified position.<BR>
+     * Do not change current position.
+     *
+     * @param b      dword to write
+     * @param pos    position to write
+     */
     public final void writeDWordAt( int b, int pos ) {
         buf[pos] = (byte) b;
         buf[pos+1] = (byte) (b>>8);
@@ -182,42 +252,99 @@ public class FlashBuffer {
         buf[pos+3] = (byte) (b>>24);
     }
 
-    /* write specified byte */
+    /**
+     * Write byte and advance current position
+     *
+     * @param b      byte to write
+     */
     public final void writeByte( int b ) {
         ensureCapacity( pos );
-        buf[pos++] = (byte) b;
+        buf[pos] = (byte) b;
+        incPos();
     }
 
+    /**
+     * Write word and advance current position
+     *
+     * @param b      word to write
+     */
+    public final void writeWord( int b ) {
+        ensureCapacity( pos+1 );
+        buf[pos] = (byte) b;
+        buf[pos+1] = (byte) (b>>8);
+        setPos( pos+2 );
+    }
+
+    /**
+     * Write dword and advance current position
+     *
+     * @param b      dword to write
+     */
+    public final void writeDWord( int b ) {
+        ensureCapacity( pos+3 );
+        buf[pos] = (byte) b;
+        buf[pos+1] = (byte) (b>>8);
+        buf[pos+2] = (byte) (b>>16);
+        buf[pos+3] = (byte) (b>>24);
+        setPos( pos+4 );
+    }
+
+    /**
+     * Write lower bit to bit buffer
+     *
+     * @param b      bit to write
+     */
     public final void writeBit( int b ) {
         writeBits( b, 1 );
     }
 
+    /**
+     * Write boolean as a bit to bit buffer
+     *
+     * @param b      boolean to write
+     */
     public final void writeBool( boolean b ) {
         writeBits( b?1:0, 1 );
     }
 
+    /**
+     * Write FlashBuffer into this one and advance current position
+     *
+     * @param fob    buffer to write
+     */
     public final void writeFOB( FlashBuffer fob ) {
         int len = fob.getSize();
         ensureCapacity( pos+len );
         System.arraycopy(fob.getBuf(), 0, buf, pos, len);
-        pos += len;
+        setPos( pos+len );
     }
 
     public final void writeArray( byte b[], int off, int len ) {
         ensureCapacity( pos+len );
         System.arraycopy(b, off, buf, pos, len);
-        pos += len;
+        setPos( pos+len );
     }
 
+    /**
+     * Write zero-ending string into the buffer and advance current position
+     *
+     * @param s      string to write
+     */
     public final void writeStringZ( String s ) {
         ensureCapacity( pos+s.length()+1 );
         for( int i=0; i<s.length(); i++ ) {
             char ch = s.charAt(i);
             buf[pos++] = (byte) ch;
         }
-        buf[pos++] = 0;
+        buf[pos] = 0;
+        incPos();
     }
 
+    /**
+     * Write length-prefixed string into the buffer and advance current position
+     *
+     * @param s      string to write
+     */
     public final void writeStringL( String s ) {
         ensureCapacity( pos+s.length()+1 );
         buf[pos++] = (byte) s.length();
@@ -225,20 +352,7 @@ public class FlashBuffer {
             char ch = s.charAt(i);
             buf[pos++] = (byte) ch;
         }
-    }
-
-    public final void writeWord( int b ) {
-        ensureCapacity( pos+1 );
-        buf[pos++] = (byte) b;
-        buf[pos++] = (byte) (b>>8);
-    }
-
-    public final void writeDWord( int b ) {
-        ensureCapacity( pos+3 );
-        buf[pos++] = (byte) b;
-        buf[pos++] = (byte) (b>>8);
-        buf[pos++] = (byte) (b>>16);
-        buf[pos++] = (byte) (b>>24);
+        setPos( pos );  // to update size
     }
 
     public final void writeTag( int tagCode, int tagSize ) {
@@ -276,7 +390,8 @@ public class FlashBuffer {
             } else {
                 s = -s;
                 int bb = (bitBuf<<l) | (v>>>s);
-                buf[pos++] = (byte)bb;
+                buf[pos] = (byte)bb;
+                incPos();
                 len = s;
                 bitBuf = 0;
                 bitPos = 0;
@@ -301,7 +416,7 @@ public class FlashBuffer {
     /*-----------------------------------------------------------------------
      *                       R E A D E R
      *-----------------------------------------------------------------------*/
-     
+
     public final void skipBits( int n ) {
         for (;;) {
             int s = n - bitPos;
@@ -350,7 +465,7 @@ public class FlashBuffer {
     // new version of getBits, but I did not test it much, it's about 30% percent faster
     public final int new_getBits( int n ) {
         // get n bits from the stream.
-        
+
         int s = n-bitPos;
         if( s > 0 ) {
             // Consume the entire buffer
@@ -376,7 +491,7 @@ public class FlashBuffer {
             bitBuf &= (1<<bitPos)-1;
             return v;
         }
-        
+
         // Consume a portion of the buffer
         s = -s;
         int v = bitBuf >> s;
@@ -485,34 +600,34 @@ public class FlashBuffer {
     /*-----------------------------------------------------------------------
      *                       InputStream
      *-----------------------------------------------------------------------*/
-     
+
     public InputStream getInputStream() {
         return new FlashBufferInputStream();
     }
-    
+
     public class FlashBufferInputStream extends InputStream {
 
         private int curPos = 0;
-        
+
         public FlashBufferInputStream() {
         }
-        
+
         public int read() throws IOException {
-            if( curPos >= pos ) return -1;
+            if( curPos >= size ) return -1;
             return buf[curPos++];
         }
-        
+
         public int read( byte b[], int off, int len ) throws IOException {
             if( len == 0 ) return 0;
-            int size = Math.min(len, pos-curPos);
-            if( size <= 0 ) return -1;
-            System.arraycopy(buf, curPos, b, off, size);
-            curPos += size;
-            return size;
+            int sz = Math.min(len, size-curPos);
+            if( sz <= 0 ) return -1;
+            System.arraycopy(buf, curPos, b, off, sz);
+            curPos += sz;
+            return sz;
         }
 
         public int available() throws IOException {
-            return pos-curPos;
+            return size-curPos;
         }
     }
 }

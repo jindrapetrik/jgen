@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -54,7 +54,7 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
 
-/** 
+/**
  * Abstract class which represent image
  */
 public abstract class Bitmap extends FlashDef {
@@ -77,17 +77,17 @@ public abstract class Bitmap extends FlashDef {
      * Return width of the bitmap in pixels (not twixels)
      */
     public int getWidth() { return getBounds().getWidth(); }
-    
+
     /**
      * Return height of the bitmap in pixels (not twixels)
      */
     public int getHeight() { return getBounds().getHeight(); }
-    
+
     /**
      * Return size of the image in bytes, which it's occupied in memory
      */
     public abstract int getSize();
-    
+
     /**
      * Create instance of this bitmap<br>
      * No scaling, no translating
@@ -100,7 +100,7 @@ public abstract class Bitmap extends FlashDef {
 
     /**
      * Create instance of this bitmap
-     * 
+     *
      * @param width if scale is true it's width of target image (there is no resampling, just transformation)
      * @param height if scale is true it's height of target image (there is no resampling, just transformation)
      * @param scale if true then transform (scale) image to fit width and height (there is no resampling, just transformation)
@@ -125,11 +125,11 @@ public abstract class Bitmap extends FlashDef {
         if( center ) {
             myMatrix.translate( -(myMatrix.getScaleX()*bmWidth)/2, -(myMatrix.getScaleY()*bmHeight)/2 );
         }
-        
+
         Instance inst = new Instance();
         inst.def = shape;
         inst.matrix = myMatrix;
-        
+
         return inst;
     }
 
@@ -138,7 +138,7 @@ public abstract class Bitmap extends FlashDef {
     {
         return newBitmap( IVUrl.newUrl(fileName) );
     }
-    
+
     public static Bitmap newBitmap( IVUrl url )
         throws IVException, IOException
     {
@@ -149,7 +149,7 @@ public abstract class Bitmap extends FlashDef {
 
     /**
      * Create bitmap from buffer
-     * 
+     *
      */
     public static Bitmap newBitmap( FlashBuffer fb ) throws IVException {
         // check the type of the bitmap
@@ -158,10 +158,9 @@ public abstract class Bitmap extends FlashDef {
         int b1 = fb.getUByte();
         int b2 = fb.getUByte();
         int b3 = fb.getUByte();
-        fb.setPos(0);
-        
+
         if( b0 == 0xff && b1 == 0xd8 ) {  // jpeg: 0xff, 0xd8
-            return JPEGBitmap.newBitmap(fb);
+            return JPEGBitmap.newJPEGBitmap(fb);
         } else if( b0 == 'G' && b1 == 'I' && b2 == 'F' ) {  // gif: 'GIF'
             return LLBitmap.newGIFBitmap(fb);
         } else if( b0 == 0x89 && b1 == 0x50 && b2 == 0x4e && b3 == 0x47 ) { // png
@@ -170,7 +169,7 @@ public abstract class Bitmap extends FlashDef {
             return null;
         }
     }
-    
+
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((Bitmap)item).tagCode = tagCode;

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -60,7 +60,7 @@ import java.util.*;
  */
 public class Util {
 
-    public static String genVersion = "1.2.3";
+    public static String genVersion = "1.3.0";
 
     public static String javaVersion = "1.2";
     public static String installDir;
@@ -92,7 +92,7 @@ public class Util {
             return def;
         }
     }
-    
+
     public static long toLong( String v, long def ) {
         if( v == null ) return def;
         try {
@@ -101,7 +101,7 @@ public class Util {
             return def;
         }
     }
-    
+
     public static double toDouble( String v, double def ) {
         if( v == null ) return def;
         try {
@@ -110,7 +110,7 @@ public class Util {
             return def;
         }
     }
-    
+
     public static boolean toBool( String v, boolean def ) {
         if( v == null ) return def;
         return v.equalsIgnoreCase("TRUE") || v.equalsIgnoreCase("YES") || v.equalsIgnoreCase("1") || v.equalsIgnoreCase("ON");
@@ -134,11 +134,11 @@ public class Util {
     }
 
     public static String processEscapes( String line ) {
-        
+
         if( line == null ) return null;
         int cur = line.indexOf('\\');
         if( cur < 0 ) return line;
-        
+
         int length = line.length();
         StringBuffer sb = new StringBuffer( line );
         sb.setLength( cur++ );
@@ -207,10 +207,10 @@ public class Util {
                 cur = end+1;
             }
         }
-        
+
         return new String( sb );
     }
-    
+
     public static int getUByte(byte a) {
         return a & 0xff;
     }
@@ -238,11 +238,11 @@ public class Util {
         }
         return max;
     }
-    
+
     public static int getMax( int[] arr ) {
         return getMax( arr, arr.length );
     }
-    
+
     public static int getMax( int a, int b ) {
         if( a < 0 ) a = -a;
         if( b < 0 ) b = -b;
@@ -449,7 +449,7 @@ public class Util {
 
     /**
      * Read data from given url into FlashBuffer
-     * 
+     *
      * @param url IVUrl from which to read
      * @return FlashBuffer with data read
      */
@@ -464,28 +464,28 @@ public class Util {
                 if( is != null ) is.close();
             } catch( Exception e ) {}
         }
-        
+
         return fob;
     }
 
     /**
      * Read data from given url into FlashBuffer and cache it in the MediaCache
-     * 
+     *
      * @param url IVUrl from which to read
-     * @param cache if true check first in MediaCache 
+     * @param cache if true check first in MediaCache
      * @return FlashBuffer with data read
      */
 /*    public static FlashBuffer readUrl( IVUrl url, boolean cache ) throws IOException {
         FlashBuffer fob = null;
         InputStream is = null;
         try {
-            if( cache ) 
+            if( cache )
                 fob = (FlashBuffer) MediaCache.getMedia( url );
             if( fob == null ) {
                 is = url.getInputStream();
                 fob = new FlashBuffer( is );
                 // cache media
-                if( cache ) 
+                if( cache )
                     MediaCache.addMedia( url, fob, fob.getSize(), cache );
             }
         } finally {
@@ -493,7 +493,7 @@ public class Util {
                 if( is != null ) is.close();
             } catch( Exception ee ) {}
         }
-        
+
         return fob;
     }*/
 
