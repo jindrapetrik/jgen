@@ -129,15 +129,6 @@ public final class Program extends FlashObject {
         body = new FlashBuffer( myBuf, bufLength );
     }
 
-    /**
-     * Gets length of the program
-     *
-     * @return length of the program
-     */
-    public int getLength() {
-        return body.getSize();
-    }
-
     public int getTag() {
         return -1;
     }
@@ -340,8 +331,18 @@ public final class Program extends FlashObject {
         body = fob;
     }
 
+    /**
+     * Gets length of the program
+     *
+     * @return length of the program
+     */
+    public int getLength() {
+        return body.getSize()+1;
+    }
+
     public void write( FlashOutput fob ) {
         fob.writeFOB( body );
+        fob.writeByte(0);   // end
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -516,6 +517,10 @@ public final class Program extends FlashObject {
 
     public FlashItem getCopy( ScriptCopier copier ) {
         return new Program( body.getCopy() );
+    }
+
+    public FlashBuffer body() {
+        return body;
     }
 
     // ------------------------------------------------------------------------- //
@@ -1254,6 +1259,7 @@ public final class Program extends FlashObject {
      * <li>null    - is pushed as null
      *
      * @param data   array of data
+     * @since flash 5
      */
     public void push( Object[] data ) {
         FlashBuffer fb = new FlashBuffer(40);

@@ -97,14 +97,8 @@ public class ScrollingListCommand extends GeneralListCommand {
             }
         }
 
-        DoAction action = new DoAction();
-        action.program = new Program();
-        action.program.stop();
-        action.program.none();
-        firstFrame.addFlashObject(action);
-
-        DoAction action1 = (DoAction) action.getCopy(null);
-        myScript.getFrameAt( myScript.getFrameCount()-1 ).addFlashObject(action1);
+        firstFrame.addStopAction();
+        myScript.getLastFrame().addStopAction();
 
         addMask( parent, frameNum );
     }

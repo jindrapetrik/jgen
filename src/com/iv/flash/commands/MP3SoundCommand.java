@@ -142,13 +142,7 @@ public class MP3SoundCommand extends GenericCommand
 
         if( stopAction )
         {
-            DoAction action = new DoAction();
-
-            action.program = new Program();
-            action.program.stop();
-            action.program.none();
-
-            stopFrame.addFlashObject(action);
+            stopFrame.addStopAction();
         }
     }
 }

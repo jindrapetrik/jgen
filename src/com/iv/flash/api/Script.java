@@ -794,6 +794,29 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
+     * @param def        symbol to be tweened
+     * @param layer      layer on which to place the symbol and do the tweening
+     * @param startFrame start frame
+     * @param startMatrix
+     *                   start transformation matrix
+     * @param startCXF   start color matrix (optional)
+     * @param endFrame   end frame (included)
+     * @param endMatrix  end transformation matrix
+     * @param endCXF     end color matrix (optional)
+     * @param name       instance name
+     * @return last frame
+     */
+    public Frame addTweening( FlashDef def, int layer,
+                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                             int endFrame, AffineTransform endMatrix, CXForm endCXF, String name )
+    {
+        return addTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
+                           startMatrix, startCXF, endMatrix, endCXF, name);
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
      * @param def       symbol to be tweened
      * @param layer     layer on which to place the symbol and do the tweening
      * @param frame     first frame to start the tweening

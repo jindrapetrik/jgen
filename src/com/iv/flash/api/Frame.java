@@ -478,7 +478,6 @@ public final class Frame extends IVVector {
 
         action.program = new Program();
         action.program.stop();
-        action.program.none();
 
         addFlashObject( action );
      }

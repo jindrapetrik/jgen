@@ -270,8 +270,6 @@ public class FOPScriptBuilder
             p.getURL( destination, "_blank" );
         }
 
-        p.none();
-
         ActionCondition onRelease = new ActionCondition( ActionCondition.OverDownToOverUp, p );
 
         button.addActionCondition( onRelease );
