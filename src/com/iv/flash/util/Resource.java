@@ -70,8 +70,8 @@ public class Resource extends ListResourceBundle {
 
     public static final String INFINITELOOP         = "0_000";
     public static final String GENCMDERR            = "2_001";
-    public static final String UNKNOWNTAG           = "2_002";
-    public static final String UNKNOWNGENTEXT       = "2_003";
+    public static final String UNKNOWNTAG           = "4_002";
+    public static final String UNKNOWNGENTEXT       = "4_003";
     public static final String CMDNOTFOUND          = "1_004";
     public static final String CMDNOTCREATED        = "1_005";
     public static final String ERRCMDFILEREAD       = "1_006";
