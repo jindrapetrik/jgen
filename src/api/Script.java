@@ -63,6 +63,7 @@ public final class Script extends FlashDef {
     private Timeline timeline;
     private boolean isProcessed = false;
     private IVVector gl_commands;
+    private IVVector zero_frame;
 
     public Script() {}
 
@@ -117,6 +118,7 @@ public final class Script extends FlashDef {
         fob.writeDefID( this );
         int frameCount = timeline.getFrameCount();
         fob.writeWord( frameCount );
+        if( zero_frame != null ) zero_frame.write( fob );
         timeline.write( fob );
         Tag.END_TAG.write( fob );
 
@@ -145,6 +147,7 @@ public final class Script extends FlashDef {
     public void printContent( PrintStream out, String indent ) {
         String id = isMain()? "main": Integer.toString(getID());
         out.println( indent+"Script: id="+id+" frames="+timeline.getFrameCount()+" name='"+getName()+"'" );
+        if( zero_frame != null ) zero_frame.printContent( out, indent+"    " );
         timeline.printContent( out, indent+"    " );
         out.println( indent+"End Script("+id+") name='"+getName()+"'" );
     }
@@ -161,6 +164,7 @@ public final class Script extends FlashDef {
 
         Timeline tl = sc.getTimeline();
         IVVector tFrame = new IVVector();
+        sc.zero_frame = tFrame;
         String frameName = null;
 
         for(;;) {
@@ -398,6 +402,7 @@ public final class Script extends FlashDef {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
+        ((Script)item).zero_frame = zero_frame!=null? zero_frame.getCopy(copier): null;
         ((Script)item).timeline = (Timeline) timeline.getCopy(copier);
         ((Script)item).isProcessed = isProcessed;
         if( gl_commands != null ) {

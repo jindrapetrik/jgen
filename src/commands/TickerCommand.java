@@ -64,7 +64,7 @@ public class TickerCommand extends GeneralListCommand {
         Script listScript = makeList( file, context, parent, frameNum );
         if( listScript == null ) return;
 
-        Script myScript = getInstance().setScript( new Script(1) );
+        Script myScript = getInstance().copyScript();
 
         int scrollFrames = stepsize==0?1:(listSize+Math.abs(stepsize)-1)/Math.abs(stepsize);
 

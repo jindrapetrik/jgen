@@ -73,7 +73,7 @@ public class GeneralListCommand extends GenericCommand {
         datasource   = getParameter( context, "datasource", "" );
         halign       = getParameter( context, "halign" );
         valign       = getParameter( context, "valign" );
-        mask        = getBoolParameter( context, "mask", true );
+        mask         = getBoolParameter( context, "mask", true );
         itemspace    = getIntParameter( context, "itemspace", 0 ) * 20;
         instancename = getParameter( context, "instancename" );
 

@@ -169,6 +169,7 @@ public class IVVector implements Cloneable {
 
     protected final void init( int capacity ) {
         top = 0;
+        if( capacity <= 0 ) capacity = 1;
         objects = new Object[capacity];
     }
 

@@ -116,7 +116,7 @@ public class InsertGifFileCommand extends GenericCommand {
         shape.rectangle(0, 0, bmWidth, bmHeight);
         shape.setBounds( new Rect(0, 0, bmWidth, bmHeight) );
 
-        Script script = inst.setScript( new Script(1) );
+        Script script = inst.copyScript();
         Matrix myMatrix = new Matrix();
         if( scale ) {
             myMatrix.scale( 2048.0/bmWidth, 2048.0/bmHeight );

@@ -49,10 +49,12 @@ package com.iv.flash.api;
 import java.io.PrintStream;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
+import com.iv.flash.api.action.*;
 import com.iv.flash.commands.*;
 
 public class Instance extends FlashObject {
 
+    public static final int HAS_CLIPACTIONS  = 0x80;
     public static final int HAS_CLIP         = 0x40;
     public static final int HAS_NAME         = 0x20;
     public static final int HAS_RATIO        = 0x10;
@@ -69,6 +71,7 @@ public class Instance extends FlashObject {
     public int depth = -1;
     public String name;
     public FlashDef def;
+    public ClipActions actions;
     public GenericCommand command;
 
     public Instance() {}
@@ -110,6 +113,9 @@ public class Instance extends FlashObject {
         if( (flags&HAS_NAME) != 0 ) {
             o.name = p.getString();
         }
+        if( (flags&HAS_CLIPACTIONS) != 0 ) {
+            o.actions = ClipActions.parse(p);
+        }
         o.isMove = (flags&MOVE) != 0;
         return o;
     }
@@ -124,13 +130,15 @@ public class Instance extends FlashObject {
 
     public void write( FlashOutput fob ) {
         int tagPos = fob.getPos();
-        // quick guess: if name's length more than 8, we generate long tag
-        if( name != null && name.length() > 8 ) {
+        // quick guess: if name's length more than 8 or there are clip actions, we generate long tag
+        boolean longtag = (name != null && name.length() > 8) || actions != null;
+        if( longtag ) {
             fob.skip(6);
         } else {
             fob.skip(2);
         }
-        int flags = (def    != null? HAS_CHARACTER   : 0) |
+        int flags = (actions!= null? HAS_CLIPACTIONS : 0) |
+                    (def    != null? HAS_CHARACTER   : 0) |
                     (matrix != null? HAS_MATRIX      : 0) |
                     (cxform != null? HAS_COLOR_TRANSF: 0) |
                     (name   != null? HAS_NAME        : 0) |
@@ -145,8 +153,9 @@ public class Instance extends FlashObject {
         if( ratio  != -1   ) fob.writeWord(ratio);
         if( clip   != -1   ) fob.writeWord(clip);
         if( name   != null ) fob.writeStringZ(name);
+        if( actions!= null ) actions.write(fob);
 
-        if( name != null && name.length() > 8 ) {
+        if( longtag ) {
             fob.writeLongTagAt( Tag.PLACEOBJECT2, fob.getPos()-tagPos-6, tagPos );
         } else {
             fob.writeShortTagAt( Tag.PLACEOBJECT2, fob.getPos()-tagPos-2, tagPos );
@@ -162,11 +171,13 @@ public class Instance extends FlashObject {
         if( clip != -1 ) out.println( indent+"    clip="+clip );
         if( name != null ) out.println( indent+"    name="+name );
         if( command != null ) command.printContent( out, indent );
+        if( actions != null ) actions.printContent( out, indent );
     }
 
     protected boolean _isConstant() {
         if( isCommand() ) return false;
         if( name != null && Util.hasVar(name) ) return false;
+        if( actions != null && !actions.isConstant() ) return false;
         if( def != null ) return def.isConstant();
         return true;
     }
@@ -175,6 +186,7 @@ public class Instance extends FlashObject {
         if( isCommand() ) return;
         super.apply(context);
         name = context.apply(name);
+        if( actions != null ) actions.apply(context);
         if( def != null ) def.apply(context);
     }
 
@@ -189,6 +201,11 @@ public class Instance extends FlashObject {
     public Script setScript( Script script ) {
         def = script;
         return script;
+    }
+    
+    public Script copyScript() {
+        def = ((Script)def).copyScript();
+        return (Script) def;
     }
 
     public boolean isCommand() {
@@ -212,6 +229,7 @@ public class Instance extends FlashObject {
         ((Instance)item).clip = clip;
         ((Instance)item).depth = depth;
         ((Instance)item).name = name;
+        ((Instance)item).actions = (ClipActions) actions.getCopy( copier );
         ((Instance)item).def = copier.copy(def);
         ((Instance)item).command = command!=null? command.getCopy((Instance)item): null;
         return item;

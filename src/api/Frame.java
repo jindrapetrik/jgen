@@ -173,10 +173,7 @@ public final class Frame extends IVVector {
             fob.writeTag( Tag.FRAMELABEL, name.length()+1 );
             fob.writeStringZ( name );
         }
-        for( int i=0; i<top; i++ ) {
-            FlashObject fo = (FlashObject) objects[i];
-            fo.write(fob);
-        }
+        super.write( fob );
         Tag.SHOWFRAME_TAG.write( fob );
     }
 
