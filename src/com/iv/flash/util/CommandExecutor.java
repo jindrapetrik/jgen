@@ -121,7 +121,7 @@ public class CommandExecutor {
                     mp = new Object[cmp.length];
                     mp[0] = context;
                     for( int i=1; i<cmp.length; i++ )
-                        mp[i] = parms.elementAt(i);
+                        mp[i] = parms.elementAt(i-1);
                 }
             } catch( NoSuchMethodException e ) {
                 m = c.getMethod( name, new Class[] {Context.class, Vector.class} );
@@ -130,7 +130,14 @@ public class CommandExecutor {
             Object res = m.invoke( this, mp );
             if( res == null ) return "";
             return res.toString();
-        } catch( Exception e ) {
+        } catch( NoSuchMethodException e ) {
+            Log.logRB(Resource.INLINECMDNOTFOUND, new Object[] {name});
+            return "";
+        } catch( IllegalAccessException e ) {
+            Log.logRB(Resource.INLINECMDERROR, new Object[] {name}, e);
+            return "";
+        } catch( InvocationTargetException e ) {
+            Log.logRB(Resource.INLINECMDERROR, new Object[] {name}, e);
             return "";
         }
     }
@@ -343,7 +350,8 @@ public class CommandExecutor {
             }
         }
 
-        return Util.executeJSFile(context, fileName, args);
+        String res = Util.executeJSFile(context, fileName, args);
+        return res;
     }
 
 }

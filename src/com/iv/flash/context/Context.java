@@ -175,7 +175,7 @@ public abstract class Context {
                         if( cmdexec == null ) {
                             value = getValue(cmdCall);
                         } else {
-                            cmdexec.executeCommand(this, cmdCall);
+                            value = cmdexec.executeCommand(this, cmdCall);
                         }
                     } else if( ch == '#' ) { // check for inline javascript, convinient way to use js
                         String js_text = varName.substring(1);

@@ -95,6 +95,7 @@ public class Global extends ImporterTopLevel {
      */
     public static Object getVar(Context cx, Scriptable thisObj, Object[] args, Function funObj) {
         com.iv.flash.context.Context myContext = (com.iv.flash.context.Context) getInstance(thisObj).genContext;
+        //System.out.println("getVar: myContext="+myContext+", args.length="+args.length);
         if( args.length > 0 && myContext != null ) {
             String value = myContext.getValue(Context.toString(args[0]));
             if( value == null ) {

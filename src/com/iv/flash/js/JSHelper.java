@@ -91,6 +91,9 @@ public class JSHelper {
                 Context.exit();
             }
         }
+        if( global != null ) {
+            global.genContext = genContext;
+        }
         return global;
     }
 

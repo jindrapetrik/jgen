@@ -122,6 +122,8 @@ public class Resource extends ListResourceBundle {
     public static final String RESCALINGJPEG        = "3_036";
     public static final String JSERROR              = "1_037";
     public static final String SENDERROR            = "1_038";
+    public static final String INLINECMDNOTFOUND    = "1_039";
+    public static final String INLINECMDERROR       = "1_03a";
 
     private static final Object[][] contents = {
         {INFINITELOOP        , "Infinite loop in script processing"},
@@ -178,6 +180,8 @@ public class Resource extends ListResourceBundle {
         {SENDERROR           , "Error writing to output stream during processing of template ''{0}''"},
         {REQUESTFROM         , "Processing request from ''{0}''"},
         {JSERROR             , "JavaScript: {0}"},
+        {INLINECMDNOTFOUND   , "Inline command {0} not found"},
+        {INLINECMDERROR      , "Error executing inline command {0}"},
     };
 
     public Object[][] getContents() {
