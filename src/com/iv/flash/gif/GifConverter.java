@@ -69,8 +69,14 @@ public class GifConverter
     // Get the table based image block (defines the picture)
     d_table_image = d_image.getFirstImage();
 
+    if (d_table_image == null)
+      throw(new GifException("Missing Image!"));
+      
     // Determine the palette to use
     d_palette = d_image.getPaletteFor(d_table_image);
+
+    if (d_palette == null)
+      throw(new GifException("Missing Palette"));
   }
 
 
@@ -81,11 +87,14 @@ public class GifConverter
   {
     int width = image.width();
     // what has to be added to align each line on a 4 byte boundry
-    int extra_width = (4 - (width & 0x03));  
+    int extra_width = (width & 0x03) == 0 ? 0 : (4 - (width & 0x03));  
     int maxpixels = (width + extra_width) * image.height();
 
     GifGraphicControlExtension control_extension = image.controlExtension();
-    boolean has_alpha = control_extension.hasTransparency();
+    
+    boolean has_alpha = (control_extension == null) 
+    ? false 
+    : control_extension.hasTransparency();
     
     int length = (has_alpha) ? (4 * palette.size()) : (3 * palette.size());
     length += maxpixels;

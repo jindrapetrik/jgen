@@ -177,8 +177,8 @@ public class LLBitmap extends Bitmap {
     public static LLBitmap newGIFBitmap( FlashBuffer fob ) throws IVException {
         LLBitmap bitmap = new LLBitmap();
         try {
-            //GifConverter gh = new GifConverter();
-            GIFHelper gh = new GIFHelper();
+            GifConverter gh = new GifConverter();
+            //GIFHelper gh = new GIFHelper();
             gh.doRead(fob);
             bitmap.setDimensions(gh.getWidth(), gh.getHeight());
             bitmap.setFormat(3); // GIF image are always 8 bits
@@ -187,8 +187,8 @@ public class LLBitmap extends Bitmap {
             bitmap.setZLibData(gh.getZlibData());
         } catch( IOException e ) {
             throw new IVException(Resource.ERRREADINGGIF, e);
-        //} catch( GifException e ) {
-            //throw new IVException(Resource.ERRREADINGGIF, e);
+        } catch( GifException e ) {
+            throw new IVException(Resource.ERRREADINGGIF, e);
         }
         return bitmap;
     }
