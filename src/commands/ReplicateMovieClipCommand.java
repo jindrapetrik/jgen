@@ -69,13 +69,6 @@ public class ReplicateMovieClipCommand extends GenericCommand {
             throw new IVException( e, "errDataRead", datasource, "ReplicateMovieClip" );
         }
 
-        for( int i=0; i<data.length; i++ ) {
-            for( int j=0; j<data[i].length; j++ ) {
-                System.out.print( data[i][j] +"," );
-            }
-            System.out.println();
-        }
-
         if( data.length < 1 ) {
             throw new IVException( "invalDataSource", datasource, "ReplicateMovieClip" );
         }
