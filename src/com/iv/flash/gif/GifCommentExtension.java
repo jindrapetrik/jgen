@@ -19,7 +19,7 @@ class GifCommentExtension
 
         readDataBlocks(ins, d_comment);
 
-        // Dmitry Skavish: This causes problems loading perfect gifs, so I just commented it out.
+        // Dmitry Skavish: This causes problems loading otherwise perfect gifs, so I just commented it out.
         //throw new GifException("Not tested Yet");
     }
 

@@ -108,16 +108,18 @@ public class InsertAnimatedGifCommand extends GenericCommand {
         if (scaleToFit) {
             scaleX = 2048.0/width;
             scaleY = 2048.0/height;
+//            translateX = -(scaleX*width)/2;
+//            translateY = -(scaleY*height)/2;
         } else {
             scaleX = 1.0;
             scaleY = 1.0;
         }
-        //translateX = -(scaleX*width)/2;
-        //translateY = -(scaleY*height)/2;
+        translateX = -1024;
+        translateY = -1024;
 
         // M = S * T, where S: scale matrix, T: translation matrix (-w/2, -h/2)
-        inst.matrix.concatenate(new AffineTransform(scaleX, 0, 0, scaleY, 0, 0));
-        //inst.matrix.concatenate(new AffineTransform(scaleX, 0, 0, scaleY, translateX, translateY));
+        //inst.matrix.concatenate(new AffineTransform(scaleX, 0, 0, scaleY, 0, 0));
+        inst.matrix.concatenate(new AffineTransform(scaleX, 0, 0, scaleY, translateX, translateY));
 
         if (instancename!=null) {
             inst.name = instancename;
@@ -166,7 +168,8 @@ public class InsertAnimatedGifCommand extends GenericCommand {
         int depth = 0;
         // Draw the background shape (if available)
         GifLogicalScreen screen = gif_image.getLogicalScreen();
-        if (screen.hasPalette()) {
+        if (false) {
+        //if (screen.hasPalette()) {
             GifPalette palette = screen.getPalette();
             // Draw shape with background
             Shape shape = new Shape();

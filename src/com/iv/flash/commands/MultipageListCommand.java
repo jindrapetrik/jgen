@@ -73,8 +73,21 @@ import java.io.IOException;
 public class MultipageListCommand extends GenericCommand {
 
     protected int textColumn,clipColumn,urlColumn,windowColumn = -1;
-    protected Script externalMediaScript,prevSymbol,homeSymbol,nextSymbol,textSymbol,templateScript = null;
-    protected String dataSource,prevSymbolName,homeSymbolName,nextSymbolName,textSymbolName,instanceName,externalMediaName;
+
+    protected Script externalMediaScript;
+    protected Script prevSymbol;
+    protected Script homeSymbol;
+    protected Script nextSymbol;
+    protected Script textSymbol;
+    protected Script templateScript;
+
+    protected String dataSource;
+    protected String prevSymbolName;
+    protected String homeSymbolName;
+    protected String nextSymbolName;
+    protected String textSymbolName;
+    protected String instanceName;
+    protected String externalMediaName;
 
     protected void initColumnIndexes( String[][] data ) {
         textColumn = findColumn("Text", data);
@@ -92,42 +105,41 @@ public class MultipageListCommand extends GenericCommand {
         textSymbolName = getParameter(context, "textsym", "");
         instanceName = getParameter(context, "instancename", "");
         if( dataSource.equals("") ) Log.error("MultipageListCommand Error\nA data source was not specified in authoring environment.");
-        if( prevSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA previous symbol was not specified in authoring environment.");
-        if( homeSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA home symbol was not specified in authoring environment.");
-        if( nextSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA next symbol was not specified in authoring environment.");
-        if( textSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA text symbol was not specified in authoring environment.");
-        if( instanceName.equals("") ) Log.error("MultipageListCommand Error\nA instance name was not specified in authoring environment.");
+//        if( prevSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA previous symbol was not specified in authoring environment.");
+//        if( homeSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA home symbol was not specified in authoring environment.");
+//        if( nextSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA next symbol was not specified in authoring environment.");
+//        if( textSymbolName.equals("") ) Log.error("MultipageListCommand Error\nA text symbol was not specified in authoring environment.");
+//        if( instanceName.equals("") ) Log.error("MultipageListCommand Error\nA instance name was not specified in authoring environment.");
     }
 
     protected void initSymbols( FlashFile flashFile ) {
-        prevSymbol = flashFile.getScript(prevSymbolName);
-        homeSymbol = flashFile.getScript(homeSymbolName);
-        nextSymbol = flashFile.getScript(nextSymbolName);
-        textSymbol = flashFile.getScript(textSymbolName);
-        if( prevSymbol == null ) Log.error("MultipageListCommand Warning\nCould not get previous symbol script specified.");
-        if( homeSymbol == null ) Log.error("MultipageListCommand Warning\nCould not get home symbol script specified.");
-        if( nextSymbol == null ) Log.error("MultipageListCommand Warning\nCould not get next symbol script specified.");
+        prevSymbol = prevSymbolName!=null? flashFile.getScript(prevSymbolName): null;
+        homeSymbol = homeSymbolName!=null? flashFile.getScript(homeSymbolName): null;
+        nextSymbol = nextSymbolName!=null? flashFile.getScript(nextSymbolName): null;
+        textSymbol = textSymbolName!=null? flashFile.getScript(textSymbolName): null;
+//        if( prevSymbol == null ) Log.error("MultipageListCommand Warning\nCould not get previous symbol script specified.");
+//        if( homeSymbol == null ) Log.error("MultipageListCommand Warning\nCould not get home symbol script specified.");
+//        if( nextSymbol == null ) Log.error("MultipageListCommand Warning\nCould not get next symbol script specified.");
         if( textSymbol == null ) Log.error("MultipageListCommand Error\nCould not get text symbol script specified.");
     }
 
-    public void doCommand( FlashFile flashFile, Context context, Script parentScript, int frames ) {
+    public void doCommand( FlashFile flashFile, Context context, Script parentScript, int frames ) throws IVException {
         initParams(context);
         initSymbols(flashFile);
         String[][] data = null;
         try {
             UrlDataSource urlDataSource = new UrlDataSource(dataSource, flashFile);
             data = urlDataSource.getData();
-        } catch( IVException ive ) {
-            Log.error("MultipageListCommand Error\nCould not Parse the datasource into a multi-dimensional array because :\n" + ive);
-        } catch( IOException ioe ) {
-            Log.error("MultipageListCommand Error\nCould not Parse the datasource into a multi-dimensional array because :\n" + ioe);
+        } catch( Exception e ) {
+            throw new IVException(Resource.ERRDATAREAD, new Object[]{dataSource, getCommandName()}, e);
         }
-        if( data != null ) {
-            initColumnIndexes(data);
-            makeLists(flashFile, data);        // make the lists
-        } else {
-            Log.error("MultipageListCommand Error\nThe datasource it empty.");
+
+        if( data == null || data.length < 1 ) {
+            throw new IVException(Resource.INVALDATASOURCE, new Object[]{dataSource, getCommandName()});
         }
+
+        initColumnIndexes(data);
+        makeLists(flashFile, data);        // make the lists
     }
 
     protected void makeLists( FlashFile flashFile, String[][] data ) {
@@ -139,18 +151,36 @@ public class MultipageListCommand extends GenericCommand {
         Script script = instance.copyScript();
         Frame frame = script.getFrameAt(0);
         frame.addStopAction();
-        double prevHeight = prevSymbol.getBounds().getHeight();
-        double prevWidth = prevSymbol.getBounds().getWidth();
-        Button2 prevButton = createButton(prevSymbol);
-        prevButton.addActionCondition(onReleasePrev());
-        //double homeHeight = homeSymbol.getBounds().getHeight();
-        double homeWidth = homeSymbol.getBounds().getWidth();
-        Button2 homeButton = createButton(homeSymbol);
-        homeButton.addActionCondition(onReleaseHome());
-        double nextHeight = nextSymbol.getBounds().getHeight();
-        //double nextWidth = nextSymbol.getBounds().getWidth();
-        Button2 nextButton = createButton(nextSymbol);
-        nextButton.addActionCondition(onReleaseNext());
+        double prevHeight = 0;
+        double prevWidth = 0;
+        Button2 prevButton = null;
+        if( prevSymbol!=null ) {
+            prevHeight = prevSymbol.getBounds().getHeight();
+            prevWidth = prevSymbol.getBounds().getWidth();
+            prevButton = createButton(prevSymbol);
+            prevButton.addActionCondition(onReleasePrev());
+        }
+
+        //double homeHeight = 0;
+        double homeWidth = 0;
+        Button2 homeButton = null;
+        if( homeSymbol != null ) {
+            //homeHeight = homeSymbol.getBounds().getHeight();
+            homeWidth = homeSymbol.getBounds().getWidth();
+            homeButton = createButton(homeSymbol);
+            homeButton.addActionCondition(onReleaseHome());
+        }
+
+        double nextHeight = 0;
+        //double nextWidth = 0;
+        Button2 nextButton = null;
+        if( nextSymbol != null ) {
+            nextHeight = nextSymbol.getBounds().getHeight();
+            //nextWidth = nextSymbol.getBounds().getWidth();
+            nextButton = createButton(nextSymbol);
+            nextButton.addActionCondition(onReleaseNext());
+        }
+
         double symbolHeight = (prevHeight>nextHeight)? prevHeight: nextHeight;
         double y = -height/2 + symbolHeight;
         double x = -width/2;
@@ -194,11 +224,14 @@ public class MultipageListCommand extends GenericCommand {
         if( frameCount>1 ) {                                                      // if we have more than one frame add the navigation buttons
             Frame tempFrame = script.getFrameAt(1);
             double navY = -height/2;
-            tempFrame.addInstance(prevButton, 100, AffineTransform.getTranslateInstance(x, navY), null);            // add the previous button to all frames except the first
+            if( prevButton != null )
+                tempFrame.addInstance(prevButton, 100, AffineTransform.getTranslateInstance(x, navY), null);            // add the previous button to all frames except the first
             x += prevWidth + 40;                                                                                  // add 40 to space out nav buttons
-            tempFrame.addInstance(homeButton, 101, AffineTransform.getTranslateInstance(x, navY), null);            // add the home button to all frames except the first
+            if( homeButton != null )
+                tempFrame.addInstance(homeButton, 101, AffineTransform.getTranslateInstance(x, navY), null);            // add the home button to all frames except the first
             x += homeWidth + 40;                                                                                  // add 40 to space out nav buttons
-            script.getFrameAt(0).addInstance(nextButton, 102, AffineTransform.getTranslateInstance(x, navY), null); // add the next button to all frames including the first
+            if( nextButton != null )
+                script.getFrameAt(0).addInstance(nextButton, 102, AffineTransform.getTranslateInstance(x, navY), null); // add the next button to all frames including the first
             script.getFrameAt(frameCount - 1).removeInstance(102);                                                // remove the next button from the last frame
         }
     }

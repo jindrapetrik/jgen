@@ -150,8 +150,9 @@ public class JDBCUrl extends IVUrl {
             while( rs.next() ) {
                 String[] line = new String[numCols];
                 for( int i = 0; i<numCols; i++ ) {
-                    Object o = rs.getObject(i + 1);
-                    String s = res2string(o);
+                    //Object o = rs.getObject(i + 1);
+                    //String s = res2string(o);
+                    String s = rs.getString(i+1);
                     line[i] = processEscapes? Util.processEscapes(s): s;
                 }
                 lines.addElement(line);

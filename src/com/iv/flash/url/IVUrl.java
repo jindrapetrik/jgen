@@ -98,6 +98,7 @@ public abstract class IVUrl {
      * @exception IVException
      */
     public static IVUrl newUrl( String surl, FlashFile flashFile ) throws IVException {
+        if( surl != null ) surl = surl.trim();
         if( surl.startsWith("fgjdbc:///") ) {
             return new JDBCUrl(surl);
         } else if( surl.startsWith("fgjava:///") ) {
@@ -263,6 +264,7 @@ public abstract class IVUrl {
             sb.append('\n');
         }
         String str = new String(sb);
+        // TODO: we may lost (and it seems we do!) encoding here
         return new ByteArrayInputStream(str.getBytes());
     }
 

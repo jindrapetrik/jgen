@@ -193,7 +193,7 @@ public class GeneratorServlet extends HttpServlet {
     public void doGen( HttpServletRequest req, HttpServletResponse res )
             throws ServletException, IOException {
         if( maxThreads>0 && currentThreadNum>=maxThreads ) {
-            res.sendError(res.SC_SERVICE_UNAVAILABLE);
+            res.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
             return;
         }
 
@@ -242,6 +242,8 @@ public class GeneratorServlet extends HttpServlet {
         long processTime = totalTime;
 
         FlashOutput fob = null;
+
+        //debugInfo(req);
 
         /*
         Runtime rt = Runtime.getRuntime();
@@ -480,14 +482,21 @@ public class GeneratorServlet extends HttpServlet {
     }
 
     private static void debugInfo( HttpServletRequest req ) {
-        //Log.logRB(Resource.STR,"req.getPathInfo()="+req.getPathInfo());
-        //Log.logRB(Resource.STR,"req.getPathTranslated()="+req.getPathTranslated());
-        //Log.logRB(Resource.STR,"req.getQueryString()="+req.getQueryString());
-        //Log.logRB(Resource.STR,"req.getRealPath()="+req.getRealPath(""));
-        //Log.logRB(Resource.STR,"req.getRequestURI()="+req.getRequestURI());
-        //Log.logRB(Resource.STR,"req.getServletPath()="+req.getServletPath());
+        Log.debug("req.getPathInfo()="+req.getPathInfo());
+        Log.debug("req.getPathTranslated()="+req.getPathTranslated());
+        Log.debug("req.getQueryString()="+req.getQueryString());
+        Log.debug("req.getRealPath()="+req.getRealPath(""));
+        Log.debug("req.getRequestURI()="+req.getRequestURI());
+        Log.debug("req.getServletPath()="+req.getServletPath());
 
-/*        if( server == 0 ) {
+        Log.debug("Parameters: ");
+        for( Enumeration e = req.getParameterNames(); e.hasMoreElements(); ) {
+            String name = (String) e.nextElement();
+            String value = req.getParameter(name);
+            Log.debug("  <"+name+">='"+value+"'");
+        }
+
+        /*        if( server == 0 ) {
           String wwwRoot = req.getPathTranslated();
           if( wwwRoot.endsWith( "\\" ) || wwwRoot.endsWith( "/" ) ) wwwRoot = wwwRoot.substring(0,wwwRoot.length()-1);
           String fileName = wwwRoot+req.getRequestURI();
