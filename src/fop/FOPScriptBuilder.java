@@ -75,6 +75,11 @@ public class FOPScriptBuilder
     private Script script;
     private Frame currentFrame;
 
+    // Name of actionscript function to handle links ( should take one 
+    // string argument )
+
+    private String linkHandler = null;
+
     private Font currentFont;
 
     private int	layerCount = 2;
@@ -97,6 +102,19 @@ public class FOPScriptBuilder
     public FOPScriptBuilder()
     {
         script = new Script( 0 );
+    }
+
+    /**
+     * Sets the name of the function used to handle links. This should be a 
+     * function defined on the timeline containing this script.
+     * 
+     * FIXME: Need to evaluate other ways to do this, to allow the most 
+     *        flexibility
+     */
+
+    public void setLinkHandler( String methodName )
+    {
+        linkHandler = methodName;
     }
 
     public void startPage( int width, int height )
@@ -197,6 +215,70 @@ public class FOPScriptBuilder
         shape.setBounds( movieRect );
 
         currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
+    }
+
+    public void addLink( int x, int y, int w, int h, String destination )
+    {
+        x = millipointsToTwixels( x );
+        y = millipointsToTwixels( y );
+        w = millipointsToTwixels( w );
+        h = millipointsToTwixels( h );
+
+        y = pageHeight - y;
+
+        Button2 button = new Button2();
+        
+        // Hit area
+        
+        Shape shape = new Shape();                                      
+        
+        shape.setFillStyle0( FillStyle.newSolid( new AlphaColor(0x31, 0x63, 0x9c, 0x60) ));
+        Rect r = new Rect( 0, 0, w, h );
+        shape.rectangle( r );
+        shape.setBounds( r );
+        
+        Matrix shapeMatrix = new Matrix();
+
+        ButtonRecord hitState = 
+            new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newDefault( true ) );
+            
+        button.addButtonRecord( hitState );
+
+        // Up state
+        
+        ButtonRecord upState = 
+             new ButtonRecord( ButtonRecord.Up, shape, 1, shapeMatrix, CXForm.newDefault(true) );
+             
+        button.addButtonRecord( upState );
+
+        // Action
+
+        Program p = new Program();
+        
+        if ( linkHandler != null )
+        {
+            p.push( destination );
+            p.push( 1 );
+            p.push( "_parent" );
+            p.eval();
+            p.push( linkHandler );
+            p.callMethod();
+        }
+        else
+        {
+            p.getURL( destination, "_blank" );  
+        }
+        
+        p.none();
+
+        ActionCondition onRelease = new ActionCondition( ActionCondition.OverDownToOverUp, p );
+        
+        button.addActionCondition( onRelease );
+
+        Matrix instMatrix = new Matrix();
+        instMatrix.translate( x, y );
+
+        currentFrame.addInstance( button, layerCount++, instMatrix, null );
     }
 
     /**

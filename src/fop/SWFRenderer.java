@@ -109,6 +109,11 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         return flashMovie;
     }
 
+    public void setLinkHandler( String s )
+    {
+        flashMovie.setLinkHandler( s );
+    }
+
     /**
      * set up the given FontInfo
      *
@@ -496,6 +501,31 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         if ( after != null )
         {
             renderAreaContainer( after );
+        }
+
+        if ( page.hasLinks() ) 
+        {
+            Enumeration e = page.getLinkSets().elements();
+            
+            while ( e.hasMoreElements() ) 
+            {
+                LinkSet linkSet = ( LinkSet ) e.nextElement();
+
+                linkSet.align();
+                
+                Enumeration f = linkSet.getRects().elements();
+                
+                while ( f.hasMoreElements() ) 
+                {
+                    LinkedRectangle rect = ( LinkedRectangle ) f.nextElement();
+                    
+                    flashMovie.addLink( rect.getX(),
+                                        rect.getY(),
+                                        rect.getWidth(),
+                                        rect.getHeight(),
+                                        linkSet.getDest() );
+                }
+            }
         }
     }
 

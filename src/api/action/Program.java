@@ -1227,7 +1227,20 @@ public final class Program extends FlashObject {
         body.writeByte(1);
         body.writeDWord( Float.floatToIntBits(data) );
     }
-
+    
+    /**
+     * Pushes an int to the stack.
+     *
+     * @param data int to push
+     * @since flash 4
+     */
+    public void push( int data ) {
+        body.writeByte( Actions.PushData );
+        body.writeWord(4+1);
+        body.writeByte(7);
+        body.writeDWord( data );
+    }
+    
     /**
      * Unconditional branch.
      * <P>
@@ -1406,6 +1419,30 @@ public final class Program extends FlashObject {
         body.writeByte( Actions.WaitForFrameExpression );
         body.writeWord(1);
         body.writeByte(skip);
+    }
+
+    /* Some flash 5 actions */
+
+    /**
+     * Calls a function. 
+     * Stack state must be [ arguments, argCount, methodName ] 
+     *
+     * @since flash 5?
+     */
+
+    public void callFunction() {
+        body.writeByte( Actions.CallFunction );
+    }
+
+    /**
+     * Calls a method of an object. 
+     * Stack state must be [ arguments, argCount, object, methodName ] 
+     *
+     * @since flash 5?
+     */
+
+    public void callMethod() {
+        body.writeByte( Actions.CallMethod );
     }
 
     /* --------------------------------------------------------------------------------

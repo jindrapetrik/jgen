@@ -75,6 +75,8 @@ public class FOPHelper
 {
     private InputSource foInput;
 
+    private String linkHandler;
+
     private Script script;
     private Rect maxPageBounds;
 
@@ -95,6 +97,11 @@ public class FOPHelper
         this.foInput = new InputSource( new StringReader( s ) );
     }
 
+    public void setLinkHandler( String s )
+    {
+        linkHandler = s;
+    }
+
     /**
      * Generates the SWF movie from the passed input parameters using FOP.
      */
@@ -102,9 +109,12 @@ public class FOPHelper
     public void render() throws IVException, IOException, FOPException
     {
         SWFRenderer renderer = new SWFRenderer();
+    
+        renderer.setLinkHandler( linkHandler );
+        
         Driver driver = new Driver();
 
-        // driver.addElementMapping( "org.apache.fop.fo.StandardElementMapping" );
+        driver.addElementMapping( "org.apache.fop.fo.StandardElementMapping" );
         // driver.addElementMapping( "org.apache.fop.svg.SVGElementMapping" );
 
         driver.setRenderer( renderer );

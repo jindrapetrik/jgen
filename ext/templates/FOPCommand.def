@@ -37,12 +37,21 @@
         ValueList               false
         ValueList               true
         HelpString              Specifies whether to maintain aspect ratio when scaling.
+      
+    [Value]
+        Name                    Link Handler
+        Type                    String
+        Token                   linkhandler
+        DValue                  
+        HelpString              Method to call when a link in the FOP document is clicked.
 
 	[Value]
 		Name					Instance name
 		Type					String
-		Token					instancename				
+		Token					instancename
+		DValue					
 		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
 
 [End_Command]
 

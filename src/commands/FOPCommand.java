@@ -76,6 +76,7 @@ public class FOPCommand extends GenericCommand
         boolean cache = getBoolParameter( context, "cache", false );
         boolean scale = getBoolParameter( context, "scale", true );
         boolean maintainAspectRatio = getBoolParameter( context, "maintainAspectRatio", true );
+        String linkHandler = getParameter( context, "linkhandler", null );
         String instancename = getParameter( context, "instancename" );
 
         Instance inst = getInstance();
@@ -138,6 +139,11 @@ public class FOPCommand extends GenericCommand
             FOPHelper fopHelper = new FOPHelper();
 
             fopHelper.setXSLFOInputSource( text );
+
+            if ( linkHandler != null )
+            {
+                fopHelper.setLinkHandler( linkHandler );
+            }
 
             fopHelper.render();
 
