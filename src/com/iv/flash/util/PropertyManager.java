@@ -208,7 +208,7 @@ public class PropertyManager {
      * @return value of the property or provided default value
      */
     public static String getProperty( String name, String def ) {
-        String value = System.getProperty(name, def);
+        String value = System.getProperty(name);
         if( value != null ) return value;
         return myProperties.getProperty(name, def);
     }
