@@ -51,11 +51,7 @@
 package com.iv.flash.context;
 
 import com.iv.flash.api.*;
-
-
 import java.util.*;
-
-import junit.framework.*;
 
 /**
  * A Context that provides access to a graph of objects (beans and collections)
