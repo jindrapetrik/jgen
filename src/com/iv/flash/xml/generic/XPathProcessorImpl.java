@@ -56,7 +56,6 @@ import java.util.*;
 import org.w3c.dom.*;
 import javax.xml.transform.TransformerException;
 
-import com.caucho.xpath.*;
 
 /**
  * XPath processor
