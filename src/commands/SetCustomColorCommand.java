@@ -74,7 +74,7 @@ public class SetCustomColorCommand extends GenericCommand {
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         Instance inst = getInstance();
-        file.processObject(inst, context);
+        file.processScript(inst.getScript(), context);
 
         int percentred   = parsePercent( getParameter( context, "percentred" ) );
         int percentgreen = parsePercent( getParameter( context, "percentgreen" ) );
