@@ -223,9 +223,9 @@ public final class Program extends FlashObject {
                                 case 1: // float
                                     fb.writeDWord( getUDWord() );
                                     break;
-                                case 2: // NULL??
+                                case 2: // null
                                     break;
-                                case 3: // ??
+                                case 3: // undefined
                                     break;
                                 case 4: // register
                                     fb.writeByte( getUByte() );
@@ -240,8 +240,11 @@ public final class Program extends FlashObject {
                                 case 7: // int
                                     fb.writeDWord( getUDWord() );
                                     break;
-                                case 8: // dictionary lookup
+                                case 8: // dictionary lookup 1 byte
                                     fb.writeByte( getUByte() );
+                                    break;
+                                case 9: // dictionary lookup 2 bytes
+                                    fb.writeWord( getUWord() );
                                     break;
                                 default:
                                     // since we don't know what is this it's safer to skip everything
@@ -420,12 +423,20 @@ public final class Program extends FlashObject {
                                 out.println( indent+"          int="+ival+" (hex: "+Util.d2h(ival)+")" );
                                 l-=4;
                                 break;
-                            case 8:
+                            case 8: {
                                 int idx = getUByte();
                                 String val = cpool!=null&&idx<cpool.length? cpool[idx]: "<<<error>>>";
                                 out.println( indent+"          pool_index="+idx+" -> "+val );
                                 l--;
                                 break;
+                            }
+                            case 9: {
+                                int idx = getUWord();
+                                String val = cpool!=null&&idx<cpool.length? cpool[idx]: "<<<error>>>";
+                                out.println( indent+"          pool_index="+idx+" -> "+val );
+                                l-=2;
+                                break;
+                            }
                         }
                     }
                     break;
@@ -1143,9 +1154,9 @@ public final class Program extends FlashObject {
      */
     public void getURL( String url, String target ) {
         body.writeByte( Actions.GetURL );
-        body.writeWord(url.length()+target.length()+2);  // 2 - length of end zeroes
-        body.writeStringZ(url);
-        body.writeStringZ(target);
+        body.writeWord((url==null?0:url.length())+(target==null?0:target.length())+2);  // 2 - length of end zeroes
+        body.writeStringZ(url==null?"":url);
+        body.writeStringZ(target==null?"":target);
     }
 
     /**
@@ -1252,6 +1263,25 @@ public final class Program extends FlashObject {
     }
 
     /**
+     * Pushes constant index to the stack
+     *
+     * @since flash 5
+     */
+    public void push( Short const_idx ) {
+        body.writeByte(Actions.PushData);
+        int idx = const_idx.intValue();
+        if( idx > 255 ) {
+            body.writeWord(3);
+            body.writeByte(9);
+            body.writeWord(idx);
+        } else {
+            body.writeWord(2);
+            body.writeByte(8);
+            body.writeByte(idx);
+        }
+    }
+
+    /**
      * Pushes array of data to the stack
      * <P>
      * <ul>
@@ -1261,6 +1291,7 @@ public final class Program extends FlashObject {
      * <li>Float   - is pushed as float
      * <li>Boolean - is pushed as bool
      * <li>Byte    - is pushed as index in constant pool
+     * <li>Short   - is pushed as index in constant pool
      * <li>null    - is pushed as null
      *
      * @param data   array of data
@@ -1287,9 +1318,15 @@ public final class Program extends FlashObject {
             } else if( o instanceof Integer ) {
                 fb.writeByte(7);
                 fb.writeDWord(((Integer)o).intValue());
-            } else if( o instanceof Byte ) {
-                fb.writeByte(8);
-                fb.writeByte(((Byte)o).byteValue());
+            } else if( o instanceof Short || o instanceof Byte ) {
+                int idx = ((Number)o).intValue();
+                if( idx > 255 ) {
+                    fb.writeByte(9);
+                    fb.writeWord(idx);
+                } else {
+                    fb.writeByte(8);
+                    fb.writeByte(idx);
+                }
             } else if( o == null ) {
                 fb.writeByte(2);
             }
@@ -1297,6 +1334,63 @@ public final class Program extends FlashObject {
         body.writeByte(Actions.PushData);
         body.writeWord(fb.getSize());
         body.writeFOB(fb);
+    }
+
+    /**
+     * Pushes an object to the stack
+     * <P>
+     * <ul>
+     * <li>String  - is pushed as string
+     * <li>Integer - is pushed as int
+     * <li>Double  - is pushed as double
+     * <li>Float   - is pushed as float
+     * <li>Boolean - is pushed as bool
+     * <li>Byte    - is pushed as index in constant pool
+     * <li>Short   - is pushed as index in constant pool
+     * <li>null    - is pushed as null
+     *
+     * @param o data
+     * @since flash 5
+     */
+    public void push( Object o ) {
+        body.writeByte(Actions.PushData);
+        if( o instanceof String ) {
+            body.writeWord(((String)o).length()+2);
+            body.writeByte(0);
+            body.writeStringZ((String)o);
+        } else if( o instanceof Float ) {
+            body.writeWord(4+1);
+            body.writeByte(1);
+            body.writeDWord( Float.floatToIntBits(((Float)o).floatValue()) );
+        } else if( o instanceof Boolean ) {
+            body.writeWord(1+1);
+            body.writeByte(5);
+            body.writeByte(((Boolean)o).booleanValue()?1:0);
+        } else if( o instanceof Double ) {
+            body.writeWord(8+1);
+            body.writeByte(6);
+            long dbits = Double.doubleToLongBits(((Double)o).doubleValue());
+            body.writeDWord((int)(dbits>>>32));
+            body.writeDWord((int)(dbits&0xffffffffL));
+        } else if( o instanceof Integer ) {
+            body.writeWord(4+1);
+            body.writeByte(7);
+            body.writeDWord(((Integer)o).intValue());
+        } else if( o instanceof Short || o instanceof Byte ) {
+            int idx = ((Number)o).intValue();
+            if( idx > 255 ) {
+                body.writeWord(2+1);
+                body.writeByte(9);
+                body.writeWord(idx);
+            } else {
+                body.writeWord(1+1);
+                body.writeByte(8);
+                body.writeByte(idx);
+            }
+        } else if( o == null ) {
+            body.writeWord(0+1);
+            body.writeByte(2);
+        }
     }
 
     /**
@@ -1370,7 +1464,8 @@ public final class Program extends FlashObject {
      * <LI>Pops url off the stack. url which specifies the URL to be retrieved.
      * </OL>
      *
-     * @param method Method specifies the method to use for the HTTP request.
+     * @param method Method specifies the method to use for the HTTP request. If (method and 0x40) != 0 then target is movie clip target,
+     *               NOT browser window target!
      *               <UL>
      *               <LI>A value of 0 indicates that this is not a form request,
      *               so the movie clip’s variables should not be encoded and submitted.
@@ -1526,6 +1621,26 @@ public final class Program extends FlashObject {
      */
     public void callMethod() {
         body.writeByte( Actions.CallMethod );
+    }
+
+    /**
+     * Get member.
+     * Stack state must be [ object, member name ]
+     *
+     * @since flash 5
+     */
+    public void getMember() {
+        body.writeByte( Actions.GetMember );
+    }
+
+    /**
+     * Set member.
+     * Stack state must be [ object, member name, value ]
+     *
+     * @since flash 5
+     */
+    public void setMember() {
+        body.writeByte( Actions.SetMember );
     }
 
     /* --------------------------------------------------------------------------------

@@ -705,7 +705,7 @@ public final class FlashFile {
      */
     public static FlashFile newFlashFile() {
         FlashFile file = new FlashFile();
-        file.setVersion( 4 );
+        file.setVersion( 5 );
         file.setFrameSize( GeomHelper.newRectangle(0, 0, 540*20, 400*20) );
         file.setFrameRate( 12<<8 );
         file.setFileSize( 100 );    // does not have much sense

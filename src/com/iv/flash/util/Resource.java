@@ -126,6 +126,7 @@ public class Resource extends ListResourceBundle {
     public static final String INLINECMDERROR       = "1_03a";
     public static final String CMDINSTNOTFOUND      = "1_03b";
     public static final String SERVERSTARTED        = "3_03c";
+    public static final String ASASMREQFLASH5       = "2_03d";
 
     private static final Object[][] contents = {
         {INFINITELOOP        , "Infinite loop in script processing"},
@@ -186,6 +187,7 @@ public class Resource extends ListResourceBundle {
         {INLINECMDERROR      , "Error executing inline command {0}"},
         {CMDINSTNOTFOUND     , "Could not find an instance for command {0}. Set parameter 'instancename'."},
         {SERVERSTARTED       , "JGenerator servlet started."},
+        {ASASMREQFLASH5      , "ASAssembler requires SWF version to be 5+"},
     };
 
     public Object[][] getContents() {
