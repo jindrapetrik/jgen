@@ -117,7 +117,7 @@ public class JDBCUrl extends IVUrl {
     }
 
     public InputStream getInputStream() throws IOException {
-        String[][] data = getData();
+        String[][] data = getData(false);
         StringBuffer sb = new StringBuffer( data.length*data[0].length*10 );
         for( int i=0; i<data.length; i++ ) {
             int ilen = data[i].length;
@@ -142,6 +142,10 @@ public class JDBCUrl extends IVUrl {
     }
 
     public String[][] getData() throws IOException {
+        return getData(true);
+    }
+
+    private String[][] getData( boolean processEscapes ) throws IOException {
         try {
             Class.forName(driver);
         } catch( Exception e ) {
@@ -174,7 +178,7 @@ public class JDBCUrl extends IVUrl {
                 for( int i=0; i<numCols; i++ ) {
                     Object o = rs.getObject(i+1);
                     String s = res2string(o);
-                    line[i] = Util.processEscapes(s);
+                    line[i] = processEscapes? Util.processEscapes(s): s;
                 }
                 lines.addElement(line);
             }
