@@ -100,6 +100,14 @@ public final class TextLayout {
                 lastItem = null;
             }
         }
+        
+        public void markPosition() {
+            markedPosition = lastRecord.getSize();
+        }
+        
+        public void rollBack() {
+            lastRecord.setSize( markedPosition );
+        }
 
         public void endLine( int x, int y ) {
             newRecord();    // just flush temp records
@@ -169,6 +177,8 @@ public final class TextLayout {
         }
     }
 
+    private int markedPosition = 0; // used only by TextLine
+    
     private TextItem curItem;
     private TextLine curLine;
     private int line_width;
@@ -269,10 +279,21 @@ public final class TextLayout {
             }
 
             String text = curItem.text;
+            boolean isNowWord = false;
+            int word_width = 0;
+            int start_word = 0;
 
             int text_len = text.length();
             for( int k=0; k<text_len; k++ ) {
                 char ch = text.charAt(k);
+                boolean isWord = isWord(ch);
+                if( !isNowWord && isWord  ) { // start new word
+                    curLine.markPosition();
+                    word_width = 0;
+                    start_word = k;
+                    isNowWord = true;
+                }
+                isNowWord = isWord;
                 if( ch == '\r' || ch == '\n' ) {
                     switch( curItem.align ) {
                         case 0: // left
@@ -300,12 +321,28 @@ public final class TextLayout {
                     int adv = (ch_adv * height) / 1024;
                     adv += curItem.kerning;
                     line_width += adv;
+                    word_width += adv;
                     if( line_width <= line_window ) {
                         curLine.add(ch,idx,adv);
                     } else {
-                        line_width -= adv;
-                        k--;
-                        newLine();
+                        if( isNowWord ) {
+                            if( word_width > line_window ) {    
+                                // split anyway, because the word does not fit the window at all
+                                line_width -= adv;
+                                k--;
+                                newLine();
+                            } else {
+                                line_width -= word_width;
+                                curLine.rollBack();
+                                k = start_word-1;
+                                newLine();
+                                isNowWord = false;
+                            }
+                        } else {
+                            line_width -= adv;
+                            k--;
+                            newLine();
+                        }
                     }
                 }
             }
@@ -377,5 +414,9 @@ public final class TextLayout {
         TextLayout tl = new TextLayout(myText,bounds);
         tl.lines = lines.getCopy(copier);
         return tl;
+    }
+    
+    private static boolean isWord( char ch ) {
+        return Character.isLetterOrDigit(ch);
     }
 }

@@ -88,6 +88,7 @@ public final class TextRecord extends FlashItem {
     public void setAdvance( int i, int advance ) { advances[i] = advance; }
     
     public int getSize() { return size; }
+    public void setSize( int size ) { this.size = size; }
     
     public int getWidth() {
         int width = 0;
