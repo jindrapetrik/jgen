@@ -88,7 +88,7 @@ public class MP3SoundCommand extends GenericCommand
                     f++;
                 }
 
-                getInstance().def = Shape.getEmptyShape();
+                getInstance().def = Shape.newEmptyShape1();
 
                 stopFrame = parent.getFrameAt( f - 1 );
             }

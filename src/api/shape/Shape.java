@@ -104,15 +104,18 @@ public final class Shape extends FlashDef {
     private ShapeStyle shapeStyle = new ShapeStyle();   // collection of fill and line styles
     private IVVector shapeRecords = new IVVector();     // collection of shape records
     private Rectangle2D bounds;                         // bounding box of this shape
+    private int tagcode;                                // tag of this shape
 
     // temp variables used to track pen movement
     private int lastX = Integer.MAX_VALUE;
     private int lastY = Integer.MAX_VALUE;
 
     /**
-     * Creates new empty shape
+     * Creates new empty shape (Shape3 - all colors with alpha)
      */
-    public Shape() {}
+    public Shape() {
+        this.tagcode = Tag.DEFINESHAPE3;
+    }
 
     /**
      * Returns vector of shape records.
@@ -608,7 +611,7 @@ public final class Shape extends FlashDef {
     }
 
     public int getTag() {
-        return Tag.DEFINESHAPE3;
+        return tagcode;
     }
 
     public void collectDeps( DepsCollector dc ) {
@@ -617,6 +620,8 @@ public final class Shape extends FlashDef {
 
     public void write( FlashOutput main ) {
         FlashOutput fob = new FlashOutput(main,100);
+        // set userdata to this shape, so that styles know which color to write
+        fob.setUserData(this);
         fob.write( bounds );
         shapeStyle.write(fob);
         int nFillBits = shapeStyle.calcNFillBits();
@@ -680,6 +685,9 @@ public final class Shape extends FlashDef {
         ((Shape)item).bounds = (Rectangle2D) bounds.clone();
         ((Shape)item).shapeStyle = (ShapeStyle) shapeStyle.getCopy(copier);
         ((Shape)item).shapeRecords = shapeRecords.getCopy(copier);
+        ((Shape)item).lastX = lastX;
+        ((Shape)item).lastY = lastY;
+        ((Shape)item).tagcode = tagcode;
         return item;
     }
 
@@ -687,14 +695,48 @@ public final class Shape extends FlashDef {
         return copyInto( new Shape(), copier );
     }
 
-    private static Shape emptyShape;
+    /**
+     * Creates new Shape defined by tag DEFINESHAPE
+     *
+     * @return new Shape
+     */
+    public static Shape newShape1() {
+        Shape shape = new Shape();
+        shape.tagcode = Tag.DEFINESHAPE;
+        return shape;
+    }
 
-    public synchronized static Shape getEmptyShape() {
-        if( emptyShape != null ) return emptyShape;
-        emptyShape = new Shape();
-        emptyShape.setLineStyle( new LineStyle(1, new AlphaColor(0,0,0,0) ) );
+    /**
+     * Creates new Shape defined by tag DEFINESHAPE2
+     *
+     * @return new Shape
+     */
+    public static Shape newShape2() {
+        Shape shape = new Shape();
+        shape.tagcode = Tag.DEFINESHAPE2;
+        return shape;
+    }
+
+    /**
+     * Creates new Shape defined by tag DEFINESHAPE3
+     *
+     * @return new Shape
+     */
+    public static Shape newShape3() {
+        Shape shape = new Shape();
+        shape.tagcode = Tag.DEFINESHAPE3;
+        return shape;
+    }
+
+    /**
+     * Creates empty Shape (DEFINESHAPE tag)
+     *
+     * @return empty shape
+     */
+    public static Shape newEmptyShape1() {
+        Shape emptyShape = newShape1();
+        emptyShape.setLineStyle( new LineStyle(1, new Color(0,0,0) ) );
         emptyShape.movePenTo(0,0);
-        emptyShape.drawLineTo(0,0);
         emptyShape.setBounds( GeomHelper.newRectangle(0,0,0,0) );
         return emptyShape;
     }

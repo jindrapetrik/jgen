@@ -92,9 +92,11 @@ public final class StyleChangeRecord extends FlashItem {
     public int getFlags() {
         return flags;
     }
+
     public void setFlags( int flags ) {
         this.flags = flags;
     }
+
     public void addFlags( int flags ) {
         this.flags |= flags;
     }
@@ -102,6 +104,7 @@ public final class StyleChangeRecord extends FlashItem {
     public int getDeltaX() {
         return deltaX;
     }
+
     public void setDeltaX( int deltaX ) {
         this.deltaX = deltaX;
     }
@@ -109,6 +112,7 @@ public final class StyleChangeRecord extends FlashItem {
     public int getDeltaY() {
         return deltaY;
     }
+
     public void setDeltaY( int deltaY ) {
         this.deltaY = deltaY;
     }
@@ -116,6 +120,7 @@ public final class StyleChangeRecord extends FlashItem {
     public int getFillStyle0() {
         return fillStyle0;
     }
+
     public void setFillStyle0( int fillStyle0 ) {
         this.fillStyle0 = fillStyle0;
     }
@@ -123,6 +128,7 @@ public final class StyleChangeRecord extends FlashItem {
     public int getFillStyle1() {
         return fillStyle1;
     }
+
     public void setFillStyle1( int fillStyle1 ) {
         this.fillStyle1 = fillStyle1;
     }
@@ -130,6 +136,7 @@ public final class StyleChangeRecord extends FlashItem {
     public int getLineStyle() {
         return lineStyle;
     }
+
     public void setLineStyle( int lineStyle ) {
         this.lineStyle = lineStyle;
     }

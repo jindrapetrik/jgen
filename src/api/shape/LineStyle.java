@@ -71,7 +71,7 @@ import java.io.PrintStream;
 public final class LineStyle extends FlashItem {
 
     private int width;              // width of this line style
-    private AlphaColor color;       // color of this line style
+    private Color color;            // color of this line style
 
     public LineStyle() {}
 
@@ -81,7 +81,7 @@ public final class LineStyle extends FlashItem {
      * @param width  width in pixels
      * @param color  line color
      */
-    public LineStyle( int width, AlphaColor color ) {
+    public LineStyle( int width, Color color ) {
         setWidth( width );
         setColor( color );
     }
@@ -109,7 +109,7 @@ public final class LineStyle extends FlashItem {
      *
      * @return color of this linestyle
      */
-    public AlphaColor getColor() {
+    public Color getColor() {
         return color;
     }
 
@@ -118,13 +118,18 @@ public final class LineStyle extends FlashItem {
      *
      * @param color  specified color
      */
-    public void setColor( AlphaColor color ) {
+    public void setColor( Color color ) {
         this.color = color;
     }
 
     public void write( FlashOutput fob ) {
         fob.writeWord(width);
-        color.write(fob);
+        Shape shape = (Shape) fob.getUserData();
+        if( shape.getTag() == Tag.DEFINESHAPE3 ) {
+            color.writeRGBA(fob);
+        } else {
+            color.writeRGB(fob);
+        }
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -134,7 +139,7 @@ public final class LineStyle extends FlashItem {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         ((LineStyle)item).width = width;
-        ((LineStyle)item).color = (AlphaColor) color.getCopy(copier);
+        ((LineStyle)item).color = (Color) color.getCopy(copier);
         return item;
     }
 

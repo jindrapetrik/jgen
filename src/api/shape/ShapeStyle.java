@@ -180,9 +180,7 @@ public final class ShapeStyle extends FlashItem {
         } else {
             fob.writeByte(fillStyleSize);
         }
-        for( int i=0; i<fillStyleSize; i++ ) {
-            ((FillStyle)fillStyles.elementAt(i)).write(fob);
-        }
+        fillStyles.write(fob);
         int lineStyleSize = lineStyles.size();
         if( lineStyleSize > 254 ) {
             fob.writeByte(255);
@@ -190,21 +188,13 @@ public final class ShapeStyle extends FlashItem {
         } else {
             fob.writeByte(lineStyleSize);
         }
-        for( int i=0; i<lineStyleSize; i++ ) {
-            ((LineStyle)lineStyles.elementAt(i)).write(fob);
-        }
+        lineStyles.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"ShapeStyle:" );
-        int fillStyleSize = fillStyles.size();
-        for( int i=0; i<fillStyleSize; i++ ) {
-            ((FillStyle)fillStyles.elementAt(i)).printContent(out, indent+"    ");
-        }
-        int lineStyleSize = lineStyles.size();
-        for( int i=0; i<lineStyleSize; i++ ) {
-            ((LineStyle)lineStyles.elementAt(i)).printContent(out, indent+"    ");
-        }
+        fillStyles.printContent(out, indent+"    ");
+        lineStyles.printContent(out, indent+"    ");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {

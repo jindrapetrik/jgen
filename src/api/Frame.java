@@ -393,7 +393,7 @@ public final class Frame extends IVVector {
                         instance.command = null;
                     } else {
                         // just put empty shape as a definition for the instance
-                        instance.def = Shape.getEmptyShape();
+                        instance.def = Shape.newEmptyShape1();
                         instance.command = null;
                     }
                 }

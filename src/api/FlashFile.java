@@ -83,6 +83,8 @@ public final class FlashFile {
 
     private String encoding;                // default encoding for this file
 
+    private boolean fullParsing;            // true - full parsing, lazy parsing is disabled
+
     private IVMap defsByID = new IVMap();   // all definitions defined in the file
 
     private Hashtable defsByName = new Hashtable();     // all definitions defined and named in the file
@@ -164,6 +166,14 @@ public final class FlashFile {
 
     public void setTemplate( boolean isTemplate ) {
         this.isTemplate = isTemplate;
+    }
+
+    public void setFullParsing( boolean fullParsing ) {
+        this.fullParsing = fullParsing;
+    }
+
+    public boolean isFullParsing() {
+        return fullParsing;
     }
 
     /**

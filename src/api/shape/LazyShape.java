@@ -79,15 +79,22 @@ public class LazyShape extends FlashDef {
         return tagCode;
     }
 
-    public static LazyShape parse( Parser p ) {
-        LazyShape shape = new LazyShape();
-        shape.tagCode = p.getTagCode();
-        shape.setID( p.getUWord() );
-        shape.bounds = p.getRect();
-        // skip the data
-        shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
-        extractBitmaps( p, shape );
-        return shape;
+    public static FlashDef parse( Parser p ) {
+        FlashFile file = p.getFile();
+        if( file.isFullParsing() ) {
+            Shape shape = new Shape();
+            // .....
+            return shape;
+        } else {
+            LazyShape shape = new LazyShape();
+            shape.tagCode = p.getTagCode();
+            shape.setID( p.getUWord() );
+            shape.bounds = p.getRect();
+            // skip the data
+            shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+            extractBitmaps( p, shape );
+            return shape;
+        }
     }
 
     public void write( FlashOutput fob ) {

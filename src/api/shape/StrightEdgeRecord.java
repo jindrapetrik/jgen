@@ -88,6 +88,7 @@ public final class StrightEdgeRecord extends FlashItem {
     public int getType() {
         return type;
     }
+
     public void setType( int type ) {
         this.type = type;
     }
@@ -95,6 +96,7 @@ public final class StrightEdgeRecord extends FlashItem {
     public int getDeltaX() {
         return deltaX;
     }
+
     public void setDeltaX( int deltaX ) {
         this.deltaX = deltaX;
     }
@@ -102,6 +104,7 @@ public final class StrightEdgeRecord extends FlashItem {
     public int getDeltaY() {
         return deltaY;
     }
+
     public void setDeltaY( int deltaY ) {
         this.deltaY = deltaY;
     }

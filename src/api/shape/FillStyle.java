@@ -84,7 +84,7 @@ public final class FillStyle extends FlashItem {
     public static final int CLIPPED_BITMAP  = 0x41;
 
     private int type;               // type of this fillstyle
-    private AlphaColor color;       // color of this fillstyle
+    private Color color;            // color of this fillstyle
     private AffineTransform matrix; // matrix of this fillstyle
     private Gradient gradient;      // gradient of this fillstyle
     private Bitmap bitmap;          // bitmap of this fillstyle
@@ -94,20 +94,23 @@ public final class FillStyle extends FlashItem {
     public int getType() {
         return type;
     }
+
     public void setType( int type ) {
         this.type = type;
     }
 
-    public AlphaColor getColor() {
+    public Color getColor() {
         return color;
     }
-    public void setColor( AlphaColor color ) {
+
+    public void setColor( Color color ) {
         this.color = color;
     }
 
     public AffineTransform getMatrix() {
         return matrix;
     }
+
     public void setMatrix( AffineTransform matrix ) {
         this.matrix = matrix;
     }
@@ -115,6 +118,7 @@ public final class FillStyle extends FlashItem {
     public Gradient getGraduent() {
         return gradient;
     }
+
     public void setGradient( Gradient gradient ) {
         this.gradient = gradient;
     }
@@ -122,6 +126,7 @@ public final class FillStyle extends FlashItem {
     public Bitmap getBitmap() {
         return bitmap;
     }
+
     public void setBitmap( Bitmap bitmap ) {
         this.bitmap = bitmap;
     }
@@ -132,7 +137,7 @@ public final class FillStyle extends FlashItem {
      * @param color  color of solid fill
      * @return solid fillstyle
      */
-    public static FillStyle newSolid( AlphaColor color ) {
+    public static FillStyle newSolid( Color color ) {
         FillStyle fs = new FillStyle();
         fs.setColor( color );
         fs.setType( SOLID );
@@ -225,7 +230,12 @@ public final class FillStyle extends FlashItem {
         fob.writeByte(type);
         switch( type ) {
             case SOLID:
-                color.write(fob);
+                Shape shape = (Shape) fob.getUserData();
+                if( shape.getTag() == Tag.DEFINESHAPE3 ) {
+                    color.writeRGBA(fob);
+                } else {
+                    color.writeRGB(fob);
+                }
                 break;
             case LINEAR_GRADIENT:
             case RADIAL_GRADIENT:
@@ -273,7 +283,7 @@ public final class FillStyle extends FlashItem {
         ((FillStyle)item).type = type;
         switch( type ) {
             case SOLID:
-                ((FillStyle)item).color = (AlphaColor) color.getCopy(copier);
+                ((FillStyle)item).color = (Color) color.getCopy(copier);
                 break;
             case LINEAR_GRADIENT:
             case RADIAL_GRADIENT:

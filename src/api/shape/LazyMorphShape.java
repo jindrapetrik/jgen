@@ -103,7 +103,7 @@ public class LazyMorphShape extends LazyShape {
         }
     }
 
-    public static LazyShape parse( Parser p ) {
+    public static FlashDef parse( Parser p ) {
         LazyMorphShape shape = new LazyMorphShape();
         shape.tagCode = p.getTagCode();
         shape.setID( p.getUWord() );
