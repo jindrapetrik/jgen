@@ -390,7 +390,13 @@ public final class Script extends FlashDef {
         if( gl_commands != null ) {
             for( int i=0; i<gl_commands.size(); i++ ) {
                 GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
-                cmd.doCommand(file, context, this, 0);
+                try {
+                    cmd.doCommand(file, context, this, 0);
+                } catch( Exception e ) {
+                    Log.log( new IVException(e, "errDoCmd", new Object[] { 
+                                file.getFullName(), this.getName(), 
+                                "0", cmd.getCommandName() } ));
+                }
             }
         }
         

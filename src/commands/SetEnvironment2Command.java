@@ -64,13 +64,11 @@ public class SetEnvironment2Command extends GenericCommand {
                 UrlDataSource ds = new UrlDataSource(datasource,file);
                 data = ds.getData();
             } catch( IOException e ) {
-                Log.log( e, "errDataRead", datasource, "SetEnvironment2" );
-                return;
+                throw new IVException( e, "errDataRead", datasource, "SetEnvironment2" );
             }
 
             if( data.length < 2 ) {
-                Log.log( "invalDataSource", datasource, "SetEnvironment2" );
-                return;
+                throw new IVException( "invalDataSource", datasource, "SetEnvironment2" );
             }
 
             try {
@@ -78,8 +76,7 @@ public class SetEnvironment2Command extends GenericCommand {
                     context.setValue( context.apply(data[0][i]), context.apply(data[1][i]) );
                 }
             } catch( ArrayIndexOutOfBoundsException e ) {
-                Log.log( "invalDataSource", datasource, "SetEnvironment2" );
-                return;
+                throw new IVException( "invalDataSource", datasource, "SetEnvironment2" );
             }
         }
     }

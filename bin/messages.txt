@@ -36,3 +36,4 @@ borderTooThick,    1, Border is too thick in Table command
 processRequest,    2, Processed file '&0', output size &1 bytes, processing time &2ms, total time &3ms
 errReadingGif,     1, Error reading GIF stream 
 errReadingJpg,     1, Error reading JPEG stream 
+errDoCmd,          1, Error occured in file '&0', movie clip '&1', frame '&2', command '&3':

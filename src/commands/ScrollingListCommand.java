@@ -63,7 +63,6 @@ public class ScrollingListCommand extends GeneralListCommand {
         int stepsize = getIntParameter( context, "stepsize", 4 ) * 20;
 
         Script listScript = makeList( file, context, parent, frameNum );
-        if( listScript == null ) return;
 
         Script myScript = getInstance().copyScript();
         Frame firstFrame = myScript.newFrame();

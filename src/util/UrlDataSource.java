@@ -60,6 +60,11 @@ public class UrlDataSource extends DataSource {
 
     public UrlDataSource( String surl, FlashFile flashFile ) throws IVException, IOException {
         url = null;
+        
+        if( surl == null || surl.length() == 0 ) {
+            throw new IOException( "null datasource" );
+        }
+        
         if( surl.charAt(0) == '#' || surl.charAt(0) == '=' ) {
             setReader( new NativeLineReader(surl) );
         } else {

@@ -60,7 +60,6 @@ public class ListCommand extends GeneralListCommand {
         initParms( context );
 
         Script listScript = makeList( file, context, parent, frameNum );
-        if( listScript == null ) return;
 
         Script script = getInstance().copyScript();
         Frame listFrame = script.newFrame();

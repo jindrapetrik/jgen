@@ -169,13 +169,11 @@ public class TableCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            Log.log( e, "errDataRead", datasource, getCommandName() );
-            return null;
+            throw new IVException( e, "errDataRead", datasource, getCommandName() );
         }
 
         if( data.length < 2 ) {
-            Log.log( "invalDataSource", datasource, getCommandName() );
-            return null;
+            throw new IVException( "invalDataSource", datasource, getCommandName() );
         }
 
         winBounds = new Rect(-1024, -1024, 1024, 1024);
@@ -187,8 +185,7 @@ public class TableCommand extends GenericCommand {
         int clipIdx = findColumn( "clip", data );
 
         if( rows <= 0 || cols <= 0 ) {
-            Log.log( "rowsOrCols", getCommandName() );
-            return null;
+            throw new IVException( "rowsOrCols", getCommandName() );
         }
 
         boolean isLabels = rlabels != null || clabels != null;
@@ -283,8 +280,7 @@ public class TableCommand extends GenericCommand {
         }
 
         if( clipIdx == -1 && defSymbol == null ) {
-            Log.log( "clipOrDefsym" );
-            return null;
+            throw new IVException( "clipOrDefsym" );
         }
 
         int col = 0, row = 0;
@@ -327,8 +323,7 @@ public class TableCommand extends GenericCommand {
                 String clipName = data[r][clipIdx];
                 template = file.getScript(clipName);
                 if( template == null ) {
-                    Log.log( "cmdScriptNotFound", clipName, getCommandName() );
-                    continue;
+                    throw new IVException( "cmdScriptNotFound", clipName, getCommandName() );
                 }
             }
             Script myScript = template.copyScript();
@@ -380,7 +375,6 @@ public class TableCommand extends GenericCommand {
         initParms( context );
 
         Script tableScript = makeTable( file, context, parent, frameNum );
-        if( tableScript == null ) return;
 
         Matrix mainMatrix = new Matrix();
         mainMatrix.setTranslateX( winBounds.getXMin() );

@@ -48,6 +48,7 @@ package com.iv.flash.api;
 
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.log.*;
 import java.io.*;
 import java.util.*;
 
@@ -238,7 +239,16 @@ public final class Frame extends IVVector {
             Instance instance = (Instance) fo;
             if( instance.isCommand() ) {
                 GenericCommand cmd = (GenericCommand) instance.command;
-                cmd.doCommand( file, context, parent, frame );
+                try {
+                    cmd.doCommand( file, context, parent, frame );
+                } catch( Exception e ) {
+                    Log.log( new IVException(e, "errDoCmd", new Object[] { 
+                                file.getFullName(), parent.getName(), 
+                                String.valueOf(frame+1), cmd.getCommandName() } ));
+                    // if command failed remove the instance
+                    removeFlashObjectAt( i );
+                    i--;
+                }
             }
         }
     }

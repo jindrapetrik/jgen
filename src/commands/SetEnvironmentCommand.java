@@ -56,7 +56,6 @@ public class SetEnvironmentCommand extends GenericCommand {
 
     public SetEnvironmentCommand() {}
 
-
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String datasource = getParameter( context, "datasource" );
         if( datasource != null ) {
@@ -65,25 +64,21 @@ public class SetEnvironmentCommand extends GenericCommand {
                 UrlDataSource ds = new UrlDataSource(datasource,file);
                 data = ds.getData();
             } catch( IOException e ) {
-                Log.log( e, "errDataRead", datasource, "SetEnvironment" );
-                return;
+                throw new IVException( e, "errDataRead", datasource, "SetEnvironment" );
             }
 
             if( data.length == 0 ) {
-                Log.log( "invalDataSource", datasource, "SetEnvironment" );
-                return;
+                throw new IVException( "invalDataSource", datasource, "SetEnvironment" );
             }
 
             int j, k;
             for( j=0; j<data[0].length && !data[0][j].equalsIgnoreCase("NAME"); j++ ) ;
             if( j == data[0].length ) {
-                Log.log( "colNotFound", "NAME", datasource );
-                return;
+                throw new IVException( "colNotFound", "NAME", datasource );
             }
             for( k=0; k<data[0].length && !data[0][k].equalsIgnoreCase("VALUE"); k++ ) ;
             if( k == data[0].length ) {
-                Log.log( "colNotFound", "VALUE", datasource );
-                return;
+                throw new IVException( "colNotFound", "VALUE", datasource );
             }
 
             try {
@@ -91,8 +86,7 @@ public class SetEnvironmentCommand extends GenericCommand {
                     context.setValue( context.apply(data[i][j]), context.apply(data[i][k]) );
                 }
             } catch( ArrayIndexOutOfBoundsException e ) {
-                Log.log( "invalDataSource", datasource, "SetEnvironment" );
-                return;
+                throw new IVException( "invalDataSource", datasource, "SetEnvironment" );
             }
         }
     }

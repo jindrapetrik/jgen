@@ -89,13 +89,11 @@ public class GeneralListCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            Log.log( e, "errDataRead", datasource, getCommandName() );
-            return null;
+            throw new IVException( e, "errDataRead", datasource, getCommandName() );
         }
 
         if( data.length < 2 ) {
-            Log.log( "invalDataSource", datasource, getCommandName() );
-            return null;
+            throw new IVException( "invalDataSource", datasource, getCommandName() );
         }
 
         winBounds = new Rect(-1024, -1024, 1024, 1024);
@@ -106,8 +104,7 @@ public class GeneralListCommand extends GenericCommand {
         int spaceIdx = findColumn( "space", data );
         int instancenameIdx = findColumn( "instancename", data );
         if( clipIdx == -1 ) {
-            Log.log( "colNotFoundCmd", "Clip", datasource, getCommandName() );
-            return null;
+            throw new IVException( "colNotFoundCmd", "Clip", datasource, getCommandName() );
         }
 
         Script listScript = new Script(1);

@@ -56,7 +56,7 @@ public class InsertMovieClipCommand extends GenericCommand {
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         boolean scale = getBoolParameter( context, "scale", false );
-        String name = getParameter( context, "name" );
+        String name = getParameter( context, "name", "" );
         String instancename = getParameter( context, "instancename" );
 
         Script script = file.getScript(name);

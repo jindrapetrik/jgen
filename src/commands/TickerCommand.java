@@ -62,7 +62,6 @@ public class TickerCommand extends GeneralListCommand {
         int stepsize = getIntParameter( context, "stepsize", 4 ) * 20;
 
         Script listScript = makeList( file, context, parent, frameNum );
-        if( listScript == null ) return;
 
         Script myScript = getInstance().copyScript();
 
