@@ -300,6 +300,7 @@ public final class Script extends FlashDef {
                     p.getFile().setTemplate(true);
                     break;
                 case Tag.PROTECT:
+                    tFrame.addElement( p.newUnknownTag() );
                     break;
                 case Tag.SERIALNUMBER:
                     break;
@@ -398,6 +399,7 @@ public final class Script extends FlashDef {
                     break;
                     /* Flash 5 tags         */
                 case Tag.ENABLEDEBUGGER:
+                    tFrame.addElement( p.newUnknownTag() );
                     break;
                 case Tag.EXPORTASSETS:
                     tFrame.addElement( ExportAssets.parse(p) );
