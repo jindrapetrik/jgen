@@ -1,0 +1,49 @@
+[Begin_Command]
+    Name                    JMultipage List
+    Type                    1
+    Token                   com.iv.flash.commands.MultipageListCommand
+    Resource                Generator.Rsrc
+
+    [Value]
+        Name                Data Source
+        Type                Browse
+        Token               datasource
+        DValue
+        HelpString          The data file for the list. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
+
+    [Value]
+        Name                Previous Symbol
+        Type                String
+        Token               prevsym
+        DValue                  
+        HelpString          Symbol to use (or blank) for the go to previous page button.
+
+    [Value]
+        Name                Home Symbol
+        Type                String
+        Token               homesym
+        DValue                  
+        HelpString          Symbol to use (or blank) for the go to home page button.
+
+    [Value]
+        Name                Next Symbol
+        Type                String
+        Token               nextsym
+        DValue                  
+        HelpString          Symbol to use (or blank) for the go to next page button.
+
+    [Value]
+        Name                Text Symbol
+        Type                String
+        Token               textsym
+        DValue
+        HelpString          Symbol to use to define text characteristics.
+
+    [Value]
+        Name                Instance name
+        Type                String
+        Token               instancename
+        DValue
+        HelpString          Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]

@@ -1,0 +1,49 @@
+
+[Begin_Command]
+    Name                JTreeMenu
+    Type                1
+    Token               com.iv.flash.commands.TreeMenuCommand
+    Resource            Generator.Rsrc
+
+    [Value]
+        Name            Data Source
+        Type            Browse
+        Token           dataSource
+        HelpString      Specifies the data source for the object.
+
+    [Value]
+        Name            Header Symbol
+        Type            String
+        Token           headerSymbol
+        HelpString      Sets the instance name for the menu.
+
+    [Value]
+        Name            Footer Symbol
+        Type            String
+        Token           footerSymbol
+        HelpString      Sets the instance name for the menu.
+
+    [Value]
+        Name            Instance Name
+        Type            String
+        Token           instanceName
+        DValue          menu
+        HelpString      Sets the instance name for the menu.
+
+    [Value]
+        Name            Close
+        Type            List
+        Token           closeLevel
+        DValue          All
+        ValueList       All
+        ValueList       First Level
+        HelpString      Determines how much of the menu will close when the user moves out of the menu.
+
+    [Value]
+        Name            Item Pad
+        Type            Number
+        Token           itemPad
+        DValue          10
+        HelpString      The size of the pad between menu items. Sometimes there is a gap between menu items. This size will be subtracted from the menu items height placing the menu items closer together or depending on how high the number is unwanted overlapping of menu items. The default 10 should be fine, this is equivalent to half a pixel in flash, 20 being a whole pixel.
+
+[End_Command]
