@@ -165,12 +165,18 @@ public class Button extends FlashDef {
         }
     }
 
+    /**
+     * Returns this button's bounds
+     *
+     * @return bounds of this button
+     */
     public Rectangle2D getBounds() {
-        // may be we need to calculate only UP shapes !!!!!!!!!!!!!!!!
         Rectangle2D rect = null;
         Rectangle2D bounds = GeomHelper.newRectangle();
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
+            // uncomment this if only UP and Hit shapes should be considered
+            //if( (t.getStates()&(ButtonRecord.Up|ButtonRecord.HitTest)) == 0 ) continue;
             GeomHelper.calcBounds(t.getMatrix(), t.getDef().getBounds(), bounds);
             rect = GeomHelper.add( rect, bounds );
         }
