@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -64,26 +64,26 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         super.initParms( context );
-        
+
         boolean expand = getBoolParameter( context, "expand", true );
-        
+
         int order = 0;
         String sorder = getParameter( context, "order", "none" );
         if( sorder.equalsIgnoreCase("descending") ) order = -1;
         else if( sorder.equalsIgnoreCase("ascending") ) order = 1;
         else order = 0;
-        
+
         XPath sortby   = getXPathParameter( context, "sortby", "'none'" );
 
         // read data and create context
         XMLContext xcontext = getXMLContext( file, context );
-        
+
         // select nodes
         NodeList nl = select( xcontext );
 
         // sort items
         ArrayList al = sort( nl, sortby, order == 1, order != 0 );
-        
+
         // get the script to be replicated
         Script template = getInstance().getScript();
         Script newScript = new Script(20);
@@ -96,7 +96,7 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
-            myScript.reserveLayers(i+1, 1);     // shift all the layers up, this fix some flash player bug
+            myScript.reserveLayers(i+1, newScript.getMaxDepth()); // shift all the layers up, this fix some flash player bug
             newScript.appendScript( myScript );
         }
 
