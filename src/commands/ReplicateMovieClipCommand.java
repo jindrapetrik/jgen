@@ -79,10 +79,10 @@ public class ReplicateMovieClipCommand extends GenericCommand {
             Context myContext = makeContext( context, data, row );
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
+            myScript.reserveLayers(row, 1);     // shift all the layers up, this fix some flash player bug
             newScript.appendScript( myScript );
         }
 
-        //    newScript.finishScript();
         getInstance().setScript( newScript );
     }
 

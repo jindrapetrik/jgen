@@ -317,7 +317,8 @@ public final class TextLayout {
                     else {
                         char ch1 = text.charAt(k+1);
                         if( ch != ch1 && (ch1 == '\r' || ch1 == '\n') ) k++;
-                        newParagraph();
+                        if( k == text_len-1 ) endLine();
+                        else newParagraph();
                     }
                 } else {
                     int idx = font.getIndex(ch);

@@ -461,13 +461,7 @@ public final class Script extends FlashDef {
     public void appendScript( Script sc ) {
         Timeline scTm = sc.getTimeline();
 
-        Frame lastFrame;
-        if( timeline.getFrameCount() == 0 ) {
-            lastFrame = new Frame();
-            timeline.addFrame(lastFrame);
-        } else {
-            lastFrame = timeline.getFrameAt( timeline.getFrameCount()-1 );
-        }
+        Frame lastFrame = newFrame();
         removeAllInstances(lastFrame);
         lastFrame.append( scTm.getFrameAt(0) );
 
@@ -476,10 +470,6 @@ public final class Script extends FlashDef {
             timeline.addFrame(frame);
         }
     }
-
-/*    public void finishScript() {
-        removeAllInstances( timeline.getFrameAt( timeline.getFrameCount()-1 ) );
-    }*/
 
     /**
      * Traverse the script and for every hanging instance put "removeinstance" in the given frame

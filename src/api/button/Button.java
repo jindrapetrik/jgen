@@ -159,7 +159,8 @@ public class Button extends FlashDef {
         Rect r = new Rect(true);
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
-            r.add( t.getDef().getBounds() );
+            Rect bounds = t.getMatrix().transform( t.getDef().getBounds() );
+            r.add( bounds );
         }
         return r;
     }
