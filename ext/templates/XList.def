@@ -1,123 +1,122 @@
-/* This is the definition for the Scrolling List template command */
 [Begin_Command]
-	Name						XList
-	Type						1
-	Token						com.iv.flash.commands.XMLListCommand
-	InfoURL						html/List.htm
-	Resource					Generator.Rsrc
-	ResID						318
+    Name                        XList
+    Type                        1
+    Token                       com.iv.flash.commands.XMLListCommand
+    InfoURL                     html/List.htm
+    Resource                    Generator.Rsrc
+    ResID                       318
 
-	[Value]
-		Name					Data Source
-		Type					Browse
-		Token					datasource
-		DValue
-		HelpString				The XML data file for the list. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Has to evaluate to one XML node.
+    [Value]
+        Name                    Data Source
+        Type                    Browse
+        Token                   datasource
+        DValue
+        HelpString              The XML data file for the list. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Has to evaluate to one XML node.
 
-	[Value]
-		Name					Orientation
-		Type					List
-		Token					orient
-		DValue					horizontal
-		ValueList				horizontal
-		ValueList				vertical
-		HelpString				Specifies whether elements in the list are arranged vertically or horizontally.
+    [Value]
+        Name                    Orientation
+        Type                    List
+        Token                   orient
+        DValue                  horizontal
+        ValueList               horizontal
+        ValueList               vertical
+        HelpString              Specifies whether elements in the list are arranged vertically or horizontally.
 
-	[Value]
-		Name					Mask to box
-		Type					List
-		Token					mask
-		DValue					true
-		ValueList				false
-		ValueList				true
-		HelpString				Specifies whether to crop the display. True shows only data that fits inside the object's bounding box.  False displays all data.
+    [Value]
+        Name                    Mask to box
+        Type                    List
+        Token                   mask
+        DValue                  true
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether to crop the display. True shows only data that fits inside the object's bounding box.  False displays all data.
 
-	[Value]
-		Name					Spacing
-		Type					List
-		Token					spacing
-		DValue					auto
-		ValueList				auto
-		ValueList				fixed
-		HelpString				Specifies list element spacing. Auto inserts the number of pixels specified in Item Space between elements. Fixed positions elements using Item Space between the registration (center) points.
+    [Value]
+        Name                    Spacing
+        Type                    List
+        Token                   spacing
+        DValue                  auto
+        ValueList               auto
+        ValueList               fixed
+        HelpString              Specifies list element spacing. Auto inserts the number of pixels specified in Item Space between elements. Fixed positions elements using Item Space between the registration (center) points.
 
-	[Value]
-		Name					Sort order
-		Type					List
-		Token					order
-		DValue					none
-		ValueList				none
-		ValueList				ascending
-		ValueList				descending
-		HelpString				The order to sort.
+    [Value]
+        Name                    Sort order
+        Type                    List
+        Token                   order
+        DValue                  none
+        ValueList               none
+        ValueList               ascending
+        ValueList               descending
+        HelpString              The order to sort.
 
-	[Value]
-		Name					List instance name
-		Type					String
-		Token					instancename
-		DValue					
-		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+    [Value]
+        Name                    List instance name
+        Type                    String
+        Token                   instancename
+        DValue                  
+        HelpString              Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
 
-	[Value]
-		Name					Select
-		Type					String
-		Token					select
-		DValue					child::*
-		HelpString				An xpath expression on the datasource node returning list of nodes to be used as the list's items.
+    [Value]
+        Name                    Select
+        Type                    String
+        Token                   select
+        DValue                  child::*
+        HelpString              An xpath expression on the datasource node returning list of nodes to be used as the list's items.
 
-	[Value]
-		Name					Item space
-		Type					List
-		Token					itemspace
-		DValue					0
-		ValueList				0
-		ValueList				@space
-		HelpString				An xpath expression on current node returning a string to be used as the number of pixels to place between items in the list.
+    [Value]
+        Name                    Item space
+        Type                    List
+        Token                   itemspace
+        DValue                  0
+        ValueList               0
+        ValueList               @space
+        HelpString              An xpath expression on current node returning a string to be used as the number of pixels to place between items in the list.
 
-	[Value]
-		Name					Horizontal Alignment
-		Type					List
-		Token					halign
-		DValue					'left'
-		ValueList				'left'
-		ValueList				'center'
-		ValueList				'right'
-		ValueList				@halign
-		HelpString				An xpath expression on current node returning a string to be used as horizontal alignment for the center points of symbols displayed in the list.
+    [Value]
+        Name                    Horizontal Alignment
+        Type                    List
+        Token                   halign
+        DValue                  'left'
+        ValueList               'left'
+        ValueList               'center'
+        ValueList               'right'
+        ValueList               @halign
+        HelpString              An xpath expression on current node returning a string to be used as horizontal alignment for the center points of symbols displayed in the list.
 
-	[Value]
-		Name					Vertical Alignment
-		Type					List
-		Token					valign
-		DValue					'top'
-		ValueList				'top'
-		ValueList				'center'
-		ValueList				'bottom'
-		ValueList				@valign
-		HelpString				An xpath expression on current node returning a string to be used as vertical alignment for the center points of symbols displayed in the list. 
+    [Value]
+        Name                    Vertical Alignment
+        Type                    List
+        Token                   valign
+        DValue                  'top'
+        ValueList               'top'
+        ValueList               'center'
+        ValueList               'bottom'
+        ValueList               @valign
+        HelpString              An xpath expression on current node returning a string to be used as vertical alignment for the center points of symbols displayed in the list. 
 
-	[Value]
-		Name					Symbol name
-		Type					String
-		Token					clip
-		DValue					name()
-		HelpString				An xpath expression on current node returning a string to be used as the name of the symbol to insert.
+    [Value]
+        Name                    Symbol name
+        Type                    String
+        Token                   clip
+        DValue                  name()
+        HelpString              An xpath expression on current node returning a string to be used as the name of the symbol to insert.
 
-	[Value]
-		Name					Sort By
-		Type					String
-		Token					sortby
-		DValue					@sortby
-		HelpString				An xpath expression on current node returning a string to sort on.
+    [Value]
+        Name                    Sort By
+        Type                    String
+        Token                   sortby
+        DValue                  @sortby
+        HelpString              An xpath expression on current node returning a string to sort on.
 
-	[Value]
-		Name					Item instance name
-		Type					List
-		Token					itemname
-		DValue					
-		ValueList				
-		ValueList				@itemname
-		HelpString				An xpath expression on current node returning a string to be used as the instance of corresponding list's item so that it can be used with actions such as Tell Target and Set Property.
+    [Value]
+        Name                    Item instance name
+        Type                    List
+        Token                   itemname
+        DValue                  
+        ValueList               
+        ValueList               @itemname
+        HelpString              An xpath expression on current node returning a string to be used as the instance of corresponding list's item so that it can be used with actions such as Tell Target and Set Property.
 
 
 [End_Command]

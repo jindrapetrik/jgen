@@ -1,50 +1,49 @@
-/* This is the defintion for the replicate clip template command */
 [Begin_Command]
-	Name						XReplicate
-	Token						com.iv.flash.commands.XMLReplicateMovieClipCommand
-	Type						3
-	InfoURL						html/Replicate.htm
-	Resource					Generator.Rsrc
-	ResID						304
-	
-	[Value]
-		Name					Data Source
-		Type					Browse
-		Token					datasource
-		DValue
-		HelpString				The XML data file for the replicate object. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Has to evaluate to one XML node.
+    Name                        XReplicate
+    Token                       com.iv.flash.commands.XMLReplicateMovieClipCommand
+    Type                        3
+    InfoURL                     html/Replicate.htm
+    Resource                    Generator.Rsrc
+    ResID                       304
+    
+    [Value]
+        Name                    Data Source
+        Type                    Browse
+        Token                   datasource
+        DValue
+        HelpString              The XML data file for the replicate object. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Has to evaluate to one XML node.
 
-	[Value]
-		Name					Sort order
-		Type					List
-		Token					order
-		DValue					none
-		ValueList				none
-		ValueList				ascending
-		ValueList				descending
-		HelpString				The order to sort.
+    [Value]
+        Name                    Sort order
+        Type                    List
+        Token                   order
+        DValue                  none
+        ValueList               none
+        ValueList               ascending
+        ValueList               descending
+        HelpString              The order to sort.
 
-	[Value]
-		Name					Expand Frames
-		Type					List
-		Token					expand
-		DValue					true
-		ValueList				true
-		ValueList				false
-		HelpString				Specifies whether to expand the parent timeline to accomodate all frames or to play back in one frame.
+    [Value]
+        Name                    Expand Frames
+        Type                    List
+        Token                   expand
+        DValue                  true
+        ValueList               true
+        ValueList               false
+        HelpString              Specifies whether to expand the parent timeline to accomodate all frames or to play back in one frame.
 
-	[Value]
-		Name					Select
-		Type					String
-		Token					select
-		DValue					child::*
-		HelpString				An xpath expression on the datasource node returning list of nodes to be used as XML contexts for the replicated object.
+    [Value]
+        Name                    Select
+        Type                    String
+        Token                   select
+        DValue                  child::*
+        HelpString              An xpath expression on the datasource node returning list of nodes to be used as XML contexts for the replicated object.
 
-	[Value]
-		Name					Sort By
-		Type					String
-		Token					sortby
-		DValue					@sortby
-		HelpString				An xpath expression on current node returning a string to sort on.
+    [Value]
+        Name                    Sort By
+        Type                    String
+        Token                   sortby
+        DValue                  @sortby
+        HelpString              An xpath expression on current node returning a string to sort on.
 
 [End_Command]
