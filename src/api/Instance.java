@@ -50,11 +50,14 @@
 
 package com.iv.flash.api;
 
+import java.awt.geom.*;
+
 import java.io.PrintStream;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.context.Context;
 
 /**
  * Instance of flash definition
@@ -132,7 +135,7 @@ public class Instance extends FlashObject {
     /**
      * Transformation matrix
      */
-    public Matrix matrix;
+    public AffineTransform matrix;
 
     /**
      * Color transformation matrix or null
@@ -190,7 +193,7 @@ public class Instance extends FlashObject {
         Instance o = new Instance();
         o.def = p.getDef(p.getUWord());
         o.depth = p.getUWord();
-        o.matrix = Matrix.parse(p);
+        o.matrix = p.getMatrix();
         if( p.getPos() < p.getTagEndPos() ) {
             o.cxform = CXForm.parse(p,false);
         }
@@ -211,7 +214,7 @@ public class Instance extends FlashObject {
             o.def = p.getDef(p.getUWord());
         }
         if( (flags&HAS_MATRIX) != 0 ) {
-            o.matrix = Matrix.parse(p);
+            o.matrix = p.getMatrix();
         }
         if( (flags&HAS_COLOR_TRANSF) != 0 ) {
             o.cxform = CXForm.parse(p, true);
@@ -326,8 +329,8 @@ public class Instance extends FlashObject {
                     (isMove        ? MOVE            : 0);
         fob.writeByte(flags);
         fob.writeWord(depth);
-        if( def    != null ) fob.writeDefID( def );
-        if( matrix != null ) matrix.write(fob);
+        if( def    != null ) fob.writeDefID(def);
+        if( matrix != null ) fob.write(matrix);
         if( cxform != null ) cxform.write(fob);
         if( ratio  != -1   ) fob.writeWord(ratio);
         if( clip   != -1   ) fob.writeWord(clip);
@@ -343,7 +346,7 @@ public class Instance extends FlashObject {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"Instance: depth="+depth );
-        if( matrix != null ) matrix.printContent(out, indent+"    ");
+        if( matrix != null ) out.println( indent+"     "+matrix.toString() );
         if( cxform != null ) cxform.printContent(out, indent+"    ");
         if( def != null ) out.println( indent+"    charID="+def.getID() );
         if( ratio != -1 ) out.println( indent+"    ratio="+ratio );
@@ -388,15 +391,16 @@ public class Instance extends FlashObject {
         if( def != null ) def.apply(context);
     }
 
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         if( def == null ) return null;
         if( matrix == null ) return def.getBounds();
-        return matrix.transform( def.getBounds() );
+
+        return GeomHelper.calcBounds(matrix, def.getBounds());
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
-        ((Instance)item).matrix = matrix!=null? (Matrix) matrix.getCopy(copier): null;
+        ((Instance)item).matrix = matrix!=null? (AffineTransform) matrix.clone(): null;
         ((Instance)item).cxform = cxform!=null? (CXForm) cxform.getCopy(copier): null;
         ((Instance)item).isMove = isMove;
         ((Instance)item).ratio = ratio;

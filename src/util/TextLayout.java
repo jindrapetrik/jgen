@@ -50,9 +50,11 @@
 
 package com.iv.flash.util;
 
+import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
-import java.io.*;
 
 /**
  * This class does simple text layout in a box.
@@ -333,7 +335,7 @@ public final class TextLayout {
 
     private int rect_width;
     private Text myText;
-    private Rect bounds;
+    private Rectangle2D bounds;
     private IVVector lines = new IVVector();
 
     private void reCalcHeights() {
@@ -382,7 +384,7 @@ public final class TextLayout {
      * @param myText text to be layed out
      * @param bounds rectangle to be used for laying the text out in
      */
-    public TextLayout( Text myText, Rect bounds ) {
+    public TextLayout( Text myText, Rectangle2D bounds ) {
         this.myText = myText;
         this.bounds = bounds;
     }
@@ -410,6 +412,23 @@ public final class TextLayout {
             }
         }
         return trs;
+    }
+
+    /**
+     * Updates records' font.
+     * <P>
+     * Changes one specified font into another in all records.
+     * In text records also updates indexes.
+     *
+     * @param old_font old font
+     * @param new_font new font
+     */
+    public void changeFont( Font old_font, Font new_font ) {
+        for( int i=0; i<lines.size(); i++ ) {
+            TextLine line = (TextLine) lines.elementAt(i);
+            IVVector records = line.records;
+            FontDef.changeRecordsFont(records, old_font, new_font);
+        }
     }
 
     /**
@@ -447,7 +466,7 @@ public final class TextLayout {
         IVVector items = myText.getTextItems();
 //        System.out.println( "layout of '"+((TextItem)items.elementAt(0)).text+"'" );
 
-        rect_width = bounds.getWidth();
+        rect_width = (int) bounds.getWidth();
 
         y = 0;
 
@@ -495,12 +514,10 @@ public final class TextLayout {
                     curLine.markPosition();
                     word_width = 0;
                     start_word = k;
+                    isNowWord = true;
+                } else {
+                    isNowWord = isWord;
                 }
-                isNowWord = isWord;
-
-                //Text Flow: - skip whitespace at the start of any line but keep line breaks.
-                if( (line_width == 0) && (Character.isWhitespace(ch)) && (ch !='\n') && (ch != '\r'))
-                  continue;
 
                 if( ch == '\r' || ch == '\n' ) {
                     alignLine();
@@ -581,16 +598,20 @@ public final class TextLayout {
 
         // check what kind of behavior is expected: MMGen or JGen and
         //        create appropriate bounds
-        if( PropertyManager.textMMStyle ) {
+        int bs = myText.getBoundsStyle();
+        boolean isMMStyle = bs == Text.PROPERTY_CONTROLLED?
+            PropertyManager.textMMStyle:
+            bs == Text.MM_STYLE;
+        if( isMMStyle ) {
             // set bounds to be exactly equal to the text (MMGen style)
-            bounds.setXMax( bounds.getXMin()+maxX );
-            bounds.setYMax( bounds.getYMin()+y );
+            bounds.setFrame(bounds.getMinX(), bounds.getMinY(), maxX, y);
         } else {
             // set bounds to be equal whatever came from the template (JGen style)
-            if( maxX > bounds.getWidth() )
-                bounds.setXMax( bounds.getXMin()+maxX );
-            if( y > bounds.getHeight() )
-                bounds.setYMax( bounds.getYMin()+y );
+            double width  = bounds.getWidth();
+            double height = bounds.getHeight();
+            if( maxX > width ) width = maxX;
+            if( y > height ) height = y;
+            bounds.setFrame(bounds.getMinX(), bounds.getMinY(), width, height);
         }
 
         myText.setBounds(bounds);

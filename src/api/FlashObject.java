@@ -51,7 +51,11 @@
 package com.iv.flash.api;
 
 import java.io.PrintStream;
+
+import java.awt.geom.Rectangle2D;
+
 import com.iv.flash.util.*;
+import com.iv.flash.context.Context;
 
 /**
  * Abstract base class for flash objects which can be placed on Flash timeline (usually tags) and generated back
@@ -195,7 +199,7 @@ public abstract class FlashObject extends FlashItem {
      *
      * @return bounds of this object or null
      */
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         return null;
     }
 

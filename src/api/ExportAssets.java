@@ -54,6 +54,7 @@ import java.io.PrintStream;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.context.Context;
 
 /**
  * Class represents ExportAssets tag
@@ -144,6 +145,11 @@ public class ExportAssets extends FlashObject {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"ExportAssets:" );
+        for( int i=0; i<defs.size(); i++ ) {
+            FlashDef def = (FlashDef) defs.elementAt(i);
+            String name = (String) names.elementAt(i);
+            out.println(indent+"    name="+name+", defID="+def.getID());
+        }
     }
 
     protected boolean _isConstant() {

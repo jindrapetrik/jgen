@@ -50,10 +50,13 @@
 
 package com.iv.flash.api.shape;
 
+import java.io.PrintStream;
+import java.awt.geom.*;
+import java.util.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import java.io.PrintStream;
 
 /**
  * Shape.
@@ -98,35 +101,34 @@ import java.io.PrintStream;
  */
 public final class Shape extends FlashDef {
 
-    private ShapeStyle shapeStyle = new ShapeStyle();   // collection of fill and line styles
-    private IVVector shapeRecords = new IVVector();     // collection of shape records
-    private Rect bounds;                                // bounding box of this shape
-
-    // temp variables used to track pen movement
-    private int lastX = Integer.MAX_VALUE;
-    private int lastY = Integer.MAX_VALUE;
+    private StyleBlock style_block;
+    private Rectangle2D bounds;                         // bounding box of this shape
+    private int tagcode;                                // tag of this shape
 
     /**
-     * Creates new empty shape
+     * Creates new empty shape (Shape3 - all colors with alpha)
      */
-    public Shape() {}
-
-    /**
-     * Returns vector of shape records.
-     *
-     * @return vector of shape records
-     */
-    public IVVector getShapeRecords() {
-        return shapeRecords;
+    public Shape() {
+        this( Tag.DEFINESHAPE3 );
+        newStyleBlock();
     }
 
     /**
-     * Returns array of shape styles
+     * Returns shape styles
      *
      * @return object representing array of shape styles
      */
-    public ShapeStyle getShapeStyle() {
-        return shapeStyle;
+    public ShapeStyles getShapeStyles() {
+        return style_block.shapeStyles;
+    }
+
+    /**
+     * Returns shape records
+     *
+     * @return object representing array of shape records
+     */
+    public ShapeRecords getShapeRecords() {
+        return style_block.shapeRecords;
     }
 
     /**
@@ -138,7 +140,7 @@ public final class Shape extends FlashDef {
      * @return index of added fill style in the array
      */
     public int addFillStyle( FillStyle fillStyle ) {
-        return shapeStyle.addFillStyle( fillStyle );
+        return getShapeStyles().addFillStyle( fillStyle );
     }
 
     /**
@@ -150,100 +152,7 @@ public final class Shape extends FlashDef {
      * @return index of added line style in the array
      */
     public int addLineStyle( LineStyle lineStyle ) {
-        return shapeStyle.addLineStyle( lineStyle );
-    }
-
-    /**
-     * Draws curve record.
-     *
-     * @param cx     X control point
-     * @param cy     Y control point
-     * @param ax     X anchor point
-     * @param ay     Y anchor point
-     */
-    public void curveTo( int cx, int cy, int ax, int ay ) {
-        shapeRecords.addElement( new CurvedEdgeRecord(cx-lastX,cy-lastY,ax-cx,ay-cy) );
-        lastX = ax;
-        lastY = ay;
-    }
-
-    /**
-     * Draws a straight line from current position to the specified one.
-     *
-     * @param x      X coordinate draw the line to
-     * @param y      Y coordinate draw the line to
-     */
-    public void lineTo( int x, int y ) {
-        int dx = x-lastX;
-        int dy = y-lastY;
-        if( dx == 0 ) {
-            shapeRecords.addElement( StrightEdgeRecord.newVLine(dy) );
-        } else if( dy == 0 ) {
-            shapeRecords.addElement( StrightEdgeRecord.newHLine(dx) );
-        } else {
-            shapeRecords.addElement( StrightEdgeRecord.newLine(dx,dy) );
-        }
-        lastX = x;
-        lastY = y;
-    }
-
-    /**
-     * Draws a straight line specified by its both ends.
-     * <P>
-     * Moves pen to start of the line (if needed) and draws
-     * the line to its end.
-     *
-     * @param x1     X of the beginning of the line
-     * @param y1     Y of the beginning of the line
-     * @param x2     X of the end of the line
-     * @param y2     Y of the end of the line
-     */
-    public void line( int x1, int y1, int x2, int y2 ) {
-        if( lastX != x1 || lastY != y1 ) moveTo( x1, y1 );
-        lineTo( x2, y2 );
-    }
-
-    /**
-     * Draws a rectangle specified by its top-left and bottom-right corners.
-     * <p>
-     * Draws up to four lines.
-     *
-     * @param x1     leftmost X
-     * @param y1     topmost Y
-     * @param x2     rightmost X
-     * @param y2     bottommost Y
-     */
-    public void rectangle( int x1, int y1, int x2, int y2 ) {
-        line( x1, y1, x2, y1 );
-        line( x2, y1, x2, y2 );
-        line( x2, y2, x1, y2 );
-        line( x1, y2, x1, y1 );
-    }
-
-    /**
-     * Draws a rectangle specified by {@link Rect} structure.
-     * <p>
-     * Draws up to four lines.
-     *
-     * @param r      specified rectangle
-     */
-    public void rectangle( Rect r ) {
-        rectangle( r.getXMin(), r.getYMin(), r.getXMax(), r.getYMax() );
-    }
-
-    /**
-     * Moves pen to the specified position.
-     *
-     * @param x      new current X
-     * @param y      new current Y
-     */
-    public void moveTo( int x, int y ) {
-        StyleChangeRecord sc = getStyleChange();
-        sc.addFlags( StyleChangeRecord.MOVETO );
-        sc.setDeltaX(x);
-        sc.setDeltaY(y);
-        lastX = x;
-        lastY = y;
+        return getShapeStyles().addLineStyle( lineStyle );
     }
 
     /**
@@ -258,7 +167,7 @@ public final class Shape extends FlashDef {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle0( FillStyle fillStyle ) {
-        int fs = shapeStyle.getFillStyleIndex( fillStyle );
+        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
         if( fs == -1 ) fs = addFillStyle( fillStyle );
         setFillStyle0( fs );
         return fs;
@@ -276,7 +185,7 @@ public final class Shape extends FlashDef {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle1( FillStyle fillStyle ) {
-        int fs = shapeStyle.getFillStyleIndex( fillStyle );
+        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
         if( fs == -1 ) fs = addFillStyle( fillStyle );
         setFillStyle1( fs );
         return fs;
@@ -294,7 +203,7 @@ public final class Shape extends FlashDef {
      * @return index of specified linestyle in the shapestyle array
      */
     public int setLineStyle( LineStyle lineStyle ) {
-        int ls = shapeStyle.getLineStyleIndex( lineStyle );
+        int ls = getShapeStyles().getLineStyleIndex( lineStyle );
         if( ls == -1 ) ls = addLineStyle( lineStyle );
         setLineStyle( ls );
         return ls;
@@ -333,43 +242,388 @@ public final class Shape extends FlashDef {
         sc.setLineStyle( lineStyle );
     }
 
-    private StyleChangeRecord getStyleChange() {
-        if( shapeRecords.size() > 0 ) {
-            FlashItem item = (FlashItem) shapeRecords.elementAt( shapeRecords.size()-1 );
-            if( item instanceof StyleChangeRecord ) return (StyleChangeRecord) item;
-        }
-        StyleChangeRecord sc = new StyleChangeRecord();
-        shapeRecords.addElement(sc);
-        return sc;
+    /**
+     * Returns index of current line style
+     *
+     * @return index of currently used line style
+     */
+    public int getLineStyleIndex() {
+        StyleChangeRecord sc = getStyleChange();
+        return sc.getLineStyle();
+    }
+
+    /**
+     * Returns current line style
+     *
+     * @return currently used line style
+     */
+    public LineStyle getLineStyle() {
+        int idx = getLineStyleIndex();
+        return getShapeStyles().getLineStyle(idx);
+    }
+
+    /**
+     * Returns index of current fill style 0
+     *
+     * @return index of currently used fill style 0
+     */
+    public int getFillStyle0Index() {
+        StyleChangeRecord sc = getStyleChange();
+        return sc.getFillStyle0();
+    }
+
+    /**
+     * Returns current fill style 0
+     *
+     * @return currently used fill style 0
+     */
+    public FillStyle getFillStyle0() {
+        int idx = getFillStyle0Index();
+        return getShapeStyles().getFillStyle(idx);
+    }
+
+    /**
+     * Returns index of current fill style 1
+     *
+     * @return index of currently used fill style 1
+     */
+    public int getFillStyle1Index() {
+        StyleChangeRecord sc = getStyleChange();
+        return sc.getFillStyle1();
+    }
+
+    /**
+     * Returns current fill style 1
+     *
+     * @return currently used fill style 1
+     */
+    public FillStyle getFillStyle1() {
+        int idx = getFillStyle1Index();
+        return getShapeStyles().getFillStyle(idx);
+    }
+
+    /**
+     * Creates new style block
+     * <P>
+     * Each style block contains styles and records which use
+     * these styles. Records cannot use styles from different
+     * style blocks. It means that after this call one cannot
+     * use styles (and style indexes) from previous style blocks.
+     */
+    public void newStyleBlock() {
+        StyleBlock sb = new StyleBlock();
+        sb.prev = style_block;
+        style_block = sb;
+    }
+
+   /**
+     * Creates new Shape defined by tag DEFINESHAPE
+     *
+     * @return new Shape
+     */
+    public static Shape newShape1() {
+        Shape shape = new Shape(Tag.DEFINESHAPE);
+        shape.newStyleBlock();
+        return shape;
+    }
+
+    /**
+     * Creates new Shape defined by tag DEFINESHAPE2
+     *
+     * @return new Shape
+     */
+    public static Shape newShape2() {
+        Shape shape = new Shape(Tag.DEFINESHAPE2);
+        shape.newStyleBlock();
+        return shape;
+    }
+
+    /**
+     * Creates new Shape defined by tag DEFINESHAPE3
+     *
+     * @return new Shape
+     */
+    public static Shape newShape3() {
+        Shape shape = new Shape(Tag.DEFINESHAPE3);
+        shape.newStyleBlock();
+        return shape;
+    }
+
+    /**
+     * Creates empty Shape (DEFINESHAPE tag)
+     *
+     * @return empty shape
+     */
+    public static Shape newEmptyShape1() {
+        Shape emptyShape = newShape1();
+        emptyShape.setLineStyle( new LineStyle(1, new Color(0,0,0) ) );
+        emptyShape.movePenTo(0,0);
+        emptyShape.setBounds( GeomHelper.newRectangle(0,0,0,0) );
+        return emptyShape;
     }
 
     public int getTag() {
-        return Tag.DEFINESHAPE3;
+        return tagcode;
     }
 
     public void collectDeps( DepsCollector dc ) {
-        shapeStyle.collectDeps(dc);
+        StyleBlock sb = style_block;
+        while( sb != null ) {
+            sb.shapeStyles.collectDeps(dc);
+            sb = sb.prev;
+        }
+    }
+
+    protected StyleChangeRecord getStyleChange() {
+        return getShapeRecords().getStyleChange();
+    }
+
+    /**
+     * Parses shape styles
+     *
+     * @param p         parser
+     * @param withAlpha true if parse RGBA
+     * @return shape styles
+     */
+    private static ShapeStyles parseShapeStyles( Parser p, boolean withAlpha ) {
+
+        // Get the number of fills.
+        int nFills = p.getUByte();
+        if( nFills == 255 ) {
+            nFills = p.getUWord();
+        }
+        IVVector fillStyles = new IVVector( nFills );
+
+        // Get each of the fill style.
+        for( int i=0; i<nFills; i++ ) {
+            fillStyles.addElement( FillStyle.parse(p, withAlpha) );
+        }
+
+        int nLines = p.getUByte();
+        if( nLines == 255 ) {
+            nLines = p.getUWord();
+        }
+        IVVector lineStyles = new IVVector( nLines );
+
+        // Get each of the line styles.
+        for( int i=0; i<nLines; i++ ) {
+            lineStyles.addElement( LineStyle.parse(p, withAlpha) );
+        }
+
+        return new ShapeStyles(fillStyles, lineStyles);
+    }
+
+    /**
+     * Parses Shape
+     *
+     * @param p      Parser
+     * @return parsed shape
+     */
+    public static Shape parse( Parser p ) {
+
+        int tagCode = p.getTagCode();
+        Shape shape = new Shape( tagCode );
+        shape.setID( p.getUWord() );
+        shape.bounds = p.getRect();
+
+        boolean withAlpha = tagCode == Tag.DEFINESHAPE3;
+
+        // parse first styles
+        ShapeStyles shape_styles = parseShapeStyles(p, withAlpha);
+
+        IVVector shape_records = new IVVector();
+
+        // parse shape records
+        int nBits = p.getUByte();
+        int nFillBits = (nBits&0xf0)>>4;
+        int nLineBits = nBits&0x0f;
+        p.initBits();
+        for(;;) {
+            if( p.getBool() ) { // edge record
+                if( p.getBool() ) { // stright edge
+                    int nb = p.getBits(4)+2;
+                    if( p.getBool() ) { // general line
+                        int deltaX = p.getSBits(nb);
+                        int deltaY = p.getSBits(nb);
+                        shape_records.addElement( StrightEdgeRecord.newLine(deltaX, deltaY) );
+                    } else if( p.getBool() ) {  // vertical line
+                        int deltaY = p.getSBits(nb);
+                        shape_records.addElement( StrightEdgeRecord.newVLine(deltaY) );
+                    } else {    // horizontal line
+                        int deltaX = p.getSBits(nb);
+                        shape_records.addElement( StrightEdgeRecord.newHLine(deltaX) );
+                    }
+                } else { // curved edge
+                    int nb = p.getBits(4)+2;
+                    int cx = p.getSBits(nb);
+                    int cy = p.getSBits(nb);
+                    int ax = p.getSBits(nb);
+                    int ay = p.getSBits(nb);
+                    shape_records.addElement( new CurvedEdgeRecord(cx, cy, ax, ay) );
+                }
+            } else { // style-change record (non-edge)
+                int flags = p.getBits(5);
+                if( flags == 0 ) break; // end record
+                StyleChangeRecord scr = new StyleChangeRecord();
+                scr.setFlags( flags );
+
+                if( (flags & StyleChangeRecord.MOVETO) != 0 ) {
+                    int nMoveBits = p.getBits(5);
+                    scr.setDeltaX( p.getSBits(nMoveBits) );
+                    scr.setDeltaY( p.getSBits(nMoveBits) );
+                }
+
+                if( (flags & StyleChangeRecord.FILLSTYLE0) != 0 ) {
+                    scr.setFillStyle0( p.getBits(nFillBits) );
+                }
+
+                if( (flags & StyleChangeRecord.FILLSTYLE1) != 0 ) {
+                    scr.setFillStyle1( p.getBits(nFillBits) );
+                }
+
+                if( (flags & StyleChangeRecord.LINESTYLE) != 0 ) {
+                    scr.setLineStyle( p.getBits(nLineBits) );
+                }
+
+                if( (flags & StyleChangeRecord.NEW_STYLES) != 0 ) {
+
+                    // new styles are to be defined
+                    // save all already parsed records and styles in style block
+                    // and reset data to parse next style blosk
+
+                    StyleBlock new_style_block = new StyleBlock(shape_styles, shape_records);
+                    new_style_block.prev = shape.style_block;
+                    shape.style_block = new_style_block;
+
+                    // parse new styles
+                    shape_styles = parseShapeStyles(p, withAlpha);
+                    // create new records vector
+                    shape_records = new IVVector();
+                    // add this style change as first record to new block
+                    shape_records.addElement(scr);
+
+                    // parse new fill and line number of bits
+                    nBits = p.getUByte();
+                    nFillBits = (nBits&0xf0)>>4;
+                    nLineBits = nBits&0x0f;
+                    p.initBits();
+
+                } else {
+                    shape_records.addElement(scr);
+                }
+
+                if( (flags&0x80) != 0 ) {
+                    break;
+                }
+            }
+        }
+
+        // save parsed records in style block
+        StyleBlock new_style_block = new StyleBlock(shape_styles, shape_records);
+        new_style_block.prev = shape.style_block;
+        shape.style_block = new_style_block;
+
+        return shape;
+    }
+
+    /**
+     * This class represents style block: set of styles and set of corresponding
+     * records which use these styles. It also holds reference to previous
+     * style block. Shape may contain several different style blocks.
+     * This class is not supposed to be used externally and reflects inner
+     * Shape structure.
+     */
+    private static class StyleBlock {
+
+        StyleBlock prev;
+        ShapeStyles shapeStyles;         // collection of fill and line styles
+        ShapeRecords shapeRecords;      // collection of shape records
+
+        StyleBlock() {
+            this.shapeStyles = new ShapeStyles();
+            this.shapeRecords = new ShapeRecords();
+        }
+
+        StyleBlock( ShapeStyles styles, IVVector records ) {
+            this(styles, new ShapeRecords(records));
+        }
+
+        StyleBlock( ShapeStyles styles, ShapeRecords records ) {
+            this.shapeStyles = styles;
+            this.shapeRecords = records;
+        }
+
+        private void write( FlashOutput fob, int idx ) {
+            int nFillBits = shapeStyles.calcNFillBits();
+            int nLineBits = shapeStyles.calcNLineBits();
+            fob.writeByte( (nFillBits<<4) | nLineBits );
+            fob.initBits();
+            IVVector records = shapeRecords.getShapeRecords();
+            for( int i=idx; i<records.size(); i++ ) {
+                FlashItem item = (FlashItem) records.elementAt(i);
+                if( item instanceof StyleChangeRecord ) {
+                    StyleChangeRecord scr = (StyleChangeRecord) item;
+                    scr.write(fob, nFillBits, nLineBits);
+                } else {
+                    item.write(fob);
+                }
+            }
+            fob.writeBits(0, 6);
+            fob.flushBits();
+        }
+
+        void write( FlashOutput fob ) {
+            if( prev != null ) {
+                prev.write(fob);
+                IVVector records = shapeRecords.getShapeRecords();
+                if( records.size() > 0 ) {
+                    int idx;
+                    StyleChangeRecord scr;
+                    Object o = records.elementAt(0);
+                    if( o instanceof StyleChangeRecord ) {
+                        idx = 1;
+                        scr = (StyleChangeRecord) o;
+                    } else {
+                        idx = 0;
+                        scr = new StyleChangeRecord();
+                    }
+                    scr.addFlags(StyleChangeRecord.NEW_STYLES);
+                    scr.write(fob);
+                    shapeStyles.write(fob);
+                    write(fob, idx);
+                }
+            } else {
+                shapeStyles.write(fob);
+                write(fob, 0);
+            }
+        }
+
+        public void printContent( PrintStream out, String indent ) {
+            shapeStyles.printContent(out, indent+"    " );
+            shapeRecords.printContent(out, indent+"    " );
+        }
+
+        public StyleBlock getCopy( ScriptCopier copier ) {
+            StyleBlock my_prev = null;
+            if( prev != null ) {
+                my_prev = prev.getCopy(copier);
+            }
+            StyleBlock my_block = new StyleBlock(
+                (ShapeStyles) shapeStyles.getCopy(copier),
+                (ShapeRecords) shapeRecords.getCopy(copier)
+            );
+            my_block.prev = my_prev;
+            return my_block;
+        }
     }
 
     public void write( FlashOutput main ) {
         FlashOutput fob = new FlashOutput(main,100);
-        bounds.write(fob);
-        shapeStyle.write(fob);
-        int nFillBits = shapeStyle.calcNFillBits();
-        int nLineBits = shapeStyle.calcNLineBits();
-        fob.writeByte( (nFillBits<<4) | nLineBits );
-        fob.initBits();
-        for( int i=0; i<shapeRecords.size(); i++ ) {
-            FlashItem item = (FlashItem) shapeRecords.elementAt(i);
-            if( item instanceof StyleChangeRecord ) {
-                StyleChangeRecord scr = (StyleChangeRecord) item;
-                scr.write(fob, nFillBits, nLineBits);
-            } else {
-                item.write(fob);
-            }
-        }
-        fob.writeBits(0, 6);
-        fob.flushBits();
+
+        // set userdata to this shape, so that styles know which color to write
+        fob.setUserData(this);
+        fob.write( bounds );
+        style_block.write(fob);
 
         main.writeTag( getTag(), 2+fob.getSize() );
         main.writeDefID( this );
@@ -378,19 +632,20 @@ public final class Shape extends FlashDef {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"Shape("+Tag.tagNames[getTag()]+"): id="+getID()+", name='"+getName()+"'" );
-        bounds.printContent( out, indent+"   " );
-        shapeStyle.printContent(out, indent+"    " );
-        for( int i=0; i<shapeRecords.size(); i++ ) {
-            FlashItem item = (FlashItem) shapeRecords.elementAt(i);
-            item.printContent(out, indent+"   ");
-        }
+        out.println( indent+"   "+bounds );
+        style_block.printContent(out, indent);
     }
 
     public boolean isConstant() {
         return true;
     }
 
-    public Rect getBounds() {
+    /**
+     * Returns Shape bounds
+     *
+     * @return shape bounds
+     */
+    public Rectangle2D getBounds() {
         return bounds;
     }
 
@@ -399,15 +654,23 @@ public final class Shape extends FlashDef {
      *
      * @param bounds new bounding box
      */
-    public void setBounds( Rect bounds ) {
+    public void setBounds( Rectangle2D bounds ) {
         this.bounds = bounds;
+    }
+
+    /**
+     * Sets bounding box for this shape.
+     *
+     */
+    public void setBounds( int x, int y, int width, int height ) {
+        setBounds( GeomHelper.newRectangle(x,y,width,height) );
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
-        ((Shape)item).bounds = (Rect) bounds.getCopy(copier);
-        ((Shape)item).shapeStyle = (ShapeStyle) shapeStyle.getCopy(copier);
-        ((Shape)item).shapeRecords = shapeRecords.getCopy(copier);
+        ((Shape)item).bounds = (Rectangle2D) bounds.clone();
+        ((Shape)item).style_block = (StyleBlock) style_block.getCopy(copier);
+        ((Shape)item).tagcode = tagcode;
         return item;
     }
 
@@ -415,15 +678,178 @@ public final class Shape extends FlashDef {
         return copyInto( new Shape(), copier );
     }
 
-    private static Shape emptyShape;
-
-    public synchronized static Shape getEmptyShape() {
-        if( emptyShape != null ) return emptyShape;
-        emptyShape = new Shape();
-        emptyShape.setLineStyle( new LineStyle(1, new AlphaColor(0,0,0,0) ) );
-        emptyShape.moveTo(0,0);
-        emptyShape.lineTo(0,0);
-        emptyShape.setBounds( new Rect(0,0,0,0) );
-        return emptyShape;
+    private Shape( int tagcode ) {
+        this.tagcode = tagcode;
     }
+
+    /* ----------------------------------------------------------------------------------- */
+    /*                                   D R A W I N G                                     */
+    /* ----------------------------------------------------------------------------------- */
+
+    /**
+     * Draws curve record.<p>
+     * All coordinates are in twixels.
+     *
+     * @param cx     X control point
+     * @param cy     Y control point
+     * @param ax     X anchor point
+     * @param ay     Y anchor point
+     */
+    public void drawCurveTo( int cx, int cy, int ax, int ay ) {
+        getShapeRecords().drawCurveTo(cx, cy, ax, ay);
+    }
+
+    /**
+     * Draws curve record.<p>
+     * All coordinates are in twixels.
+     *
+     * @param ax1    X anchor point 1
+     * @param ay1    Y anchor point 1
+     * @param cx     X control point
+     * @param cy     Y control point
+     * @param ax2    X anchor point 2
+     * @param ay2    Y anchor point 2
+     */
+    public void drawCurve( int ax1, int ay1, int cx, int cy, int ax2, int ay2 ) {
+        getShapeRecords().drawCurve(ax1, ay1, cx, cy, ax2, ay2);
+    }
+
+    /**
+     * Draws curve record.<p>
+     * All coordinates are in twixels.
+     *
+     * @param anchor0 first anchor point
+     * @param control control point
+     * @param anchor1 second anchor point
+     */
+    public void drawCurve( Point2D anchor1, Point2D control, Point2D anchor2 ) {
+        getShapeRecords().drawCurve(anchor1, control, anchor2);
+    }
+
+    /**
+     * Draws a straight line from current position to the specified one.<p>
+     * All coordinates are in twixels.
+     *
+     * @param x      X of end of line
+     * @param y      Y of end of line
+     */
+    public void drawLineTo( int x, int y ) {
+        getShapeRecords().drawLineTo(x, y);
+    }
+
+    /**
+     * Draws a straight line from current position to the specified one.<p>
+     * All coordinates are in twixels.
+     *
+     * @param p1     end of line
+     */
+    public void drawLineTo( Point2D p1 ) {
+        getShapeRecords().drawLineTo(p1);
+    }
+
+    /**
+     * Draws a straight line specified by two points.
+     * <P>
+     * All coordinates are in twixels.
+     *
+     * @param x1     X of the beginning of the line
+     * @param y1     Y of the beginning of the line
+     * @param x2     X of the end of the line
+     * @param y2     Y of the end of the line
+     */
+    public void drawLine( int x1, int y1, int x2, int y2 ) {
+        getShapeRecords().drawLine(x1, y1, x2, y2);
+    }
+
+    /**
+     * Draws a straight line specified by two points.
+     * <P>
+     * All coordinates are in twixels.
+     *
+     * @param p0     first point
+     * @param p1     second point
+     */
+    public void drawLine( Point2D p0, Point2D p1 ) {
+        getShapeRecords().drawLine(p0, p1);
+    }
+
+    /**
+     * Draws a rectangle specified by its top-left corner and width and height
+     * <p>
+     * All coordinates are in twixels.
+     *
+     * @param x      x coordinates of top-left corner of the rectangle
+     * @param y      y coordinates of top-left corner of the rectangle
+     * @param width  width of the rectangle
+     * @param height height of the rectangle
+     */
+    public void drawRectangle( int x, int y, int width, int height ) {
+        getShapeRecords().drawRectangle(x, y, width, height);
+    }
+
+    /**
+     * Draws a rectangle specified by {@link java.awt.geom.Rectangle2D}
+     * <p>
+     * All coordinates are in twixels.
+     *
+     * @param r      specified rectangle
+     */
+    public void drawRectangle( Rectangle2D r ) {
+        getShapeRecords().drawRectangle(r);
+    }
+
+    /**
+     * Moves pen to the specified position.<p>
+     * All coordinates are ABSOLUTE and are in twixels.
+     *
+     * @param x      new current X
+     * @param y      new current Y
+     */
+    public void movePenTo( int x, int y ) {
+        getShapeRecords().movePenTo(x, y);
+    }
+
+    /**
+     * Moves pen to the specified point.<p>
+     * All coordinates are ABSOLUTE and are in twixels!
+     *
+     * @param p     new pen position
+     */
+    public void movePenTo( Point2D p ) {
+        getShapeRecords().movePenTo(p);
+    }
+
+    /**
+     * Draw AWT Shape
+     * <P>
+     * All shape coordinates are in twixels!
+     *
+     * @param shape  AWT shape
+     */
+    public void drawAWTShape( java.awt.Shape shape ) {
+        getShapeRecords().drawAWTShape(shape);
+    }
+
+    /**
+     * Draw AWT Shape
+     * <P>
+     * All shape coordinates are in twixels!
+     *
+     * @param shape  AWT shape
+     */
+    public void drawAWTShape( java.awt.Shape shape, AffineTransform matrix ) {
+        getShapeRecords().drawAWTShape(shape, matrix);
+    }
+
+    /**
+     * Draw AWT PathIterator
+     * <P>
+     * All coordinates are in twixels!
+     *
+     * @param pi   AWT PathIterator
+     */
+    public void drawAWTPathIterator( java.awt.geom.PathIterator pi ) {
+        getShapeRecords().drawAWTPathIterator(pi);
+    }
+
 }

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -49,54 +53,68 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.GraphContext;
 import java.io.*;
 import java.util.*;
-
-import org.apache.xpath.*;
-import org.apache.xml.utils.*;
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.*;
-import org.xml.sax.SAXException;
 
 public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
     public XMLReplicateMovieClipCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
+    {
         super.initParms( context );
+
+        // parameters
 
         boolean expand = getBoolParameter( context, "expand", true );
 
-        int order = 0;
+        int order;
         String sorder = getParameter( context, "order", "none" );
-        if( sorder.equalsIgnoreCase("descending") ) order = -1;
-        else if( sorder.equalsIgnoreCase("ascending") ) order = 1;
+
+        if ( sorder.equalsIgnoreCase( "descending" ) ) order = -1;
+        else if ( sorder.equalsIgnoreCase( "ascending" ) ) order = 1;
         else order = 0;
 
-        XPath sortby   = getXPathParameter( context, "sortby", "'none'" );
+        String sortby = getParameter( context, "sortby", "'none'" );
 
         // read data and create context
-        XMLContext xcontext = getXMLContext( file, context );
+
+        GraphContext gc = getGraphContext( file, context );
 
         // select nodes
-        NodeList nl = select( xcontext );
+
+        List contextList = gc.getValueList( select );
 
         // sort items
-        ArrayList al = sort( nl, sortby, order == 1, order != 0 );
+
+        if ( order != 0 )
+        {
+            contextList = GraphContext.sortValueList( contextList, sortby, order == 1 );
+        }
 
         // get the script to be replicated
+
         Script template = getInstance().getScript();
         Script newScript = new Script(20);
 
         // process datasource
-        int num = al.size();
-        for( int i=0; i<num; i++ ) {
-            Node node = ((SortListNode)al.get(i)).node;
-            XMLContext myContext = new XMLContext(xcontext, node);
+
+        Context myContext;
+        ListIterator iter = contextList.listIterator();
+        int i = 1;
+
+        while( iter.hasNext() )
+        {
+            myContext = ( Context ) iter.next();
 
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
-            myScript.reserveLayers(i+1, newScript.getMaxDepth()); // shift all the layers up, this fix some flash player bug
+
+            // shift all the layers up, this fix some flash player bug
+            myScript.reserveLayers( i++, newScript.getMaxDepth() );
+
             newScript.appendScript( myScript );
         }
 

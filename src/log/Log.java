@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -52,58 +56,117 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 
+/**
+ * Logger
+ *
+ * @author Dmitry Skavish
+ */
 public class Log {
-
-    public static class Message {
-        public String key;
-        public int verboseLevel;
-        public String message;
-    }
 
     public static final int VERBOSE_HIGH   = 3;
     public static final int VERBOSE_MEDIUM = 2;
     public static final int VERBOSE_LOW    = 1;
     public static final int VERBOSE_NONE   = 0;
 
-    private static Hashtable messages = new Hashtable();
     private static int verboseLevel = VERBOSE_HIGH;
     private static Logger logger;
     private static PrintWriter err = new PrintWriter( System.err, true );
     private static String logFileName;
 
+    /**
+     * Sets log to console
+     */
     public static void setLogToConsole() {
-        logger = new ConsoleLogger();
+        setLogger( new ConsoleLogger() );
     }
 
+    /**
+     * Sets log to file
+     * <P>
+     * File specified in property com.iv.flash.logFile
+     *
+     * @param commit true - immediate commit to file, false - delayed commit
+     */
     public static void setLogToFile( boolean commit ) {
         String fileName = PropertyManager.getProperty( "com.iv.flash.logFile", "logs/generator.log" );
-        logger = new FileLogger(fileName, commit);
+        setLogger( new FileLogger(fileName, commit) );
     }
 
+    /**
+     * Sets custom logger
+     *
+     * @param customLogger custom logger
+     */
     public static void setLogger( Logger customLogger ) {
         logger = customLogger;
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @return message which has been logged
+     */
     public static String log( String key ) {
         return _log( getMessage( key, null ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p0     parameter
+     * @return message which has been logged
+     */
     public static String log( String key, Object p0 ) {
         return _log( getMessage( key, new Object[] { p0 } ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @return message which has been logged
+     */
     public static String log( String key, Object p0, Object p1 ) {
         return _log( getMessage( key, new Object[] { p0, p1 } ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @param p2     parameter
+     * @return message which has been logged
+     */
     public static String log( String key, Object p0, Object p1, Object p2 ) {
         return _log( getMessage( key, new Object[] { p0, p1, p2 } ) );
     }
 
+    /**
+     * Logs message specified by its resource key
+     *
+     * @param key    resource key
+     * @param p      array of parameters
+     * @return message which has been logged
+     */
     public static String log( String key, Object[] p ) {
         return _log( getMessage( key, p ) );
     }
 
+    /**
+     * Logs IVException
+     * <P>
+     * IVException contains message with parameters inside
+     * and probably nested exception
+     *
+     * @param e      exception to log
+     * @return message which has been logged
+     */
     public static String log( IVException e ) {
         String key = e.getMessageKey();
         Object[] parms = e.getParameters();
@@ -113,6 +176,12 @@ public class Log {
         return msg;
     }
 
+    /**
+     * Logs Exception
+     *
+     * @param e      exception to log
+     * @return message which has been logged
+     */
     public static String log( Exception e ) {
         if( e instanceof IVException ) return log( (IVException) e );
         ByteArrayOutputStream bas = new ByteArrayOutputStream();
@@ -125,36 +194,94 @@ public class Log {
         return _log( bas.toString() );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key ) {
         return log( key ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p0     parameter
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object p0 ) {
         return log( key, p0 ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object p0, Object p1 ) {
         return log( key, p0, p1 ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p0     parameter
+     * @param p1     parameter
+     * @param p2     parameter
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object p0, Object p1, Object p2 ) {
         return log( key, p0, p1, p2 ) + log( e );
     }
 
+    /**
+     * Logs exception as message specified by its resource key
+     *
+     * @param e      exception to log
+     * @param key    resource key
+     * @param p      array of parameters
+     * @return message which has been logged
+     */
     public static String log( Exception e, String key, Object[] p ) {
         return log( key, p ) + log( e );
     }
 
-    public static void err( String s ) {
-        System.err.println( s );
+    /**
+     * Prints specified message to console
+     *
+     * @param msg    specified message
+     */
+    public static void err( String msg ) {
+        System.err.println( msg );
     }
 
+    /**
+     * Prints specified exception to console
+     *
+     * @param e      specified Exception
+     */
     public static void err( Exception e ) {
         System.err.println( e.getLocalizedMessage() );
         e.printStackTrace(System.err);
     }
 
-    public static void err( String msg, Exception e ) {
+    /**
+     * Prints specified exception and message to console
+     *
+     * @param e      specified Exception
+     * @param msg    specified message
+     */
+    public static void err( Exception e, String msg ) {
         err( msg );
         err( e );
     }
@@ -163,14 +290,14 @@ public class Log {
 
     public static String getMessage( String key, Object[] parms ) {
         if( key == null ) return null;
-        Message m = (Message) messages.get(key);
-        if( m == null ) {
+        if( key.charAt(0)-'0' > verboseLevel ) return null;
+
+        String msg = Resource.get( key );
+        if( msg == null ) {
             return "Log Error: Message with key '"+key+"' not found";
         }
-        if( m.verboseLevel > verboseLevel ) return null;
-        if( parms == null ) return m.message;
+        if( parms == null || parms.length == 0 ) return msg;
 
-        String msg = m.message;
         StringBuffer sb = new StringBuffer( msg.length() );
         for( int i=0; i<msg.length(); i++ ) {
             char ch = msg.charAt(i);
@@ -202,44 +329,7 @@ public class Log {
         return msg + Util.lineSeparator;
     }
 
-    private static void loadMessages() {
-        try {
-            String fileName = PropertyManager.getProperty("com.iv.flash.messageFile","bin/messages.txt");
-            File file = Util.getSysFile( fileName );
-            BufferedReader reader = new BufferedReader( new FileReader(file) );
-            String line;
-            int lineNum = 0;
-            while( (line=reader.readLine()) != null ) {
-                lineNum++;
-                int idx = line.indexOf(',');
-                if( idx < 0 ) {
-                    err( "Error in message file, line "+lineNum );
-                    continue;
-                }
-                String key = line.substring(0, idx).trim();
-                int si = idx+1;
-                idx = line.indexOf(',',si);
-                if( idx < 0 ) {
-                    err( "Error in message file, line "+lineNum );
-                    continue;
-                }
-                String verbose = line.substring(si, idx).trim();
-                int verboseLevel = Integer.valueOf(verbose).intValue();
-                si = idx+1;
-                String message = line.substring(si).trim();
-                Message m = new Message();
-                m.key = key;
-                m.verboseLevel = verboseLevel;
-                m.message = message;
-                messages.put(key, m);
-            }
-        } catch( Exception e ) {
-            err( "Error reading messages file", e );
-        }
-    }
-
     static {
-        loadMessages();
         // verbose level
         verboseLevel = PropertyManager.getIntProperty( "com.iv.flash.verbose", 0 );
     }

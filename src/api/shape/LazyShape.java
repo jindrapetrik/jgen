@@ -50,9 +50,11 @@
 
 package com.iv.flash.api.shape;
 
+import java.awt.geom.*;
+import java.io.PrintStream;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import java.io.PrintStream;
 import com.iv.flash.api.*;
 
 public class LazyShape extends FlashDef {
@@ -68,30 +70,36 @@ public class LazyShape extends FlashDef {
 
     protected IVVector bitmaps;
     protected DataMarker data;
-    protected Rect bounds;
+    protected Rectangle2D bounds;
     protected int tagCode;
 
-    public LazyShape()  {}
+    public LazyShape() {}
 
     public int getTag() {
         return tagCode;
     }
 
-    public static LazyShape parse( Parser p ) {
-        LazyShape shape = new LazyShape();
-        shape.tagCode = p.getTagCode();
-        shape.setID( p.getUWord() );
-        shape.bounds = Rect.parse(p);
-        // skip the data
-        shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
-        extractBitmaps( p, shape );
-        return shape;
+    public static FlashDef parse( Parser p ) {
+        FlashFile file = p.getFile();
+        if( file.isFullParsing() ) {
+            Shape shape = Shape.parse(p);
+            return shape;
+        } else {
+            LazyShape shape = new LazyShape();
+            shape.tagCode = p.getTagCode();
+            shape.setID( p.getUWord() );
+            shape.bounds = p.getRect();
+            // skip the data
+            shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+            extractBitmaps( p, shape );
+            return shape;
+        }
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( tagCode, 2+bounds.getSize()+data.length() );
+        fob.writeTag( tagCode, 2+GeomHelper.getSize(bounds)+data.length() );
         fob.writeDefID( this );
-        bounds.write(fob);
+        fob.write(bounds);
         int pos = fob.getPos();
         data.write( fob );
         if( bitmaps != null ) {
@@ -120,7 +128,7 @@ public class LazyShape extends FlashDef {
             int fillStyle = p.getUByte();
             if( (fillStyle&0x10) != 0 ) { // gradient
                 // Get the gradient matrix.
-                Matrix.skip(p);
+                p.skipMatrix();
                 // Get the number of colors.
                 int nColors = p.getUByte();
                 // Get each of the colors.
@@ -133,7 +141,7 @@ public class LazyShape extends FlashDef {
                 int id = p.getUWord();  // id may be equal to 0xffff, I don't know what it means
                 FlashDef def = p.getDef(id);
                 shape.addBitmap(def, id_pos);
-                Matrix.skip(p);
+                p.skipMatrix();
             } else { // A solid color
                 Color.skip(p, withAlpha);
             }
@@ -210,7 +218,7 @@ public class LazyShape extends FlashDef {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"LazyShape("+Tag.tagNames[tagCode]+"): id="+getID()+", name='"+getName()+"'" );
-        bounds.printContent( out, indent+"   " );
+        out.println( indent+"   "+bounds );
         if( bitmaps != null ) {
             out.print( indent+"    bitmaps used: " );
             for( int i=0; i<bitmaps.size(); i++ ) {
@@ -225,7 +233,7 @@ public class LazyShape extends FlashDef {
         return true;
     }
 
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         return bounds;
     }
 
@@ -247,7 +255,7 @@ public class LazyShape extends FlashDef {
         super.copyInto( item, copier );
         ((LazyShape)item).data = (DataMarker) data.getCopy();
         ((LazyShape)item).tagCode = tagCode;
-        ((LazyShape)item).bounds = (Rect) bounds.getCopy(copier);
+        ((LazyShape)item).bounds = (Rectangle2D) bounds.clone();
         if( bitmaps != null ) {
             IVVector v = new IVVector(bitmaps.size());
             for( int i=0; i<bitmaps.size(); i++ ) {

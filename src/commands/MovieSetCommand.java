@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -50,7 +54,8 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
-import java.util.*;
+import com.iv.flash.context.Context;
+import java.util.Locale;
 
 public class MovieSetCommand extends GenericCommand {
 
@@ -71,7 +76,7 @@ public class MovieSetCommand extends GenericCommand {
             } else {
                 f = Util.toDouble(rate, -1);
                 if( f <= 0.0 || f > 120.0 ) {
-                    Log.log( "invalRateValue", rate );
+                    Log.log( Resource.INVALRATEVALUE, rate );
                     f = 12.0;
                 }
             }
@@ -79,26 +84,27 @@ public class MovieSetCommand extends GenericCommand {
         }
 
         // set movie width
+        double mywidth  = file.getFrameSize().getWidth();
+        double myheight = file.getFrameSize().getHeight();
+
         if( width != null ) {
-            int v;
             if( isDefault(width) ) {
-                v = 550;
+                mywidth = 550*20;
             } else {
-                v = Util.toInt(width, 550);
+                mywidth = Util.toInt(width, 550)*20;
             }
-            file.getFrameSize().setXMax( v*20 );
         }
 
         // set movie height
         if( height != null ) {
-            int v;
             if( isDefault(height) ) {
-                v = 400;
+                myheight = 400*20;
             } else {
-                v = Util.toInt(height, 400);
+                myheight = Util.toInt(height, 400)*20;
             }
-            file.getFrameSize().setYMax( v*20 );
         }
+
+        file.getFrameSize().setFrame( 0, 0, mywidth, myheight );
 
         // set background color
         if( color != null ) {
@@ -118,7 +124,5 @@ public class MovieSetCommand extends GenericCommand {
         } else {
             file.setEncoding(encoding);
         }
-
     }
-
 }

@@ -79,9 +79,9 @@ public class JGExample {
         } catch( IVException e ) {
             Log.log(e);
         } catch( IOException e ) {
-            Log.log( e, "errWritingFile", filename );
+            Log.log( e, Resource.ERRWRITINGFILE, filename );
         } catch( RuntimeException e ) {
-            Log.log( e, "unknownError" );
+            Log.log( e, Resource.UNKNOWNERROR );
         }
     }
 

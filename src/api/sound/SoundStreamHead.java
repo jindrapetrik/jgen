@@ -1,3 +1,10 @@
+/*
+ * $Id$
+ *
+ * ===========================================================================
+ *
+ */
+
 package com.iv.flash.api.sound;
 
 import java.io.PrintStream;
@@ -5,13 +12,13 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 
-public class SoundStreamHead extends FlashObject 
+public class SoundStreamHead extends FlashObject
 {
                                        // 4 bits ( reserved, always 0 )
     public int playbackRate;           // 2 bits
     public boolean isPlayback16bit;    // 1 bit
     public boolean isPlaybackStereo;   // 1 bit
-    
+
     public int streamCompression;      // 4 bits
     public int streamRate;             // 2 bits
     public boolean isStream16bit;      // 1 bit
@@ -21,10 +28,10 @@ public class SoundStreamHead extends FlashObject
 
                                        // Total: 4 bytes
 
-    public int getTag() 
+    public int getTag()
     {
-        if ( streamCompression == Sound.COMPRESS_ADPCM 
-             && streamRate     == Sound.RATE_5_5 
+        if ( streamCompression == Sound.COMPRESS_ADPCM
+             && streamRate     == Sound.RATE_5_5
              && isStream16bit  == true )
         {
             return Tag.SOUNDSTREAMHEAD;
@@ -35,7 +42,7 @@ public class SoundStreamHead extends FlashObject
         }
     }
 
-    public static SoundStreamHead parse( Parser p ) 
+    public static SoundStreamHead parse( Parser p )
     {
         SoundStreamHead o = new SoundStreamHead();
 
@@ -58,7 +65,7 @@ public class SoundStreamHead extends FlashObject
         return o;
     }
 
-    public void write( FlashOutput fob ) 
+    public void write( FlashOutput fob )
     {
         fob.writeTag( getTag(), 4 );
 
@@ -82,15 +89,15 @@ public class SoundStreamHead extends FlashObject
         fob.writeWord( streamSampleCount );
     }
 
-    public boolean isConstant() 
+    public boolean isConstant()
     {
         return true;
     }
 
-    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) 
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier )
     {
         super.copyInto( item, copier );
-        
+
         ( (SoundStreamHead) item ).playbackRate = playbackRate;
         ( (SoundStreamHead) item ).isPlayback16bit = isPlayback16bit;
         ( (SoundStreamHead) item ).isPlaybackStereo = isPlaybackStereo;
@@ -104,31 +111,31 @@ public class SoundStreamHead extends FlashObject
 
         return item;
     }
-    public FlashItem getCopy( ScriptCopier copier ) 
+    public FlashItem getCopy( ScriptCopier copier )
     {
         return copyInto( new SoundStreamHead(), copier );
     }
 
-    public void printContent( PrintStream out, String indent ) 
+    public void printContent( PrintStream out, String indent )
     {
         if ( getTag() == Tag.SOUNDSTREAMHEAD2 )
         {
             out.println( indent + "SoundStreamHead2" );
         }
         else
-        { 
+        {
             out.println( indent + "SoundStreamHead" );
         }
 
         out.println( indent + "    Playback Rate: " + Sound.rates[ playbackRate ] );
         out.println( indent + "    Playback 16 Bit: " + isPlayback16bit );
         out.println( indent + "    Playback Stereo: " + isPlaybackStereo );
-        
+
         out.println( indent + "    Stream Compression: " + Sound.compressions [ streamCompression ] );
         out.println( indent + "    Stream Rate: " + Sound.rates[ streamRate ] );
         out.println( indent + "    Stream 16 Bit: " + isStream16bit );
         out.println( indent + "    Stream Stereo: " + isStreamStereo );
-        
+
         out.println( indent + "    Stream Sample Count: " + streamSampleCount );
     }
 }

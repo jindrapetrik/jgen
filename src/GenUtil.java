@@ -57,6 +57,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
+import com.iv.flash.context.*;
 
 /**
  * The class provides high-level API to the JGenerator<br>

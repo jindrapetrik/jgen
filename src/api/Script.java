@@ -51,16 +51,24 @@
 package com.iv.flash.api;
 
 import java.io.*;
+import java.util.*;
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.AffineTransform;
+
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.cache.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.api.image.*;
 import com.iv.flash.api.sound.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.api.button.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.FakeContext;
+import com.iv.flash.context.StandardContext;
 
 /**
  * Flash movie clip
@@ -182,6 +190,8 @@ public final class Script extends FlashDef {
         // write background color first
         if( bkgColor != null ) bkgColor.write( fob );
 
+        mergeFonts( fc.getFonts() );
+
         // generate timeline in right order (definitions first)
         timeline.generate( fob, new DepsCollector( fc ) );
 
@@ -286,7 +296,7 @@ public final class Script extends FlashDef {
                     if( (cmd.getType()&0x08) == 0 ) { // check if it is global command
                         FlashItem item = (FlashItem) tFrame.elementAt( tFrame.size()-1 );
                         if( !(item instanceof Instance) ) {
-                            Log.log( "genCmd1", cmd.getCommandName() );
+                            Log.log( Resource.GENCMDERR, cmd.getCommandName() );
                         }
                         cmd.setInstance( (Instance) item );
                         ((Instance)item).setCommand(cmd);
@@ -354,13 +364,13 @@ public final class Script extends FlashDef {
                     p.addDef( FontDef.parse( p ) );
                     break;
                 case Tag.DEFINEFONTINFO:
-                    FontDef.parseInfo( p );
+                    FontDef.parseFontInfoTag( p );
                     break;
                 case Tag.DEFINEFONT2:
                     p.addDef( FontDef.parse2( p ) );
                     break;
                 case Tag.EXTERNALFONT: {
-                    FlashDef def = FontDef.parse3( p );
+                    FlashDef def = FontDef.parseExternalFontTag( p );
                     if( def != null ) p.addDef( def );
                     break;
                 }
@@ -409,7 +419,7 @@ public final class Script extends FlashDef {
                     break;
                     /* Unknown tags parsed here   */
                 default:
-                    Log.log( "unknownTag", Util.b2h(code) );
+                    Log.log( Resource.UNKNOWNTAG, Util.b2h(code) );
                     tFrame.addElement( p.newUnknownTag() );
                     break;
             }
@@ -488,7 +498,7 @@ public final class Script extends FlashDef {
                     cmd.doCommand(file, localContext!=null?localContext:fakeContext, this, 0);
                     localContext = fakeContext.getContext();
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
                                 file.getFullName(), this.getName(),
                                 "0", cmd.getCommandName() } ));
                 }
@@ -599,8 +609,8 @@ public final class Script extends FlashDef {
      *
      * @return bounds of this script
      */
-    public Rect getBounds() {
-        Rect rect = new Rect(true);
+    public Rectangle2D getBounds() {
+        Rectangle2D rect = GeomHelper.newRectangle();
         IVVector layers = new IVVector();
         for( int i=0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
@@ -609,27 +619,24 @@ public final class Script extends FlashDef {
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
                     int layer = inst.depth;
-                    Rect bounds = null;
+                    Rectangle2D bounds = null;
                     FlashDef def = inst.def;
                     if( def != null ) {
                         bounds = def.getBounds();
                         layers.setElementAt(bounds, layer);
                     } else if( inst.matrix != null ) {
-                        bounds = (Rect) layers.elementAt(layer);
+                        bounds = (Rectangle2D) layers.elementAt(layer);
                     }
                     if( inst.matrix != null && bounds != null ) {
-                        Rect trans = bounds.getTrans();
-                        bounds = inst.matrix.transform(bounds);
-                        trans = inst.matrix.transform(trans);
-                        bounds.addTrans(trans);
+                        bounds = GeomHelper.calcBounds( inst.matrix, bounds );
                     }
-                    rect.add(bounds);
+                    GeomHelper.add( rect, bounds );
                 } else if( fo instanceof RemoveObject ) {
                     RemoveObject ro = (RemoveObject) fo;
                     int layer = ro.depth;
                     layers.setElementAt(null, layer);
                 } else {
-                    rect.add( fo.getBounds() );
+                    GeomHelper.add( rect, fo.getBounds() );
                 }
             }
         }
@@ -778,6 +785,81 @@ public final class Script extends FlashDef {
         if( zero_frame != null ) zero_frame.printContent( out, indent+"    " );
         timeline.printContent( out, indent+"    " );
         out.println( indent+"End Script("+id+") name='"+getName()+"'" );
+    }
+
+    /**
+     * Merges the same fonts into one
+     *
+     * @param fonts  vector of fonts (FontDefs)
+     */
+    protected void mergeFonts( IVVector fonts ) {
+        // vector of Object[] {(String)font_key, (IVVector) text_blocks}
+        IVVector fonts_blocks = new IVVector();
+
+        // hashtable of FontDef by their font key
+        Hashtable fonts_map = new Hashtable();
+
+        // iterate all the fonts and merge the same ones
+        for( int i=0; i<fonts.size(); i++ ) {
+            FontDef fdef = (FontDef) fonts.elementAt(i);
+            Font font = fdef.getFont();
+            //System.out.println( "Script.mergeFonts: font="+font.fontKey );
+
+            // check for the same font in font cache, if found and smaller then remove from the cache
+            Font font2 = FontCache.getFont(font.fontKey);
+            if( font2 != null && font2 != font ) {
+                if( font.isLargeThan(font2) ) {
+                    //System.out.println( "Script.mergeFonts: removing smaller font from cache" );
+                    // remove old font from cache
+                    FontCache.removeFont(font2.fontKey);
+                    // add new one
+                    FontCache.addFont(font.fontKey, font);
+                }
+            }
+
+            FontDef prev_fdef = (FontDef) fonts_map.get(font.fontKey);
+            if( prev_fdef == null ) {
+                //System.out.println( "Script.mergeFonts: there is no previous font" );
+                fonts_map.put(font.fontKey, fdef);
+            } else {
+                Font font_prev = prev_fdef.getFont();
+                //System.out.println( "Script.mergeFonts: there is previous font and they are "+(font_prev==font?"":"not ")+"equal" );
+                if( font_prev != font ) {
+                    //System.out.println( "Script.mergeFonts: merge fonts" );
+                    Font font3 = FontDef.mergeFonts(font_prev, font);
+                    if( font3 == font ) {
+                        //System.out.println( "Script.mergeFonts: font3==font" );
+                        prev_fdef.setFont(font);
+                        fonts_blocks.addElement(new Object[] {font_prev, prev_fdef.getTextBlocks()});
+                        fonts_map.remove(font.fontKey);
+                        fonts_map.put(font.fontKey, fdef);
+                        fonts.removeElement(prev_fdef);
+                    } else {
+                        //System.out.println( "Script.mergeFonts: font3==font_prev" );
+                        fdef.setFont(font_prev);
+                        fonts_blocks.addElement(new Object[] {font, fdef.getTextBlocks()});
+                        fonts.removeElement(fdef);
+                    }
+                    i--;
+                }
+            }
+        }
+
+        for( int i=0; i<fonts_blocks.size(); i++ ) {
+            Object[] objs = (Object[]) fonts_blocks.elementAt(i);
+            Font old_font = (Font) objs[0];
+            String fontKey = old_font.fontKey;
+            IVVector text_blocks = (IVVector) objs[1];
+            FontDef fontDef = (FontDef) fonts_map.get(fontKey);
+            fontDef.addTextBlocks( text_blocks );
+            Font new_font = fontDef.getFont();
+            //System.out.println( "updating textblocks for font "+fontKey );
+            for( int j=0; j<text_blocks.size(); j++ ) {
+                TextBlock tblock = (TextBlock) text_blocks.elementAt(j);
+                tblock.layout();
+                tblock.changeFont(old_font, new_font);
+            }
+        }
     }
 
 }

@@ -64,10 +64,10 @@ import com.iv.flash.log.*;
  *     <pre><CODE>
  *     ...
  *     } catch( IOException e ) {
- *       throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
+ *       throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
  *     }
  *     </CODE></pre>
- * <LI><CODE>throw new IVException( "infiniteLoop" );</CODE>
+ * <LI><CODE>throw new IVException( Resource.INFINITELOOP );</CODE>
  * </UL>
  *
  * @author Dmitry Skavish
@@ -149,5 +149,9 @@ public class IVException extends Exception {
         String msg = Log.getMessage( key, parms );
         if( msg == null || msg.length() == 0 ) return "";
         return msg;
+    }
+
+    public String getLocalizedMessage() {
+        return getMessage();
     }
 }

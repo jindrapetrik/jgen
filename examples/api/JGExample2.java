@@ -46,6 +46,7 @@
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
@@ -82,8 +83,8 @@ public class JGExample2 extends JGExample {
         Instance inst = bitmap.newInstance();
 
         // move bitmap to the center of the movie
-        Rect br = inst.getBounds();
-        Rect fr = file.getFrameSize();
+        Rectangle2D br = inst.getBounds();
+        Rectangle2D fr = file.getFrameSize();
         inst.matrix.translate( (fr.getWidth()-br.getWidth())/2, (fr.getHeight()-br.getHeight())/2 );
 
         // add instance to layer 1

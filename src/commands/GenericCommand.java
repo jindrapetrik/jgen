@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -46,6 +50,10 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
+import java.awt.geom.*;
+import java.lang.reflect.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
@@ -53,12 +61,13 @@ import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
-import java.io.*;
-import java.lang.reflect.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.ContextFactory;
 
 /**
  * Generic Generator command. All commands have to subclass it.
  */
+
 public class GenericCommand {
 
     private IVVector names = new IVVector();
@@ -161,18 +170,6 @@ public class GenericCommand {
         return Util.toDouble( v, def );
     }
 
-    protected Context makeContext( Context context, String[][] data, int row ) throws IVException {
-        Context myContext = new StandardContext( context );
-        try {
-            for( int i=0; i<data[row].length; i++ ) {
-                myContext.setValue( data[0][i], data[row][i] );
-            }
-        } catch( ArrayIndexOutOfBoundsException e ) {
-            throw new IVException( e, "invalDataSource", "", getCommandName() );
-        }
-        return myContext;
-    }
-
     public int findColumn( String columnName, String[][] data ) {
         for( int i=0; i<data[0].length; i++ ) {
             String name = data[0][i];
@@ -188,78 +185,14 @@ public class GenericCommand {
                s.equalsIgnoreCase("Predefinita");
     }
 
-    public Shape getMask( Rect r ) {
+    public Shape getMask( Rectangle2D r ) {
         Shape s = new Shape();
         s.setFillStyle0( FillStyle.newSolid( AlphaColor.white ) );
         s.setFillStyle1( 0 );
         s.setLineStyle( new LineStyle(1, AlphaColor.white) );
-        s.rectangle(r);
+        s.drawRectangle(r);
         s.setBounds(r);
         return s;
-    }
-
-    /**
-     * Discard 'scale' of the matrix<BR>
-     * - retrieve scale of the matrix and create new one
-     * which is descale of the first and then multiply them
-     * in right order
-     *
-     * @param m      matrix to discard scale from
-     * @return same matrix but scale is 1
-     */
-    public Matrix deScaleMatrix( Matrix m ) {
-        final int c1 = 10000;
-        Matrix m1 = new Matrix();
-        boolean mult = false;
-        double sz = getDist( m.transform( new Rect( 0, 0, 0, c1 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleY( c1/sz );
-            mult = true;
-        }
-        sz = getDist( m.transform( new Rect( 0, 0, c1, 0 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleX( c1/sz );
-            mult = true;
-        }
-        if( mult ) return m.multiply(m1);
-        return m;
-    }
-
-    /**
-     * Discard 'rotate' of the matrix<BR>
-     * - retrieve scale and transform of the matrix and create
-     * new one from them
-     *
-     * @param m      matrix to discard rotate from
-     * @return same matrix but without rotate
-     */
-    public Matrix deRotateMatrix( Matrix m ) {
-        if( m.getRotateSkew0() == 0.0 && m.getRotateSkew1() == 0.0 ) return m;
-        final int c1 = 10000;
-        Matrix m1 = new Matrix();
-        double sz = getDist( m.transform( new Rect( 0, 0, 0, c1 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleY( sz/c1 );
-        }
-        sz = getDist( m.transform( new Rect( 0, 0, c1, 0 ) ) );
-        if( Math.abs(sz-c1) > 1e-2 ) {
-            m1.setScaleX( sz/c1 );
-        }
-        m1.setTranslateX( m.getTranslateX() );
-        m1.setTranslateY( m.getTranslateY() );
-        return m1;
-    }
-
-    /**
-     * Return distance between two points defined by the Rect
-     *
-     * @param r      rectangle which defines two points
-     * @return distance
-     */
-    public double getDist( Rect r ) {
-        double dx = r.getWidth();
-        double dy = r.getHeight();
-        return Math.sqrt( dx*dx + dy*dy );
     }
 
     public Font getFont( FlashFile file, String fontName ) {
@@ -270,7 +203,48 @@ public class GenericCommand {
         return null;
     }
 
-    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rect rect ) {
+    /**
+     * Creates simple text and calculates its bounds
+     * <P>
+     * Text should not contain newlines
+     *
+     * @param txt    text
+     * @param font   font
+     * @param height font height
+     * @param color  text color
+     * @return created text
+     */
+    public LazyText newSimpleText( String txt, Font font, int height, AlphaColor color ) {
+        LazyText text = new LazyText(true);
+
+        TextStyleChangeRecord tsr = new TextStyleChangeRecord(font, height, color);
+        tsr.setX(0);
+        tsr.setY(font.ascent);
+        text.addTextStyleChangeRecord(tsr);
+
+        TextRecord tr = new TextRecord(txt.length());
+        int l = txt.length();
+        int x = 0;
+        for( int i=0; i<l; i++ ) {
+            char ch = txt.charAt(i);
+            int idx = font.getIndex(ch);
+            if( idx == -1 ) idx = 0;
+            int adv = font.getAdvanceValue(idx);
+            if( i < l-1 ) {
+                char ch_next = txt.charAt(i+1);
+                int kern = font.getKerning(ch, ch_next);
+                adv += kern;
+            }
+            tr.add(ch, idx, adv);
+            x += adv;
+        }
+
+        text.setBounds(GeomHelper.newRectangle(0, 0, x, font.ascent+font.descent));
+
+        return text;
+    }
+
+    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rectangle2D rect ) {
         Text text = Text.newText();
         TextItem item = new TextItem( msg, font, size, color );
         text.addTextItem( item );
@@ -279,10 +253,10 @@ public class GenericCommand {
     }
 
     public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, int width, int height ) {
-        return newText( file, msg, font, size, color, new Rect(0,0,width,height) );
+        return newText( file, msg, font, size, color, GeomHelper.newRectangle(0,0,width,height) );
     }
 
-    public Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rect rect ) {
+    public Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rectangle2D rect ) {
         Font font = getFont( file, fontName );
         if( font == null ) return null;
         return newText( file, msg, font, size, color, rect );
@@ -331,14 +305,14 @@ public class GenericCommand {
         }
         Class cmdClazz = CommandCache.getCommandClass(className);
         if( cmdClazz == null ) {
-            Log.log( "cmdNotFound", className );
+            Log.log( Resource.CMDNOTFOUND, className );
             return null;
         }
         GenericCommand cmd = null;
         try {
             cmd = (GenericCommand) cmdClazz.newInstance();
         } catch( Exception e ) {
-            Log.log( e, "cmdNotCreated", className );
+            Log.log( e, Resource.CMDNOTCREATED, className );
             return null;
         }
 
@@ -414,5 +388,11 @@ public class GenericCommand {
             return null;
         }
 
+    }
+
+    protected Context makeContext( Context context, String[][] data, int row )
+        throws IVException
+    {
+        return ContextFactory.createContext( context, data, row );
     }
 }

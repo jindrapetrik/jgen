@@ -53,8 +53,9 @@ package com.iv.flash.api.text;
 import com.iv.flash.util.*;
 
 /**
- * This interface has to be implemeted by classes
- * which represent block of text.
+ * This interface represents block of text.
+ * <P>
+ * Text can be layed out.
  *
  * @author Dmitry Skavish
  */
@@ -73,4 +74,15 @@ public interface TextBlock {
      * @return text records of specified font
      */
     public IVVector getTextRecords( Font font );
+
+    /**
+     * Updates records' font.
+     * <P>
+     * Changes one specified font into another in all records.
+     * In text records also updates indexes.
+     *
+     * @param old_font old font
+     * @param new_font new font
+     */
+    public void changeFont( Font old_font, Font new_font );
 }

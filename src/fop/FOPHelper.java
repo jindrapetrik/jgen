@@ -61,6 +61,7 @@ import org.apache.fop.viewer.*;
 import org.xml.sax.*;
 import org.apache.xerces.parsers.*;
 
+import java.awt.geom.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -75,8 +76,10 @@ public class FOPHelper
 {
     private InputSource foInput;
 
+    private String linkHandler;
+
     private Script script;
-    private Rect maxPageBounds;
+    private Rectangle2D maxPageBounds;
 
     /**
      * Changes the XSLFO InputSource, this input source is
@@ -90,6 +93,16 @@ public class FOPHelper
         this.foInput = inputSource;
     }
 
+    public void setXSLFOInputSource( String s )
+    {
+        this.foInput = new InputSource( new StringReader( s ) );
+    }
+
+    public void setLinkHandler( String s )
+    {
+        linkHandler = s;
+    }
+
     /**
      * Generates the SWF movie from the passed input parameters using FOP.
      */
@@ -97,22 +110,25 @@ public class FOPHelper
     public void render() throws IVException, IOException, FOPException
     {
         SWFRenderer renderer = new SWFRenderer();
+
+        renderer.setLinkHandler( linkHandler );
+
         Driver driver = new Driver();
-        XMLReader parser = ( XMLReader ) new SAXParser( );
 
         driver.addElementMapping( "org.apache.fop.fo.StandardElementMapping" );
-        driver.addElementMapping( "org.apache.fop.svg.SVGElementMapping" );
+        // driver.addElementMapping( "org.apache.fop.svg.SVGElementMapping" );
+
         driver.setRenderer( renderer );
-        driver.buildFOTree( parser, this.foInput );
-        driver.format();
-        driver.render();
+        driver.setInputSource( this.foInput );
+
+        driver.run();
 
         // Store results
 
         this.script = renderer.getScriptBuilder().getScript();
 
         script.getFrameAt( 0 ).addStopAction();
-        
+
         this.maxPageBounds = renderer.getScriptBuilder().getMaxPageBounds();
     }
 
@@ -121,7 +137,7 @@ public class FOPHelper
         return script;
     }
 
-    public Rect getMaxPageBounds()
+    public Rectangle2D getMaxPageBounds()
     {
         return maxPageBounds;
     }

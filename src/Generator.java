@@ -59,6 +59,7 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.context.*;
 
 /**
  * Command-line (offline) generator.
@@ -76,7 +77,7 @@ public final class Generator {
         Log.setLogToConsole();
 
         CommandExecutor executor = new OfflineCommandExecutor();
-        Context context = new CommandContext( executor );
+        StandardContext context = new CommandContext( executor );
 
         GenericCommand setenv_cmd = null;
         String encoding = null;
@@ -150,9 +151,9 @@ public final class Generator {
                     setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
                     Context myContext = fakeContext.getContext();
                     myContext.setParent( context );
-                    context = myContext;
+                    context = ( StandardContext ) myContext;
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
                                 file.getFullName(), "", "0", setenv_cmd.getCommandName() } ));
                 }
             }
@@ -167,13 +168,13 @@ public final class Generator {
             bos.write( fob.getBuf(), 0, fob.getSize() );
             bos.close();
         } catch( FileNotFoundException e ) {
-            Log.log( "fileNotFound", inFileName );
+            Log.log( Resource.FILENOTFOUND, inFileName );
         } catch( IVException e ) {
             Log.log(e);
         } catch( IOException e ) {
-            Log.log( e, "errWritingFile", outFileName );
+            Log.log( e, Resource.ERRWRITINGFILE, outFileName );
         } catch( RuntimeException e ) {
-            Log.log( e, "unknownError" );
+            Log.log( e, Resource.UNKNOWNERROR );
         }
 
         if( startTime != -1 ) {

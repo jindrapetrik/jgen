@@ -50,13 +50,16 @@
 
 package com.iv.flash.api.text;
 
+import java.io.*;
+import java.util.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
-import java.io.*;
-import java.util.*;
+import com.iv.flash.context.Context;
 
 /**
  * This class represent MM Generator undocumented text tag.
@@ -67,10 +70,15 @@ import java.util.*;
  */
 public final class Text extends FlashDef implements TextBlock {
 
+    public static final int PROPERTY_CONTROLLED = 0;
+    public static final int MM_STYLE            = 1;
+    public static final int JG_STYLE            = 2;
+
     private boolean withAlpha;              // true if color of change record has alpha
-    private Rect bounds;                    // original bounds of the text
-    private Rect genBounds;                 // bounds from MM Generator tag
-    private Matrix matrix;                  // matrix of the text
+    private Rectangle2D bounds;             // original bounds of the text
+    private Rectangle2D genBounds;          // bounds from MM Generator tag
+    private int boundsStyle = PROPERTY_CONTROLLED;// jgen or MM bounds style, by default controlled by property
+    private AffineTransform matrix;         // matrix of the text
     private IVVector items = new IVVector();// vector of TextItems
     private TextLayout myLayout;            // layout of this text
 
@@ -82,7 +90,7 @@ public final class Text extends FlashDef implements TextBlock {
 
     public static Text newText() {
         Text t = new Text(true);
-        t.matrix = new Matrix();
+        t.matrix = new AffineTransform();
         return t;
     }
 
@@ -114,7 +122,29 @@ public final class Text extends FlashDef implements TextBlock {
         return myLayout.getTextRecords( font );
     }
 
+    /**
+     * Updates records' font.
+     * <P>
+     * Changes one specified font into another in all records.
+     * In text records also updates indexes.
+     *
+     * @param old_font old font
+     * @param new_font new font
+     */
+    public void changeFont( Font old_font, Font new_font ) {
+        layout();
+        myLayout.changeFont(old_font, new_font);
+    }
+
     // ------------------------------------------------------- //
+
+    public void setBoundsStyle( int boundsStyle ) {
+        this.boundsStyle = boundsStyle;
+    }
+
+    public int getBoundsStyle() {
+        return boundsStyle;
+    }
 
     protected void doLayout() {
         myLayout = new TextLayout(this,genBounds!=null?genBounds:bounds);
@@ -155,14 +185,18 @@ public final class Text extends FlashDef implements TextBlock {
         return true;
     }
 
-    public Rect getBounds() {
+    public Rectangle2D getBounds() {
         // do I have to call layout here ? probably yes
         layout();
         return bounds;
     }
 
-    public void setBounds( Rect bounds ) {
+    public void setBounds( Rectangle2D bounds ) {
         this.bounds = bounds;
+    }
+
+    public void setBounds( int x, int y, int width, int height ) {
+        setBounds( GeomHelper.newRectangle(x,y,width,height) );
     }
 
     /**
@@ -194,11 +228,11 @@ public final class Text extends FlashDef implements TextBlock {
         return item;
     }
 
-    public void setMatrix( Matrix matrix ) {
+    public void setMatrix( AffineTransform matrix ) {
         this.matrix = matrix;
     }
 
-    public Matrix getMatrix() {
+    public AffineTransform getMatrix() {
         return matrix;
     }
 
@@ -220,8 +254,8 @@ public final class Text extends FlashDef implements TextBlock {
             // get id
             text.setID( p.getUWord() );
             // get bounds and matrix
-            text.bounds = Rect.parse(p);
-            text.matrix = Matrix.parse(p);
+            text.bounds = p.getRect();
+            text.matrix = p.getMatrix();
 
             // do not parse futher, generator text tag will follow
             p.skipLastTag();
@@ -236,7 +270,7 @@ public final class Text extends FlashDef implements TextBlock {
      * Creates vector of TextItems
      */
     public void parseGenText( Parser p ) {
-        genBounds = Rect.parse(p);
+        genBounds = p.getRect();
 
         TextItem item = new TextItem();
         boolean wasText = false;
@@ -292,7 +326,7 @@ public final class Text extends FlashDef implements TextBlock {
                         break;
                     default:
                         // there is nothing we can do, so just eat one byte
-                        Log.log( "unknownGenText", Util.b2h(code) );
+                        Log.log( Resource.UNKNOWNGENTEXT, Util.b2h(code) );
                         p.getUByte();
                         break;
                 }
@@ -324,8 +358,8 @@ public final class Text extends FlashDef implements TextBlock {
         fob.writeDefID( this );
 
         layout();
-        bounds.write(fob);
-        matrix.write(fob);
+        fob.write(bounds);
+        fob.write(matrix);
 
         myLayout.write(fob);
 
@@ -335,8 +369,8 @@ public final class Text extends FlashDef implements TextBlock {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"Text: id="+getID() );
-        bounds.printContent(out, indent+"    ");
-        matrix.printContent(out, indent+"    ");
+        out.println( indent+"    "+bounds );
+        out.println( indent+"    "+matrix );
 
         TextItem last = new TextItem();
         for( int i=0; i<items.size(); i++ ) {
@@ -360,9 +394,9 @@ public final class Text extends FlashDef implements TextBlock {
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((Text)item).withAlpha = withAlpha;
-        ((Text)item).bounds = (Rect) bounds.getCopy(copier);
-        ((Text)item).genBounds = genBounds==null?null:(Rect)genBounds.getCopy(copier);
-        ((Text)item).matrix = (Matrix) matrix.getCopy(copier);
+        ((Text)item).bounds = (Rectangle2D) bounds.clone();
+        ((Text)item).genBounds = genBounds==null?null:(Rectangle2D)genBounds.clone();
+        ((Text)item).matrix = (AffineTransform) matrix.clone();
         ((Text)item).items = items.getCopy(copier);
         ((Text)item).myLayout = myLayout==null?null:myLayout.getCopy(copier);
         return item;

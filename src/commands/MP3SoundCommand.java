@@ -1,3 +1,10 @@
+/*
+ * $Id$
+ *
+ * ===========================================================================
+ *
+ */
+
 package com.iv.flash.commands;
 
 import com.iv.flash.parser.*;
@@ -9,6 +16,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 import com.iv.flash.log.*;
+import com.iv.flash.context.Context;
 import java.io.*;
 
 /**
@@ -46,12 +54,12 @@ public class MP3SoundCommand extends GenericCommand
             try
             {
                 if ( cache ) ssb = ( SoundStreamBuilder ) MediaCache.getMedia( url );
-                
-                if ( ssb == null ) 
+
+                if ( ssb == null )
                 {
                     ssb = SoundStreamBuilder.newSoundStreamBuilder( url, file.getFrameRate() );
                 }
-                
+
                 if ( cache ) MediaCache.addMedia( url, ssb, ssb.getSize(), cache );
 
                 SoundStreamHead head = ssb.getSoundStreamHead();
@@ -61,7 +69,7 @@ public class MP3SoundCommand extends GenericCommand
                 parent.getFrameAt( frame ).addFlashObject( head );
 
                 int frameCount = parent.getFrameCount();
-                
+
                 int f = frame;
 
                 SoundStreamBlock block;
@@ -80,34 +88,34 @@ public class MP3SoundCommand extends GenericCommand
                     f++;
                 }
 
-                getInstance().def = Shape.getEmptyShape();
-                
+                getInstance().def = Shape.newEmptyShape1();
+
                 stopFrame = parent.getFrameAt( f - 1 );
             }
             catch( IOException e )
             {
-                throw new IVException( e, "errCmdFileRead", filename, getCommandName() );
+                throw new IVException( e, Resource.ERRCMDFILEREAD, filename, getCommandName() );
             }
         }
         else
         {
             MP3Sound sound = null;
-            
-            try 
+
+            try
             {
                 if ( cache ) sound = ( MP3Sound ) MediaCache.getMedia( url );
-                
-                if ( sound == null ) 
+
+                if ( sound == null )
                 {
                     sound = MP3Sound.newMP3Sound( url );
                 }
-                
+
                 if ( cache ) MediaCache.addMedia( url, sound, sound.getSize(), cache );
-                
-            } 
-            catch( IOException e ) 
+
+            }
+            catch( IOException e )
             {
-                throw new IVException( e, "errCmdFileRead", filename, getCommandName() );
+                throw new IVException( e, Resource.ERRCMDFILEREAD, filename, getCommandName() );
             }
 
             // Set the delay if provided
@@ -123,7 +131,7 @@ public class MP3SoundCommand extends GenericCommand
 
             Frame newFrame = script.newFrame();
             newFrame.addFlashObject( startSound );
-            
+
             stopFrame = newFrame;
         }
 
@@ -135,11 +143,11 @@ public class MP3SoundCommand extends GenericCommand
         if( stopAction )
         {
             DoAction action = new DoAction();
-            
+
             action.program = new Program();
             action.program.stop();
             action.program.none();
-            
+
             stopFrame.addFlashObject(action);
         }
     }

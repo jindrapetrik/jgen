@@ -1,8 +1,4 @@
 /*
- * $Id$
- *
- * ===========================================================================
- *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -48,76 +44,67 @@
  *
  */
 
-package com.iv.flash.util;
+import java.io.*;
+import java.util.*;
+import java.awt.geom.*;
 
 import com.iv.flash.api.*;
-import java.util.*;
+import com.iv.flash.api.shape.*;
+import com.iv.flash.parser.*;
+import com.iv.flash.util.*;
+import com.iv.flash.log.*;
 
 /**
- * Standard generator context of name,value pairs.
+ * Draws a rectangle with a stroke
  *
- * @author Dmitry Skavish
- * @see XMLContext
+ * Steps:
+ *  - create file and main script
+ *  - add first frame to the script
+ *  - create shape
+ *  - add fill and line styles to the shape
+ *  - choose just added styles for drawing
+ *  - draw rectangle
+ *  - set bounding box
+ *  - add instance (placeobject) of the shape to the frame
+ *  - generate the file
+ *
  */
-public class StandardContext extends Context {
+public class JGExample5 extends JGExample {
 
-    private Hashtable table = new Hashtable();
+    public JGExample5( int rect_size, int stroke_width, AlphaColor rect_color, AlphaColor stroke_color ) {
+        // create default flash file
+        FlashFile file = FlashFile.newFlashFile();
 
-    /**
-     * Creates empty context.
-     */
-    public StandardContext() {}
+        Script script = new Script(1);      // create main script with 1 frame
+        script.setMain();
+        file.setMainScript( script );       // set main script for the file
 
-    /**
-     * Creates context from specified hashtable.
-     *
-     * @param table  hashtable to be used as storage for name,value pairs
-     */
-    public StandardContext( Hashtable table ) {
-        this.table = table;
+        Frame frame = script.newFrame();        // create new frame and add to the end of the timeline
+
+        // create shape rectangle
+        Shape shape = new Shape();
+
+        // set fill and line style
+        shape.setLineStyle( new LineStyle( stroke_width, stroke_color ) );
+        shape.setFillStyle0( FillStyle.newSolid( rect_color ) );
+
+        java.awt.Shape s = new java.awt.geom.Ellipse2D.Double(0,0,rect_size,rect_size/3);
+        //java.awt.Shape s = new java.awt.geom.Rectangle2D.Double(0,0,rect_size/20,rect_size/20);
+        shape.drawAWTShape(s);
+
+        Rectangle2D r = GeomHelper.newRectangle( 0, 0, rect_size, rect_size ); // create Rect for the rectangle
+        shape.setBounds( r );                                           // set bounding box for the shape
+
+        // add instance of the shape to the frame, to layer 1, with id matrix and color transform
+        frame.addInstance(shape, 1, AffineTransform.getTranslateInstance(100*20,100*20), null);
+
+        // generate swf
+        generate( "example5.swf", file );
     }
 
-    /**
-     * Creates context in specifed parent context.
-     *
-     * @param context parent context
-     */
-    public StandardContext( Context context ) {
-        setParent( context );
+    public static void main( String[] args ) {
+        init();
+        JGExample ex = new JGExample5( 200*20, 2*20, AlphaColor.red, AlphaColor.blue );
     }
-
-    /**
-     * Puts specified value under specified name into this context.
-     *
-     * @param name   the specified name
-     * @param value  the specified value
-     */
-    public void setValue( String name, String value ) {
-        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
-        table.put(name, value);
-    }
-
-    /**
-     * Returns value by name from this context or from it's parent context.
-     *
-     * @param name   name of the value to be retrieved
-     * @return value of the specified name
-     */
-    public String _getValue( String name ) {
-        String value = (String) table.get(name);
-        if( value != null ) return value;
-        Context parent = getParent();
-        if( parent != null ) return parent._getValue( name );
-        return null;
-    }
-
-    protected StandardContext( StandardContext from ) {
-        table = (Hashtable) from.table.clone();
-        setParent( from.getParent() );
-    }
-
-    public Object clone() {
-        return new StandardContext(this);
-    }
-
 }
+

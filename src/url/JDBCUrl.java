@@ -91,7 +91,7 @@ public class JDBCUrl extends IVUrl {
     public JDBCUrl( String surl ) throws IVException {
         parms = parseQueryString( surl );
         if( parms == null ) {
-            throw new IVException( "invalUrl", surl );
+            throw new IVException( Resource.INVALURL, surl );
         }
         driver   = (String) parms.get("driver");
         url      = (String) parms.get("url");
@@ -104,7 +104,7 @@ public class JDBCUrl extends IVUrl {
             timeout  = (String) parms.get("timeout");
         */
         if( driver == null || url == null || query == null ) {
-            throw new IVException( "invalUrl", surl );
+            throw new IVException( Resource.INVALURL, surl );
         }
     }
 
@@ -117,24 +117,7 @@ public class JDBCUrl extends IVUrl {
     }
 
     public InputStream getInputStream() throws IOException {
-        String[][] data = getData(false);
-        StringBuffer sb = new StringBuffer( data.length*data[0].length*10 );
-        for( int i=0; i<data.length; i++ ) {
-            int ilen = data[i].length;
-            for( int j=0; j<ilen; j++ ) {
-                String s = data[i][j];
-                if( s == null ) sb.append("\"\"");
-                else {
-                    sb.append("\"");
-                    sb.append(s);
-                    sb.append("\"");
-                }
-                if( j+1 < ilen ) sb.append(',');
-            }
-            sb.append('\n');
-        }
-        String str = new String( sb );
-        return new ByteArrayInputStream( str.getBytes() );
+        return arrayToStream(getData(false));
     }
 
     public boolean hasDataReady() {
@@ -142,7 +125,7 @@ public class JDBCUrl extends IVUrl {
     }
 
     public String[][] getData() throws IOException {
-        return getData( true );
+        return getData(true);
     }
 
     private String[][] getData( boolean processEscapes ) throws IOException {
@@ -155,7 +138,8 @@ public class JDBCUrl extends IVUrl {
         String[][] data = null;
 
         try {
-            Log.log( "sqlQuery", new Object[] {driver, url, userid, password, query} );
+            Log.log( Resource.SQLQUERY, new Object[] {driver, url, userid, password, query} );
+
             Connection con;
             if( userid == null ) {
                 con = DriverManager.getConnection(url);

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -46,6 +46,7 @@
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
@@ -75,7 +76,7 @@ public class JGExample4 extends JGExample {
 
     public static final int WIDTH   = 100*20;
     public static final int HEIGHT  = 25*20;
-    
+
     public JGExample4() {
         // create default flash file
         FlashFile file = FlashFile.newFlashFile();
@@ -83,21 +84,21 @@ public class JGExample4 extends JGExample {
         Script script = new Script(1);      // create main script with 1 frame
         script.setMain();
         file.setMainScript( script );       // set main script for the file
-        
+
         //--------------------------------------------------
         // create rectangular background for button
         //--------------------------------------------------
-        Shape shape = new Shape();                                      
+        Shape shape = new Shape();
         shape.setLineStyle( new LineStyle( 2*20, AlphaColor.black ) );
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor(0x31, 0x63, 0x9c, 0xe0) ));
-        Rect r = new Rect( 0, 0, WIDTH, HEIGHT );
-        shape.rectangle( r );
+        Rectangle2D r = GeomHelper.newRectangle( 0, 0, WIDTH, HEIGHT );
+        shape.drawRectangle( r );
         shape.setBounds( r );
-        
-        Matrix shapeMatrix = new Matrix();
-        Matrix textMatrix = new Matrix(); 
-        textMatrix.translateY(2*20);
-        
+
+        AffineTransform shapeMatrix = new AffineTransform();
+        AffineTransform textMatrix = new AffineTransform();
+        textMatrix.translate(0,2*20);
+
         //--------------------------------------------------
         // create text for button
         //--------------------------------------------------
@@ -106,43 +107,43 @@ public class JGExample4 extends JGExample {
         TextItem item = new TextItem( "The JGenerator", font, 18*20, AlphaColor.white );
         item.align = 2;     // center
         text.addTextItem( item );
-        text.setBounds( new Rect(0, 0, WIDTH, HEIGHT) );
-        
+        text.setBounds( GeomHelper.newRectangle(0, 0, WIDTH, HEIGHT) );
+
         //--------------------------------------------------
         // create button
         //--------------------------------------------------
         Button2 button = new Button2();
-        
+
         //--------------------------------------------------
         // create Up state
         //--------------------------------------------------
-        ButtonRecord upState0 = 
+        ButtonRecord upState0 =
             new ButtonRecord( ButtonRecord.Up, shape, 1, shapeMatrix, CXForm.newDefault(true) );
-        ButtonRecord upState1 = 
+        ButtonRecord upState1 =
             new ButtonRecord( ButtonRecord.Up, text, 2, textMatrix, CXForm.newDefault(true) );
-            
+
         button.addButtonRecord(upState0);
         button.addButtonRecord(upState1);
-        
+
         //--------------------------------------------------
         // create Over and Down state with reduced brightness
         //--------------------------------------------------
-        ButtonRecord overdownState0 = 
+        ButtonRecord overdownState0 =
             new ButtonRecord( ButtonRecord.Over|ButtonRecord.Down, shape, 1, shapeMatrix, CXForm.newBrightness(-0.3, true) );
-        ButtonRecord overdownState1 = 
+        ButtonRecord overdownState1 =
             new ButtonRecord( ButtonRecord.Over|ButtonRecord.Down, text, 2, textMatrix, CXForm.newBrightness(-0.1, true) );
-            
+
         button.addButtonRecord(overdownState0);
         button.addButtonRecord(overdownState1);
 
         //--------------------------------------------------
         // create Hit state
         //--------------------------------------------------
-        ButtonRecord hitState = 
+        ButtonRecord hitState =
             new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newDefault(true) );
-            
+
         button.addButtonRecord(hitState);
-        
+
         //--------------------------------------------------
         // create action getUrl("http://www.flashgap.com") on release
         //--------------------------------------------------
@@ -150,21 +151,21 @@ public class JGExample4 extends JGExample {
         getUrl.getURL("http://www.flashgap.com", "_blank");
         getUrl.stop();
         ActionCondition onRelease = new ActionCondition(ActionCondition.OverDownToOverUp, getUrl);
-        
+
         button.addActionCondition(onRelease);
-        
+
         //--------------------------------------------------
         // create frame and put the button there
         //--------------------------------------------------
         Frame frame = script.newFrame();
-        Matrix toCenter = new Matrix();
+        AffineTransform toCenter = new AffineTransform();
         toCenter.translate( file.getFrameSize().getWidth()/2-WIDTH/2, file.getFrameSize().getHeight()/2-HEIGHT/2 );
         frame.addInstance(button, 1, toCenter, null);
-        
+
         // generate swf
         generate( "example4.swf", file );
     }
-    
+
     public static void main( String[] args ) {
         init();
         JGExample ex = new JGExample4();

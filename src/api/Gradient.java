@@ -51,6 +51,8 @@
 package com.iv.flash.api;
 
 import com.iv.flash.util.*;
+import com.iv.flash.api.shape.Shape;
+import com.iv.flash.parser.Parser;
 import java.io.PrintStream;
 
 /**
@@ -102,11 +104,36 @@ public final class Gradient extends FlashItem {
         nGrads++;
     }
 
+    public static Gradient parse( Parser p, boolean withAlpha ) {
+        Gradient g = new Gradient();
+        int nGrads = p.getUByte();
+        for( int i=0; i<nGrads; i++ ) {
+            int ratio = p.getUByte();
+            Color color = Color.parse(p, withAlpha);
+            g.addTransition(ratio, color);
+        }
+        return g;
+    }
+
     public void write( FlashOutput fob ) {
         fob.writeByte(nGrads);
-        for( int i=0; i<nGrads; i++ ) {
-            fob.writeByte( ratios[i] );
-            colors[i].write(fob);
+        if( fob.getUserData() instanceof Shape ) {
+            if( ((Shape)fob.getUserData()).getTag() == Tag.DEFINESHAPE3 ) {
+                for( int i=0; i<nGrads; i++ ) {
+                    fob.writeByte( ratios[i] );
+                    colors[i].writeRGBA(fob);
+                }
+            } else {
+                for( int i=0; i<nGrads; i++ ) {
+                    fob.writeByte( ratios[i] );
+                    colors[i].writeRGB(fob);
+                }
+            }
+        } else {
+            for( int i=0; i<nGrads; i++ ) {
+                fob.writeByte( ratios[i] );
+                colors[i].write(fob);
+            }
         }
     }
 

@@ -89,6 +89,11 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
     private FOPScriptBuilder flashMovie = new FOPScriptBuilder();
 
+    public void startRenderer( OutputStream outputStream ) throws IOException { }
+
+
+    public void stopRenderer( OutputStream outputStream ) throws IOException { }
+
     /**
      * Constructs a new FOPSWFRenderer
      */
@@ -102,6 +107,11 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
     public FOPScriptBuilder getScriptBuilder()
     {
         return flashMovie;
+    }
+
+    public void setLinkHandler( String s )
+    {
+        flashMovie.setLinkHandler( s );
     }
 
     /**
@@ -182,22 +192,17 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
     public void setProducer( String producer ) { }
 
     /**
-     * render the given area tree to the given stream.
-     * The stream parameter does nothing at this time.
+     * render the given page.
+     * The stream parameter is ignored.
      *
      * @param area_tree area tree passed from FOP framework
      * @param stream stream to write to, ignored
      */
 
-    public void render( AreaTree areaTree, OutputStream stream )
-        throws IOException, FOPException
+    public void render( Page page, OutputStream stream )
+        throws IOException 
     {
-        Enumeration e = areaTree.getPages().elements();
-
-        while ( e.hasMoreElements() )
-        {
-            this.renderPage( ( Page ) e.nextElement() );
-        }
+        renderPage( page );
     }
 
     /**
@@ -497,6 +502,31 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         {
             renderAreaContainer( after );
         }
+
+        if ( page.hasLinks() ) 
+        {
+            Enumeration e = page.getLinkSets().elements();
+            
+            while ( e.hasMoreElements() ) 
+            {
+                LinkSet linkSet = ( LinkSet ) e.nextElement();
+
+                linkSet.align();
+                
+                Enumeration f = linkSet.getRects().elements();
+                
+                while ( f.hasMoreElements() ) 
+                {
+                    LinkedRectangle rect = ( LinkedRectangle ) f.nextElement();
+                    
+                    flashMovie.addLink( rect.getX(),
+                                        rect.getY(),
+                                        rect.getWidth(),
+                                        rect.getHeight(),
+                                        linkSet.getDest() );
+                }
+            }
+        }
     }
 
     /**
@@ -535,18 +565,6 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
             org.apache.fop.layout.Box box = ( org.apache.fop.layout.Box ) e.nextElement();
             box.render( this );
         }
-    }
-
-    /**
-     * Renders a specific page by page number.
-     *
-     * @param areaTree area tree instance
-     * @param pageNumber page number to render
-     */
-
-    protected void render( AreaTree areaTree, int pageNumber ) throws IOException
-    {
-        this.renderPage( ( Page ) areaTree.getPages().elementAt( pageNumber ) );
     }
 
     /**

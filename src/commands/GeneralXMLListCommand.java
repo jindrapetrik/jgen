@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -50,15 +54,11 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
+import com.iv.flash.context.*;
 
 import java.io.*;
 import java.util.*;
-
-import org.apache.xpath.*;
-import org.apache.xml.utils.*;
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.*;
-import org.xml.sax.SAXException;
+import java.awt.geom.*;
 
 public class GeneralXMLListCommand extends GenericXMLCommand {
 
@@ -67,151 +67,256 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
     protected boolean mask;
     protected String  instancename;
-    protected boolean isVertical;
     protected boolean isFixed;
-    protected int order;    // 0 - none, -1 descending, +1 - ascending
+
+    protected int orient;
+
+    protected static final int ORIENT_HORIZ = 0;
+    protected static final int ORIENT_VERT = 1;
+    protected static final int ORIENT_TEMPORAL = 2;
+
+    protected int order;
+
+    protected static final int ASCENDING_ORDER = 1;
+    protected static final int DESCENDING_ORDER = -1;
+    protected static final int NO_ORDER = 0;
 
     protected int listSize; // in twips
     protected int winWidth;
     protected int winHeight;
 
-    protected XPath halign;
-    protected XPath valign;
-    protected XPath itemspace;
-    protected XPath clip;
-    protected XPath sortby;
-    protected XPath itemname;
+    protected String halign;
+    protected String valign;
+    protected String itemspace;
+    protected String clip;
+    protected String sortby;
+    protected String itemname;
 
-    protected void initParms( Context context ) throws IVException {
+    protected void initParms( Context context ) throws IVException
+    {
         super.initParms( context );
-        mask         = getBoolParameter( context, "mask", true );
+
+        mask = getBoolParameter( context, "mask", true );
         instancename = getParameter( context, "instancename" );
 
-        String orient = getParameter( context, "orient", "horizontal" );
+        String sorient = getParameter( context, "orient", "horizontal" );
+
+        if ( sorient.equalsIgnoreCase( "vertical" ) )
+        {
+            orient = ORIENT_VERT;
+        }
+        else if ( sorient.equalsIgnoreCase( "temporal" ) )
+        {
+            orient = ORIENT_TEMPORAL;
+        }
+        else // default to horizontal
+        {
+            orient = ORIENT_HORIZ;
+        }
+
         String spacing = getParameter( context, "spacing", "auto" );
-        isVertical = orient.equalsIgnoreCase("vertical");
-        isFixed    = spacing.equalsIgnoreCase("fixed");
+
+        isFixed = spacing.equalsIgnoreCase("fixed");
 
         String sorder = getParameter( context, "order", "none" );
-        if( sorder.equalsIgnoreCase("descending") ) order = -1;
-        else if( sorder.equalsIgnoreCase("ascending") ) order = 1;
-        else order = 0;
 
-        halign       = getXPathParameter( context, "halign", "'left'" );
-        valign       = getXPathParameter( context, "valign", "'top'" );
-        itemspace    = getXPathParameter( context, "itemspace", "0" );
-        clip         = getXPathParameter( context, "clip", "name()" );
-        sortby       = getXPathParameter( context, "sortby", "'none'" );
-        itemname     = getXPathParameter( context, "itemname", null );
+        if ( sorder.equalsIgnoreCase("descending") )
+        {
+            order = DESCENDING_ORDER;
+        }
+        else if ( sorder.equalsIgnoreCase("ascending") )
+        {
+            order = ASCENDING_ORDER;
+        }
+        else
+        {
+            order = NO_ORDER;
+        }
+
+        halign = getParameter( context, "halign", "'left'" );
+        valign = getParameter( context, "valign", "'top'" );
+        itemspace = getParameter( context, "itemspace", "0" );
+        clip = getParameter( context, "clip", "name()" );
+        sortby = getParameter( context, "sortby", "'none'" );
+        itemname = getParameter( context, "itemname", null );
     }
 
-    protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        XMLContext xcontext = getXMLContext( file, context );
+    protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException
+    {
+        GraphContext gc = getGraphContext( file, context );
 
-        NodeList nl = select( xcontext );
+        if ( gc == null )
+        {
+            throw new IVException( Resource.NOGRAPHCONTEXT );
+        }
+
+        List contextList = gc.getValueList( select );
+
+        if ( contextList == null )
+        {
+            throw new IVException( Resource.NOMATCHINGCONTEXTS, select );
+        }
 
         Instance mainInst = getInstance();
-        Matrix deRotate = deRotateMatrix( mainInst.matrix );
-        Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024)); // mask of the list
-        winWidth = winBounds.getWidth();
-        winHeight = winBounds.getHeight();
+        Rectangle2D winBounds = GeomHelper.getTransformedSize( mainInst.matrix,
+            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) ); // mask of the list
+        winWidth = (int) winBounds.getWidth();
+        winHeight = (int) winBounds.getHeight();
 
         Script listScript = new Script(1);
         Frame frame = listScript.newFrame();
+
+        if ( orient == ORIENT_TEMPORAL )
+        {
+            frame.addStopAction();
+        }
+
         int x = STARTX, y = STARTY;
 
         // sort items
-        ArrayList al = sort( nl, sortby, order == 1, order != 0 );
+
+        if ( order != NO_ORDER )
+        {
+            contextList = GraphContext.sortValueList( contextList, sortby, order == ASCENDING_ORDER );
+        }
+
         // process datasource
-        int layer = 1;
-        int num = al.size();
-        for( int i=0; i<num; i++ ) {
-            Node node = ((SortListNode)al.get(i)).node;
-            XMLContext myContext = new XMLContext(xcontext, node);
+
+        Context myContext;
+        ListIterator iter = contextList.listIterator();
+        int i = 1;
+
+        while( iter.hasNext() )
+        {
+            myContext = ( Context ) iter.next();
 
             String clipName = evalStringParameter( myContext, clip, "" );
-            Script template = file.getScript(clipName);
-            if( template == null ) {
-                Log.log( "cmdScriptNotFound", clipName, getCommandName() );
-            } else {
-                Script myScript = template.copyScript();
-                file.processScript( myScript, myContext );
+
+            Script template = file.getScript( clipName );
+
+            if( template == null )
+            {
+                Log.log( Resource.CMDSCRIPTNOTFOUND, clipName, getCommandName() );
+            }
+            else
+            {
+                Script script = template.copyScript();
+
+                file.processScript( script, myContext );
 
                 int delta = 0;
-                if( itemspace != null ) {
-                    delta = evalIntParameter( myContext, itemspace, 0 ) * 20;
+
+                if( itemspace != null )
+                {
+                    delta = getIntParameter( myContext, "itemspace", 0 ) * 20;
                 }
-                Matrix matrix = new Matrix();
-                matrix.translate(x,y);
-                Instance scInst = frame.addInstance(myScript, layer++, matrix, null);
-                if( itemname != null ) {
+
+                int dx = x;
+                int dy = y;
+                // we will set matrix later
+                Instance scInst = frame.addInstance( script, i, null, null );
+
+                if( itemname != null )
+                {
                     scInst.name = evalStringParameter( myContext, itemname, "item"+i );
                 }
 
-                Rect bounds = myScript.getBounds();
-                int width = bounds.getWidth();
-                int height = bounds.getHeight();
-                if( isVertical ) {
-                    if( !isFixed ) {
-                        delta += height;
-                    }
+                Rectangle2D bounds = script.getBounds();
+                int width = (int) bounds.getWidth();
+                int height = (int) bounds.getHeight();
+
+                if ( orient == ORIENT_VERT )
+                {
+                    if ( ! isFixed ) { delta += height; }
                     y += delta;
-                } else {
-                    if( !isFixed ) {
-                        delta += width;
-                    }
+                }
+                else if ( orient == ORIENT_HORIZ )
+                {
+                    if ( ! isFixed ) { delta += width; }
                     x += delta;
                 }
+                else if ( orient == ORIENT_TEMPORAL )
+                {
+                    frame = listScript.newFrame();
+                }
 
-                String s_halign = evalStringParameter( myContext, halign, "left" );
-                String s_valign = evalStringParameter( myContext, valign, "top" );
+                String s_halign = getParameter( myContext, halign, "left" );
+                String s_valign = getParameter( myContext, valign, "top" );
 
                 // alignment
+
                 double shiftX, shiftY;
-                if( isVertical ) {
+
+                if ( orient == ORIENT_VERT )
+                {
                     shiftX = winWidth;
                     shiftY = height;
-                } else {
+                }
+                else if ( orient == ORIENT_HORIZ )
+                {
                     shiftX = width;
                     shiftY = winHeight;
                 }
-                if( s_halign.equalsIgnoreCase("right") ) {
-                    matrix.translateX( shiftX );
-                } else if( s_halign.equalsIgnoreCase("center") ) {
-                    matrix.translateX( shiftX/2 );
+                else
+                {
+                    shiftX = 0;
+                    shiftY = 0;
                 }
 
-                if( s_valign.equalsIgnoreCase("bottom") ) {
-                    matrix.translateY( shiftY );
-                } else if( s_valign.equalsIgnoreCase("center") ) {
-                    matrix.translateY( shiftY/2 );
+                if ( s_halign.equalsIgnoreCase( "right" ) )
+                {
+                    dx += shiftX;
                 }
+                else if ( s_halign.equalsIgnoreCase("center") )
+                {
+                    dx += shiftX / 2;
+                }
+
+                if ( s_valign.equalsIgnoreCase("bottom") )
+                {
+                    dy += shiftY;
+                }
+                else if ( s_valign.equalsIgnoreCase("center") )
+                {
+                    dy += shiftY / 2;
+                }
+
+                // set matrix
+                AffineTransform matrix = AffineTransform.getTranslateInstance(dx,dy);
+                scInst.matrix = matrix;
             }
+
+            i++;
         }
 
         // calculate list size in twips
-        if( isVertical ) {
-            listSize = y-STARTY;
-        } else {
-            listSize = x-STARTX;
+
+        if( orient == ORIENT_VERT )
+        {
+            listSize = y - STARTY;
+        }
+        else if ( orient == ORIENT_HORIZ )
+        {
+            listSize = x - STARTX;
         }
 
-        Matrix myMatrix = new Matrix();
-        myMatrix.translate( -winWidth/2, -winHeight/2 );
-        mainInst.matrix = deScaleMatrix( mainInst.matrix );
-        mainInst.matrix = mainInst.matrix.multiply(myMatrix);
+        GeomHelper.deScaleMatrix( mainInst.matrix );
+        mainInst.matrix.translate( -winWidth/2, -winHeight/2 );
 
-        if( instancename != null ) {
+        if ( instancename != null )
+        {
             mainInst.name = instancename;
         }
 
         return listScript;
     }
 
-    protected void addMask( Script parent, int frameNum ) {
-        if( mask ) {
+    protected void addMask( Script parent, int frameNum )
+    {
+        if ( mask )
+        {
             // adding mask
-            Rect mask_rect = new Rect(0, 0, winWidth, winHeight);
+            Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
             int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
             Frame maskFrame = parent.getFrameAt(frameNum);
             Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);

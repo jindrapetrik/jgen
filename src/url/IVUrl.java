@@ -94,6 +94,8 @@ public abstract class IVUrl {
             return new JDBCUrl( surl );
         } else if( surl.startsWith("fgjava:///") ) {
             return new JavaUrl( surl );
+        } else if( surl.startsWith("fgfilter:///") ) {
+            return new FilterUrl( surl, flashFile );
         } else if( surl.startsWith("fgftp:///") ) {
             return null;//new FTPURL( surl );
         }
@@ -186,7 +188,7 @@ public abstract class IVUrl {
      * @return hashtable of parameters
      */
     protected Hashtable parseQueryString( String s ) {
-        return parse( decode( s ) );
+        return parse(s);
     }
 
     /**
@@ -207,7 +209,7 @@ public abstract class IVUrl {
             String token = st.nextToken();
             idx = token.indexOf('=');
             if( idx == -1 ) return null;
-            table.put( token.substring(0, idx), token.substring(idx+1) );
+            table.put( decode(token.substring(0, idx)), decode(token.substring(idx+1)) );
         }
         return table;
     }
@@ -219,6 +221,8 @@ public abstract class IVUrl {
      * @return decoded string
      */
     protected String decode( String s ) {
+        if( s.indexOf('+')<0 && s.indexOf('%')<0 ) return s;
+
         StringBuffer sb = new StringBuffer(s.length());
         for( int i=0; i<s.length(); i++ ) {
             char ch = s.charAt(i);
@@ -233,6 +237,32 @@ public abstract class IVUrl {
             }
         }
         return new String(sb);
+    }
+
+    /**
+     * Converts specified two-dimensional array of strings into InputStream
+     *
+     * @param data   specified array
+     * @return input stream
+     */
+    protected InputStream arrayToStream( String[][] data ) {
+        StringBuffer sb = new StringBuffer( data.length*data[0].length*10 );
+        for( int i=0; i<data.length; i++ ) {
+            int ilen = data[i].length;
+            for( int j=0; j<ilen; j++ ) {
+                String s = data[i][j];
+                if( s == null ) sb.append("\"\"");
+                else {
+                    sb.append("\"");
+                    sb.append(s);
+                    sb.append("\"");
+                }
+                if( j+1 < ilen ) sb.append(',');
+            }
+            sb.append('\n');
+        }
+        String str = new String( sb );
+        return new ByteArrayInputStream( str.getBytes() );
     }
 
 }

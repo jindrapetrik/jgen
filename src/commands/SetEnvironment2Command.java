@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -46,12 +50,12 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
-import java.io.*;
-import org.w3c.dom.*;
+import com.iv.flash.context.*;
 
 /**
  * Set environment in the following format:<BR>
@@ -62,59 +66,38 @@ import org.w3c.dom.*;
  */
 public class SetEnvironment2Command extends GenericCommand {
 
-    public SetEnvironment2Command() {}
+    public SetEnvironment2Command() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String datasource = getParameter( context, "datasource" );
-        if( datasource != null && datasource.length() > 0 ) {
-            Object data;
 
-/*            if( datasource.charAt(0) == '=' ) {
-                String xpath = datasource.substring(1);
-                XPath xpath = XMLHelper.getXPath();
-            }*/
-
-            // read datasource into either String[][] or xml Node
+        if( datasource != null ) {
             try {
-                data = DataSourceHelper.getContextData(datasource, file);
-            } catch( IOException e ) {
-                throw new IVException( e, "errDataRead", datasource, getCommandName() );
-            }
-
-            // create datasource
-            // data is either Node or String[][]
-            // we don't want to check for Node because if user does not use xml stuff it will be loaded and may cause
-            // some problems, so we check for String[][]
-            if( data instanceof String[][] ) {
-                String[][] sdata = (String[][]) data;
-                if( sdata.length < 1 ) {
-                    throw new IVException( "invalDataSource", datasource, getCommandName() );
-                }
-
-                Context myContext;
                 if( context instanceof FakeContext ) {
-                    myContext = new StandardContext(context.getParent());
+
+                    Context myContext = ContextFactory.createContext( context.getParent(), datasource, file, true );
+
                     ((FakeContext)context).setContext( myContext );
+
                 } else {
-                    myContext = context;
-                }
-
-                if( sdata.length > 1 ) {
-                    try {
-                        for( int i=0; i<sdata[0].length; i++ ) {
-                            myContext.setValue( context.apply(sdata[0][i]), context.apply(sdata[1][i]) );
-                        }
-                    } catch( ArrayIndexOutOfBoundsException e ) {
-                        throw new IVException( "invalDataSource", datasource, getCommandName() );
+                    // normally we should not come here, because there may be only one setEnvironment command
+                    // on a timeline, and only this command sets new context to FakeContext
+                    // so if a context to be read is not StandardContext or if parent context is not StandardContext
+                    // then we throw an exception
+                    if( !(context instanceof StandardContext) ) {
+                        throw new IVException( Resource.EXPECTSTDCONTEXT );
                     }
+
+                    // this will throw an exception if the context to be read is not standard
+                    String[][] data = ContextFactory.readStandardContext( datasource, file );
+                    ContextFactory.setStandardContextData( (StandardContext) context, data, 1 );
                 }
-            } else {
-                if( context instanceof FakeContext ) {
-                    Context myContext = new XMLContext( context.getParent(), (Node) data );
-                    ((FakeContext)context).setContext( myContext );
-                }
+            } catch( IOException e ) {
+                throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
+            } catch( Exception e ) {
+                throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
             }
         }
     }
-
 }

@@ -52,12 +52,14 @@ package com.iv.flash.api;
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.Rectangle2D;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
 import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.text.*;
+import com.iv.flash.context.*;
 
 /**
  * Class represents a Flash file (either .swt or .swf)
@@ -70,7 +72,7 @@ public final class FlashFile {
     private String fileDir;                 // file directory
 
     private int version;                    // version of flash file format
-    private Rect frameSize;                 // size of the movie in twixels
+    private Rectangle2D frameSize;          // size of the movie in twixels
     private int frameRate;                  // frame rate (number of frames/second left shifted by 8)
     private int fileSize;                   // file size in bytes
     private Script main;                    // main timeline
@@ -80,6 +82,8 @@ public final class FlashFile {
     private FlashFile defaultSymbolFile;    // file of default flash symbols
 
     private String encoding;                // default encoding for this file
+
+    private boolean fullParsing;            // true - full parsing, lazy parsing is disabled
 
     private IVMap defsByID = new IVMap();   // all definitions defined in the file
 
@@ -116,7 +120,7 @@ public final class FlashFile {
         this.version = version;
     }
 
-    public void setFrameSize( Rect r ) {
+    public void setFrameSize( Rectangle2D r ) {
         this.frameSize = r;
     }
 
@@ -140,7 +144,7 @@ public final class FlashFile {
         return version;
     }
 
-    public Rect getFrameSize() {
+    public Rectangle2D getFrameSize() {
         return frameSize;
     }
 
@@ -162,6 +166,14 @@ public final class FlashFile {
 
     public void setTemplate( boolean isTemplate ) {
         this.isTemplate = isTemplate;
+    }
+
+    public void setFullParsing( boolean fullParsing ) {
+        this.fullParsing = fullParsing;
+    }
+
+    public boolean isFullParsing() {
+        return fullParsing;
     }
 
     /**
@@ -248,7 +260,7 @@ public final class FlashFile {
             addExternalFile( fileName, file );
             return file;
         } catch( IOException e ) {
-            throw new IVException( e, "errReadingFile", fileName );
+            throw new IVException( e, Resource.ERRREADINGFILE, fileName );
         }
     }
 
@@ -436,7 +448,7 @@ public final class FlashFile {
         // skip file size
         fob.skip(4);
         // write file rect
-        frameSize.write( fob );
+        fob.write( frameSize );
         // write frame rate
         fob.writeWord( frameRate );
 
@@ -465,7 +477,7 @@ public final class FlashFile {
             parser.parseStream( is, file );
             return file;
         } catch( IOException e ) {
-            throw new IVException( e, "errParseTemplate", file.getFullName() );
+            throw new IVException( e, Resource.ERRPARSETEMPLATE, file.getFullName() );
         } finally {
             try {
                 is.close();
@@ -507,7 +519,7 @@ public final class FlashFile {
         } catch( FileNotFoundException e ) {
             throw e;
         } catch( IOException e ) {
-            throw new IVException( e, "errParseTemplate", path );
+            throw new IVException( e, Resource.ERRPARSETEMPLATE, path );
         }
     }
 
@@ -519,7 +531,7 @@ public final class FlashFile {
     public static FlashFile newFlashFile() {
         FlashFile file = new FlashFile();
         file.setVersion( 4 );
-        file.setFrameSize( new Rect(0, 0, 540*20, 400*20) );
+        file.setFrameSize( GeomHelper.newRectangle(0, 0, 540*20, 400*20) );
         file.setFrameRate( 12<<8 );
         file.setFileSize( 100 );    // does not have much sense
 
@@ -536,7 +548,7 @@ public final class FlashFile {
         file.setFileName( fileName );
         file.setFileDir( fileDir );
         file.setVersion( version );
-        file.setFrameSize( (Rect) frameSize.getCopy(null) );
+        file.setFrameSize( (Rectangle2D) frameSize.clone() );
         file.setFrameRate( frameRate );
         file.setFileSize( fileSize );
         file.processCount = processCount;
@@ -570,8 +582,7 @@ public final class FlashFile {
 
     public void printContent( PrintStream out ) {
         out.println( "Flash: version="+version+" size="+getFileSize() );
-        out.println( "  frame: ("+(frameSize.getXMin()/20)+","+(frameSize.getYMin()/20)+") "+
-                     "("+(frameSize.getXMax()/20)+","+(frameSize.getYMax()/20)+")" );
+        out.println( "  frame: ("+frameSize.toString()+")" );
         out.println( "  frameRate="+(frameRate>>8) );
         main.printContent( out, "" );
     }

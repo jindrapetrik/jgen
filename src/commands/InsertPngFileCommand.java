@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -54,6 +58,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 import com.iv.flash.log.*;
+import com.iv.flash.context.Context;
 import java.io.*;
 
 public class InsertPngFileCommand extends GenericCommand {
@@ -84,7 +89,7 @@ public class InsertPngFileCommand extends GenericCommand {
                 MediaCache.addMedia(url, bitmap, bitmap.getSize(), cache);
             }
         } catch( IOException e ) {
-            throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
+            throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
         }
 
         Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );

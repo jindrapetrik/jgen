@@ -48,47 +48,75 @@
  *
  */
 
-package com.iv.flash.util;
+package com.iv.flash.context;
 
-import com.iv.flash.api.*;
+import com.iv.flash.util.PropertyManager;
+
 import java.util.*;
 
 /**
- * Fake Generator context.
- * <p>
- * Generator context which sends all requests through itself
- * to its parent. Helpful when we don't know which kind of context
- * it's going to be: XMLContext or StandardContext. After we know
- * this this FakeContext is discarded and new context (xml or text) is
- * linked directly to the parent of this one.
+ * Standard generator context of name,value pairs.
  *
  * @author Dmitry Skavish
- * @see com.iv.flash.api.Script#process
+ * @author James Taylor
  */
-public class FakeContext extends Context {
+public class StandardContext extends Context {
 
-    private Context context;
+    private Hashtable table = new Hashtable();
 
-    public FakeContext() {}
+    /**
+     * Creates empty context.
+     */
+    public StandardContext() {}
 
-    public FakeContext( Context parent ) {
-        setParent( parent );
+    /**
+     * Creates context from specified hashtable.
+     *
+     * @param table  hashtable to be used as storage for name,value pairs
+     */
+    public StandardContext( Hashtable table ) {
+        this.table = table;
     }
 
+    /**
+     * Creates context in specifed parent context.
+     *
+     * @param context parent context
+     */
+    public StandardContext( Context context ) {
+        setParent( context );
+    }
+
+    /**
+     * Puts specified value under specified name into this context.
+     *
+     * @param name   the specified name
+     * @param value  the specified value
+     */
     public void setValue( String name, String value ) {
-        if( getParent() != null ) getParent().setValue(name, value);
+        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
+        table.put(name, value);
     }
 
-    public String _getValue( String name ) {
-        if( getParent() != null ) return getParent()._getValue(name);
-        return null;
+    /**
+     * Returns value by name from this context or from it's parent context.
+     *
+     * @param name   name of the value to be retrieved
+     * @return value of the specified name
+     */
+    public String getValue( String name ) {
+        String _name = PropertyManager.varCaseSensitive? name: name.toUpperCase();
+        String value = (String) table.get(_name);
+        if( value != null ) return value;
+        return getValueFromParent(name);
     }
 
-    public Context getContext() {
-        return context;
+    protected StandardContext( StandardContext from ) {
+        table = (Hashtable) from.table.clone();
+        setParent( from.getParent() );
     }
 
-    public void setContext( Context context ) {
-        this.context = context;
+    public Object clone() {
+        return new StandardContext(this);
     }
 }

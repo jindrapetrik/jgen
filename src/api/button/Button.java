@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -47,11 +51,14 @@
 package com.iv.flash.api.button;
 
 import java.io.PrintStream;
+import java.awt.geom.*;
+
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.image.*;
 import com.iv.flash.api.action.*;
+import com.iv.flash.context.Context;
 
 /**
  * Class represents Flash Button
@@ -127,7 +134,7 @@ public class Button extends FlashDef {
             br.setStates( flags );
             br.setDef( p.getDef( p.getUWord() ) );
             br.setLayer( p.getUWord() );
-            br.setMatrix( Matrix.parse(p) );
+            br.setMatrix( p.getMatrix() );
             br.setCXForm( CXForm.parse(p, withAlpha) );
             addButtonRecord(br);
         }
@@ -156,14 +163,15 @@ public class Button extends FlashDef {
         }
     }
 
-    public Rect getBounds() {
-        Rect r = new Rect(true);
+    public Rectangle2D getBounds() {
+        Rectangle2D rect = GeomHelper.newRectangle();
+        Rectangle2D bounds = GeomHelper.newRectangle();
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
-            Rect bounds = t.getMatrix().transform( t.getDef().getBounds() );
-            r.add( bounds );
+            GeomHelper.calcBounds(t.getMatrix(), t.getDef().getBounds(), bounds);
+            GeomHelper.add( rect, bounds );
         }
-        return r;
+        return rect;
     }
 
     public void write( FlashOutput fob ) {

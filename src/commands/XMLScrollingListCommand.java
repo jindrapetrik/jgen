@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -46,12 +50,15 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
-import java.io.*;
+import com.iv.flash.context.Context;
 
 public class XMLScrollingListCommand extends GeneralXMLListCommand {
 
@@ -66,12 +73,12 @@ public class XMLScrollingListCommand extends GeneralXMLListCommand {
 
         Script myScript = getInstance().copyScript();
         Frame firstFrame = myScript.newFrame();
-        firstFrame.addInstance(listScript, 1, new Matrix(), null, "contents" );
+        firstFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents" );
 
         if( stepsize > 0 ) {
-            if( isVertical ) {
+            if ( orient == ORIENT_VERT ) {
                 listSize -= winHeight;
-            } else {
+            } else if ( orient == ORIENT_HORIZ ) {
                 listSize -= winWidth;
             }
             int scrollFrames = listSize/stepsize;
@@ -79,12 +86,15 @@ public class XMLScrollingListCommand extends GeneralXMLListCommand {
 
             for( int i=0; i<scrollFrames; i++ ) {
                 Frame scrollFrame = myScript.newFrame();
-                Matrix matrix = new Matrix();
+                AffineTransform matrix;
                 current -= stepsize;
-                if( isVertical ) {
-                    matrix.setTranslateY(current);
+                if ( orient == ORIENT_VERT ) {
+                    matrix = AffineTransform.getTranslateInstance(0,current);
+                } else if ( orient == ORIENT_HORIZ ) {
+                    matrix = AffineTransform.getTranslateInstance(current,0);
                 } else {
-                    matrix.setTranslateX(current);
+                    // ????
+                    matrix = new AffineTransform();
                 }
                 scrollFrame.addInstance(1, matrix);
             }

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -51,6 +55,7 @@ import java.util.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
+import com.iv.flash.log.*;
 
 public final class Parser extends FlashBuffer {
 
@@ -64,10 +69,6 @@ public final class Parser extends FlashBuffer {
     private FlashFile file;
 
     public Parser() {
-    }
-
-    public boolean getBool() {
-        return getBits(1) == 1;
     }
 
     public int getTag() {
@@ -139,18 +140,18 @@ public final class Parser extends FlashBuffer {
         byte[] fileHdr = new byte[8];
 
         if( is.read(fileHdr, 0, 8) != 8 ) {
-            throw new IVException( "cantReadHeader", file.getFullName() );
+            throw new IVException( Resource.CANTREADHEADER, file.getFullName() );
         }
 
         if( fileHdr[0] != 'F' || fileHdr[1] != 'W' || fileHdr[2] != 'S' ) {
-            throw new IVException( "illegalHeader", file.getFullName() );
+            throw new IVException( Resource.ILLEGALHEADER, file.getFullName() );
         }
 
         // get the file size.
         int fileSize = Util.getUDWord(fileHdr[4], fileHdr[5], fileHdr[6], fileHdr[7]);
 
         if( fileSize < 21 ) {
-            throw new IVException( "fileTooShort", file.getFullName() );
+            throw new IVException( Resource.FILETOOSHORT, file.getFullName() );
         }
 
         byte[] fileBuf = new byte[fileSize];
@@ -167,7 +168,7 @@ public final class Parser extends FlashBuffer {
             left -= len;
         }
         if (cur != fileSize)
-            throw new IVException( "fileTooShort", file.getFullName() );
+            throw new IVException( Resource.FILETOOSHORT, file.getFullName() );
         is.close();
 
         parseBuffer( fileBuf, file );
@@ -199,7 +200,7 @@ public final class Parser extends FlashBuffer {
         setPos(8);
 
         // get frame size
-        file.setFrameSize( Rect.parse(this) );
+        file.setFrameSize( getRect() );
 
         // get frame rate
         file.setFrameRate( getUWord() );

@@ -59,7 +59,7 @@ import java.io.PrintStream;
  *
  * @author Dmitry Skavish
  */
-public final class ShapeStyle extends FlashItem {
+public final class ShapeStyles extends FlashItem {
 
     /**
      * Vector of {@link FillStyle}s records
@@ -74,7 +74,12 @@ public final class ShapeStyle extends FlashItem {
     /**
      * Creates empty shapestyle
      */
-    public ShapeStyle() {}
+    public ShapeStyles() {}
+
+    public ShapeStyles( IVVector fillStyles, IVVector lineStyles ) {
+        this.fillStyles = fillStyles;
+        this.lineStyles = lineStyles;
+    }
 
     /**
      * Adds new fillstyle to this array.
@@ -127,6 +132,26 @@ public final class ShapeStyle extends FlashItem {
     }
 
     /**
+     * Returns line style by its index
+     *
+     * @param index  index of line style to be returned
+     * @return line style at specified index
+     */
+    public LineStyle getLineStyle( int index ) {
+        return (LineStyle) lineStyles.elementAt(index);
+    }
+
+    /**
+     * Returns fill style by its index
+     *
+     * @param index  index of fill style to be returned
+     * @return fill style at specified index
+     */
+    public FillStyle getFillStyle( int index ) {
+        return (FillStyle) fillStyles.elementAt(index);
+    }
+
+    /**
      * Returns maximum number of bits required to hold fillstyles' indexes
      *
      * @return maximum number of bits required to hold fillstyles' indexes
@@ -160,9 +185,7 @@ public final class ShapeStyle extends FlashItem {
         } else {
             fob.writeByte(fillStyleSize);
         }
-        for( int i=0; i<fillStyleSize; i++ ) {
-            ((FillStyle)fillStyles.elementAt(i)).write(fob);
-        }
+        fillStyles.write(fob);
         int lineStyleSize = lineStyles.size();
         if( lineStyleSize > 254 ) {
             fob.writeByte(255);
@@ -170,30 +193,22 @@ public final class ShapeStyle extends FlashItem {
         } else {
             fob.writeByte(lineStyleSize);
         }
-        for( int i=0; i<lineStyleSize; i++ ) {
-            ((LineStyle)lineStyles.elementAt(i)).write(fob);
-        }
+        lineStyles.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ShapeStyle:" );
-        int fillStyleSize = fillStyles.size();
-        for( int i=0; i<fillStyleSize; i++ ) {
-            ((FillStyle)fillStyles.elementAt(i)).printContent(out, indent+"    ");
-        }
-        int lineStyleSize = lineStyles.size();
-        for( int i=0; i<lineStyleSize; i++ ) {
-            ((LineStyle)lineStyles.elementAt(i)).printContent(out, indent+"    ");
-        }
+        out.println( indent+"ShapeStyles:" );
+        fillStyles.printContent(out, indent+"    ");
+        lineStyles.printContent(out, indent+"    ");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((ShapeStyle)item).fillStyles = fillStyles.getCopy(copier);
-        ((ShapeStyle)item).lineStyles = lineStyles.getCopy(copier);
+        ((ShapeStyles)item).fillStyles = fillStyles.getCopy(copier);
+        ((ShapeStyles)item).lineStyles = lineStyles.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ShapeStyle(), copier );
+        return copyInto( new ShapeStyles(), copier );
     }
 }

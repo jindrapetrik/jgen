@@ -51,8 +51,10 @@
 package com.iv.flash.api;
 
 import com.iv.flash.util.*;
+import com.iv.flash.context.Context;
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 /**
  * Flash timeline
@@ -239,7 +241,7 @@ public final class Timeline extends IVVector {
         }
     }
 
-    public void addBounds( Rect rect ) {
+    public void addBounds( Rectangle2D rect ) {
         for( int i=0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
             fo.addBounds( rect );

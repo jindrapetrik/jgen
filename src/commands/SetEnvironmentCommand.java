@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -50,8 +54,8 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
+import com.iv.flash.context.*;
 import java.io.*;
-import org.w3c.dom.*;
 
 /**
  * Set environment in the following format:<BR>
@@ -63,62 +67,38 @@ import org.w3c.dom.*;
  */
 public class SetEnvironmentCommand extends GenericCommand {
 
-    public SetEnvironmentCommand() {}
+    public SetEnvironmentCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String datasource = getParameter( context, "datasource" );
+
         if( datasource != null ) {
-            Object data;
-
-            // read datasource into either String[][] or xml Node
             try {
-                data = DataSourceHelper.getContextData(datasource, file);
-            } catch( IOException e ) {
-                throw new IVException( e, "errDataRead", datasource, getCommandName() );
-            }
-
-            // create datasource
-            // data is either Node or String[][]
-            // we don't want to check for Node because if user does not use xml stuff it will be loaded and may cause
-            // some problems, so we check for String[][]
-            if( data instanceof String[][] ) {
-                String[][] sdata = (String[][]) data;
-                if( sdata.length == 0 ) {
-                    throw new IVException( "invalDataSource", datasource, getCommandName() );
-                }
-
-                Context myContext;
                 if( context instanceof FakeContext ) {
-                    myContext = new StandardContext(context.getParent());
+
+                    Context myContext = ContextFactory.createContext( context.getParent(), datasource, file, false );
+
                     ((FakeContext)context).setContext( myContext );
+
                 } else {
-                    myContext = context;
-                }
-
-                int j, k;
-                for( j=0; j<sdata[0].length && !sdata[0][j].equalsIgnoreCase("NAME"); j++ ) ;
-                if( j == sdata[0].length ) {
-                    throw new IVException( "colNotFound", "NAME", datasource );
-                }
-                for( k=0; k<sdata[0].length && !sdata[0][k].equalsIgnoreCase("VALUE"); k++ ) ;
-                if( k == sdata[0].length ) {
-                    throw new IVException( "colNotFound", "VALUE", datasource );
-                }
-
-                try {
-                    for( int i=1; i<sdata.length; i++ ) {
-                        myContext.setValue( context.apply(sdata[i][j]), context.apply(sdata[i][k]) );
+                    // normally we should not come here, because there may be only one setEnvironment command
+                    // on a timeline, and only this command sets new context to FakeContext
+                    // so if a context to be read is not StandardContext or if parent context is not StandardContext
+                    // then we throw an exception
+                    if( !(context instanceof StandardContext) ) {
+                        throw new IVException( Resource.EXPECTSTDCONTEXT );
                     }
-                } catch( ArrayIndexOutOfBoundsException e ) {
-                    throw new IVException( "invalDataSource", datasource, getCommandName() );
+
+                    // this will throw an exception if the context to be read is not standard
+                    String[][] data = ContextFactory.readStandardContext( datasource, file );
+                    ContextFactory.setStandardContextData( (StandardContext) context, data );
                 }
-            } else {
-                if( context instanceof FakeContext ) {
-                    Context myContext = new XMLContext( context.getParent(), (Node) data );
-                    ((FakeContext)context).setContext( myContext );
-                }
+            } catch( IOException e ) {
+                throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
+            } catch( Exception e ) {
+                throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
             }
         }
     }
-
 }

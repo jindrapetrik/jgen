@@ -79,15 +79,16 @@ public final class StrightEdgeRecord extends FlashItem {
     public static final int VERT_LINE    = 1;
     public static final int HORIZ_LINE   = 2;
 
-    private int type;       // type of this record
-    private int deltaX;     // delta X
-    private int deltaY;     // delta Y
+    private int type;         // type of this record
+    private int deltaX;       // delta X
+    private int deltaY;       // delta Y
 
     public StrightEdgeRecord() {}
 
     public int getType() {
         return type;
     }
+
     public void setType( int type ) {
         this.type = type;
     }
@@ -95,6 +96,7 @@ public final class StrightEdgeRecord extends FlashItem {
     public int getDeltaX() {
         return deltaX;
     }
+
     public void setDeltaX( int deltaX ) {
         this.deltaX = deltaX;
     }
@@ -102,6 +104,7 @@ public final class StrightEdgeRecord extends FlashItem {
     public int getDeltaY() {
         return deltaY;
     }
+
     public void setDeltaY( int deltaY ) {
         this.deltaY = deltaY;
     }
@@ -181,16 +184,15 @@ public final class StrightEdgeRecord extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"StrightEdgeRecord:" );
         switch( type ) {
             case GENERAL_LINE:
-                out.println( indent+"   LineTo ("+deltaX+","+deltaY+")" );
+                out.println( indent+"    line ("+deltaX+","+deltaY+")" );
                 break;
             case VERT_LINE:
-                out.println( indent+"   VLine ("+deltaY+")" );
+                out.println( indent+"    vline ("+deltaY+")" );
                 break;
             case HORIZ_LINE:
-                out.println( indent+"   HLine ("+deltaX+")" );
+                out.println( indent+"    hline ("+deltaX+")" );
                 break;
         }
     }

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -50,22 +54,15 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
+import com.iv.flash.context.*;
 
 import java.io.*;
 import java.util.*;
-import javax.xml.transform.*;
-
-import org.apache.xerces.parsers.DOMParser;
-import org.apache.xpath.*;
-import org.apache.xpath.objects.*;
-import org.apache.xml.utils.*;
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.*;
-import org.xml.sax.SAXException;
 
 /**
  * Base class for most XML commands
  */
+
 public class GenericXMLCommand extends GenericCommand {
 
     protected String datasource;
@@ -80,225 +77,115 @@ public class GenericXMLCommand extends GenericCommand {
     }
 
     /**
-     * Retrieve nearest parent XMLContext from contexts' stack
+     * Retrieve nearest parent GraphContext from contexts' stack
      *
      * @param context context to start searching from
-     * @return found xmlcontext or null
+     * @return found GraphContext or null
      */
-    protected XMLContext retrieveXMLContext( Context context ) {
-        while( context != null && !(context instanceof XMLContext) ) {
+
+    protected GraphContext retrieveGraphContext( Context context )
+    {
+        while ( context != null && ! ( context instanceof GraphContext ) )
+        {
             context = context.getParent();
         }
-        return (XMLContext) context;
+
+        return ( GraphContext ) context;
     }
 
     /**
-     * Return XMLContext for this command, either by creating one from datasource parameter
-     * or returning nearest parent XMLContext or null
+     * Return GraphContext for this command, either by creating one from datasource parameter
+     * or returning nearest parent GraphContext or null
+     *
+     *
      *
      * @param file current FlashFile
      * @param context current context for this command
-     * @return XMLContext for the command or null
+     * @return GraphContext for the command or null
      */
-    protected XMLContext getXMLContext( FlashFile file, Context context ) throws IVException {
-        if( datasource != null ) {
-            Node node = null;
-            try {
-                XMLDataSource ds = new XMLDataSource(datasource,file);
-                node = ds.getNode();
-            } catch( Exception e ) {
-                throw new IVException( e, "errDataRead", datasource, getCommandName() );
+
+    protected GraphContext getGraphContext( FlashFile file, Context context ) throws IVException
+    {
+        if ( datasource != null )
+        {
+            try
+            {
+                return ( GraphContext )
+                    ContextFactory.createContext( context, datasource, file, false );
             }
-            return new XMLContext(context, node);
-        }
-        return retrieveXMLContext( context );
-    }
-
-    /**
-     * Select set of nodes from given XMLContext
-     *
-     * @param context given XMLContext to select from
-     * @return list of selected nodes (may be empty)
-     */
-    protected NodeList select( XMLContext context ) throws IVException {
-        return select(context,select);
-    }
-
-    /**
-     * Select set of nodes from given XMLContext
-     *
-     * @param context given XMLContext to select from
-     * @return list of selected nodes (may be empty)
-     */
-    protected NodeList select( XMLContext context, String select ) throws IVException {
-        if( select == null ) {
-            select = "*";   // get all children
-        }
-        try {
-            return context.selectNodeList( select );
-        } catch( TransformerException e ) {
-            throw new IVException(e);
-        }
-    }
-
-    /**
-     * Convert NodeList to ArrayList
-     */
-    protected ArrayList toArrayList( NodeList nl ) {
-        int len = nl.getLength();
-        ArrayList al = new ArrayList(len);
-        for( int i=0; i<len; i++ ) {
-            al.add( nl.item(i) );
-        }
-        return al;
-    }
-
-    /**
-     * Sort given NodeList using given XPath 'sortby' as a key
-     *
-     * @param nl NodeList to sort (sort in place)
-     * @param sortby XPath expression to sort on
-     * @param ascending if true then sort in ascending order, otherwise in descending
-     * @param sort do not sort if false, just convert NodeList to ArrayList
-     * @return sorted ArrayList of SortListNodes
-     */
-    protected ArrayList sort( NodeList nl, XPath sortby, final boolean ascending, boolean sort ) {
-        int len = nl.getLength();
-        // create array to sort
-        ArrayList items = new ArrayList(len);
-
-        XPathContext xpath_context = new XPathContext();
-        // evaluate keys
-        for( int i=0; i<len; i++ ) {
-            Node node = (Node) nl.item(i);
-            if( sort ) {
-                String key;
-                try {
-                    XObject xo = XMLHelper.evalXPath(xpath_context, node, sortby);
-                    key = XMLHelper.getXObjectData(xo);
-                } catch( TransformerException e ) {
-                    Log.log(e);
-                    key = "";
-                }
-                items.add( new SortListNode(node,key) );
-            } else {
-                items.add( new SortListNode(node,"") );
+            catch( Exception e )
+            {
+                throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
             }
         }
-
-        if( !sort ) return items;
-
-        // sort
-        Collections.sort( items, new java.util.Comparator() {
-                public int compare( Object o1, Object o2 ) {
-                    SortListNode i1 = (SortListNode) o1;
-                    SortListNode i2 = (SortListNode) o2;
-                    if( ascending ) {
-                        return i1.key.compareTo( i2.key );
-                    } else {
-                        return i2.key.compareTo( i1.key );
-                    }
-                }
-            }
-        );
-
-        return items;
-    }
-
-    /**
-     * Get command's parameter by name, substitute possible variables using given context
-     * and compile it to XPath
-     *
-     * @param context context to apply for parameter
-     * @param name name of the parameter
-     * @param def default value
-     * @return compiled XPath or null
-     */
-    protected XPath getXPathParameter( Context context, String name, String def ) {
-        try {
-            String expr = getParameter( context, name );
-            if( expr == null ) expr = def;
-            if( expr == null ) return null;
-            return XMLHelper.getXPath(expr);
-        } catch( Exception e ) {
-            Log.log(e);
-            try {
-                if( def == null ) return null;
-                return XMLHelper.getXPath(def);
-            } catch( Exception ee ) {
-                Log.log(ee);
-                return null;
-            }
+        else
+        {
+            return retrieveGraphContext( context );
         }
     }
 
     /**
-     * Evaluate given XPath in given XMLContext and return the result as a String
+     * Evaluate given Path in given Context and return the result as a String
      *
-     * @param context XMLContext to evaluate XPath in
-     * @param xpath XPath which will be executed
+     * @param context Context to evaluate Path in
+     * @param path String which will be executed
      * @param def default value returned in case of any errors
      * @return result as a string
      */
-    protected String evalStringParameter( XMLContext context, XPath xpath, String def ) {
-        try {
-            XObject xo = context.eval(xpath);
-            return xo.toString();
-        } catch( Exception e ) {
-            Log.log(e);
+
+    protected String evalStringParameter ( Context context, String path, String def )
+    {
+        String rval = context.getValue ( path );
+
+        if ( rval == null )
+        {
             return def;
+        }
+        else
+        {
+            return rval;
         }
     }
 
     /**
-     * Evaluate given XPath in given XMLContext and return the result as a boolean
+     * Evaluate given Path in given Context and return the result as a boolean
      *
-     * @param context XMLContext to evaluate XPath in
-     * @param xpath XPath which will be executed
+     * @param context Context to evaluate Path in
+     * @param path Path which will be executed
      * @param def default value returned in case of any errors
      * @return result as boolean
      */
-    protected boolean evalBoolParameter( XMLContext context, XPath xpath, boolean def ) {
-        try {
-            XObject xo = context.eval(xpath);
-            if( xo.getType() == XObject.CLASS_BOOLEAN ) return xo.bool();
-            return def;
-        } catch( Exception e ) {
-            Log.log(e);
-            return def;
-        }
+
+    protected boolean evalBoolParameter ( Context context, String path, boolean def )
+    {
+        return Util.toBool( context.getValue( path ), def );
     }
 
     /**
-     * Evaluate given XPath in given XMLContext and return the result as a int
+     * Evaluate given Path in given Context and return the result as a int
      *
-     * @param context XMLContext to evaluate XPath in
-     * @param xpath XPath which will be executed
+     * @param context Context to evaluate Path in
+     * @param path Path which will be executed
      * @param def default value returned in case of any errors
      * @return result as a int
      */
-    protected int evalIntParameter( XMLContext context, XPath xpath, int def ) {
-        return (int) evalDoubleParameter( context, xpath, def );
+
+    protected int evalIntParameter( XMLContext context, String path, int def )
+    {
+        return Util.toInt( context.getValue( path ), def );
     }
 
     /**
-     * Evaluate given XPath in given XMLContext and return the result as a double
+     * Evaluate given Path in given Context and return the result as a double
      *
-     * @param context XMLContext to evaluate XPath in
-     * @param xpath XPath which will be executed
+     * @param context Context to evaluate Path in
+     * @param path Path which will be executed
      * @param def default value returned in case of any errors
      * @return result as a double
      */
-    protected double evalDoubleParameter( XMLContext context, XPath xpath, double def ) {
-        try {
-            XObject xo = context.eval(xpath);
-            if( xo.getType() == XObject.CLASS_NUMBER ) return xo.num();
-            return def;
-        } catch( Exception e ) {
-            Log.log(e);
-            return def;
-        }
+    protected double evalDoubleParameter( XMLContext context,  String path, double def )
+    {
+        return Util.toDouble( context.getValue( path ), def );
     }
-
 }
 

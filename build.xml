@@ -12,59 +12,40 @@
 
 <project name="" default="compile" basedir="."> 
 
-    <!-- =================================================================== -->
-    <!-- Defines variables used by the other targets                         -->
-    <!-- =================================================================== -->
-    
-    <property name="name" value="jgenerator"/>
-    <property name="version" value="1.3.1"/>
-    
-    <!-- Build options - comment them out to disable -->
+    <!-- Load Properties -->
 
-    <property name="build.includes.servlet" value="true"/>
-    
-    <!-- Final jar name -->
-    
-    <property name="jar" value="jgen.jar"/>
+    <!-- Allow any user specific values to override the defaults -->
+    <property file="${user.home}/build.properties" />
 
-    <!-- Base directories -->
+    <!-- Set default values for the build -->
+    <property file="build.properties" />
 
-    <property name="src.dir" value="src"/>
-    <property name="examples.dir" value="examples"/>
-    <property name="lib.dir" value="lib"/>
-    <property name="fonts.dir" value="fonts"/>
-    <property name="ext.dir" value="ext"/>
-
-    <!-- Build directories -->
-
-    <property name="build.dir" value="build"/>
-    <property name="build.src" value="${build.dir}/src"/>
-    <property name="build.classes" value="${build.dir}/classes"/>
-    <property name="build.lib" value="${build.dir}/lib"/>
-    <property name="build.docs" value="${build.dir}/docs"/>
-    <property name="build.apidocs" value="${build.dir}/api"/>
-    
     <!-- Build classpath -->
 
     <path id="classpath">
-        <fileset dir="${lib.dir}">
-            <include name="**/*.jar"/>
-        </fileset>
+        <pathelement location="${servlet.jar}"/>
+        <pathelement location="${xerces.jar}"/>
+        <pathelement location="${xalan.jar}"/>
+        <pathelement location="${fop.jar}"/>
+        <pathelement location="${batik.jar}"/>
+        <pathelement location="${commons-jpath.jar}"/>
+        <pathelement location="${junit.jar}"/>
     </path>
+
+    <!-- Fileset that determines what parts of source are built -->
+
+    <fileset id="source" dir="${src.dir}">
     
-    <!-- Dist directory -->
-    
-    <property name="dist.base.dir" value="dist"/>
-    
-    <!-- Dist filenames -->
-    
-    <property name="dist.dir" value="${dist.base.dir}/${name}-${version}"/>
-    <property name="dist.src.dir" value="${dist.base.dir}/${name}-src-${version}"/>
+        <exclude name="servlet/**" unless="build.includes.servlet"/>
+        
+        <exclude name="**/*Test.class" unless="build.includes.tests"/>
+        
+    </fileset>
 
     <!-- =================================================================== -->
     <!-- Prepares the build directories                                      -->
     <!-- =================================================================== -->
-    
+
     <target name="prepare">
     
         <mkdir dir="${build.dir}"/>
@@ -85,45 +66,71 @@
         <mkdir dir="${build.src}"/>
         
         <copy todir="${build.src}/com/iv/flash">
-        
-            <fileset dir="${src.dir}"/>
-        
+            <fileset refid="source"/>
         </copy>
         
+    </target>
+
+    <!-- Special targets to make developing with and IDE easier -->
+
+    <target name="prepare.ide.src" depends="prepare">
+    
+        <copy todir="ide-src/com/iv/flash">
+            <fileset dir="${src.dir}" includes="**/*.java"/>
+        </copy>
+        
+    </target>
+    
+    <target name="restore.ide.src" depends="prepare">
+    
+        <copy todir="${src.dir}">
+            <fileset dir="ide-src/com/iv/flash" includes="**/*.java"/>
+        </copy>
+
     </target>
 
     <!-- =================================================================== -->
     <!-- Compile entire source tree                                          -->
     <!-- =================================================================== -->
-    
-    <target name="compile" depends="prepare, prepare.src, compile.base, compile.servlet"/>
-    
-    <target name="compile.base">
+      
+    <target name="compile" depends="prepare, prepare.src">
 
         <javac srcdir="${build.src}" 
                destdir="${build.classes}"
-               includes="**/*.java"
-               excludes="com/iv/flash/servlet/**"
-               deprecation="on"
-               optimize="on">
-            
+               debug="${debug}"
+               deprecation="${deprecation}"
+               optimize="${optimize}">
             <classpath refid="classpath"/>
         </javac>
 
     </target>
 
-    <target name="compile.servlet" if="build.includes.servlet">
+    <!-- =================================================================== -->
+    <!-- Runs the unit tests - Broken                                        -->
+    <!-- =================================================================== -->
 
-        <javac srcdir="${build.src}" 
-               destdir="${build.classes}"
-               includes="com/iv/flash/servlet/**"
-               deprecation="on"
-               optimize="on">
-
-            <classpath refid="classpath"/>
-        </javac>
-
+    <!--
+    
+    <target name="unittests" depends="compile">
+        <junit printsummary="true">
+            <classpath>
+                <path refid="classpath"/>
+                <pathelement path="${build.classes}"/>
+            </classpath>
+            <formatter type="plain"/>
+            <sysproperty key="com.iv.flash.installDir" value="${jgen.home}"/>
+            <batchtest>
+                <fileset dir="${build.classes}">
+                    <include name="**/*Test.class" />
+                    <exclude name="**/RaceTest.class"/>
+                    <exclude name="**/SiteTest.class"/>
+                </fileset>
+            </batchtest>
+        </junit>
     </target>
+
+    -->
+
     <!-- =================================================================== -->
     <!-- Creates the JAR                                                     -->
     <!-- =================================================================== -->
@@ -200,9 +207,9 @@
         
         <copy file="${build.lib}/${jar}" tofile="${dist.dir}/lib/${jar}"/>
 
-        <copy file="${lib.dir}/fop.jar" tofile="${dist.dir}/lib/fop.jar" />
-        <copy file="${lib.dir}/xalan.jar" tofile="${dist.dir}/lib/xalan.jar" />
-        <copy file="${lib.dir}/xerces.jar" tofile="${dist.dir}/lib/xerces.jar" />
+        <copy file="${fop.jar}" todir="${dist.dir}/lib" />
+        <copy file="${xalan.jar}" todir="${dist.dir}/lib" />
+        <copy file="${xerces.jar}" todir="${dist.dir}/lib" />
         
         <copy file="LICENSE" todir="${dist.dir}"/>
         <copy file="iv.properties" todir="${dist.dir}"/>

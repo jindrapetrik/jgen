@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -46,6 +50,8 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
+import java.awt.geom.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.image.*;
@@ -54,7 +60,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 import com.iv.flash.log.*;
-import java.io.*;
+import com.iv.flash.context.Context;
 
 /**
  * Insert Media generator command<BR>
@@ -114,7 +120,7 @@ public class InsertMediaCommand extends GenericCommand {
                 is = url.getInputStream();
                 fb = new FlashBuffer(is);
             } catch( IOException e ) {
-                throw new IVException( e, "errCmdFileRead", filename, getCommandName() );
+                throw new IVException( e, Resource.ERRCMDFILEREAD, filename, getCommandName() );
             } finally {
                 try {
                     if( is != null ) is.close();
@@ -128,19 +134,19 @@ public class InsertMediaCommand extends GenericCommand {
                     file.addExternalFile(filename, (FlashFile) media);
                     inExternals = true;
                 } else {
-                    throw new IVException( "unsupMedia", filename );
+                    throw new IVException( Resource.UNSUPMEDIA, filename );
                 }
             } else {
                 media = Bitmap.newBitmap(fb);
                 if( media == null ) {
-                    throw new IVException( "unsupMedia", filename );
+                    throw new IVException( Resource.UNSUPMEDIA, filename );
                 }
             }
             MediaCache.addMedia(url, media, fb.getSize(), cache);
         }
 
         Script script;
-        int width, height;
+        double width, height;
 
         if( media instanceof FlashFile ) {
             // insert flash movie
@@ -153,7 +159,7 @@ public class InsertMediaCommand extends GenericCommand {
                 file.processScript(script, context);
             }
 
-            Rect r = flashFile.getFrameSize();  // script.getBounds();
+            Rectangle2D r = flashFile.getFrameSize();  // script.getBounds();
             width = r.getWidth();   // in twixels
             height = r.getHeight(); // in twixels
 
@@ -181,55 +187,57 @@ public class InsertMediaCommand extends GenericCommand {
 
         inst.setScript( script );
 
-        Matrix myMatrix = new Matrix();
+        double scaleX, scaleY, translateX, translateY;
         if( scaletox >= 0 || scaletoy >= 0 ) {
+
             if( scaletox >= 0 ) {
-                myMatrix.setScaleX( (double) scaletox / width );
+                scaleX = scaletox / width;
                 width = scaletox;
-            }
+            } else scaleX = 1.0;
+
             if( scaletoy >= 0 ) {
-                myMatrix.setScaleY( (double) scaletoy / height );
+                scaleY = scaletoy / height;
                 height = scaletoy;
-            }
+            } else scaleY = 1.0;
+
             scale = false;  // just to make sure
         } else if( scale ) {
-            myMatrix.setScaleX( 2048.0/width );
-            myMatrix.setScaleY( 2048.0/height );
+            scaleX = 2048.0/width;
+            scaleY = 2048.0/height;
+        } else {
+            scaleX = scaleY = 1.0;
         }
 
         if( !scale ) {
-            // remove rotation from instance's matrix
-            Matrix deRotate = deRotateMatrix( inst.matrix );
-            // placeholder's bounds
-            Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024));
-            int winWidth = winBounds.getWidth();
-            int winHeight = winBounds.getHeight();
+            Rectangle2D winBounds = GeomHelper.getTransformedSize( inst.matrix,
+                GeomHelper.newRectangle(-1024, -1024, 2048, 2048) );
+            int winWidth = (int) winBounds.getWidth();
+            int winHeight = (int) winBounds.getHeight();
 
             // horizontal alignment
             if( halign.equalsIgnoreCase( "left" ) ) {
-                myMatrix.translateX( -winWidth/2 );
+                translateX = -winWidth/2;
             } else if( halign.equalsIgnoreCase( "right" ) ) {
-                myMatrix.translateX( -width+winWidth/2 );
+                translateX = -width+winWidth/2;
             } else {    // center
-                myMatrix.translateX( -width/2 );
+                translateX = -width/2;
             }
 
             // vertical alignment
             if( valign.equalsIgnoreCase( "top" ) ) {
-                myMatrix.translateY( -winHeight/2 );
+                translateY = -winHeight/2;
             } else if( valign.equalsIgnoreCase( "bottom" ) ) {
-                myMatrix.translateY( -height+winHeight/2 );
+                translateY = -height+winHeight/2;
             } else {    // center
-                myMatrix.translateY( -height/2 );
+                translateY = -height/2;
             }
 
-            inst.matrix = deScaleMatrix( inst.matrix );
+            GeomHelper.deScaleMatrix( inst.matrix );
         } else {
-            myMatrix.setTranslateX( -1024 );    // -(myMatrix.getScaleX()*width)/2
-            myMatrix.setTranslateY( -1024 );    // -(myMatrix.getScaleY()*height)/2
+            translateX = translateY = -1024.0;
         }
 
-        inst.matrix = inst.matrix.multiply(myMatrix);
+        inst.matrix.concatenate( new AffineTransform(scaleX,0,0,scaleY,translateX,translateY) );
 
         if( instancename != null ) {
             inst.name = instancename;

@@ -88,7 +88,7 @@ public class FontCache extends GenericCache {
         long expire = now + Integer.MAX_VALUE*1000L;
         int size = font.getFontSize();
         CacheItem item = new CacheItem( fontName, font, size, now, expire );
-        instance.addItem( item );
+        font.cached = instance.addItem( item );
     }
 
     /**
@@ -99,6 +99,8 @@ public class FontCache extends GenericCache {
     public static void removeFont( String fontName ) {
         CacheItem item = instance.getItem( fontName );
         if( item == null ) return;
+        Font font = (Font) item.getObject();
+        font.cached = false;
         instance.removeItem( item );
     }
 

@@ -52,6 +52,7 @@ package com.iv.flash.api.image;
 
 import java.io.*;
 import java.awt.image.*;
+import java.awt.geom.*;
 import java.util.zip.*;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
@@ -62,7 +63,7 @@ import com.sun.image.codec.jpeg.*;
 public class LLBitmap extends Bitmap {
 
     protected DataMarker zlibData;
-    protected Rect bounds;
+    protected Rectangle2D bounds;
     protected int format;           // 3 - 8 bit, 4 - 16 bit, 5 - 32 bit
     protected int colorTableSize;   // This value is one less than the actual size of the color table
 
@@ -75,7 +76,7 @@ public class LLBitmap extends Bitmap {
         o.format = p.getUByte();
         int width = p.getUWord();
         int height = p.getUWord();
-        o.bounds = new Rect(0, 0, width, height);
+        o.bounds = GeomHelper.newRectangle(0, 0, width, height);
         // in the other cases there is no color table, thus no color table size !
         if( o.format == 3 ) {
             o.colorTableSize = p.getUByte();
@@ -104,19 +105,17 @@ public class LLBitmap extends Bitmap {
         return zlibData.buffer.length;
     }
 
-    public Rect getBounds() { return bounds; }
-    public void setBounds( Rect rect ) { this.bounds = rect; }
+    public Rectangle2D getBounds() { return bounds; }
+    public void setBounds( Rectangle2D rect ) { this.bounds = rect; }
 
     public void setWidth( int width ) {
-        if( bounds == null ) bounds = new Rect();
-        bounds.setXMin( 0 );
-        bounds.setXMax( width );
+        if( bounds == null ) bounds = GeomHelper.newRectangle();
+        bounds.setFrame( 0, 0, width, getHeight() );
     }
 
     public void setHeight( int height ) {
-        if( bounds == null ) bounds = new Rect();
-        bounds.setYMin( 0 );
-        bounds.setYMax( height );
+        if( bounds == null ) bounds = GeomHelper.newRectangle();
+        bounds.setFrame( 0, 0, getWidth(), height );
     }
 
     public int getFormat() { return format; }
@@ -164,7 +163,7 @@ public class LLBitmap extends Bitmap {
             bitmap.setColorTableSize(gh.getColorTableSize());
             bitmap.setZLibData(gh.getZlibData());
         } catch( IOException e ) {
-            throw new IVException( e, "errReadingGif" );
+            throw new IVException( e, Resource.ERRREADINGGIF );
         }
         return bitmap;
     }
@@ -193,7 +192,7 @@ public class LLBitmap extends Bitmap {
             bitmap.setAlpha(pnh.hasTransparency());
             bitmap.setColorTableSize(pnh.getColorTableSize());
         } catch( IOException e ) {
-            throw new IVException( e, "errReadingPng" );
+            throw new IVException( e, Resource.ERRREADINGPNG );
         }
         return bitmap;
     }
@@ -201,7 +200,7 @@ public class LLBitmap extends Bitmap {
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"LossLessBitmap("+Tag.tagNames[tagCode]+"): id="+getID()+" name='"+getName()+"'");
         out.print( indent+"  format="+(format==3?"8 bit":(format==4?"16 bit":"32 bit")) );
-        out.println( ", colorTableSize="+colorTableSize+", width="+bounds.getWidth()+", height="+bounds.getHeight() );
+        out.println( ", colorTableSize="+colorTableSize+", width="+getWidth()+", height="+getHeight() );
 
         // print zlib data info
 /*        try {
@@ -225,7 +224,7 @@ public class LLBitmap extends Bitmap {
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((LLBitmap)item).zlibData = (DataMarker) zlibData.getCopy();
-        ((LLBitmap)item).bounds = (Rect) bounds.getCopy(copier);
+        ((LLBitmap)item).bounds = (Rectangle2D) bounds.clone();
         ((LLBitmap)item).format = format;
         ((LLBitmap)item).colorTableSize = colorTableSize;
         return item;
@@ -239,7 +238,7 @@ public class LLBitmap extends Bitmap {
     public JPEGBitmap convertToJPEG( float quality ) {
 
         if( isAlpha() ) {
-            Log.log( "str", "Alpha channel has been stripped from image during conversion to JPEG" );
+            Log.log( Resource.STR, "Alpha channel has been stripped from image during conversion to JPEG" );
         }
 
         InflaterInputStream zin = new InflaterInputStream( zlibData.getInputStream() );

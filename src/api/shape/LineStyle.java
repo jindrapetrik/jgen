@@ -52,6 +52,7 @@ package com.iv.flash.api.shape;
 
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.*;
 import java.io.PrintStream;
 
 /**
@@ -71,17 +72,17 @@ import java.io.PrintStream;
 public final class LineStyle extends FlashItem {
 
     private int width;              // width of this line style
-    private AlphaColor color;       // color of this line style
+    private Color color;            // color of this line style
 
     public LineStyle() {}
 
     /**
      * Creates line style of specified color and width
      *
-     * @param width  width in twixels
+     * @param width  width in pixels
      * @param color  line color
      */
-    public LineStyle( int width, AlphaColor color ) {
+    public LineStyle( int width, Color color ) {
         setWidth( width );
         setColor( color );
     }
@@ -89,7 +90,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Returns width of this linestyle.
      *
-     * @return width of this linestyle in twixels.
+     * @return width of this linestyle in pixels.
      */
     public int getWidth() {
         return width;
@@ -98,7 +99,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Sets width of this linestyle
      *
-     * @param width  width of this linestyle in twixels
+     * @param width  width of this linestyle in pixels
      */
     public void setWidth( int width ) {
         this.width = width;
@@ -109,7 +110,7 @@ public final class LineStyle extends FlashItem {
      *
      * @return color of this linestyle
      */
-    public AlphaColor getColor() {
+    public Color getColor() {
         return color;
     }
 
@@ -118,13 +119,24 @@ public final class LineStyle extends FlashItem {
      *
      * @param color  specified color
      */
-    public void setColor( AlphaColor color ) {
+    public void setColor( Color color ) {
         this.color = color;
+    }
+
+    public static LineStyle parse( Parser p, boolean withAlpha ) {
+        int width = p.getUWord();
+        Color color = Color.parse(p, withAlpha);
+        return new LineStyle(width, color);
     }
 
     public void write( FlashOutput fob ) {
         fob.writeWord(width);
-        color.write(fob);
+        Shape shape = (Shape) fob.getUserData();
+        if( shape.getTag() == Tag.DEFINESHAPE3 ) {
+            color.writeRGBA(fob);
+        } else {
+            color.writeRGB(fob);
+        }
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -134,7 +146,7 @@ public final class LineStyle extends FlashItem {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         ((LineStyle)item).width = width;
-        ((LineStyle)item).color = (AlphaColor) color.getCopy(copier);
+        ((LineStyle)item).color = (Color) color.getCopy(copier);
         return item;
     }
 

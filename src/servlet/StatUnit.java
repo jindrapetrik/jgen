@@ -115,7 +115,7 @@ public class StatUnit implements Serializable {
         } else {
             p.println( "<stat-block>" );
         }
-        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy HH:mm:ss z");
+        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
         String startStr = formatter.format( new Date(startTime) );
         long endTm = endTime == 0? System.currentTimeMillis(): endTime;
         String endStr = formatter.format( new Date(endTm) );

@@ -1,0 +1,10 @@
+<root>
+    <foo attr="foo attribute">foo contents</foo>
+    <bar attr="bar attribute">bar contents</bar>
+    <list>
+        <item>item 1 contents</item>
+        <item>item 2 contents</item>
+        <item>item 3 contents</item>
+        <item>item 4 contents</item>
+    </list>
+</root>

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -46,11 +50,14 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
-import java.io.*;
+import com.iv.flash.context.Context;
 
 public class GeneralListCommand extends GenericCommand {
 
@@ -90,24 +97,24 @@ public class GeneralListCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException( e, "errDataRead", datasource, getCommandName() );
+            throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
         }
 
         if( data.length < 1 ) {
-            throw new IVException( "invalDataSource", datasource, getCommandName() );
+            throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
         }
 
         Instance mainInst = getInstance();
-        Matrix deRotate = deRotateMatrix( mainInst.matrix );
-        Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024)); // mask of the list
-        winWidth = winBounds.getWidth();
-        winHeight = winBounds.getHeight();
+        Rectangle2D winBounds = GeomHelper.getTransformedSize( mainInst.matrix,
+            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) ); // mask of the list
+        winWidth = (int) winBounds.getWidth();
+        winHeight = (int) winBounds.getHeight();
 
         int clipIdx = findColumn( "clip", data );
         int spaceIdx = findColumn( "space", data );
         int instancenameIdx = findColumn( "instancename", data );
         if( clipIdx == -1 ) {
-            throw new IVException( "colNotFoundCmd", "Clip", datasource, getCommandName() );
+            throw new IVException( Resource.COLNOTFOUNDCMD, getCommandName(), "Clip", datasource );
         }
 
         Script listScript = new Script(1);
@@ -120,7 +127,7 @@ public class GeneralListCommand extends GenericCommand {
             String clipName = data[row][clipIdx];
             Script template = file.getScript(clipName);
             if( template == null ) {
-                Log.log( "cmdScriptNotFound", clipName, "List" );
+                Log.log( Resource.CMDSCRIPTNOTFOUND, clipName, "List" );
             }
             else {
                 Script myScript = template.copyScript();
@@ -130,16 +137,16 @@ public class GeneralListCommand extends GenericCommand {
                 if( spaceIdx != -1 ) {
                     delta = Util.toInt( data[row][spaceIdx], 0 ) * 20;
                 }
-                Matrix matrix = new Matrix();
-                matrix.translate(x,y);
-                Instance scInst = frame.addInstance(myScript, row, matrix, null);
+                int dx = x;
+                int dy = y;
+                Instance scInst = frame.addInstance(myScript, row, null, null);
                 if( instancenameIdx != -1 ) {
                     scInst.name = data[row][instancenameIdx];
                 }
 
-                Rect bounds = myScript.getBounds();
-                int width = bounds.getWidth();
-                int height = bounds.getHeight();
+                Rectangle2D bounds = myScript.getBounds();
+                int width = (int) bounds.getWidth();
+                int height = (int) bounds.getHeight();
                 if( isVertical ) {
                     if( !isFixed ) {
                         delta += height;
@@ -164,16 +171,19 @@ public class GeneralListCommand extends GenericCommand {
                     shiftY = winHeight;
                 }
                 if( halign.equalsIgnoreCase("right") ) {
-                    matrix.translateX( shiftX );
+                    dx += shiftX;
                 } else if( halign.equalsIgnoreCase("center") ) {
-                    matrix.translateX( shiftX/2 );
+                    dx += shiftX/2;
                 }
 
                 if( valign.equalsIgnoreCase("bottom") ) {
-                    matrix.translateY( shiftY );
+                    dy += shiftY;
                 } else if( valign.equalsIgnoreCase("center") ) {
-                    matrix.translateY( shiftY/2 );
+                    dy += shiftY/2;
                 }
+                // set matrix
+                AffineTransform matrix = AffineTransform.getTranslateInstance(dx,dy);
+                scInst.matrix = matrix;
             }
         }
 
@@ -184,10 +194,8 @@ public class GeneralListCommand extends GenericCommand {
             listSize = x-STARTX;
         }
 
-        Matrix myMatrix = new Matrix();
-        myMatrix.translate( -winWidth/2, -winHeight/2 );
-        mainInst.matrix = deScaleMatrix( mainInst.matrix );
-        mainInst.matrix = mainInst.matrix.multiply(myMatrix);
+        GeomHelper.deScaleMatrix( mainInst.matrix );
+        mainInst.matrix.translate( -winWidth/2, -winHeight/2 );
 
         if( instancename != null ) {
             mainInst.name = instancename;
@@ -199,7 +207,7 @@ public class GeneralListCommand extends GenericCommand {
     protected void addMask( Script parent, int frameNum ) {
         if( mask ) {
             // adding mask
-            Rect mask_rect = new Rect(0, 0, winWidth, winHeight);
+            Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
             int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
             Frame maskFrame = parent.getFrameAt(frameNum);
             Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);

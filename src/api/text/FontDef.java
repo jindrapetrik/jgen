@@ -56,6 +56,7 @@ import com.iv.flash.cache.*;
 import com.iv.flash.log.*;
 import com.iv.flash.api.*;
 import java.io.*;
+import java.awt.geom.Rectangle2D;
 
 /**
  * Instance of Font in particular flash file.
@@ -67,11 +68,22 @@ import java.io.*;
 public final class FontDef extends FlashDef {
 
     private boolean isWriteLayout = false;          // if true - write font outlines as well
+    private boolean isWriteAllChars = false;        // if true - write full set of characters, otherwise only used ones
     private Font font;                              // font
     private IVVector textBlocks = new IVVector();   // vector of TextBlock's using this font
 
-    public FontDef() {}
+    /**
+     * Creates empty font definition
+     */
+    public FontDef() {
+    }
 
+    /**
+     * Creates font definition of specified font and ID
+     *
+     * @param font   specified font
+     * @param id     ID of font definition to be created
+     */
     public FontDef( Font font, int id ) {
         this.font = font;
         setID( id );
@@ -81,39 +93,99 @@ public final class FontDef extends FlashDef {
         return Tag.DEFINEFONT2;
     }
 
-    // CAN BE SEARCHED USING BINARY SEARCH, SINCE ALL CODES ARE IN ASCENDING ORDER !!!
-/*    public int getIndex( int ch ) {
-        for( int i=0; i<nGlyph; i++ ) {
-            if( ch == codeTable[i] ) return i;
-        }
-        return -1;
-    }*/
-
+    /**
+     * Returns font name
+     *
+     * @return font name
+     */
     public String getFontName() {
         return font.fontName;
     }
 
+    /**
+     * Returns font
+     *
+     * @return font
+     */
     public Font getFont() {
         return font;
     }
 
+    public void setFont( Font font ) {
+        this.font = font;
+    }
+
+    /**
+     * Adds specified text block to this fontdef
+     *
+     * @param tblock specified text block
+     */
     public void addTextBlock( TextBlock tblock ) {
         if( tblock == null ) return;
         textBlocks.addElement(tblock);
     }
 
+    /**
+     * Adds vector of text blocks to this fontdef
+     *
+     * @param tblocks vector of text blocks
+     */
+    public void addTextBlocks( IVVector tblocks ) {
+        if( tblocks == null ) return;
+        for( int i=0; i<tblocks.size(); i++ ) {
+            addTextBlock( (TextBlock) tblocks.elementAt(i) );
+        }
+    }
+
+    /**
+     * Returns all text blocks added to this fontdef
+     *
+     * @return all text blocks added to this fontdef
+     */
+    public IVVector getTextBlocks() {
+        return textBlocks;
+    }
+
+    /**
+     * Specifies whether to write layout information when generating this font or not
+     *
+     * @param v      true - write layout
+     */
     public void setWriteLayout( boolean v ) {
         isWriteLayout = v;
     }
 
+    /**
+     * Returns true if layout information is going to generated
+     *
+     * @return true if layout information is going to generated
+     */
     public boolean isWriteLayout() {
         return isWriteLayout;
     }
 
     /**
+     * Specifies whether to write all font's character or only used (in text blocks) ones.
+     *
+     * @param v      true - write all characters
+     */
+    public void setWriteAllChars( boolean v ) {
+        isWriteAllChars = v;
+    }
+
+    /**
+     * Returns true if all font's character are going to be generated
+     *
+     * @return true if all font's character are going to be generated
+     */
+    public boolean isWriteAllChars() {
+        return isWriteAllChars;
+    }
+
+    /**
      * Parses External font tag
      */
-    public static FontDef parse3( Parser p ) {
+    public static FontDef parseExternalFontTag( Parser p ) {
         int id = p.getUWord();
         String fontFileName = p.getString();
         Font font = load( fontFileName, p.getFile() );
@@ -122,7 +194,7 @@ public final class FontDef extends FlashDef {
     }
 
     /**
-     * Loads external font to the file
+     * Loads external font to the specified file
      */
     public static Font load( String fontFileName, FlashFile file ) {
         FlashFile fontFile;
@@ -136,7 +208,7 @@ public final class FontDef extends FlashDef {
         if( fontFile != null ) {
             IVVector v = fontFile.getLocalFonts();
             if( v.size() == 0 ) {
-                Log.log( "invlExternalFonts", fontFileName );
+                Log.log( Resource.INVLEXTERNALFONT, fontFileName );
                 return null;
             }
             return (Font) v.elementAt(0);
@@ -147,36 +219,36 @@ public final class FontDef extends FlashDef {
     /**
      * Loads font from file (FFT)
      *
-     * @param fontName font name
+     * @param fontFileName font file name
      * @return loaded font
      */
-    public static Font load( String fontName ) {
+    public static Font load( String fontFileName ) {
         FlashFile fontFile;
 
         // Find the font
-        fontName = Util.translatePath( fontName );
-        File f = new File( fontName );
+        fontFileName = Util.translatePath( fontFileName );
+        File f = new File( fontFileName );
         if( !f.exists() ) {
-            fontName = Util.concatFileNames( PropertyManager.fontPath, fontName );
-            f = new File( Util.installDir, fontName );
+            fontFileName = Util.concatFileNames( PropertyManager.fontPath, fontFileName );
+            f = new File( Util.installDir, fontFileName );
             if ( !f.exists() ) {
-                Log.log( "fileNotFound", fontName );
+                Log.log( Resource.FILENOTFOUND, fontFileName );
                 return null;
             }
         }
-        fontName = f.getAbsolutePath();
+        fontFileName = f.getAbsolutePath();
 
         // Load the font
         try {
-            fontFile = FlashFile.parse( fontName );
+            fontFile = FlashFile.parse( fontFileName );
             IVVector v = fontFile.getLocalFonts();
             if ( v.size() == 0 ) {
-                Log.log( "invlExternalFonts", fontName );
+                Log.log( Resource.INVLEXTERNALFONT, fontFileName );
                 return null;
             }
             return (Font) v.elementAt(0);
         } catch( FileNotFoundException e ) {
-            Log.log( e, "fileNotFound", fontName );
+            Log.log( e, Resource.FILENOTFOUND, fontFileName );
             return null;
         } catch( IVException e ) {
             Log.log(e);
@@ -222,7 +294,7 @@ public final class FontDef extends FlashDef {
     /**
      * Parse  DefineFontInfo tag
      */
-    public static void parseInfo( Parser p ) {
+    public static void parseFontInfoTag( Parser p ) {
         // get id
         int fontId = p.getUWord();
         FontDef fontDef = (FontDef) p.getDef(fontId);
@@ -231,19 +303,18 @@ public final class FontDef extends FlashDef {
         String ext = ((flags&0x04)!=0?"%i":"") + ((flags&0x02)!=0?"%b":"");
         String fontKey = fontName+ext;
 
-        Font font2 = FontCache.getFont( fontKey );
-
-        //if( font2 != null && (font2.flags&Font.HAS_LAYOUT) != 0 )
-        boolean isNeedMerge = font2 != null;
+        // do not put this font into cache
+        // later on we will try to merge it into some probably existing in cache font
 
         Font font = fontDef.font;
         font.fontName = fontName;
+        font.fontKey  = fontKey;
         font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
                       ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
                       ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
-        //Log.log( "str", "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
+        //Log.log( Resource.STR, "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
         // get code table
-        int nGlyph = font.getNGlyph()-1;
+        int nGlyph = font.getNumGlyph();
         int[] codeTable = new int[nGlyph];
         if( (font.flags&Font.WIDE_CODES) != 0 ) {
             for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUWord();
@@ -251,20 +322,14 @@ public final class FontDef extends FlashDef {
             for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUByte();
         }
         font.codeTable = codeTable;
+
+        // find 'blank'
         for( int i=0; i<nGlyph; i++ ) {
             if( codeTable[i] == ' ' ) {
                 font.blankPos = i;
                 break;
             }
         }
-
-        if( isNeedMerge ) {
-            font = mergeFonts( font, font2 );
-            FontCache.removeFont( fontKey );
-        }
-
-        FontCache.addFont( fontKey, font );
-        fontDef.font = font;
     }
 
     /**
@@ -280,27 +345,25 @@ public final class FontDef extends FlashDef {
 
         // check if this font is in cache
         String ext = ((flags&Font.ITALIC)!=0?"%i":"")+((flags&Font.BOLD)!=0?"%b":"");
-        String key = fontName+ext;
-        Font font2 = FontCache.getFont( key );
+        String fontKey = fontName+ext;
+        Font font2 = FontCache.getFont( fontKey );
 
         // get offset table and shape table
         int nGlyph = p.getUWord();
 
-        boolean isNeedMerge = false;
-        // check if these fonts have the same number of glyphs
-        //Log.log( "str", "parsing: "+fontName+", font2="+font2 );
-        //Log.log( new Exception() );
+        // if these fonts have the same number of glyphs and the same flags then
+        // we guess that this is the same font and don't parse it further
+        // (we may be wrong, but it's very unlikely)
         if( font2 != null ) {
-            if( (nGlyph+1) == font2.getNGlyph() && flags == font2.flags ) {
+            if( nGlyph == font2.getNumGlyph() && flags == font2.flags ) {
                 return new FontDef( font2, id );
             }
-            // need to merge these two fonts
-            isNeedMerge = true;
         }
 
         Font font = new Font();
         font.flags = flags;
         font.fontName = fontName;
+        font.fontKey  = fontKey;
         font.fileBuffer = p.getBuf();
         int tableOffset = p.getPos();
         int[] glyphOffsets = new int[nGlyph+1]; // +1 because we need last offset
@@ -314,7 +377,7 @@ public final class FontDef extends FlashDef {
         }
         font.glyphOffsets = glyphOffsets;
 
-        // do not parse shapes, delay until we really need them (do we ?)
+        // do not parse shapes, delay until we really need them
         p.setPos( tableOffset+codeOff );    // skip shapes
         glyphOffsets[nGlyph] = p.getPos();
 
@@ -326,6 +389,8 @@ public final class FontDef extends FlashDef {
             for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUByte();
         }
         font.codeTable = codeTable;
+
+        // find 'blank'
         for( int i=0; i<nGlyph; i++ ) {
             if( codeTable[i] == ' ' ) {
                 font.blankPos = i;
@@ -343,10 +408,10 @@ public final class FontDef extends FlashDef {
             for( int i=0; i<nGlyph; i++ ) advanceTable[i] = p.getWord();
             font.advanceTable = advanceTable;
 
-            // skip bounds table, we do not need it (do we ?)
+            // skip bounds table, delay until we need them
             font.boundsBuffer = p.getBuf();
             font.boundsOffset = p.getPos();
-            for( int i=0; i<nGlyph; i++ ) Rect.skip(p);
+            for( int i=0; i<nGlyph; i++ ) p.skipRect();
             font.boundsLength = p.getPos()-font.boundsOffset;
 
             // get kerning table
@@ -369,15 +434,20 @@ public final class FontDef extends FlashDef {
             }
         }
 
-        if( isNeedMerge ) {
-            font = mergeFonts( font, font2 );
-            FontCache.removeFont( key );
+        // cache only if there is no already such font in cache, font has a layout and number of
+        // glyphs >= 200
+        if( font2 == null && (flags&Font.HAS_LAYOUT) != 0 && nGlyph >= 200 ) {
+            FontCache.addFont( fontKey, font );
         }
 
-        FontCache.addFont( key, font );
         return new FontDef( font, id );
     }
 
+    /**
+     * Builds and generates this font into buffer
+     *
+     * @param fob    flash buffer
+     */
     public void write( FlashOutput fob ) {
         int pos = fob.getPos();
         fob.skip(6);
@@ -390,41 +460,57 @@ public final class FontDef extends FlashDef {
         }
         fob.writeStringL( getFontName() );
 
+        // create index table
+        int[] indexTable = new int[font.codeTable.length];
+
         // create codetable from registered text blocks
-        int[] codeTable = new int[font.codeTable.length];
+        int[] codeTable;
         int nGlyph;
-        if( isWriteLayout ) {
+        if( isWriteAllChars ) {
+            codeTable = font.codeTable;
             nGlyph = codeTable.length;
-            System.arraycopy( font.codeTable, 0, codeTable, 0, nGlyph );
+            for( int i=0; i<indexTable.length; i++ ) indexTable[i] = i;
         } else {
+            codeTable = new int[font.codeTable.length];
             nGlyph = 0;
-            for( int i=0; i<textBlocks.size(); i++ ) {
-                TextBlock tblock = (TextBlock) textBlocks.elementAt(i);
-                tblock.layout();
-                IVVector trs = tblock.getTextRecords(font);
-                if( trs == null || trs.size() == 0 ) continue;
-                for( int t=0; t<trs.size(); t++ ) {
-                    TextRecord tr = (TextRecord) trs.elementAt(t);
-                    L1:
-                    for( int c=0; c<tr.getSize(); c++ ) {
-                        char ch = tr.getChar(c);
-                        if( ch == '\r' || ch == '\n' ) {    // how come we see this chars here ?
-                            tr.setIndex(c, 0);      // ???
-                            continue;
+        }
+
+        for( int i=0; i<textBlocks.size(); i++ ) {
+            TextBlock tblock = (TextBlock) textBlocks.elementAt(i);
+            tblock.layout();
+            IVVector trs = tblock.getTextRecords(font);
+            if( trs == null || trs.size() == 0 ) continue;
+            for( int t=0; t<trs.size(); t++ ) {
+                TextRecord tr = (TextRecord) trs.elementAt(t);
+                L1:
+                for( int c=0; c<tr.getSize(); c++ ) {
+                    char ch = tr.getChar(c);
+                    if( ch == '\r' || ch == '\n' ) {    // how come we see this chars here ?
+                        tr.setIndex(c, 0);      // ???
+                        continue;
+                    }
+                    // find this char in our codetable
+                    for( int j=0; j<nGlyph; j++ ) {
+                        if( codeTable[j] == ch ) {
+                            tr.setIndex(c, j);
+                            continue L1;
                         }
-                        // CAN BE OPTIMIZED IF CODESIZE IS 8 BYTE BY CREATING AN INDEX TABLE !!!
-                        for( int j=0; j<nGlyph; j++ ) {
-                            if( codeTable[j] == ch ) {
-                                tr.setIndex(c, j);
-                                continue L1;
-                            }
+                    }
+                    // char has not been not found, add it
+                    if( !isWriteAllChars ) {    // should always be true here!
+                        int idx = font.getIndex(ch);    // get original index
+                        if( idx == -1 ) {
+                            idx = font.getIndex(' ');
                         }
+                        indexTable[nGlyph] = idx;
                         tr.setIndex(c, nGlyph);
-                        codeTable[nGlyph++] = ch;
+                        codeTable[nGlyph] = ch;
+                        ++nGlyph;
                     }
                 }
             }
         }
+
         fob.writeWord(nGlyph);
         int offsetTable = fob.getPos();
         int inc = (font.flags&Font.WIDE_OFFSETS)!=0? 4: 2;
@@ -433,11 +519,7 @@ public final class FontDef extends FlashDef {
         fob.skip( inc );
         for( int i=0, curOff=offsetTable; i<nGlyph; i++, curOff+=inc ) {
             int offset = fob.getPos()-offsetTable;
-            int ch = codeTable[i];
-            int idx = font.getIndex(ch);
-            if( idx == -1 ) {
-                idx = font.getIndex(' ');
-            }
+            int idx = indexTable[i];
             int start = font.glyphOffsets[idx];
             int end = font.glyphOffsets[idx+1];
             fob.writeArray( font.fileBuffer, start, end-start );
@@ -459,18 +541,28 @@ public final class FontDef extends FlashDef {
             }
         }
 
+        // write layout
         if( isWriteLayout && ((font.flags&Font.HAS_LAYOUT) != 0) ) {
             fob.writeWord( font.ascent );
             fob.writeWord( font.descent );
             fob.writeWord( font.leading );
 
             // write advance table
-            for( int i=0; i<nGlyph; i++ ) fob.writeWord( font.advanceTable[i] );
+            for( int i=0; i<nGlyph; i++ ) fob.writeWord( font.advanceTable[indexTable[i]] );
 
             // copy bounds table
-            fob.writeArray( font.boundsBuffer, font.boundsOffset, font.boundsLength );
+            if( isWriteAllChars ) {
+                // just for the sake of perfomance, because font.getGlyphBounds() causes parsing of all bounds
+                fob.writeArray( font.boundsBuffer, font.boundsOffset, font.boundsLength );
+            } else {
+                Rectangle2D[] bounds = font.getGlyphBounds();
+                for( int i=0; i<nGlyph; i++ ) {
+                    fob.write( bounds[indexTable[i]] );
+                }
+            }
 
             // write kerning tables
+            // probably we need to restrict writing only to codes from codetable
             int nKern = font.kernLeftCodes.length;
             fob.writeWord( nKern );
             if( (font.flags&Font.WIDE_CODES) != 0 ) {
@@ -499,9 +591,9 @@ public final class FontDef extends FlashDef {
      * @return new merged font
      */
     public static Font mergeFonts( Font f1, Font f2 ) {
-        //Log.log( "str", "Merging fonts: "+f2.getFontName() );
+        //System.out.println( "Merging fonts: "+f2.getFontName() );
         int flags = f2.flags | f1.flags;
-        //Log.log( "str", "f2_flags: "+Util.w2h(f2.flags)+", f1_flags: "+Util.w2h(f2.flags) );
+        //System.out.println( "f2_flags: "+Util.w2h(f2.flags)+", f1_flags: "+Util.w2h(f2.flags) );
 
         boolean f1_hasLayout = (f1.flags&Font.HAS_LAYOUT) != 0;
         boolean f2_hasLayout = (f2.flags&Font.HAS_LAYOUT) != 0;
@@ -528,11 +620,12 @@ public final class FontDef extends FlashDef {
                 n++;
             }
         }
-        if( n == 0 ) {
-            f2.copyTo(f1);
+
+        if( n == 0 ) {  // no new characters in f1
+            f2.copyTo(f1);  // no need!!!
             return f2;
         }
-        //Log.log( "continue merge" );
+        //System.out.println( "continue merge" );
 
         int nGlyph = codeTable2.length+n;
         int[] codeTable = new int[nGlyph];
@@ -572,9 +665,6 @@ public final class FontDef extends FlashDef {
         int[] kernLeftCodes = f2.kernLeftCodes;
         int[] kernRightCodes = f2.kernRightCodes;
         int[] kernAdjustment = f2.kernAdjustment;
-        int ascent  = f2.ascent;
-        int descent = f2.descent;
-        int leading = f2.leading;
         // 2 cases:
         //  - no fonts have layouts
         //  - at least f2 has layout
@@ -601,30 +691,31 @@ public final class FontDef extends FlashDef {
             }
         }
 
-        Font font = new Font();
-        font.fontName = f2.fontName;
-        // store new data to f2 font
-        for( int i=0; i<nGlyph; i++ ) {
-            if( codeTable[i] == ' ' ) {
-                font.blankPos = i;
-                break;
+        synchronized(f2) {
+            // store new data to f2 font
+            for( int i=0; i<nGlyph; i++ ) {
+                if( codeTable[i] == ' ' ) {
+                    f2.blankPos = i;
+                    break;
+                }
             }
-        }
-        font.ascent = ascent;
-        font.descent = descent;
-        font.leading = leading;
-        font.kernAdjustment = kernAdjustment;
-        font.kernLeftCodes = kernLeftCodes;
-        font.kernRightCodes = kernRightCodes;
-        font.advanceTable = advanceTable;
-        font.flags = flags;
-        font.codeTable = codeTable;
-        font.glyphOffsets = glyphOffsets;
-        font.fileBuffer = fileBuffer;
+            f2.kernAdjustment = kernAdjustment;
+            f2.kernLeftCodes = kernLeftCodes;
+            f2.kernRightCodes = kernRightCodes;
+            f2.advanceTable = advanceTable;
+            f2.flags = flags;
+            f2.codeTable = codeTable;
+            f2.glyphOffsets = glyphOffsets;
+            f2.fileBuffer = fileBuffer;
 
-        font.copyTo(f2);
-        font.copyTo(f1);
-        return font;
+            // need to copy bounds buffer too !!!
+            // .....
+            // ....
+
+            f2.copyTo(f1);  // no need !!!
+        }
+
+        return f2;
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -638,11 +729,41 @@ public final class FontDef extends FlashDef {
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((FontDef)item).font = font;
+        ((FontDef)item).isWriteAllChars = isWriteAllChars;
+        ((FontDef)item).isWriteLayout = isWriteLayout;
         // nothing else
         return item;
     }
+
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new FontDef(), copier );
     }
 
+    /**
+     * Change font in all specified records to new one
+     *
+     * @param records  vector containing TextRecord and TextStyleChangeRecord
+     * @param new_font new font
+     */
+    public static void changeRecordsFont( IVVector records, Font old_font, Font new_font ) {
+        //System.out.println( "changeRecordsFont:" );
+        Font last_font = null;
+        for( int i=0; i<records.size(); i++ ) {
+            Object o = records.elementAt(i);
+            if( o instanceof TextRecord ) {
+                if( last_font == old_font ) {
+                    ((TextRecord)o).updateIndexes(new_font);
+                }
+            } else {
+                TextStyleChangeRecord trs = (TextStyleChangeRecord) o;
+                Font font = trs.getFont();
+                if( font != null ) {
+                    last_font = font;
+                    if( last_font == old_font ) {
+                        trs.setFont(new_font);
+                    }
+                }
+            }
+        }
+    }
 }

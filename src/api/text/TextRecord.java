@@ -58,8 +58,8 @@ import java.util.*;
 
 /**
  * TextRecord.
- *
- * Defines a text of the same style.
+ * <p>
+ * Defines a text of one style.
  *
  * @author Dmitry Skavish
  * @see TextStyleChangeRecord
@@ -69,7 +69,7 @@ public final class TextRecord extends FlashItem {
     private int size;           // size of the text (number of characters)
     private char[] text;        // the text itself ('size' characters)
     private int[] indexes;      // indexes of the text in font's codetable
-    private int[] advances;     // advance values of the text
+    private int[] advances;     // advance values of the text in TWIXELS!
 
     public TextRecord() {}
 
@@ -185,18 +185,18 @@ public final class TextRecord extends FlashItem {
     }
 
     /**
-     * Updates indexes and advance values of this record from specified font
+     * Updates indexes of this record from specified font
      *
      * @param font   font to update from
      */
-    public void updateRecord( Font font ) {
+    public void updateIndexes( Font font ) {
         for( int i=0; i<size; i++ ) {
             char ch = text[i];
+            //System.out.print( "text["+i+"]='"+ch+"'" );
             int idx = font.getIndex(ch);
-            if( idx != -1 ) {
-                indexes[i] = idx;
-                advances[i] = font.getAdvanceValue(idx);
-            }
+            //System.out.println( ", new index="+idx );
+            if( idx == -1 ) idx = 0;    // just for safety
+            indexes[i] = idx;
         }
     }
 

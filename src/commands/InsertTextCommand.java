@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -46,6 +50,10 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
+import java.util.*;
+import java.awt.geom.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.image.*;
@@ -55,8 +63,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 import com.iv.flash.log.*;
-import java.io.*;
-import java.util.*;
+import com.iv.flash.context.Context;
 
 /**
  * Insert Text generator command<BR>
@@ -93,7 +100,7 @@ public class InsertTextCommand extends GenericCommand {
         // -----------------------------------------------------------
         if( text == null ) {
             if( filename == null ) {
-                throw new IVException( "noText" );
+                throw new IVException( Resource.NOTEXT );
             }
             IVUrl url = IVUrl.newUrl(filename, file);
 
@@ -116,7 +123,7 @@ public class InsertTextCommand extends GenericCommand {
                     }
                     text = sb.toString();
                 } catch( IOException e ) {
-                    throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
+                    throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
                 } finally {
                     try {
                         if( is != null ) is.close();
@@ -161,25 +168,24 @@ public class InsertTextCommand extends GenericCommand {
         t_block.addTextItem( t_item );
 
         // calculate text bounds
-        Matrix deRotate = deRotateMatrix( inst.matrix );
-        Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024)); // mask of the list
-        int winWidth = winBounds.getWidth();
-        int winHeight = winBounds.getHeight();
-        t_block.setBounds( new Rect(0,0,winWidth,winHeight) );
+        Rectangle2D winBounds = GeomHelper.getTransformedSize( inst.matrix,
+            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) );
+        int winWidth = (int) winBounds.getWidth();
+        int winHeight = (int) winBounds.getHeight();
 
-        Matrix myMatrix = new Matrix();
-        myMatrix.translate( -winWidth/2, -winHeight/2 );
-        inst.matrix = deScaleMatrix( inst.matrix );
-        inst.matrix = inst.matrix.multiply(myMatrix);
+        t_block.setBounds( GeomHelper.newRectangle(0,0,winWidth,winHeight) );
+
+        GeomHelper.deScaleMatrix( inst.matrix );
+        inst.matrix.translate( -winWidth/2, -winHeight/2 );
 
         // copy script and add the text there
         Script script = inst.copyScript();
         Frame textFrame = script.newFrame();
-        textFrame.addInstance( t_block, 1, new Matrix(), null );
+        textFrame.addInstance( t_block, 1, new AffineTransform(), null );
 
         // add mask
         if( mask ) {
-            Rect mask_rect = new Rect(0, 0, winWidth, winHeight);
+            Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
             int maskDepth = parent.reserveLayers( inst.depth, 1 );
             Frame maskFrame = parent.getFrameAt(frame);
             Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, inst.matrix, null);

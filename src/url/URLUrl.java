@@ -104,7 +104,7 @@ public class URLUrl extends IVUrl {
 
     public InputStream getInputStream() throws IOException {
         connect();
-        Log.log( "retrievingContent", getName() );
+        Log.log( Resource.RETRIEVINGCONTENT, getName() );
         return conn.getInputStream();
     }
 
@@ -119,7 +119,7 @@ public class URLUrl extends IVUrl {
     private synchronized void connect() throws IOException {
         long now = System.currentTimeMillis();
         if( lastConnect == 0 || lastConnect+500 < now ) {
-            Log.log( "connectingTo", getName() );
+            Log.log( Resource.CONNECTINGTO, getName() );
             conn = url.openConnection();
             conn.connect();
             lastModified = conn.getLastModified();

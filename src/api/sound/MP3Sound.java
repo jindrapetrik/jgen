@@ -1,3 +1,10 @@
+/*
+ * $Id$
+ *
+ * ===========================================================================
+ *
+ */
+
 package com.iv.flash.api.sound;
 
 import com.iv.flash.parser.*;
@@ -14,21 +21,21 @@ import java.io.*;
  *
  */
 
-public class MP3Sound extends Sound 
+public class MP3Sound extends Sound
 {
     public int delaySeek;
     public DataMarker data;
 
     /** Create MP3Sound from url */
 
-    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException 
+    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException
     {
         return newMP3Sound( Util.readUrl( url ) );
     }
-    
+
     /** Create MP3Sound from buffer */
 
-    public static MP3Sound newMP3Sound( FlashBuffer fob ) throws IVException, IOException 
+    public static MP3Sound newMP3Sound( FlashBuffer fob ) throws IVException, IOException
     {
         byte [] buffer;
 
@@ -85,10 +92,10 @@ public class MP3Sound extends Sound
     public int getSize() {
         return data.buffer.length;
     }
-    
+
     /** Write MP3Sound to output buffer */
 
-    public void write( FlashOutput fob ) 
+    public void write( FlashOutput fob )
     {
         fob.writeTag( getTag(), 2 + 1 + 4 + 2 + data.length() );
         fob.writeDefID( this );
@@ -99,29 +106,29 @@ public class MP3Sound extends Sound
         fob.writeBool( isStereo );
         fob.flushBits();
         fob.writeDWord( sampleCount );
-        fob.writeWord( delaySeek ); 		// Only addition for MP3SOUNDDATA
+        fob.writeWord( delaySeek );         // Only addition for MP3SOUNDDATA
         data.write(fob);
     }
 
     /** Copies this sound into the provided item ( must be an MP3Sound ) */
-    
-    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) 
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier )
     {
         super.copyInto( item, copier );
-        
+
         ( ( MP3Sound ) item ).delaySeek = delaySeek;
         ( ( MP3Sound ) item ).data = ( DataMarker ) data.getCopy();
-        
+
         return item;
     }
 
     /** Duplicates this sound */
 
-    public FlashItem getCopy( ScriptCopier copier ) 
+    public FlashItem getCopy( ScriptCopier copier )
     {
         return copyInto( new MP3Sound(), copier );
     }
-    
+
     /** DelaySeek accessor */
 
     public int getDelaySeek() { return delaySeek; }
