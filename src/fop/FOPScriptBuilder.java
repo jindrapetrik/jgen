@@ -61,6 +61,7 @@ import com.iv.flash.log.*;
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 /**
  * This is a helper class for the SWFRenderer, this does all
@@ -75,14 +76,14 @@ public class FOPScriptBuilder
     private Script script;
     private Frame currentFrame;
 
-    // Name of actionscript function to handle links ( should take one 
+    // Name of actionscript function to handle links ( should take one
     // string argument )
 
     private String linkHandler = null;
 
     private Font currentFont;
 
-    private int	layerCount = 2;
+    private int layerCount = 2;
 
     // Dimensions of the current page
 
@@ -105,10 +106,10 @@ public class FOPScriptBuilder
     }
 
     /**
-     * Sets the name of the function used to handle links. This should be a 
+     * Sets the name of the function used to handle links. This should be a
      * function defined on the timeline containing this script.
-     * 
-     * FIXME: Need to evaluate other ways to do this, to allow the most 
+     *
+     * FIXME: Need to evaluate other ways to do this, to allow the most
      *        flexibility
      */
 
@@ -137,9 +138,9 @@ public class FOPScriptBuilder
         return script;
     }
 
-    public Rect getMaxPageBounds()
+    public Rectangle2D getMaxPageBounds()
     {
-        return new Rect( 0, 0, maxPageWidth, maxPageHeight );
+        return GeomHelper.newRectangle( 0, 0, maxPageWidth, maxPageHeight );
     }
 
     /**
@@ -175,9 +176,9 @@ public class FOPScriptBuilder
 
         shape.setLineStyle( new LineStyle( th, new AlphaColor( r, g, b ) ) );
         shape.line( x1, y2, x2, y2 );
-        shape.setBounds( new Rect( x1, y1, x2, y2 ) );
+        shape.setBounds( x1, y1, x2-x1, y2-y1 );
 
-        currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
+        currentFrame.addInstance( shape, layerCount++, new AffineTransform(), null );
     }
 
     /**
@@ -210,11 +211,11 @@ public class FOPScriptBuilder
 
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( r, g, b ) ) );
 
-        Rect movieRect = new Rect( x, y, x + w, y + h );
+        Rectangle2D movieRect = GeomHelper.newRectangle( x, y, w, h );
         shape.rectangle( movieRect );
         shape.setBounds( movieRect );
 
-        currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
+        currentFrame.addInstance( shape, layerCount++, new AffineTransform(), null );
     }
 
     public void addLink( int x, int y, int w, int h, String destination )
@@ -227,34 +228,34 @@ public class FOPScriptBuilder
         y = pageHeight - y;
 
         Button2 button = new Button2();
-        
+
         // Hit area
-        
-        Shape shape = new Shape();                                      
-        
+
+        Shape shape = new Shape();
+
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor(0x31, 0x63, 0x9c, 0x60) ));
-        Rect r = new Rect( 0, 0, w, h );
+        Rectangle2D r = GeomHelper.newRectangle( 0, 0, w, h );
         shape.rectangle( r );
         shape.setBounds( r );
-        
-        Matrix shapeMatrix = new Matrix();
 
-        ButtonRecord hitState = 
+        AffineTransform shapeMatrix = new AffineTransform();
+
+        ButtonRecord hitState =
             new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newDefault( true ) );
-            
+
         button.addButtonRecord( hitState );
 
         // Up state -- good for debug
-        
-        // ButtonRecord upState = 
+
+        // ButtonRecord upState =
         //     new ButtonRecord( ButtonRecord.Up, shape, 1, shapeMatrix, CXForm.newDefault(true) );
-             
+
         // button.addButtonRecord( upState );
 
         // Action
 
         Program p = new Program();
-        
+
         if ( linkHandler != null )
         {
             p.push( destination );
@@ -266,17 +267,16 @@ public class FOPScriptBuilder
         }
         else
         {
-            p.getURL( destination, "_blank" );  
+            p.getURL( destination, "_blank" );
         }
-        
+
         p.none();
 
         ActionCondition onRelease = new ActionCondition( ActionCondition.OverDownToOverUp, p );
-        
+
         button.addActionCondition( onRelease );
 
-        Matrix instMatrix = new Matrix();
-        instMatrix.translate( x, y );
+        AffineTransform instMatrix = AffineTransform.getTranslateInstance(x,y);
 
         currentFrame.addInstance( button, layerCount++, instMatrix, null );
     }
@@ -313,11 +313,11 @@ public class FOPScriptBuilder
 
         y = pageHeight - y;
 
-        /* 
-        
+        /*
+
         // DEBUG: This draws the boxes where words should be rendered, for
         //        debugging the baseline position
-        
+
         Shape shape = new Shape();
 
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( 64, 64, 128 ) ) );
@@ -329,7 +329,7 @@ public class FOPScriptBuilder
         currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
 
         */
-        
+
         // Build text
 
         currentFont = fontMetric.getFont();
@@ -348,10 +348,9 @@ public class FOPScriptBuilder
 
         text.addTextItem( item );
 
-        text.setBounds( new Rect( 0, 0, width + 10, size ) );
+        text.setBounds( 0, 0, width + 10, size );
 
-        Matrix position = new Matrix();
-        position.translate( x, y - size );
+        AffineTransform position = AffineTransform.getTranslateInstance(x, y-size);
 
         currentFrame.addInstance( text, layerCount++, position, null );
     }

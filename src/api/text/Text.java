@@ -168,6 +168,10 @@ public final class Text extends FlashDef implements TextBlock {
         this.bounds = bounds;
     }
 
+    public void setBounds( int x, int y, int width, int height ) {
+        setBounds( GeomHelper.newRectangle(x,y,width,height) );
+    }
+
     /**
      * Returns vector of all text items ({@link TextItem}) of this text.
      *

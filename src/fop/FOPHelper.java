@@ -61,6 +61,7 @@ import org.apache.fop.viewer.*;
 import org.xml.sax.*;
 import org.apache.xerces.parsers.*;
 
+import java.awt.geom.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -78,7 +79,7 @@ public class FOPHelper
     private String linkHandler;
 
     private Script script;
-    private Rect maxPageBounds;
+    private Rectangle2D maxPageBounds;
 
     /**
      * Changes the XSLFO InputSource, this input source is
@@ -91,7 +92,7 @@ public class FOPHelper
     {
         this.foInput = inputSource;
     }
-    
+
     public void setXSLFOInputSource( String s )
     {
         this.foInput = new InputSource( new StringReader( s ) );
@@ -109,9 +110,9 @@ public class FOPHelper
     public void render() throws IVException, IOException, FOPException
     {
         SWFRenderer renderer = new SWFRenderer();
-    
+
         renderer.setLinkHandler( linkHandler );
-        
+
         Driver driver = new Driver();
 
         driver.addElementMapping( "org.apache.fop.fo.StandardElementMapping" );
@@ -127,7 +128,7 @@ public class FOPHelper
         this.script = renderer.getScriptBuilder().getScript();
 
         script.getFrameAt( 0 ).addStopAction();
-        
+
         this.maxPageBounds = renderer.getScriptBuilder().getMaxPageBounds();
     }
 
@@ -136,7 +137,7 @@ public class FOPHelper
         return script;
     }
 
-    public Rect getMaxPageBounds()
+    public Rectangle2D getMaxPageBounds()
     {
         return maxPageBounds;
     }

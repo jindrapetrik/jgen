@@ -63,6 +63,7 @@ import com.iv.flash.fop.*;
 import com.iv.flash.context.Context;
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
 
 /**
  * Insert Text generator command<BR>
@@ -157,11 +158,11 @@ public class FOPCommand extends GenericCommand
 
             if ( scale )
             {
-                Rect rect = fopHelper.getMaxPageBounds();
-                Matrix m = inst.matrix;
+                Rectangle2D rect = fopHelper.getMaxPageBounds();
+                AffineTransform m = inst.matrix;
 
-                int width = rect.getXMax() - rect.getXMin();
-                int height = rect.getYMax() - rect.getYMin();
+                double width = rect.getWidth();
+                double height = rect.getHeight();
 
                 double widthFactor = ( m.getScaleX() / width );
                 double heightFactor = ( m.getScaleY() / height );
@@ -178,11 +179,15 @@ public class FOPCommand extends GenericCommand
                     }
                 }
 
+                /* NEEDS REWRITING !!!!!!!!!!
+
                 m.setScaleX( 2048.0 * widthFactor );
                 m.setScaleY( 2048.0 * heightFactor );
 
                 m.translate( - ( m.getScaleX() * width ) / 2,
                              - ( m.getScaleY() * height ) / 2 );
+
+                */
             }
         }
         catch ( Exception e )

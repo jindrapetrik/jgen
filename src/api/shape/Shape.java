@@ -411,6 +411,14 @@ public final class Shape extends FlashDef {
         this.bounds = bounds;
     }
 
+    /**
+     * Sets bounding box for this shape.
+     *
+     */
+    public void setBounds( int x, int y, int width, int height ) {
+        setBounds( GeomHelper.newRectangle(x,y,width,height) );
+    }
+
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((Shape)item).bounds = (Rectangle2D) bounds.clone();
