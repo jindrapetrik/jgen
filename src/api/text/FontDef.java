@@ -126,6 +126,13 @@ public final class FontDef extends FlashDef {
         textBlocks.addElement(tblock);
     }
 
+    public void addTextBlocks( IVVector tblocks ) {
+        if( tblocks == null ) return;
+        for( int i=0; i<tblocks.size(); i++ ) {
+            addTextBlock( (TextBlock) tblocks.elementAt(i) );
+        }
+    }
+
     public IVVector getTextBlocks() {
         return textBlocks;
     }
@@ -520,9 +527,9 @@ public final class FontDef extends FlashDef {
      * @return new merged font
      */
     public static Font mergeFonts( Font f1, Font f2 ) {
-        System.out.println( "Merging fonts: "+f2.getFontName() );
+        //System.out.println( "Merging fonts: "+f2.getFontName() );
         int flags = f2.flags | f1.flags;
-        System.out.println( "f2_flags: "+Util.w2h(f2.flags)+", f1_flags: "+Util.w2h(f2.flags) );
+        //System.out.println( "f2_flags: "+Util.w2h(f2.flags)+", f1_flags: "+Util.w2h(f2.flags) );
 
         boolean f1_hasLayout = (f1.flags&Font.HAS_LAYOUT) != 0;
         boolean f2_hasLayout = (f2.flags&Font.HAS_LAYOUT) != 0;
@@ -551,10 +558,10 @@ public final class FontDef extends FlashDef {
         }
 
         if( n == 0 ) {  // no new characters in f1
-            f2.copyTo(f1);
+            f2.copyTo(f1);  // no need!!!
             return f2;
         }
-        System.out.println( "continue merge" );
+        //System.out.println( "continue merge" );
 
         int nGlyph = codeTable2.length+n;
         int[] codeTable = new int[nGlyph];
@@ -640,7 +647,8 @@ public final class FontDef extends FlashDef {
             // need to copy bounds buffer too !!!
             // .....
             // ....
-            f2.copyTo(f1);
+
+            f2.copyTo(f1);  // no need !!!
         }
 
         return f2;
@@ -671,14 +679,24 @@ public final class FontDef extends FlashDef {
      * @param records  vector containing TextRecord and TextStyleChangeRecord
      * @param new_font new font
      */
-    public static void changeRecordsFont( IVVector records, Font new_font ) {
-        System.out.println( "changeRecordsFont:" );
+    public static void changeRecordsFont( IVVector records, Font old_font, Font new_font ) {
+        //System.out.println( "changeRecordsFont:" );
+        Font last_font = null;
         for( int i=0; i<records.size(); i++ ) {
             Object o = records.elementAt(i);
             if( o instanceof TextRecord ) {
-                ((TextRecord)o).updateIndexes(new_font);
+                if( last_font == old_font ) {
+                    ((TextRecord)o).updateIndexes(new_font);
+                }
             } else {
-                ((TextStyleChangeRecord)o).setFont(new_font);
+                TextStyleChangeRecord trs = (TextStyleChangeRecord) o;
+                Font font = trs.getFont();
+                if( font != null ) {
+                    last_font = font;
+                    if( last_font == old_font ) {
+                        trs.setFont(new_font);
+                    }
+                }
             }
         }
     }

@@ -192,9 +192,9 @@ public final class TextRecord extends FlashItem {
     public void updateIndexes( Font font ) {
         for( int i=0; i<size; i++ ) {
             char ch = text[i];
-            System.out.print( "text["+i+"]='"+ch+"'" );
+            //System.out.print( "text["+i+"]='"+ch+"'" );
             int idx = font.getIndex(ch);
-            System.out.println( ", new index="+idx );
+            //System.out.println( ", new index="+idx );
             if( idx == -1 ) idx = 0;    // just for safety
             indexes[i] = idx;
         }

@@ -415,6 +415,23 @@ public final class TextLayout {
     }
 
     /**
+     * Updates records' font.
+     * <P>
+     * Changes one specified font into another in all records.
+     * In text records also updates indexes.
+     *
+     * @param old_font old font
+     * @param new_font new font
+     */
+    public void changeFont( Font old_font, Font new_font ) {
+        for( int i=0; i<lines.size(); i++ ) {
+            TextLine line = (TextLine) lines.elementAt(i);
+            IVVector records = line.records;
+            FontDef.changeRecordsFont(records, old_font, new_font);
+        }
+    }
+
+    /**
      * Aligns current line
      */
     private void alignLine() {

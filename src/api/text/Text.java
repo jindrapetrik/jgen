@@ -117,6 +117,20 @@ public final class Text extends FlashDef implements TextBlock {
         return myLayout.getTextRecords( font );
     }
 
+    /**
+     * Updates records' font.
+     * <P>
+     * Changes one specified font into another in all records.
+     * In text records also updates indexes.
+     *
+     * @param old_font old font
+     * @param new_font new font
+     */
+    public void changeFont( Font old_font, Font new_font ) {
+        layout();
+        myLayout.changeFont(old_font, new_font);
+    }
+
     // ------------------------------------------------------- //
 
     protected void doLayout() {

@@ -87,7 +87,7 @@ public class Util {
             String className = Util.class.getName().replace('.','/');
             ClassLoader classLoader = Util.class.getClassLoader();
             URL classFileURL = classLoader.getResource(className + ".class");
-            String path = classFileURL.getPath();
+            String path = "";//classFileURL.getPath();
             if( path.startsWith("file:" ) ) {
                 path = path.substring(5);
                 int idx = path.lastIndexOf( "/lib/" );

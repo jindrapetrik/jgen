@@ -283,6 +283,20 @@ public final class LazyText extends FlashDef implements TextBlock {
         }
         return trs;
     }
+
+    /**
+     * Updates records' font.
+     * <P>
+     * Changes one specified font into another in all records.
+     * In text records also updates indexes.
+     *
+     * @param old_font old font
+     * @param new_font new font
+     */
+    public void changeFont( Font old_font, Font new_font ) {
+        FontDef.changeRecordsFont(records, old_font, new_font);
+    }
+
     // ------------------------------------------------------- //
 
     public void collectDeps( DepsCollector dc ) {

@@ -803,13 +803,13 @@ public final class Script extends FlashDef {
         for( int i=0; i<fonts.size(); i++ ) {
             FontDef fdef = (FontDef) fonts.elementAt(i);
             Font font = fdef.getFont();
-            System.out.println( "Script.mergeFonts: font="+font.fontKey );
+            //System.out.println( "Script.mergeFonts: font="+font.fontKey );
 
             // check for the same font in font cache, if found and smaller then remove from the cache
             Font font2 = FontCache.getFont(font.fontKey);
-            if( font2 != null ) {
+            if( font2 != null && font2 != font ) {
                 if( font.isLargeThan(font2) ) {
-                    System.out.println( "Script.mergeFonts: removing smaller font from cache" );
+                    //System.out.println( "Script.mergeFonts: removing smaller font from cache" );
                     // remove old font from cache
                     FontCache.removeFont(font2.fontKey);
                     // add new one
@@ -819,25 +819,28 @@ public final class Script extends FlashDef {
 
             FontDef prev_fdef = (FontDef) fonts_map.get(font.fontKey);
             if( prev_fdef == null ) {
-                System.out.println( "Script.mergeFonts: there is no previous font" );
+                //System.out.println( "Script.mergeFonts: there is no previous font" );
                 fonts_map.put(font.fontKey, fdef);
             } else {
-                font2 = prev_fdef.getFont();
-                System.out.println( "Script.mergeFonts: there is previous font and they are "+(font2==font?"":"not ")+"equal" );
-                if( font2 != font ) {
-                    System.out.println( "Script.mergeFonts: merge fonts" );
-                    Font font3 = FontDef.mergeFonts(font2, font);
+                Font font_prev = prev_fdef.getFont();
+                //System.out.println( "Script.mergeFonts: there is previous font and they are "+(font_prev==font?"":"not ")+"equal" );
+                if( font_prev != font ) {
+                    //System.out.println( "Script.mergeFonts: merge fonts" );
+                    Font font3 = FontDef.mergeFonts(font_prev, font);
                     if( font3 == font ) {
-                        System.out.println( "Script.mergeFonts: font3==font" );
+                        //System.out.println( "Script.mergeFonts: font3==font" );
                         prev_fdef.setFont(font);
-                        fonts_blocks.addElement(new Object[] {font2, prev_fdef.getTextBlocks()});
+                        fonts_blocks.addElement(new Object[] {font_prev, prev_fdef.getTextBlocks()});
                         fonts_map.remove(font.fontKey);
                         fonts_map.put(font.fontKey, fdef);
+                        fonts.removeElement(prev_fdef);
                     } else {
-                        System.out.println( "Script.mergeFonts: font3==font2" );
-                        fdef.setFont(font2);
+                        //System.out.println( "Script.mergeFonts: font3==font_prev" );
+                        fdef.setFont(font_prev);
                         fonts_blocks.addElement(new Object[] {font, fdef.getTextBlocks()});
+                        fonts.removeElement(fdef);
                     }
+                    i--;
                 }
             }
         }
@@ -848,13 +851,13 @@ public final class Script extends FlashDef {
             String fontKey = old_font.fontKey;
             IVVector text_blocks = (IVVector) objs[1];
             FontDef fontDef = (FontDef) fonts_map.get(fontKey);
+            fontDef.addTextBlocks( text_blocks );
             Font new_font = fontDef.getFont();
-            System.out.println( "updating textblocks for font "+fontKey );
+            //System.out.println( "updating textblocks for font "+fontKey );
             for( int j=0; j<text_blocks.size(); j++ ) {
                 TextBlock tblock = (TextBlock) text_blocks.elementAt(j);
                 tblock.layout();
-                IVVector text_records = tblock.getTextRecords(old_font);
-                FontDef.changeRecordsFont(text_records, new_font);
+                tblock.changeFont(old_font, new_font);
             }
         }
     }
