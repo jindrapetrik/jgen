@@ -152,7 +152,11 @@ public final class TextLayout {
                 if( records.size() == 0 ) {
                     lastRecord = null;
                 } else {
-                    lastRecord = (TextRecord) records.removeElementAt(records.size()-1);
+                    Object o;
+                    do {
+                        o = records.removeElementAt(records.size()-1);
+                    } while( !(o instanceof TextRecord) && records.size()>0 );
+                    lastRecord = o instanceof TextRecord? (TextRecord) o: null;
                 }
             }
             return w;
@@ -167,14 +171,20 @@ public final class TextLayout {
          */
         public int trimStart() {
             int w = 0;
-            for(;;) {
-                if( records.size() == 0 ) break;
-                TextRecord r = (TextRecord) records.elementAt(0);
-                w += r.trimStart();
-                if( r.getSize() == 0 ) {
-                    records.removeElementAt(0);
+            int k = 0;
+
+            for(;k<records.size();) {
+                Object o = records.elementAt(k);
+                if( o instanceof TextStyleChangeRecord ) {
+                    k++;
                 } else {
-                    break;
+                    TextRecord r = (TextRecord) o;
+                    w += r.trimStart();
+                    if( r.getSize() == 0 ) {
+                        records.removeElementAt(k);
+                    } else {
+                        break;
+                    }
                 }
             }
 
@@ -233,6 +243,7 @@ public final class TextLayout {
                     if( adv > max ) max = adv;
                 }
             }
+            if( max == Integer.MIN_VALUE ) return 0;
             return max;
         }
 
@@ -251,6 +262,7 @@ public final class TextLayout {
                     if( idx > max ) max = idx;
                 }
             }
+            if( max == Integer.MIN_VALUE ) return 0;
             return max;
         }
 
@@ -529,6 +541,9 @@ public final class TextLayout {
 
         y -= max_linesp;
 
+        // optimize text
+        optimize();
+
         // calculate bounds
         int maxX = Integer.MIN_VALUE;
         for( int l=0; l<lines.size(); l++ ) {
@@ -574,6 +589,38 @@ public final class TextLayout {
         }
 
         return Util.getMinBitsS(maxAdv);
+    }
+
+    public void optimize() {
+        IVVector lastrecs = null;
+        int lastidx = -1;
+        for( int k=0; k<lines.size(); k++ ) {
+            TextLine line = (TextLine) lines.elementAt(k);
+            IVVector records = line.records;
+            for( int i=0; i<records.size(); i++ ) {
+                Object o = records.elementAt(i);
+                if( o instanceof TextStyleChangeRecord ) {
+                    TextStyleChangeRecord ts = (TextStyleChangeRecord) o;
+                    if( lastrecs != null ) {
+                        ((TextStyleChangeRecord)lastrecs.elementAt(lastidx)).mergeTo(ts);
+                        lastrecs.removeElementAt(lastidx);
+                        if( lastrecs == records ) {
+                            i--;
+                        }
+                    }
+                    lastrecs = records;
+                    lastidx = i;
+                } else {
+                    TextRecord tr = (TextRecord) o;
+                    if( tr.getSize() == 0 ) {
+                        records.removeElementAt(i);
+                        i--;
+                    } else {
+                        lastrecs = null;
+                    }
+                }
+            }
+        }
     }
 
     public void write( FlashOutput fob ) {

@@ -113,6 +113,23 @@ public final class TextStyleChangeRecord extends FlashItem {
     public int getY() { return yOffset; }
     public int getHeight() { return height; }
 
+    /**
+     * Merges this record into specified one
+     * <P>
+     * Attributes of the specified one have bigger priority
+     *
+     * @param ts     specified record
+     */
+    public void mergeTo( TextStyleChangeRecord ts ) {
+        if( ts.getFont() == null ) {
+            ts.setFont( font );
+            ts.setHeight( height );
+        }
+        if( ts.getColor() == null ) ts.setColor( color );
+        if( ts.getX() == Integer.MAX_VALUE ) ts.setX( xOffset );
+        if( ts.getY() == Integer.MAX_VALUE ) ts.setY( yOffset );
+    }
+
     public void write( FlashOutput fob ) {
         // write control record
         fob.initBits();
