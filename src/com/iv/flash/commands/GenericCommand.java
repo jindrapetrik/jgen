@@ -68,7 +68,7 @@ import com.iv.flash.context.ContextFactory;
  * Generic Generator command. All commands have to subclass it.
  */
 
-public class GenericCommand extends FlashItem {
+public class GenericCommand extends FlashObject {
 
     public static final int TYPE_MOVIE      = 0x01;
     public static final int TYPE_BUTTON     = 0x02;
@@ -428,7 +428,7 @@ public class GenericCommand extends FlashItem {
         fob.writeByte(0);
         fob.writeWord(depth);
 
-        if( (type&0x04) != 0 ) {
+        if( (type&TYPE_GRAPHICS) != 0 ) {
             fob.writeWord(flags);
             fob.writeWord(frameNum);
         }
@@ -464,7 +464,7 @@ public class GenericCommand extends FlashItem {
 
         fob.writeStringZ(sb.toString());
 
-        fob.writeLongTagAt(Tag.TEMPLATECOMMAND, fob.getPos()-tagpos-6, tagpos);
+        fob.writeLongTagAt(getTag(), fob.getPos()-tagpos-6, tagpos);
     }
 
     public static GenericCommand parse( Parser p ) {
@@ -479,7 +479,7 @@ public class GenericCommand extends FlashItem {
         int depth = p.getUWord();
         int flags = 0;
         int frameNum = 0;
-        if( (type&0x04) != 0 ) { // graphics
+        if( (type&TYPE_GRAPHICS) != 0 ) { // graphics
             // 0x0010 - loop
             // 0x0020 - play once
             // 0x0040 - single frame
@@ -571,6 +571,10 @@ public class GenericCommand extends FlashItem {
         }
 
         return cmd;
+    }
+
+    public int getTag() {
+        return Tag.TEMPLATECOMMAND;
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
