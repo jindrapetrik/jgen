@@ -70,6 +70,9 @@ public class InsertTextCommand extends GenericCommand {
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String filename  = getParameter( context, "filename" );
         String text      = getParameter( context, "text" );
+        boolean mask     = getBoolParameter( context, "mask", false );          // true, false
+        boolean html     = getBoolParameter( context, "html", false );          // true, false
+        String embedset  = getParameter( context, "embedset", "[all]" );
         AlphaColor color = getColorParameter( context, "fontColor", AlphaColor.red );
         int fontSize     = getIntParameter( context, "fontSize", 12 ) * 20;
         String fontType  = getParameter( context, "fontType", "Arial" );
@@ -85,7 +88,9 @@ public class InsertTextCommand extends GenericCommand {
 
         Instance inst = getInstance();
 
+        // -----------------------------------------------------------
         // read text from file if needed
+        // -----------------------------------------------------------
         if( text == null ) {
             if( filename == null ) {
                 throw new IVException( "noText" );
@@ -121,9 +126,11 @@ public class InsertTextCommand extends GenericCommand {
             }
         }
 
-        // get the font
+        // ---------------------------------------------------------------
+        // get the font (it's a little bit ugly, needs to ne changed!!!)
+        // ---------------------------------------------------------------
         if( fftFile == null ) {
-            fftFile = fontType.replace( ' ', 'G' );
+            fftFile = fontType.replace( ' ', 'G' )+".fft";
             if( italic ) fftFile = "I"+fftFile;
             if( bold ) fftFile = "B"+fftFile;
         }
@@ -138,16 +145,51 @@ public class InsertTextCommand extends GenericCommand {
 
         Font font = FontDef.load( fftFile, file );
 
+        // create text block and set parameters
+        Text t_block = Text.newText();
+        color.setAlpha( (transparency * 255)/100 );
+        TextItem t_item = new TextItem( text, font, fontSize, color );
+
+        if( alignment.equals("left") ) t_item.align = 0;
+        else if( alignment.equals("right") ) t_item.align = 1;
+        else if( alignment.equals("center") ) t_item.align = 2;
+        else if( alignment.equals("justify") ) t_item.align = 3;
+
+        t_item.kerning = (int) spacing;
+        t_item.linesp = lineSpacing;
+
+        t_block.addTextItem( t_item );
+
+        // calculate text bounds
+        Matrix deRotate = deRotateMatrix( inst.matrix );
+        Rect winBounds = deRotate.transform(new Rect(-1024, -1024, 1024, 1024)); // mask of the list
+        int winWidth = winBounds.getWidth();
+        int winHeight = winBounds.getHeight();
+        t_block.setBounds( new Rect(0,0,winWidth,winHeight) );
+
+        Matrix myMatrix = new Matrix();
+        myMatrix.translate( -winWidth/2, -winHeight/2 );
+        inst.matrix = deScaleMatrix( inst.matrix );
+        inst.matrix = inst.matrix.multiply(myMatrix);
+
+        // copy script and add the text there
+        Script script = inst.copyScript();
+        Frame textFrame = script.newFrame();
+        textFrame.addInstance( t_block, 1, new Matrix(), null );
+
+        // add mask
+        if( mask ) {
+            Rect mask_rect = new Rect(0, 0, winWidth, winHeight);
+            int maskDepth = parent.reserveLayers( inst.depth, 1 );
+            Frame maskFrame = parent.getFrameAt(frame);
+            Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, inst.matrix, null);
+            maskInst.clip = inst.depth;
+        }
+
         if( instancename != null ) {
             inst.name = instancename;
         }
     }
-/*
-    private static Hashtable fontsMap = new Hashtable();
-    static {
-        fontsMap.put( "Arial", "Arial" );
-        fontsMap.put( "Arial Black", "Arial Black" );
-    }
-    */
+
 }
 

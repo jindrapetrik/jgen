@@ -18,6 +18,45 @@
         HelpString      File name of the text file containing the text to insert. An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
 
     [Value]
+        Name                    Mask to box
+        Type                    List
+        Token                   mask
+        DValue                  true
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether to crop the display. True shows only data that fits inside the object's bounding box.  False displays all data.
+
+    [Value]
+        Name                    HTML
+        Type                    List
+        Token                   html
+        DValue                  true
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether to show the text as HTML or as plain text. True shows the text as HTML. False shows as plain text.
+
+    [Value]
+        Name                    Embed Fonts
+        Type                    List
+        Token                   embedset
+        DValue                  [all]
+        ValueList               [all]
+        ValueList               [A-Z]
+        ValueList               [a-z]
+        ValueList               [0-9]
+        ValueList               [punctuations]
+        ValueList               [A-Z,a-z]
+        ValueList               [A-Z,0-9]
+        ValueList               [a-z,0-9]
+        ValueList               [A-Z,a-z,punctuations]
+        ValueList               [A-Z,0-9,punctuations]
+        ValueList               [a-z,0-9,punctuations]
+        ValueList               [A-Z,punctuations]
+        ValueList               [0-9,punctuations]
+        ValueList               [a-z,punctuations]
+        HelpString              Specifies outlines to include in the font. You can type your own set here.
+
+    [Value]
         Name            Color
         Type            ColorList
         Token           fontColor
@@ -97,7 +136,7 @@
         HelpString      Specifies the font alignment. 
 
     [Value]
-        Name                    Letter Spacing
+        Name                    Kerning
         Type                    List
         Token                   letterSpacing
         Dvalue                  0
