@@ -21,7 +21,7 @@ public class MP3Helper
 
     private boolean isSynched = false;
 
-    // Per frame porperties ( but shjould be constant except pad and framesize )
+    // Per frame porperties ( but should be constant except pad and framesize )
 
     private int mode;
     private int layer;
@@ -68,13 +68,13 @@ public class MP3Helper
     };
 
     /**
-     * Creates a new MP3Helper which reads MP3Frames from the supplied URL.
+     * Creates a new MP3Helper which reads MP3Frames from the supplied buffer.
      *
      */
 
-    public MP3Helper( IVUrl resource ) throws IOException, IVException
+    public MP3Helper( FlashOutputBuffer fob ) throws IOException, IVException
     {
-        in = resource.getInputStream();
+        in = new ByteArrayInputStream( fob.getBuf() );
     }
 
     /**

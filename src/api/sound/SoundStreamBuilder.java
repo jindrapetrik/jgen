@@ -33,13 +33,30 @@ public class SoundStreamBuilder
 
     private byte[] firstFrameCache = null;
 
-    /** Create a SoundStreamBuilder for the provided url and frame rate */
+    /** Create SoundStreamBuilder from url and frame rate */
 
-    public SoundStreamBuilder( IVUrl url, int rate ) throws IOException, IVException
+    public static SoundStreamBuilder newSoundStreamBuilder( IVUrl url, int rate ) throws IOException, IVException
     {
-        mp3 = new MP3Helper( url );
+        return newSoundStreamBuilder( url, false, rate );
+    }
 
-        frameRate = rate >> 8;
+    /** Create SoundStreamBuilder from url, cache, and frame rate */
+    
+    public static SoundStreamBuilder newSoundStreamBuilder( IVUrl url, boolean cache, int rate ) throws IOException, IVException
+    {
+        return newSoundStreamBuilder( Util.readUrl( url, cache ), rate );
+    }
+
+    /** Create a SoundStreamBuilder for the provided buffer and frame rate */
+
+    public static SoundStreamBuilder newSoundStreamBuilder( FlashOutputBuffer fob, int rate ) throws IOException, IVException
+    {
+        SoundStreamBuilder o = new SoundStreamBuilder();
+    
+        o.mp3 = new MP3Helper( fob );
+        o.frameRate = rate >> 8;
+
+        return o;
     }
 
     /** Get the SoundStreamHead object for this sound */
@@ -81,10 +98,18 @@ public class SoundStreamBuilder
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
+        // Increment the blocks completed upfront, so the division in the 
+        // while loop works nicely.
+
         blocksCompleted++;
+
+        // Add frames to the ouput buffer while the average samples per block
+        // completed does not exceed the ideal.
    
         while ( ( samplesCompleted / blocksCompleted ) < idealSamplesPerBlock )
         {
+            // Get the next frame ( unless one is already cached )
+        
             if ( firstFrameCache == null )
             {
                 buffer = mp3.nextFrame();
@@ -103,6 +128,8 @@ public class SoundStreamBuilder
                 break;
             }
 
+            // Write the frame to the output buffer
+
             out.write( buffer, 0, buffer.length );
             
             samplesCompleted += mp3.getSamplesPerFrame();
@@ -115,6 +142,8 @@ public class SoundStreamBuilder
         {
             return null;
         }
+
+        // If all has gone well, build the new block and return it
 
         SoundStreamBlock o = new SoundStreamBlock();
 

@@ -27,9 +27,6 @@ public class MP3SoundCommand extends GenericCommand
         
         boolean cache = getBoolParameter( context, "cache", false );
 
-        // FIXME: The value of the stream parameter is currently ignored, 
-        //        all sounds are event sounds until stream support exists.
-        
         boolean stream = getBoolParameter( context, "stream", false );
 
         int delay = getIntParameter( context, "delay", 0 );        
@@ -50,7 +47,7 @@ public class MP3SoundCommand extends GenericCommand
 
             try
             {
-                ssb = new SoundStreamBuilder( url, file.getFrameRate() );
+                ssb = SoundStreamBuilder.newSoundStreamBuilder( url, cache, file.getFrameRate() );
 
                 SoundStreamHead head = ssb.getSoundStreamHead();
 

@@ -19,22 +19,29 @@ public class MP3Sound extends Sound
     public int delaySeek;
     public DataMarker data;
 
-    /** Create MP3Sound from file */
+    /** Create MP3Sound from url */
 
-    public static MP3Sound newMP3Sound( String filename ) throws IVException, IOException 
+    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException 
     {
-        return newMP3Sound( IVUrl.newUrl( filename ), false );
+        return newMP3Sound( url, false );
     }
-
-    /** Create MP3Sound from URL */
+    
+    /** Create MP3Sound from url and cache */
 
     public static MP3Sound newMP3Sound( IVUrl url, boolean cache ) throws IVException, IOException 
+    {
+        return newMP3Sound( Util.readUrl( url, cache ) );
+    }
+
+    /** Create MP3Sound from buffer */
+
+    public static MP3Sound newMP3Sound( FlashOutputBuffer fob ) throws IVException, IOException 
     {
         byte [] buffer;
 
         // MP3Helper will load the MP3 from the url -- FIXME: need to consider the media cache here
 
-        MP3Helper mp3 = new MP3Helper( url );
+        MP3Helper mp3 = new MP3Helper( fob );
 
         // Read the mp3 frames and put the into an array in memory. Must read
         // before extracting properties.
