@@ -71,20 +71,20 @@ import java.util.*;
  * @author James Taylor
  * @author Johan "Spocke" Sörlin
  */
- 
+
 class FOToSWF
 {
     private InputSource xslFOInput;
     private OutputStream swfOutputStream;
-    
+
     /**
      * Changes the XSLFO InputSource, this input source is
      * requierd in order to generate a SWF movie.
      *
      * @param input_source inputsource pointing to the XSLFO file/stream
      */
-     
-    public void setXSLFOInputSource( InputSource input_source ) 
+
+    public void setXSLFOInputSource( InputSource input_source )
     {
         this.xslFOInput = input_source;
     }
@@ -95,8 +95,9 @@ class FOToSWF
      *
      * @param output_stream stream to write finished SWF movie to
      */
-     
-    public void setOutputStream( OutputStream output_stream ) {
+
+    public void setOutputStream( OutputStream output_stream )
+    {
         this.swfOutputStream = output_stream;
     }
 
@@ -104,7 +105,7 @@ class FOToSWF
      * Generates the SWF movie from the passed inputparameters using FOP.
      */
 
-    public void generate( ) throws IVException, IOException, FOPException 
+    public void generate( ) throws IVException, IOException, FOPException
     {
         FOPHelper fh = new FOPHelper();
 
@@ -114,20 +115,20 @@ class FOToSWF
 
         Script s = fh.getScript();
 
-		FlashFile f = FlashFile.newFlashFile( );
+        FlashFile f = FlashFile.newFlashFile( );
 
         s.setMain();
 
         f.setMainScript( s );
 
-		f.setFrameSize( fh.getMaxPageBounds() );
-    
-		FlashOutput fob = f.generate( );
-        
-		BufferedOutputStream bos = new BufferedOutputStream( this.swfOutputStream );
-		bos.write( fob.getBuf( ), 0, fob.getSize( ) );
-		bos.flush( );
-		bos.close( );
+        f.setFrameSize( fh.getMaxPageBounds() );
+
+        FlashOutput fob = f.generate( );
+
+        BufferedOutputStream bos = new BufferedOutputStream( this.swfOutputStream );
+        bos.write( fob.getBuf( ), 0, fob.getSize( ) );
+        bos.flush( );
+        bos.close( );
     }
 
     /**
@@ -136,42 +137,42 @@ class FOToSWF
      * @param args application arguments
      */
 
-    public static void main( String args[] ) 
+    public static void main( String args[] )
     {
         FOToSWF starter = new FOToSWF();
         String temp;
         boolean inputFilePassed = false;
 
-        try 
+        try
         {
             Util.init( );
             Log.setLogToConsole( );
 
             // Check num arguments
-            if( args.length < 3 )
+            if ( args.length < 3 )
             {
                 printHelp( "Requierd arguments missing." );
             }
 
             // Get XSL-FO parameter
             temp = getParameterByName( args, "-fo" );
-            if( temp != null ) 
+            if ( temp != null )
             {
                 starter.setXSLFOInputSource( new InputSource( temp ) );
                 inputFilePassed = true;
             }
 
             // If no input file, pass error
-            
-            if( ! inputFilePassed )
+
+            if ( ! inputFilePassed )
             {
                 printHelp( "Input file missing, use argument \"-fo <infile>\"." );
             }
 
             // Get SWF output path
-            
+
             temp = getParameterByName( args, "-swf" );
-            if( temp != null )
+            if ( temp != null )
             {
                 starter.setOutputStream( new FileOutputStream( temp ) );
             }
@@ -181,12 +182,12 @@ class FOToSWF
             }
 
             // Do the generation
-            
+
             starter.generate( );
 
             System.exit( 0 );
-        } 
-        catch( Exception e ) 
+        }
+        catch ( Exception e )
         {
             e.printStackTrace();
         }
@@ -202,11 +203,14 @@ class FOToSWF
      * @param name name of parameter to get
      * @return parameter value or null if it wasn't found
      */
-    private static String getParameterByName( String args[], String name ) {
-        for( int i=0; i<args.length; i++ ) {
-            if( args[i].equals( name ) ) {
-                if( (i+1) < args.length )
-                    return args[i+1];
+    private static String getParameterByName( String args[], String name )
+    {
+        for ( int i = 0; i < args.length; i++ )
+        {
+            if ( args[ i ].equals( name ) )
+            {
+                if ( ( i + 1 ) < args.length )
+                    return args[ i + 1 ];
                 else
                     return null;
             }
@@ -222,10 +226,12 @@ class FOToSWF
      * @param name name of parameter to get
      * @return true - it exists, false - it doesn't exist
      */
-    private static boolean checkParameterByName( String args[], String name ) {
-        for( int i=0; i<args.length; i++ ) {
-            if( args[i].equals( name ) )
-                    return true;
+    private static boolean checkParameterByName( String args[], String name )
+    {
+        for ( int i = 0; i < args.length; i++ )
+        {
+            if ( args[ i ].equals( name ) )
+                return true;
         }
 
         return false;
@@ -236,7 +242,8 @@ class FOToSWF
      *
      * @param error_msg Error message to write with usage text
      */
-    private static void printHelp( String error_msg ) {
+    private static void printHelp( String error_msg )
+    {
         System.out.println( "USAGE" );
         System.out.println( "" );
         System.out.println( "SWFStarter [options] -fo infile -swf outfile" );

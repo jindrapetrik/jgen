@@ -1,4 +1,4 @@
-/* 
+/*
  * $Id$
  *
  * ==========================================================================
@@ -70,9 +70,9 @@ import java.util.*;
  *
  * @author James Taylor
  */
- 
-public class FOPHelper 
-{   
+
+public class FOPHelper
+{
     private InputSource foInput;
 
     private Script script;
@@ -85,7 +85,7 @@ public class FOPHelper
      * @param input_source inputsource pointing to the XSLFO file/stream
      */
 
-    public void setXSLFOInputSource( InputSource inputSource ) 
+    public void setXSLFOInputSource( InputSource inputSource )
     {
         this.foInput = inputSource;
     }
@@ -94,7 +94,7 @@ public class FOPHelper
      * Generates the SWF movie from the passed input parameters using FOP.
      */
 
-    public void render() throws IVException, IOException, FOPException 
+    public void render() throws IVException, IOException, FOPException
     {
         SWFRenderer renderer = new SWFRenderer();
         Driver driver = new Driver();
@@ -108,7 +108,7 @@ public class FOPHelper
         driver.render();
 
         // Store results
-        
+
         this.script = renderer.getScriptBuilder().getScript();
         this.maxPageBounds = renderer.getScriptBuilder().getMaxPageBounds();
     }

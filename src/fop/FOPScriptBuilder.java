@@ -68,32 +68,32 @@ import java.util.*;
 
 public class FOPScriptBuilder
 {
-	private Script script;
-	private Frame currentFrame;
+    private Script script;
+    private Frame currentFrame;
 
     private Font currentFont;
-   
-	private int	layerCount = 2;
+
+    private int	layerCount = 2;
 
     // Dimensions of the current page
 
     private int pageWidth = 0;
     private int pageHeight = 0;
-    
+
     // Dimensions of the largest page
 
     private int maxPageWidth = 0;
     private int maxPageHeight = 0;
-    
-	/**
-	 * Constructs a new FOPScriptBuilder
-	 *
-	 */
 
-	public FOPScriptBuilder() 
+    /**
+     * Constructs a new FOPScriptBuilder
+     *
+     */
+
+    public FOPScriptBuilder()
     {
         script = new Script( 0 );
-	}
+    }
 
     public void startPage( int width, int height )
     {
@@ -120,106 +120,106 @@ public class FOPScriptBuilder
         return new Rect( 0, 0, maxPageWidth, maxPageHeight );
     }
 
-	/**
-	 * Adds a new line shape to the FlashMovie.
-	 *
-	 * @param x1 x1 position in FOP points
-	 * @param y1 y1 position in FOP points
-	 * @param x2 x2 position in FOP points
-	 * @param y1 y1 position in FOP points
-	 * @param th thickness in FOP points
-	 * @param r red color channel
-	 * @param g green color channel
-	 * @param b blue color channel
-	 */
-     
-    public void addLine( int x1, int y1, int x2, int y2, int th, float r, float g, float b ) 
-    {
-		x1 = millipointsToTwixels( x1 );
-		y1 = millipointsToTwixels( y1 );
-		x2 = millipointsToTwixels( x2 );
-		y2 = millipointsToTwixels( y2 );
+    /**
+     * Adds a new line shape to the FlashMovie.
+     *
+     * @param x1 x1 position in FOP points
+     * @param y1 y1 position in FOP points
+     * @param x2 x2 position in FOP points
+     * @param y1 y1 position in FOP points
+     * @param th thickness in FOP points
+     * @param r red color channel
+     * @param g green color channel
+     * @param b blue color channel
+     */
 
-		th = millipointsToTwixels( th );
+    public void addLine( int x1, int y1, int x2, int y2, int th, float r, float g, float b )
+    {
+        x1 = millipointsToTwixels( x1 );
+        y1 = millipointsToTwixels( y1 );
+        x2 = millipointsToTwixels( x2 );
+        y2 = millipointsToTwixels( y2 );
+
+        th = millipointsToTwixels( th );
 
         // Translate y axis geometry
-        
+
         y1 = pageHeight - y1;
         y2 = pageHeight - y2;
-       
+
         // Build shape
-        
-		Shape shape = new Shape();
-        
-		shape.setLineStyle( new LineStyle( th, new AlphaColor( r, g, b ) ) );
+
+        Shape shape = new Shape();
+
+        shape.setLineStyle( new LineStyle( th, new AlphaColor( r, g, b ) ) );
         shape.line( x1, y2, x2, y2 );
-		shape.setBounds( new Rect( x1, y1, x2, y2 ) );
+        shape.setBounds( new Rect( x1, y1, x2, y2 ) );
 
-		currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
-	}
+        currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
+    }
 
-	/**
-	 * Adds a new filled rectangle shape to the FlashMovie.
-	 *
-	 * @param x x position in FOP points
-	 * @param y y position in FOP points
-	 * @param w width in FOP points
-	 * @param h height in FOP points
-	 * @param r red color channel
-	 * @param g green color channel
-	 * @param b blue color channel
-	 */
+    /**
+     * Adds a new filled rectangle shape to the FlashMovie.
+     *
+     * @param x x position in FOP points
+     * @param y y position in FOP points
+     * @param w width in FOP points
+     * @param h height in FOP points
+     * @param r red color channel
+     * @param g green color channel
+     * @param b blue color channel
+     */
 
-	public void addRect( int x, int y, int w, int h, float r, float g, float b ) 
+    public void addRect( int x, int y, int w, int h, float r, float g, float b )
     {
-		x = millipointsToTwixels( x );
-		y = millipointsToTwixels( y );
-		w = millipointsToTwixels( w );
-		h = millipointsToTwixels( h );
-        
-		// Translate y axis geometry
-        
+        x = millipointsToTwixels( x );
+        y = millipointsToTwixels( y );
+        w = millipointsToTwixels( w );
+        h = millipointsToTwixels( h );
+
+        // Translate y axis geometry
+
         h = - h;
         y = pageHeight - y;
 
         // Build shape
 
-		Shape shape = new Shape();
-        
-		shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( r, g, b ) ) );
-        
-		Rect movieRect = new Rect( x, y, x + w, y + h );
+        Shape shape = new Shape();
+
+        shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( r, g, b ) ) );
+
+        Rect movieRect = new Rect( x, y, x + w, y + h );
         shape.rectangle( movieRect );
         shape.setBounds( movieRect );
-        
-		currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
-	}
 
-	/**
-	 * Adds a new text element to the FlashMovie.
-	 *
-	 * @param string String to place in text element
-	 * @param pos_x x position in FOP points
-	 * @param pos_y y position in FOP points
-	 * @param r red color channel
-	 * @param g green color channel
-	 * @param b blue color channel
-	 * @param fontMetric font metric
-	 * @param size font size in FOP points
-	 * @param underlined underlined text element
-	 */
+        currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
+    }
 
-	public void addText( String string, 
-                         int x, int y, 
-                         float r, float g, float b, 
-                         SWFFontMetric fontMetric, 
-                         int size, 
-                         boolean underlined ) 
+    /**
+     * Adds a new text element to the FlashMovie.
+     *
+     * @param string String to place in text element
+     * @param pos_x x position in FOP points
+     * @param pos_y y position in FOP points
+     * @param r red color channel
+     * @param g green color channel
+     * @param b blue color channel
+     * @param fontMetric font metric
+     * @param size font size in FOP points
+     * @param underlined underlined text element
+     */
+
+    public void addText( String string,
+                         int x, int y,
+                         float r, float g, float b,
+                         SWFFontMetric fontMetric,
+                         int size,
+                         boolean underlined )
     {
-		x = millipointsToTwixels( x );
-		y = millipointsToTwixels( y );
-        
-        size = millipointsToTwixels( size ); 
+        x = millipointsToTwixels( x );
+        y = millipointsToTwixels( y );
+
+        size = millipointsToTwixels( size );
 
         // Translate y axis geometry
 
@@ -229,27 +229,28 @@ public class FOPScriptBuilder
 
         currentFont = fontMetric.getFont();
 
-		Text text = Text.newText();
-        
-		TextItem item = new TextItem( string, currentFont, size, new AlphaColor( r, g, b ) );
-        
-        if ( underlined ) 
+        Text text = Text.newText();
+
+        TextItem item = new TextItem( string, currentFont, size, new AlphaColor( r, g, b ) );
+
+        if ( underlined )
         {
             // FIXME: Do we need to draw a line here or is there a way to
             //        set the text to be underlined?
         }
-        
-		text.addTextItem( item );
+
+
+        text.addTextItem( item );
 
         // FIXME: The width bound is completely arbitrary!
-        
-		text.setBounds( new Rect( 0, 0, ( 10000 ), size ) );
+
+        text.setBounds( new Rect( 0, 0, ( 10000 ), size ) );
 
         Matrix position = new Matrix();
         position.translate( x, y - size );
 
-		currentFrame.addInstance( text, layerCount++, position, null );
-	}
+        currentFrame.addInstance( text, layerCount++, position, null );
+    }
 
 
 

@@ -72,107 +72,107 @@ import java.util.*;
 
 public class SWFFontMetric implements org.apache.fop.layout.FontMetric
 {
-	private String fontName = null;
-	private Font flashFont = null;
-	private int widths[] = null;
-    
-	/**
-	 * Create a new SWFFontMetric for the given font filename 
-	 */
+    private String fontName = null;
+    private Font flashFont = null;
+    private int widths[] = null;
 
-	public SWFFontMetric( String fontName ) 
+    /**
+     * Create a new SWFFontMetric for the given font filename 
+     */
+
+    public SWFFontMetric( String fontName )
     {
-		this.fontName = fontName;
-	}
+        this.fontName = fontName;
+    }
 
-	public int getAscender( int size ) 
+    public int getAscender( int size )
     {
-		Font font = getFont( );
-		int realAscent;
+        Font font = getFont( );
+        int realAscent;
 
-		realAscent = font.ascent - (font.descent + font.leading);
+        realAscent = font.ascent - ( font.descent + font.leading );
 
-		return size * realAscent;
-	}
+        return size * realAscent;
+    }
 
-	public int getCapHeight( int size ) 
+    public int getCapHeight( int size )
     {
-		return this.getAscender( size );
-	}
+        return this.getAscender( size );
+    }
 
-	public int getDescender( int size ) 
+    public int getDescender( int size )
     {
-		Font font = getFont( );
+        Font font = getFont( );
 
-		return (-1 * size * font.descent);
-	}
+        return ( -1 * size * font.descent );
+    }
 
-	public int getFirstChar( )  
+    public int getFirstChar( )
     {
-		return 0;
-	}
+        return 0;
+    }
 
-	public int getLastChar( ) 
+    public int getLastChar( )
     {
-		return 255;
-	}
+        return 255;
+    }
 
-	public int[] getWidths( int size ) 
+    public int[] getWidths( int size )
     {
-		Font font = getFont( );
+        Font font = getFont( );
 
-		if( this.widths == null ) 
+        if ( this.widths == null )
         {
-			this.widths = new int[255];
+            this.widths = new int[ 255 ];
 
-			for( int i=0; i<this.widths.length; i++ ) 
+            for ( int i = 0; i < this.widths.length; i++ )
             {
-				int code = font.getIndex( (char) i );
-				this.widths[i] = size * (font.getAdvanceValue( code )*2);
-			}
-		}
-
-		return this.widths;
-	}
-
-	public int getXHeight( int size ) 
-    {
-		Font font = getFont( );
-
-		return ( size 
-                 + ( font.ascent * 1000 ) 
-                 + ( font.descent * 1000 ) ) * 1000;
-	}
-
-	public int width( int i, int size ) 
-    {
-		Font font = getFont( );
-		int width, code;
-
-		code = font.getIndex( (char) i );
-		width = font.getAdvanceValue( code );
-
-		// * * If space divide?
-        
-		if ( i <= 32 )
-        {
-		    width = ( int ) ( width / 1.4f );
+                int code = font.getIndex( ( char ) i );
+                this.widths[ i ] = size * ( font.getAdvanceValue( code ) * 2 );
+            }
         }
 
-		return width * size;
-	}
+        return this.widths;
+    }
+
+    public int getXHeight( int size )
+    {
+        Font font = getFont( );
+
+        return ( size
+                 + ( font.ascent * 1000 )
+                 + ( font.descent * 1000 ) ) * 1000;
+    }
+
+    public int width( int i, int size )
+    {
+        Font font = getFont( );
+        int width, code;
+
+        code = font.getIndex( ( char ) i );
+        width = font.getAdvanceValue( code );
+
+        // * * If space divide?
+
+        if ( i <= 32 )
+        {
+            width = ( int ) ( width / 1.4f );
+        }
+
+        return width * size;
+    }
 
     /**
      * Return the Font object for this metric.
      */
 
-	public Font getFont() 
+    public Font getFont()
     {
-		if ( flashFont == null )
+        if ( flashFont == null )
         {
-			flashFont = FontDef.load( fontName );
+            flashFont = FontDef.load( fontName );
         }
 
-		return flashFont;
-	}
+        return flashFont;
+    }
 }

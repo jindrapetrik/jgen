@@ -74,55 +74,56 @@ import java.util.*;
  * @author James Taylor
  */
 
-public class SWFRenderer implements org.apache.fop.render.Renderer 
+public class SWFRenderer implements org.apache.fop.render.Renderer
 {
-	private int	currentPosX = 0; 
+    private int	currentPosX = 0;
     private int currentPosY = 0;
-	private int	currentACPosX = 0;
-	private int	currentPage = 0;
-	private int	movieWidth = 0; 
+    private int	currentACPosX = 0;
+    private int	currentPage = 0;
+    private int	movieWidth = 0;
     private int movieHeight = 0;
-	private AreaTree tree;
+    private AreaTree tree;
     private Hashtable fontNames;
     private Hashtable fontStyles;
 
-	private FOPScriptBuilder flashMovie = new FOPScriptBuilder();
+    private FOPScriptBuilder flashMovie = new FOPScriptBuilder();
 
-	/**
-	 * Constructs a new FOPSWFRenderer
-	 */
-     
-	public SWFRenderer( ) { }
+    /**
+     * Constructs a new FOPSWFRenderer
+     */
+
+    public SWFRenderer( )
+    { }
 
     /**
      * Get the script this renderer is drawing into
      */
-    
+
     public FOPScriptBuilder getScriptBuilder()
     {
         return flashMovie;
     }
 
-	/**
-	 * set up the given FontInfo
-	 *
-	 * @param fontInfo font info passed from FOP framework
-	 */
-     
-	public void setupFontInfo( org.apache.fop.layout.FontInfo fontInfo ) 
+    /**
+     * set up the given FontInfo
+     *
+     * @param fontInfo font info passed from FOP framework
+     */
+
+    public void setupFontInfo( org.apache.fop.layout.FontInfo fontInfo )
     {
-        ConfigurationReader reader = 
-            new ConfigurationReader ( 
+        ConfigurationReader reader =
+            new ConfigurationReader (
                 new InputSource( com.iv.flash.util.Util.installDir
                                  + java.io.File.separator
                                  + com.iv.flash.util.PropertyManager
-                                    .getProperty( "com.iv.flash.fopConfig" ) ) );
+                                 .getProperty( "com.iv.flash.fopConfig" ) ) );
 
-        try 
+        try
         {
             reader.start();
-        } 
-        catch (org.apache.fop.apps.FOPException error) 
+        }
+        catch ( org.apache.fop.apps.FOPException error )
         {
             MessageHandler.errorln( "Unable to read user configuration file." );
         }
@@ -134,26 +135,26 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
         if ( fontInfos == null )
         {
-           return;
+            return ;
         }
-        
-        for ( Enumeration e = fontInfos.elements(); e.hasMoreElements(); ) 
+
+        for ( Enumeration e = fontInfos.elements(); e.hasMoreElements(); )
         {
             org.apache.fop.configuration.FontInfo configFontInfo =
-                (org.apache.fop.configuration.FontInfo) e.nextElement();
-            
+                ( org.apache.fop.configuration.FontInfo ) e.nextElement();
+
             String fontFile = configFontInfo.getEmbedFile();
 
             internalName = "F" + ( fontNumber ++ );
 
             fontInfo.addMetrics( internalName, new SWFFontMetric( fontFile ) );
-                
+
             Vector triplets = configFontInfo.getFontTriplets();
 
-            for (Enumeration t = triplets.elements(); t.hasMoreElements(); ) 
+            for ( Enumeration t = triplets.elements(); t.hasMoreElements(); )
             {
                 FontTriplet triplet = ( FontTriplet ) t.nextElement();
-                    
+
                 fontInfo.addFontProperties( internalName,
                                             triplet.getName(),
                                             triplet.getStyle(),
@@ -162,377 +163,382 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         }
     }
 
-	/**
-	 * Set up renderer options -- Empty
-	 *
-	 * @param options options passed from FOP framework
-	 */
+    /**
+     * Set up renderer options -- Empty
+     *
+     * @param options options passed from FOP framework
+     */
 
-	public void setOptions( java.util.Hashtable options ) { }
+    public void setOptions( java.util.Hashtable options )
+    { }
 
-	/**
-	 * Set the producer of the rendering -- Empty
-	 *
-	 * @param producer producer passed from FOP framework
-	 */
+    /**
+     * Set the producer of the rendering -- Empty
+     *
+     * @param producer producer passed from FOP framework
+     */
 
-	public void setProducer( String producer ) { }
+    public void setProducer( String producer )
+    { }
 
-	/**
-	 * render the given area tree to the given stream.
-	 * The stream parameter does nothing at this time.
-	 *
-	 * @param area_tree area tree passed from FOP framework
-	 * @param stream stream to write to, ignored
-	 */
-     
-	public void render( AreaTree areaTree, OutputStream stream ) 
-        throws IOException, FOPException 
+    /**
+     * render the given area tree to the given stream.
+     * The stream parameter does nothing at this time.
+     *
+     * @param area_tree area tree passed from FOP framework
+     * @param stream stream to write to, ignored
+     */
+
+    public void render( AreaTree areaTree, OutputStream stream )
+    throws IOException, FOPException
     {
         Enumeration e = areaTree.getPages().elements();
-        
-        while ( e.hasMoreElements() ) 
+
+        while ( e.hasMoreElements() )
         {
             this.renderPage( ( Page ) e.nextElement() );
         }
-	}
+    }
 
-	/**
-	 * render the given area container
-	 *
-	 * @param area area passed from FOP framework
-	 */
-     
-	public void renderAreaContainer( AreaContainer area ) 
+    /**
+     * render the given area container
+     *
+     * @param area area passed from FOP framework
+     */
+
+    public void renderAreaContainer( AreaContainer area )
     {
-		int oldX = this.currentACPosX;
-		int oldY = this.currentPosY;
+        int oldX = this.currentACPosX;
+        int oldY = this.currentPosY;
 
-		if( area.getPosition() == org.apache.fop.fo.properties.Position.ABSOLUTE ) 
+        if ( area.getPosition() == org.apache.fop.fo.properties.Position.ABSOLUTE )
         {
-			this.currentPosY = area.getYPosition() - 2 * area.getPaddingTop() - 2 * area.getBorderTopWidth();
-			this.currentACPosX = area.getXPosition();
-		} 
-        else if( area.getPosition() == org.apache.fop.fo.properties.Position.RELATIVE ) 
+            this.currentPosY = area.getYPosition() - 2 * area.getPaddingTop() - 2 * area.getBorderTopWidth();
+            this.currentACPosX = area.getXPosition();
+        }
+        else if ( area.getPosition() == org.apache.fop.fo.properties.Position.RELATIVE )
         {
-			this.currentPosY -= area.getYPosition();
-			this.currentACPosX += area.getXPosition();
-		} 
-        else if( area.getPosition() == org.apache.fop.fo.properties.Position.STATIC ) 
+            this.currentPosY -= area.getYPosition();
+            this.currentACPosX += area.getXPosition();
+        }
+        else if ( area.getPosition() == org.apache.fop.fo.properties.Position.STATIC )
         {
-			this.currentPosY -= area.getPaddingTop() + area.getBorderTopWidth();
-			this.currentACPosX += area.getPaddingLeft() + area.getBorderLeftWidth();
-		}
+            this.currentPosY -= area.getPaddingTop() + area.getBorderTopWidth();
+            this.currentACPosX += area.getPaddingLeft() + area.getBorderLeftWidth();
+        }
 
-		drawFrame( area );
-		renderChildren( area );
+        drawFrame( area );
+        renderChildren( area );
 
-		if( area.getPosition() != org.apache.fop.fo.properties.Position.STATIC ) 
+        if ( area.getPosition() != org.apache.fop.fo.properties.Position.STATIC )
         {
-			this.currentPosY	= oldX;
-			this.currentACPosX	= oldY;
-		} 
+            this.currentPosY	= oldX;
+            this.currentACPosX	= oldY;
+        }
         else
         {
-			this.currentPosY -= area.getHeight();
+            this.currentPosY -= area.getHeight();
         }
-	}
+    }
 
-	/**
-	 * render the given body area container
-	 *
-	 * @param area body area container passed from FOP framework
-	 */
-     
-	public void renderBodyAreaContainer( BodyAreaContainer area ) 
+    /**
+     * render the given body area container
+     *
+     * @param area body area container passed from FOP framework
+     */
+
+    public void renderBodyAreaContainer( BodyAreaContainer area )
     {
-		renderAreaContainer( area.getBeforeFloatReferenceArea( ) );
-		renderAreaContainer( area.getFootnoteReferenceArea( ) );
+        renderAreaContainer( area.getBeforeFloatReferenceArea( ) );
+        renderAreaContainer( area.getFootnoteReferenceArea( ) );
 
-		renderChildren( area );
-	}
+        renderChildren( area );
+    }
 
-	/**
-	 * render the given span area
-	 *
-	 * @param area span area passed from FOP framework
-	 */
-     
-	public void renderSpanArea( SpanArea area ) 
+    /**
+     * render the given span area
+     *
+     * @param area span area passed from FOP framework
+     */
+
+    public void renderSpanArea( SpanArea area )
     {
-		renderChildren( area );
-	}
+        renderChildren( area );
+    }
 
-	/**
-	 * render the given block area
-	 *
-	 * @param area span block passed from FOP framework
-	 */
-     
-	public void renderBlockArea( BlockArea area ) 
+    /**
+     * render the given block area
+     *
+     * @param area span block passed from FOP framework
+     */
+
+    public void renderBlockArea( BlockArea area )
     {
-		this.currentPosY -= ( area.getPaddingTop() 
+        this.currentPosY -= ( area.getPaddingTop()
                               + area.getBorderTopWidth() );
 
-		drawFrame( area );
-		renderChildren( area );
+        drawFrame( area );
+        renderChildren( area );
 
-		this.currentPosY -= ( area.getPaddingBottom() 
+        this.currentPosY -= ( area.getPaddingBottom()
                               + area.getBorderBottomWidth() );
-	}
+    }
 
-	/**
-	 * render the display space area
-	 *
-	 * @param space display space passed from FOP framework
-	 */
-     
-	public void renderDisplaySpace( DisplaySpace space ) 
+    /**
+     * render the display space area
+     *
+     * @param space display space passed from FOP framework
+     */
+
+    public void renderDisplaySpace( DisplaySpace space )
     {
-		this.currentPosY -= space.getSize();
-	}
+        this.currentPosY -= space.getSize();
+    }
 
-	/**
-	 * render the given SVG area -- Empty
-	 *
-	 * @param area area passed from FOP framework
-	 */
+    /**
+     * render the given SVG area -- Empty
+     *
+     * @param area area passed from FOP framework
+     */
 
-	public void renderSVGArea( SVGArea area ) { }
+    public void renderSVGArea( SVGArea area )
+    { }
 
-	/**
-	 * render a foreign object area -- Empty
-	 *
-	 * @param area area passed from FOP framework
-	 */
-     
-	public void renderForeignObjectArea( ForeignObjectArea area ) { }
+    /**
+     * render a foreign object area -- Empty
+     *
+     * @param area area passed from FOP framework
+     */
 
-	/**
-	 * render the given image area -- Empty
-	 *
-	 * @param area area passed from FOP framework
-	 */
+    public void renderForeignObjectArea( ForeignObjectArea area )
+    { }
 
-	public void renderImageArea( ImageArea area ) { }
+    /**
+     * render the given image area -- Empty
+     *
+     * @param area area passed from FOP framework
+     */
 
-	/**
-	 * render the given word area
-	 *
-	 * @param area word area passed from FOP framework
-	 */
-     
-	public void renderWordArea( WordArea area ) 
+    public void renderImageArea( ImageArea area )
+    { }
+
+    /**
+     * render the given word area
+     *
+     * @param area word area passed from FOP framework
+     */
+
+    public void renderWordArea( WordArea area )
     {
         FontState fontState = area.getFontState();
-        
+
         SWFFontMetric fontMetric;
 
         try
         {
             fontMetric = ( SWFFontMetric )
-                fontState.getFontInfo().getMetricsFor( fontState.getFontName() );
+                         fontState.getFontInfo().getMetricsFor( fontState.getFontName() );
         }
-        catch( FOPException e )
+        catch ( FOPException e )
         {
-            MessageHandler.errorln( "Failed to get metrics for font \"" 
+            MessageHandler.errorln( "Failed to get metrics for font \""
                                     + fontState.getFontName()
                                     + "\", using default font." );
-        
+
             fontMetric = new SWFFontMetric( "Arial.fft" );
         }
 
-		flashMovie.addText( area.getText(), 
-                            this.currentPosX,  
-                            this.currentPosY, 
-                            area.getRed(), 
+        flashMovie.addText( area.getText(),
+                            this.currentPosX,
+                            this.currentPosY,
+                            area.getRed(),
                             area.getGreen(),
                             area.getBlue(),
                             fontMetric,
                             fontState.getFontSize(),
                             area.getUnderlined() );
 
-		this.currentPosX += area.getContentWidth();
-	}
+        this.currentPosX += area.getContentWidth();
+    }
 
-	/**
-	 * render the given inline space
-	 *
-	 * @param space inline space passed from FOP framework
-	 */
-     
-	public void renderInlineSpace( InlineSpace space ) 
+    /**
+     * render the given inline space
+     *
+     * @param space inline space passed from FOP framework
+     */
+
+    public void renderInlineSpace( InlineSpace space )
     {
-		this.currentPosX += space.getSize();
-	}
+        this.currentPosX += space.getSize();
+    }
 
-	/**
-	 * render the given line area
-	 *
-	 * @param area line area passed from FOP framework
-	 */
-     
-	public void renderLineArea( LineArea area ) 
+    /**
+     * render the given line area
+     *
+     * @param area line area passed from FOP framework
+     */
+
+    public void renderLineArea( LineArea area )
     {
-		int x = this.currentACPosX + area.getStartIndent();
-		int y = this.currentPosY;
-		int w = area.getContentWidth();
-		int h = area.getHeight();
+        int x = this.currentACPosX + area.getStartIndent();
+        int y = this.currentPosY;
+        int w = area.getContentWidth();
+        int h = area.getHeight();
 
-		this.currentPosY -= area.getPlacementOffset();
-		this.currentPosX = x;
+        this.currentPosY -= area.getPlacementOffset();
+        this.currentPosX = x;
 
-		Enumeration e = area.getChildren().elements();
-        
-		while( e.hasMoreElements() ) 
+        Enumeration e = area.getChildren().elements();
+
+        while ( e.hasMoreElements() )
         {
-			org.apache.fop.layout.Box box = (org.apache.fop.layout.Box) e.nextElement();
+            org.apache.fop.layout.Box box = ( org.apache.fop.layout.Box ) e.nextElement();
 
-			if ( box instanceof InlineArea ) 
+            if ( box instanceof InlineArea )
             {
-				this.currentPosY = y - ( ( InlineArea ) box ).getYOffset();
-			} 
+                this.currentPosY = y - ( ( InlineArea ) box ).getYOffset();
+            }
             else
             {
-				this.currentPosY = y - area.getPlacementOffset();
+                this.currentPosY = y - area.getPlacementOffset();
             }
 
-			box.render( this );
-		}
+            box.render( this );
+        }
 
-		this.currentPosY = y - h;
-	}
+        this.currentPosY = y - h;
+    }
 
-	/**
-	 * render the given page
-	 *
-	 * @param page page passed from FOP framework
-	 */
-     
-	public void renderPage( Page page ) 
+    /**
+     * render the given page
+     *
+     * @param page page passed from FOP framework
+     */
+
+    public void renderPage( Page page )
     {
-		BodyAreaContainer body;
-		AreaContainer before, after;
+        BodyAreaContainer body;
+        AreaContainer before, after;
 
         flashMovie.startPage( page.getWidth(), page.getHeight() );
 
-		body = page.getBody();
-		before = page.getBefore();
-		after = page.getAfter();
+        body = page.getBody();
+        before = page.getBefore();
+        after = page.getAfter();
 
-		renderBodyAreaContainer( body );
+        renderBodyAreaContainer( body );
 
-		if ( before != null )
+        if ( before != null )
         {
-			renderAreaContainer( before );
+            renderAreaContainer( before );
         }
 
-		if ( after != null )
+        if ( after != null )
         {
-			renderAreaContainer( after );
+            renderAreaContainer( after );
         }
-	}
+    }
 
-	/**
-	 * render the leader area
-	 *
-	 * @param area leader area passed from FOP framework
-	 */
-     
-	public void renderLeaderArea( LeaderArea area ) 
+    /**
+     * render the leader area
+     *
+     * @param area leader area passed from FOP framework
+     */
+
+    public void renderLeaderArea( LeaderArea area )
     {
-		this.currentPosX += area.getContentWidth( );
-	}
+        this.currentPosX += area.getContentWidth( );
+    }
 
-	/**
-	 * Renders all child objects of an area.
-	 *
-	 * @param area area to render children on
-	 */
-     
-	protected void renderChildren( Area area ) 
+    /**
+     * Renders all child objects of an area.
+     *
+     * @param area area to render children on
+     */
+
+    protected void renderChildren( Area area )
     {
-		Enumeration e = area.getChildren().elements();
+        Enumeration e = area.getChildren().elements();
 
-		while( e.hasMoreElements() ) 
+        while ( e.hasMoreElements() )
         {
-			org.apache.fop.layout.Box box = (org.apache.fop.layout.Box) e.nextElement();
-			box.render( this );
-		}
-	}
+            org.apache.fop.layout.Box box = ( org.apache.fop.layout.Box ) e.nextElement();
+            box.render( this );
+        }
+    }
 
-	/**
-	 * Renders a specific page by page number.
-	 *
-	 * @param areaTree area tree instance
-	 * @param pageNumber page number to render
-	 */
-     
-	protected void render( AreaTree areaTree, int pageNumber ) throws IOException 
+    /**
+     * Renders a specific page by page number.
+     *
+     * @param areaTree area tree instance
+     * @param pageNumber page number to render
+     */
+
+    protected void render( AreaTree areaTree, int pageNumber ) throws IOException
     {
-		this.renderPage( ( Page ) areaTree.getPages().elementAt( pageNumber ) );
-	}
+        this.renderPage( ( Page ) areaTree.getPages().elementAt( pageNumber ) );
+    }
 
-	/**
-	 * Draws a frame of a area, filled or outlined.
-	 *
-	 * @param area area to draw frame around
-	 */
-     
-    private void drawFrame( Area area ) 
+    /**
+     * Draws a frame of a area, filled or outlined.
+     *
+     * @param area area to draw frame around
+     */
+
+    private void drawFrame( Area area )
     {
-		int x = this.currentACPosX;
-		int h = area.getContentHeight();
-		int w = area.getContentWidth();
+        int x = this.currentACPosX;
+        int h = area.getContentHeight();
+        int w = area.getContentWidth();
 
-		if ( area instanceof BlockArea )
+        if ( area instanceof BlockArea )
         {
             x += ( ( BlockArea ) area ).getStartIndent();
         }
 
-		int y = this.currentPosY;
-		ColorType bg = area.getBackgroundColor();
+        int y = this.currentPosY;
+        ColorType bg = area.getBackgroundColor();
 
-		x = x - area.getPaddingLeft();
-		y = y + area.getPaddingTop();
-		w = w + area.getPaddingLeft() + area.getPaddingRight();
-		h = h + area.getPaddingTop() + area.getPaddingBottom();
+        x = x - area.getPaddingLeft();
+        y = y + area.getPaddingTop();
+        w = w + area.getPaddingLeft() + area.getPaddingRight();
+        h = h + area.getPaddingTop() + area.getPaddingBottom();
 
-		if ( ( bg != null ) && ( bg.alpha() == 0 ) )
+        if ( ( bg != null ) && ( bg.alpha() == 0 ) )
         {
             flashMovie.addRect( x, y, w, -h, bg.red(), bg.green(), bg.blue() );
         }
 
-		x = x - area.getBorderLeftWidth();
-		y = y + area.getBorderTopWidth();
-		w = w + area.getBorderLeftWidth() + area.getBorderRightWidth();
-		h = h + area.getBorderTopWidth() + area.getBorderBottomWidth();
+        x = x - area.getBorderLeftWidth();
+        y = y + area.getBorderTopWidth();
+        w = w + area.getBorderLeftWidth() + area.getBorderRightWidth();
+        h = h + area.getBorderTopWidth() + area.getBorderBottomWidth();
 
-		BorderAndPadding bp = area.getBorderAndPadding();
-		ColorType borderColor;
+        BorderAndPadding bp = area.getBorderAndPadding();
+        ColorType borderColor;
 
-		if( area.getBorderTopWidth() != 0 ) 
+        if ( area.getBorderTopWidth() != 0 )
         {
-			borderColor = bp.getBorderColor( BorderAndPadding.TOP );
-			flashMovie.addLine( x, y, x + w, y, area.getBorderTopWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
-		}
+            borderColor = bp.getBorderColor( BorderAndPadding.TOP );
+            flashMovie.addLine( x, y, x + w, y, area.getBorderTopWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
+        }
 
-		if( area.getBorderLeftWidth() != 0 ) 
+        if ( area.getBorderLeftWidth() != 0 )
         {
-			borderColor = bp.getBorderColor( BorderAndPadding.LEFT );
-			flashMovie.addLine( x, y, x, y - h, area.getBorderLeftWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
-		}
+            borderColor = bp.getBorderColor( BorderAndPadding.LEFT );
+            flashMovie.addLine( x, y, x, y - h, area.getBorderLeftWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
+        }
 
-		if( area.getBorderRightWidth() != 0 ) 
+        if ( area.getBorderRightWidth() != 0 )
         {
-			borderColor = bp.getBorderColor( BorderAndPadding.RIGHT );
-			flashMovie.addLine( x + w, y, x + w, y - h, area.getBorderRightWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
-		}
+            borderColor = bp.getBorderColor( BorderAndPadding.RIGHT );
+            flashMovie.addLine( x + w, y, x + w, y - h, area.getBorderRightWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
+        }
 
-		if( area.getBorderBottomWidth( ) != 0 ) 
+        if ( area.getBorderBottomWidth( ) != 0 )
         {
-			borderColor = bp.getBorderColor( BorderAndPadding.BOTTOM );
-			flashMovie.addLine( x, y - h, x + w, y - h, area.getBorderBottomWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
-		}
+            borderColor = bp.getBorderColor( BorderAndPadding.BOTTOM );
+            flashMovie.addLine( x, y - h, x + w, y - h, area.getBorderBottomWidth(), borderColor.red(), borderColor.green(), borderColor.blue() );
+        }
     }
 }
