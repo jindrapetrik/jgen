@@ -54,6 +54,7 @@ import java.io.PrintStream;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.context.Context;
 
 /**
  * Class represents ExportAssets tag

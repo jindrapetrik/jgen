@@ -56,6 +56,7 @@ import com.iv.flash.log.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.api.action.*;
+import com.iv.flash.context.Context;
 import java.io.*;
 import java.util.*;
 

@@ -93,7 +93,8 @@ public class XMLHelper {
     static {
         DocumentBuilderFactory factory;
         try {
-            System.setProperty( "javax.xml.parsers.DocumentBuilderFactory", DocumentBuilderFactoryImpl.class.getName() );
+            System.setProperty( "javax.xml.parsers.DocumentBuilderFactory", 
+                                DocumentBuilderFactoryImpl.class.getName() );
             factory = DocumentBuilderFactory.newInstance();
         } catch( java.security.AccessControlException e ) {
             factory = new DocumentBuilderFactoryImpl();

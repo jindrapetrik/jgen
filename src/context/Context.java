@@ -48,7 +48,7 @@
  *
  */
 
-package com.iv.flash.api;
+package com.iv.flash.context;
 
 import java.util.*;
 import com.iv.flash.util.PropertyManager;
@@ -58,7 +58,9 @@ import com.iv.flash.util.PropertyManager;
  * Contains variables with theirs values and reference to parent context<BR>
  *
  * @author Dmitry Skavish
+ * @author James Taylor
  */
+ 
 public abstract class Context {
 
     private Context parent;
@@ -84,23 +86,30 @@ public abstract class Context {
     /**
      * Retrieves value by name
      *
-     * @param name   name of variable, depending on property com.iv.flash.varCaseSensitive it's either case sensitive or not
+     * @param name expression to evaluate in this context
      * @return value of variable or null
      */
-    public String getValue( String name ) {
-        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
-        return _getValue( name );
-    }
+    public abstract String getValue( String name );
 
     /**
-     * Sets value for variable
+     * Queries the parent context for the value
      *
-     * @param name   name of variable
-     * @param value  value of variable
+     * @param expr expression to evaluate in parent context
+     * @return the value of evaluating the expression in the parent context,
+     *         or null if there is no parent context.
      */
-    public void setValue( String name, String value ) {}
 
-    public abstract String _getValue( String name );
+    protected String getValueFromParent( String expr )
+    {
+        if ( parent != null )
+        {
+            return parent.getValue( expr );
+        }
+        else
+        {
+            return null;
+        }
+    }
 
     /**
      * Applies this context to the specified string<BR>

@@ -59,6 +59,7 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.context.*;
 
 /**
  * Command-line (offline) generator.
@@ -76,7 +77,7 @@ public final class Generator {
         Log.setLogToConsole();
 
         CommandExecutor executor = new OfflineCommandExecutor();
-        Context context = new CommandContext( executor );
+        StandardContext context = new CommandContext( executor );
 
         GenericCommand setenv_cmd = null;
 
@@ -142,7 +143,7 @@ public final class Generator {
                     setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
                     Context myContext = fakeContext.getContext();
                     myContext.setParent( context );
-                    context = myContext;
+                    context = ( StandardContext ) myContext;       
                 } catch( Exception e ) {
                     Log.log( new IVException(e, "errDoCmd", new Object[] {
                                 file.getFullName(), "", "0", setenv_cmd.getCommandName() } ));

@@ -51,7 +51,9 @@
 package com.iv.flash.api;
 
 import java.io.PrintStream;
+
 import com.iv.flash.util.*;
+import com.iv.flash.context.Context;
 
 /**
  * Abstract base class for flash objects which can be placed on Flash timeline (usually tags) and generated back

@@ -51,9 +51,11 @@
 package com.iv.flash.api.action;
 
 import java.io.PrintStream;
+
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.iv.flash.context.Context;
 
 /**
  * Wrapper of ActionScript bytecode.

@@ -54,6 +54,7 @@ import java.io.PrintStream;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
+import com.iv.flash.context.Context;
 
 /**
  * The ImportAssets tag imports assets from another swf file as a linked asset.

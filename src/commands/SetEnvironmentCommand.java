@@ -50,8 +50,8 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
+import com.iv.flash.context.*;
 import java.io.*;
-import org.w3c.dom.*;
 
 /**
  * Set environment in the following format:<BR>
@@ -61,64 +61,39 @@ import org.w3c.dom.*;
  * name3, value3<BR>
  * name4, value4<BR>
  */
-public class SetEnvironmentCommand extends GenericCommand {
-
+public class SetEnvironmentCommand extends GenericCommand
+{
     public SetEnvironmentCommand() {}
-
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
+    {
         String datasource = getParameter( context, "datasource" );
-        if( datasource != null ) {
-            Object data;
-
-            // read datasource into either String[][] or xml Node
-            try {
-                data = DataSourceHelper.getContextData(datasource, file);
-            } catch( IOException e ) {
+        
+        if ( datasource != null )
+        {
+            Context myContext;
+            
+            try
+            {
+                if ( context instanceof FakeContext )
+                {
+                    myContext = ContextFactory.createContext( context.getParent(), datasource, file, false );
+                    
+                    ( ( FakeContext ) context ).setContext( myContext );
+                }
+                else
+                {
+                    myContext = ContextFactory.createContext( context, datasource, file, false );
+                }
+            }
+            catch ( IOException e )
+            {
                 throw new IVException( e, "errDataRead", datasource, getCommandName() );
             }
-
-            // create datasource
-            // data is either Node or String[][]
-            // we don't want to check for Node because if user does not use xml stuff it will be loaded and may cause
-            // some problems, so we check for String[][]
-            if( data instanceof String[][] ) {
-                String[][] sdata = (String[][]) data;
-                if( sdata.length == 0 ) {
-                    throw new IVException( "invalDataSource", datasource, getCommandName() );
-                }
-
-                Context myContext;
-                if( context instanceof FakeContext ) {
-                    myContext = new StandardContext(context.getParent());
-                    ((FakeContext)context).setContext( myContext );
-                } else {
-                    myContext = context;
-                }
-
-                int j, k;
-                for( j=0; j<sdata[0].length && !sdata[0][j].equalsIgnoreCase("NAME"); j++ ) ;
-                if( j == sdata[0].length ) {
-                    throw new IVException( "colNotFound", "NAME", datasource );
-                }
-                for( k=0; k<sdata[0].length && !sdata[0][k].equalsIgnoreCase("VALUE"); k++ ) ;
-                if( k == sdata[0].length ) {
-                    throw new IVException( "colNotFound", "VALUE", datasource );
-                }
-
-                try {
-                    for( int i=1; i<sdata.length; i++ ) {
-                        myContext.setValue( context.apply(sdata[i][j]), context.apply(sdata[i][k]) );
-                    }
-                } catch( ArrayIndexOutOfBoundsException e ) {
-                    throw new IVException( "invalDataSource", datasource, getCommandName() );
-                }
-            } else {
-                if( context instanceof FakeContext ) {
-                    Context myContext = new XMLContext( context.getParent(), (Node) data );
-                    ((FakeContext)context).setContext( myContext );
-                }
+            catch ( Exception e )
+            {
+                throw new IVException( "invalDataSource", datasource, getCommandName() );
             }
         }
     }
-
 }

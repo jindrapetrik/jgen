@@ -61,6 +61,9 @@ import com.iv.flash.api.sound.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.api.button.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.FakeContext;
+import com.iv.flash.context.StandardContext;
 
 /**
  * Flash movie clip

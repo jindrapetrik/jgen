@@ -48,16 +48,17 @@
  *
  */
 
-package com.iv.flash.util;
+package com.iv.flash.context;
 
-import com.iv.flash.api.*;
+import com.iv.flash.util.PropertyManager;
+
 import java.util.*;
 
 /**
  * Standard generator context of name,value pairs.
  *
  * @author Dmitry Skavish
- * @see XMLContext
+ * @author James Taylor
  */
 public class StandardContext extends Context {
 
@@ -103,14 +104,15 @@ public class StandardContext extends Context {
      * @param name   name of the value to be retrieved
      * @return value of the specified name
      */
-    public String _getValue( String name ) {
+    public String getValue( String name ) {
+        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
         String value = (String) table.get(name);
         if( value != null ) return value;
         Context parent = getParent();
-        if( parent != null ) return parent._getValue( name );
+        if( parent != null ) return parent.getValue( name );
         return null;
     }
-
+    
     protected StandardContext( StandardContext from ) {
         table = (Hashtable) from.table.clone();
         setParent( from.getParent() );
@@ -119,5 +121,4 @@ public class StandardContext extends Context {
     public Object clone() {
         return new StandardContext(this);
     }
-
 }

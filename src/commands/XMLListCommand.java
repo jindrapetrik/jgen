@@ -46,24 +46,27 @@
 
 package com.iv.flash.commands;
 
+import java.io.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
-import java.io.*;
+import com.iv.flash.context.*;
 
 public class XMLListCommand extends GeneralXMLListCommand {
 
     public XMLListCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) 
+        throws IVException 
+    {
         initParms( context );
 
         Script listScript = makeList( file, context, parent, frameNum );
 
         Script script = getInstance().copyScript();
         Frame listFrame = script.newFrame();
-        listFrame.addInstance(listScript, 1, new Matrix(), null, "contents" );
+        listFrame.addInstance( listScript, 1, new Matrix(), null, "contents" );
 
         addMask( parent, frameNum );
     }

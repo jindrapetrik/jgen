@@ -55,10 +55,13 @@ import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
 import java.io.*;
 import java.lang.reflect.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.ContextFactory;
 
 /**
  * Generic Generator command. All commands have to subclass it.
  */
+
 public class GenericCommand {
 
     private IVVector names = new IVVector();
@@ -159,18 +162,6 @@ public class GenericCommand {
     public double getDoubleParameter( Context context, String name, double def ) {
         String v = context.apply( getParameter( name ) );
         return Util.toDouble( v, def );
-    }
-
-    protected Context makeContext( Context context, String[][] data, int row ) throws IVException {
-        Context myContext = new StandardContext( context );
-        try {
-            for( int i=0; i<data[row].length; i++ ) {
-                myContext.setValue( data[0][i], data[row][i] );
-            }
-        } catch( ArrayIndexOutOfBoundsException e ) {
-            throw new IVException( e, "invalDataSource", "", getCommandName() );
-        }
-        return myContext;
     }
 
     public int findColumn( String columnName, String[][] data ) {
@@ -407,5 +398,11 @@ public class GenericCommand {
             return null;
         }
 
+    }
+    
+    protected Context makeContext( Context context, String[][] data, int row ) 
+        throws IVException 
+    {
+        return ContextFactory.createContext( context, data, row );
     }
 }

@@ -48,9 +48,9 @@
  *
  */
 
-package com.iv.flash.util;
+package com.iv.flash.context;
 
-import com.iv.flash.api.*;
+import com.iv.flash.util.CommandExecutor;
 import java.util.*;
 
 /**
@@ -88,7 +88,7 @@ public class CommandContext extends StandardContext {
             String res = executeCommand( cmd );
             if( res != null ) return res;
         }
-        return super._getValue(cmd);
+        return super.getValue(cmd);
     }
 
     /**

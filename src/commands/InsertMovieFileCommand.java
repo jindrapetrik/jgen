@@ -50,6 +50,7 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
+import com.iv.flash.context.Context;
 import java.io.*;
 
 public class InsertMovieFileCommand extends GenericCommand {

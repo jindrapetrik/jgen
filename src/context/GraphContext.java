@@ -1,7 +1,7 @@
 /*
  * $Id$
  *
- * ===========================================================================
+ * ==========================================================================
  *
  * The JGenerator Software License, Version 1.0
  *
@@ -48,47 +48,88 @@
  *
  */
 
-package com.iv.flash.util;
+package com.iv.flash.context;
 
-import com.iv.flash.api.*;
 import java.util.*;
 
 /**
- * Fake Generator context.
- * <p>
- * Generator context which sends all requests through itself
- * to its parent. Helpful when we don't know which kind of context
- * it's going to be: XMLContext or StandardContext. After we know
- * this this FakeContext is discarded and new context (xml or text) is
- * linked directly to the parent of this one.
+ * Abstract generator context which supports path expressions.
  *
- * @author Dmitry Skavish
- * @see com.iv.flash.api.Script#process
+ * PathContexts allow for expressions which can evaluate expressions to lists
+ * of contexts, not just Strings.
+ *
+ * @author James Taylor
  */
-public class FakeContext extends Context {
+ 
+public abstract class GraphContext extends Context 
+{
+    public abstract List getValueList( String path );
 
-    private Context context;
+    public abstract String getValue( String path );
+    
+    protected List getValueListFromParent( String path )
+    {
+        Context parent = getParent();
 
-    public FakeContext() {}
+        // Find closest parent which is a GraphContext and call its
+        // getValueList method.
 
-    public FakeContext( Context parent ) {
-        setParent( parent );
-    }
+        while ( parent != null )
+        {
+            if ( parent instanceof GraphContext )
+            {
+                return ( ( GraphContext ) parent ).getValueList( path ); 
+            }
+            else
+            {
+                parent.getParent();
+            }
+        }
 
-    public void setValue( String name, String value ) {
-        if( getParent() != null ) getParent().setValue(name, value);
-    }
+        // If no parent is a GraphContext, return null.
 
-    public String _getValue( String name ) {
-        if( getParent() != null ) return getParent()._getValue(name);
         return null;
     }
 
-    public Context getContext() {
-        return context;
+   /**
+     * Sort given List of contexts using given path 'sortby' as a key
+     *
+     * @param list List to sort 
+     * @param sortby Path expression to sort on
+     * @param ascending if true then sort in ascending order, otherwise in descending
+     * @return sorted copy of list
+     */
+     
+    public static List sortValueList( List list, 
+                                      final String sortby, 
+                                      final boolean ascending )
+    {
+        // create list to sort into
+        
+        ArrayList newList = new ArrayList( list );
+
+        // sort
+        
+        Collections.sort( newList, new java.util.Comparator() 
+            {
+                public int compare( Object o1, Object o2 ) 
+                {
+                    String val1 = ( ( GraphContext ) o1 ).getValue( sortby );
+                    String val2 = ( ( GraphContext ) o2 ).getValue( sortby );
+                    
+                    if( ascending ) 
+                    {
+                        return val1.compareTo( val2 );
+                    } 
+                    else 
+                    {
+                        return val1.compareTo( val2 );
+                    }
+                }
+            }
+        );
+
+        return newList;
     }
 
-    public void setContext( Context context ) {
-        this.context = context;
-    }
 }

@@ -58,6 +58,7 @@ import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.text.*;
+import com.iv.flash.context.*;
 
 /**
  * Class represents a Flash file (either .swt or .swf)

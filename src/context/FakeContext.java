@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -44,17 +48,47 @@
  *
  */
 
-package com.iv.flash.commands;
+package com.iv.flash.context;
 
-import org.w3c.dom.*;
+import com.iv.flash.api.*;
+import java.util.*;
 
-public class SortListNode {
-    
-    public Node node;
-    public String key;
-    
-    SortListNode( Node node, String key ) {
-        this.node = node;
-        this.key = key;
+/**
+ * Fake Generator context.
+ * <p>
+ * Generator context which sends all requests through itself
+ * to its parent. Helpful when we don't know which kind of context
+ * it's going to be: XMLContext or StandardContext. After we know
+ * this this FakeContext is discarded and new context (xml or text) is
+ * linked directly to the parent of this one.
+ *
+ * @author Dmitry Skavish
+ * @see com.iv.flash.api.Script#process
+ */
+public class FakeContext extends Context {
+
+    private Context context;
+
+    public FakeContext() {}
+
+    public FakeContext( Context parent ) {
+        setParent( parent );
     }
-}    
+
+    // public void setValue( String name, String value ) {
+    //     if( getParent() != null ) getParent().setValue(name, value);
+    // }
+
+    public String getValue( String name ) {
+        if( getParent() != null ) return getParent().getValue(name);
+        return null;
+    }
+
+    public Context getContext() {
+        return context;
+    }
+
+    public void setContext( Context context ) {
+        this.context = context;
+    }
+}
