@@ -266,7 +266,14 @@ public class Util {
                 return def;
             }
         } else {
-            AlphaColor c = AlphaColor.getColor(v);
+            AlphaColor c = null;
+            try {
+                int value = (int) Double.parseDouble(v);
+                c = new AlphaColor(value);
+                c.setAlpha(0xFF);
+            } catch (NumberFormatException ex) {
+                c = AlphaColor.getColor(v);
+            }
             if( c == null ) return def;
             return c;
         }
