@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -214,37 +218,55 @@ public class FOPScriptBuilder
                          float r, float g, float b,
                          SWFFontMetric fontMetric,
                          int size,
-                         boolean underlined )
+                         int width )
     {
         x = millipointsToTwixels( x );
         y = millipointsToTwixels( y );
 
         size = millipointsToTwixels( size );
+        width = millipointsToTwixels( width );
+
 
         // Translate y axis geometry
 
         y = pageHeight - y;
 
+        /* 
+        
+        // DEBUG: This draws the boxes where words should be rendered, for
+        //        debugging the baseline position
+        
+        Shape shape = new Shape();
+
+        shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( 64, 64, 128 ) ) );
+
+        Rect movieRect = new Rect( x, y, x + width, y - size );
+        shape.rectangle( movieRect );
+        shape.setBounds( movieRect );
+
+        currentFrame.addInstance( shape, layerCount++, new Matrix(), null );
+
+        */
+        
         // Build text
 
         currentFont = fontMetric.getFont();
+
+        // FIXME: This is a gross hack! It appears that when fop draws a text
+        //        at a given y position it expects that position to correspond
+        //        to the baseline. However in flash, the position correponds to
+        //        the bottom of the EM square. This seems to compensate well
+        //        for all fonts ( that have been tested ) but I don't know WHY!
+
+        y += ( currentFont.descent - currentFont.leading ) / 5;
 
         Text text = Text.newText();
 
         TextItem item = new TextItem( string, currentFont, size, new AlphaColor( r, g, b ) );
 
-        if ( underlined )
-        {
-            // FIXME: Do we need to draw a line here or is there a way to
-            //        set the text to be underlined?
-        }
-
-
         text.addTextItem( item );
 
-        // FIXME: The width bound is completely arbitrary!
-
-        text.setBounds( new Rect( 0, 0, ( 10000 ), size ) );
+        text.setBounds( new Rect( 0, 0, width + 10, size ) );
 
         Matrix position = new Matrix();
         position.translate( x, y - size );

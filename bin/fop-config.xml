@@ -38,6 +38,7 @@
  <font embed-file="NimbusRomNo9L.fft" metrics-file="" kerning="yes">
     <font-triplet name="serif" style="normal" weight="normal"/>
     <font-triplet name="Times" style="normal" weight="normal"/>
+    <font-triplet name="Times Roman" style="normal" weight="normal"/>
     <font-triplet name="any" style="normal" weight="normal"/>
  </font>
 
@@ -46,6 +47,8 @@
     <font-triplet name="serif" style="italic" weight="normal"/>
     <font-triplet name="Times" style="oblique" weight="normal"/>
     <font-triplet name="Times" style="italic" weight="normal"/>
+    <font-triplet name="Times Roman" style="oblique" weight="normal"/>
+    <font-triplet name="Times Roman" style="italic" weight="normal"/>
     <font-triplet name="any" style="oblique" weight="normal"/>
     <font-triplet name="any" style="italic" weight="normal"/>
  </font>
@@ -53,6 +56,7 @@
  <font embed-file="BNimbusRomNo9L.fft" metrics-file="" kerning="yes">
     <font-triplet name="serif" style="normal" weight="bold"/>
     <font-triplet name="Times" style="normal" weight="bold"/>
+    <font-triplet name="Times Roman" style="normal" weight="bold"/>
     <font-triplet name="any" style="normal" weight="bold"/>
  </font>
 
@@ -61,6 +65,8 @@
     <font-triplet name="serif" style="italic" weight="bold"/>
     <font-triplet name="Times" style="oblique" weight="bold"/>
     <font-triplet name="Times" style="italic" weight="bold"/>
+    <font-triplet name="Times Roman" style="oblique" weight="bold"/>
+    <font-triplet name="Times Roman" style="italic" weight="bold"/>
     <font-triplet name="any" style="oblique" weight="bold"/>
     <font-triplet name="any" style="italic" weight="bold"/>
  </font>

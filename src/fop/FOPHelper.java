@@ -110,6 +110,9 @@ public class FOPHelper
         // Store results
 
         this.script = renderer.getScriptBuilder().getScript();
+
+        script.getFrameAt( 0 ).addStopAction();
+        
         this.maxPageBounds = renderer.getScriptBuilder().getMaxPageBounds();
     }
 

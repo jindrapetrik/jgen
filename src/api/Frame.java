@@ -55,6 +55,7 @@ import com.iv.flash.commands.*;
 import com.iv.flash.log.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
+import com.iv.flash.api.action.*;
 import java.io.*;
 import java.util.*;
 
@@ -462,5 +463,20 @@ public final class Frame extends IVVector {
         c.setName( name );
         return c;
     }
+
+    /**
+     * Add a stop action to this frame. We do this a lot so it's nice to
+     * have this code in one place.
+     */
+
+     public void addStopAction() {
+        DoAction action = new DoAction();
+            
+        action.program = new Program();
+        action.program.stop();
+        action.program.none();
+            
+        addFlashObject( action );
+     }
 }
 
