@@ -196,9 +196,9 @@ public class BeanContext extends GraphContext
 
             Object o;
             
-            while ( ( o = iter.next() ) != null )
+            while ( iter.hasNext() )
             {
-                contextList.add( new BeanContext( this, o ) );
+                contextList.add( new BeanContext( this, iter.next() ) );
             }
             
             return contextList;

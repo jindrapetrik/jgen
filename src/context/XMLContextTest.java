@@ -1,15 +1,9 @@
 package com.iv.flash.context;
 
-import com.iv.flash.api.*;
-import com.iv.flash.log.*;
-import com.iv.flash.url.IVUrl;
 import com.iv.flash.util.*;
+import com.iv.flash.url.*;
+import org.w3c.dom.Node;
 import java.util.*;
-import javax.xml.transform.TransformerException;
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.NodeIterator;
-import org.apache.xpath.*;
-import org.apache.xpath.objects.XObject;
 import junit.framework.*;
 
 public class XMLContextTest extends TestCase 
@@ -20,11 +14,52 @@ public class XMLContextTest extends TestCase
     public void testGetValue() throws IVException, java.io.IOException
     {
         XMLContext ctx = new XMLContext( null, node );
-            
-        String s = ctx.getValue( "foo" );
         
         assertEquals( "foo contents", ctx.getValue( "root/foo" ) );
         assertEquals( "bar contents", ctx.getValue( "root/bar" ) );
+        
+        assertEquals( "foo attribute", ctx.getValue( "root/foo/@attr" ) );
+        assertEquals( "bar attribute", ctx.getValue( "root/bar/@attr" ) );
+        
+        // An expression which selects a nodeset should return the first item
+        // when a value is expected.
+        
+        assertEquals( "item 1 contents", ctx.getValue( "root/list/item" ) );
+    }
+    
+    public void testGetValueList() throws IVException, java.io.IOException
+    {
+        XMLContext context = new XMLContext( null, node );
+        
+        List l = context.getValueList( "root/list/item" );
+        
+        assertEquals( 4, l.size() );
+        
+        ListIterator iter = l.listIterator();
+        XMLContext childContext;
+        int itemIndex = 1;
+                
+        while( iter.hasNext() ) 
+        {
+            childContext = ( XMLContext ) iter.next();
+            
+            assertEquals( "item " + itemIndex + " contents", 
+                          childContext.getValue( "." ) );
+            
+            itemIndex++;
+        }
+    }
+    
+    public void testApply() throws IVException, java.io.IOException
+    {
+        XMLContext ctx = new XMLContext( null, node );
+            
+        String initial = "foo: '{root/foo}', bar: '{root/bar}', item: '{root/list/item}'";
+        String expected = "foo: 'foo contents', bar: 'bar contents', item: 'item 1 contents'";
+        
+        String actual = ctx.apply( initial );
+        
+        assertEquals( expected, actual );
     }
     
     public XMLContextTest(java.lang.String testName) throws Exception 
@@ -38,7 +73,7 @@ public class XMLContextTest extends TestCase
         // And load the test document into a node.
         
         node = XMLHelper.getNode( IVUrl.newUrl( 
-            Util.installDir + "test_data/XMLContextTest.xml", null ) );
+            Util.installDir + "/test_data/XMLContextTest.xml", null ) );
     }
     
     public static void main(java.lang.String[] args) 
