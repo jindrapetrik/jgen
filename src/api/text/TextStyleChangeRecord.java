@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -53,7 +57,7 @@ import java.io.*;
 import java.util.*;
 
 /**
- * TextStyleChangeRecord 
+ * TextStyleChangeRecord
  */
 public final class TextStyleChangeRecord extends FlashItem {
 
@@ -70,7 +74,7 @@ public final class TextStyleChangeRecord extends FlashItem {
     public void setX( int x ) { this.xOffset = x; }
     public void setY( int y ) { this.yOffset = y; }
     public void setHeight( int h ) { this.height = h; }
-    
+
     public Font getFont() { return font; }
     public Color getColor() { return color; }
     public int getX() { return xOffset; }
@@ -92,7 +96,7 @@ public final class TextStyleChangeRecord extends FlashItem {
         if( yOffset != Integer.MAX_VALUE ) fob.writeWord(yOffset);
         if( font != null ) fob.writeWord(height);
     }
-    
+
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"TextStyleChangeRecord: " );
         if( font != null ) out.println( indent+"    font="+font.getFontName()+", height="+height );

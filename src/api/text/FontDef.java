@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -179,6 +183,7 @@ public final class FontDef extends FlashDef {
 
         Font font2 = FontCache.getFont( key );
 
+        //if( font2 != null && (font2.flags&Font.HAS_LAYOUT) != 0 )
         boolean isNeedMerge = font2 != null;
 
         Font font = fontDef.font;
@@ -186,6 +191,7 @@ public final class FontDef extends FlashDef {
         font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
                       ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
                       ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
+        //Log.log( "str", "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
         // get code table
         int nGlyph = font.getNGlyph()-1;
         int[] codeTable = new int[nGlyph];
@@ -227,12 +233,13 @@ public final class FontDef extends FlashDef {
         String key = fontName+ext;
         Font font2 = FontCache.getFont( key );
 
-        Font font = new Font();
         // get offset table and shape table
         int nGlyph = p.getUWord();
 
         boolean isNeedMerge = false;
         // check if these fonts have the same number of glyphs
+        //Log.log( "str", "parsing: "+fontName+", font2="+font2 );
+        //Log.log( new Exception() );
         if( font2 != null ) {
             if( (nGlyph+1) == font2.getNGlyph() && flags == font2.flags ) {
                 return new FontDef( font2, id );
@@ -241,6 +248,7 @@ public final class FontDef extends FlashDef {
             isNeedMerge = true;
         }
 
+        Font font = new Font();
         font.flags = flags;
         font.fontName = fontName;
         font.fileBuffer = p.getBuf();
@@ -441,8 +449,9 @@ public final class FontDef extends FlashDef {
      * @return new merged font
      */
     public static Font mergeFonts( Font f1, Font f2 ) {
-        System.out.println( "Merging fonts: "+f2.getFontName() );
+        //Log.log( "str", "Merging fonts: "+f2.getFontName() );
         int flags = f2.flags | f1.flags;
+        //Log.log( "str", "f2_flags: "+Util.w2h(f2.flags)+", f1_flags: "+Util.w2h(f2.flags) );
 
         boolean f1_hasLayout = (f1.flags&Font.HAS_LAYOUT) != 0;
         boolean f2_hasLayout = (f2.flags&Font.HAS_LAYOUT) != 0;
@@ -469,7 +478,11 @@ public final class FontDef extends FlashDef {
                 n++;
             }
         }
-        if( n == 0 ) return f2;
+        if( n == 0 ) {
+            f2.copyTo(f1);
+            return f2;
+        }
+        //Log.log( "continue merge" );
 
         int nGlyph = codeTable2.length+n;
         int[] codeTable = new int[nGlyph];
@@ -558,6 +571,9 @@ public final class FontDef extends FlashDef {
         font.codeTable = codeTable;
         font.glyphOffsets = glyphOffsets;
         font.fileBuffer = fileBuffer;
+
+        font.copyTo(f2);
+        font.copyTo(f1);
         return font;
     }
 

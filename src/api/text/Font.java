@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -183,30 +187,36 @@ public final class Font {
         return size;
     }
 
-    /*  protected Object copyInto( FlashItem item ) {
-        super.copyInto( item );
-        ((Font)item).flags = flags;
-        ((Font)item).fontName = fontName;
-        ((Font)item).blankPos = blankPos;
-        ((Font)item).ascent = ascent;
-        ((Font)item).descent = descent;
-        ((Font)item).leading = leading;
-        ((Font)item).glyphOffsets = new int[glyphOffsets.length];
-        System.arraycopy(glyphOffsets, 0, ((Font)item).glyphOffsets, 0, glyphOffsets.length);
-        ((Font)item).codeTable = new int[codeTable.length];
-        System.arraycopy(codeTable, 0, ((Font)item).codeTable, 0, codeTable.length);
-        ((Font)item).advanceTable = new int[advanceTable.length];
-        System.arraycopy(advanceTable, 0, ((Font)item).advanceTable, 0, advanceTable.length);
-        ((Font)item).kernLeftCodes = new int[kernLeftCodes.length];
-        System.arraycopy(kernLeftCodes, 0, ((Font)item).kernLeftCodes, 0, kernLeftCodes.length);
-        ((Font)item).kernRightCodes = new int[kernRightCodes.length];
-        System.arraycopy(kernRightCodes, 0, ((Font)item).kernRightCodes, 0, kernRightCodes.length);
-        ((Font)item).kernAdjustment = new int[kernAdjustment.length];
-        System.arraycopy(kernAdjustment, 0, ((Font)item).kernAdjustment, 0, kernAdjustment.length);
-        return item;
-      }
-      public Object clone() {
-        return copyInto( new Font() );
-      }
-    */
+    public void copyTo( Font font ) {
+        font.flags = flags;
+        font.fontName = fontName;
+        font.fileBuffer = fileBuffer;
+        font.glyphOffsets = glyphOffsets;
+        font.codeTable = codeTable;
+        font.blankPos = blankPos;
+        font.advanceTable = advanceTable;
+        font.boundsBuffer = boundsBuffer;
+        font.boundsOffset = boundsOffset;
+        font.boundsLength = boundsLength;
+        font.ascent = ascent;
+        font.descent = descent;
+        font.leading = leading;
+        font.kernLeftCodes = kernLeftCodes;
+        font.kernRightCodes = kernRightCodes;
+        font.kernAdjustment = kernAdjustment;
+        /*
+        font.glyphOffsets = new int[glyphOffsets.length];
+        System.arraycopy(glyphOffsets, 0, font.glyphOffsets, 0, glyphOffsets.length);
+        font.codeTable = new int[codeTable.length];
+        System.arraycopy(codeTable, 0, font.codeTable, 0, codeTable.length);
+        font.advanceTable = new int[advanceTable.length];
+        System.arraycopy(advanceTable, 0, font.advanceTable, 0, advanceTable.length);
+        font.kernLeftCodes = new int[kernLeftCodes.length];
+        System.arraycopy(kernLeftCodes, 0, font.kernLeftCodes, 0, kernLeftCodes.length);
+        font.kernRightCodes = new int[kernRightCodes.length];
+        System.arraycopy(kernRightCodes, 0, font.kernRightCodes, 0, kernRightCodes.length);
+        font.kernAdjustment = new int[kernAdjustment.length];
+        System.arraycopy(kernAdjustment, 0, font.kernAdjustment, 0, kernAdjustment.length);*/
+    }
+
 }
