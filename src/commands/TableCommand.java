@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -188,11 +192,11 @@ public class TableCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException( e, "errDataRead", datasource, getCommandName() );
+            throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
         }
 
         if( data.length < 1 ) {
-            throw new IVException( "invalDataSource", datasource, getCommandName() );
+            throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
         }
 
         winBounds = new Rect(-1024, -1024, 1024, 1024);
@@ -204,7 +208,7 @@ public class TableCommand extends GenericCommand {
         int clipIdx = findColumn( "clip", data );
 
         if( rows <= 0 || cols <= 0 ) {
-            throw new IVException( "rowsOrCols", getCommandName() );
+            throw new IVException( Resource.ROWSORCOLS, getCommandName() );
         }
 
         boolean isLabels = rlabels != null || clabels != null;
@@ -235,7 +239,7 @@ public class TableCommand extends GenericCommand {
         cellHeight = (winHeight-borderthickness*(totalRows+1)) / totalRows;
 
         if( cellWidth <= 0 || cellHeight <= 0 ) {
-            Log.log( "borderTooThick" );
+            Log.log( Resource.BORDERTOOTHICK );
         }
 
         // buidl grid cells
@@ -301,7 +305,7 @@ public class TableCommand extends GenericCommand {
         }
 
         if( clipIdx == -1 && defSymbol == null ) {
-            throw new IVException( "clipOrDefsym" );
+            throw new IVException( Resource.CLIPORDEFSYM );
         }
 
         int col = 0, row = 0;
@@ -346,7 +350,7 @@ public class TableCommand extends GenericCommand {
                 String clipName = data[r][clipIdx];
                 template = file.getScript(clipName);
                 if( template == null ) {
-                    throw new IVException( "cmdScriptNotFound", clipName, getCommandName() );
+                    throw new IVException( Resource.CMDSCRIPTNOTFOUND, clipName, getCommandName() );
                 }
             }
             Script myScript = template.copyScript();

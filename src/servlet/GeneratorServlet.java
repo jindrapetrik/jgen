@@ -184,12 +184,12 @@ public class GeneratorServlet extends HttpServlet {
     public void doGen( HttpServletRequest req, HttpServletResponse res )
         throws ServletException, IOException
     {
-        /*Log.log( "str", "request("+req.getMethod()+") -> "+getRequestedFileName(req) );
+        /*Log.log( Resource.STR, "request("+req.getMethod()+") -> "+getRequestedFileName(req) );
         Enumeration headers = req.getHeaderNames();
         while( headers.hasMoreElements() ) {
             String name = (String) headers.nextElement();
             String value = req.getHeader(name);
-            Log.log( "str", "Header: name='"+name+"', value='"+value+"'" );
+            Log.log( Resource.STR, "Header: name='"+name+"', value='"+value+"'" );
         }*/
 
         if( maxThreads > 0 && currentThreadNum >= maxThreads ) {
@@ -274,7 +274,7 @@ public class GeneratorServlet extends HttpServlet {
                 }
 
             } catch( FileNotFoundException e ) {
-                Log.log( "fileNotFound", fileName );
+                Log.log( Resource.FILENOTFOUND, fileName );
                 res.sendError( res.SC_NOT_FOUND );
                 return;
             } catch( Exception e ) {
@@ -294,7 +294,7 @@ public class GeneratorServlet extends HttpServlet {
 
         // log
         totalTime = System.currentTimeMillis()-totalTime;
-        Log.log( "processRequest", new Object[] { fileName, new Integer(fob.getSize()), new Long(processTime), new Long(totalTime) } );
+        Log.log( Resource.PROCESSREQUEST, new Object[] { fileName, new Integer(fob.getSize()), new Long(processTime), new Long(totalTime) } );
 
         // generate statistics
         StatManager.addRequest( fileName, fob.getSize(), processTime, totalTime );
@@ -450,12 +450,12 @@ public class GeneratorServlet extends HttpServlet {
     }
 
     private void debugInfo( HttpServletRequest req ) {
-        Log.log("str","req.getPathInfo()="+req.getPathInfo());
-        Log.log("str","req.getPathTranslated()="+req.getPathTranslated());
-        Log.log("str","req.getQueryString()="+req.getQueryString());
-        Log.log("str","req.getRealPath()="+req.getRealPath(""));
-        Log.log("str","req.getRequestURI()="+req.getRequestURI());
-        Log.log("str","req.getServletPath()="+req.getServletPath());
+        Log.log(Resource.STR,"req.getPathInfo()="+req.getPathInfo());
+        Log.log(Resource.STR,"req.getPathTranslated()="+req.getPathTranslated());
+        Log.log(Resource.STR,"req.getQueryString()="+req.getQueryString());
+        Log.log(Resource.STR,"req.getRealPath()="+req.getRealPath(""));
+        Log.log(Resource.STR,"req.getRequestURI()="+req.getRequestURI());
+        Log.log(Resource.STR,"req.getServletPath()="+req.getServletPath());
 
 /*        if( server == 0 ) {
           String wwwRoot = req.getPathTranslated();

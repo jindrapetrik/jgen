@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -78,40 +82,40 @@ public class GenericXMLCommand extends GenericCommand {
      * @param context context to start searching from
      * @return found GraphContext or null
      */
-    
-    protected GraphContext retrieveGraphContext( Context context ) 
+
+    protected GraphContext retrieveGraphContext( Context context )
     {
-        while ( context != null && ! ( context instanceof GraphContext ) ) 
+        while ( context != null && ! ( context instanceof GraphContext ) )
         {
             context = context.getParent();
         }
-        
+
         return ( GraphContext ) context;
     }
-    
+
     /**
      * Return GraphContext for this command, either by creating one from datasource parameter
      * or returning nearest parent GraphContext or null
      *
-     * 
+     *
      *
      * @param file current FlashFile
      * @param context current context for this command
      * @return GraphContext for the command or null
      */
-     
-    protected GraphContext getGraphContext( FlashFile file, Context context ) throws IVException 
-    {    
-        if ( datasource != null ) 
-        {            
+
+    protected GraphContext getGraphContext( FlashFile file, Context context ) throws IVException
+    {
+        if ( datasource != null )
+        {
             try
-            {                
-                return ( GraphContext ) 
-                    ContextFactory.createContext( context, datasource, file, false );
-            } 
-            catch( Exception e ) 
             {
-                throw new IVException( e, "errDataRead", datasource, getCommandName() );
+                return ( GraphContext )
+                    ContextFactory.createContext( context, datasource, file, false );
+            }
+            catch( Exception e )
+            {
+                throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
             }
         }
         else
@@ -128,11 +132,11 @@ public class GenericXMLCommand extends GenericCommand {
      * @param def default value returned in case of any errors
      * @return result as a string
      */
-    
+
     protected String evalStringParameter ( Context context, String path, String def )
     {
         String rval = context.getValue ( path );
-        
+
         if ( rval == null )
         {
             return def;
@@ -151,7 +155,7 @@ public class GenericXMLCommand extends GenericCommand {
      * @param def default value returned in case of any errors
      * @return result as boolean
      */
-    
+
     protected boolean evalBoolParameter ( Context context, String path, boolean def )
     {
         return Util.toBool( context.getValue( path ), def );
@@ -165,8 +169,8 @@ public class GenericXMLCommand extends GenericCommand {
      * @param def default value returned in case of any errors
      * @return result as a int
      */
-    
-    protected int evalIntParameter( XMLContext context, String path, int def ) 
+
+    protected int evalIntParameter( XMLContext context, String path, int def )
     {
         return Util.toInt( context.getValue( path ), def );
     }
@@ -179,7 +183,7 @@ public class GenericXMLCommand extends GenericCommand {
      * @param def default value returned in case of any errors
      * @return result as a double
      */
-    protected double evalDoubleParameter( XMLContext context,  String path, double def ) 
+    protected double evalDoubleParameter( XMLContext context,  String path, double def )
     {
         return Util.toDouble( context.getValue( path ), def );
     }

@@ -293,7 +293,7 @@ public final class Text extends FlashDef implements TextBlock {
                         break;
                     default:
                         // there is nothing we can do, so just eat one byte
-                        Log.log( "unknownGenText", Util.b2h(code) );
+                        Log.log( Resource.UNKNOWNGENTEXT, Util.b2h(code) );
                         p.getUByte();
                         break;
                 }

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -115,7 +119,7 @@ public class InsertMediaCommand extends GenericCommand {
                 is = url.getInputStream();
                 fb = new FlashBuffer(is);
             } catch( IOException e ) {
-                throw new IVException( e, "errCmdFileRead", filename, getCommandName() );
+                throw new IVException( e, Resource.ERRCMDFILEREAD, filename, getCommandName() );
             } finally {
                 try {
                     if( is != null ) is.close();
@@ -129,12 +133,12 @@ public class InsertMediaCommand extends GenericCommand {
                     file.addExternalFile(filename, (FlashFile) media);
                     inExternals = true;
                 } else {
-                    throw new IVException( "unsupMedia", filename );
+                    throw new IVException( Resource.UNSUPMEDIA, filename );
                 }
             } else {
                 media = Bitmap.newBitmap(fb);
                 if( media == null ) {
-                    throw new IVException( "unsupMedia", filename );
+                    throw new IVException( Resource.UNSUPMEDIA, filename );
                 }
             }
             MediaCache.addMedia(url, media, fb.getSize(), cache);

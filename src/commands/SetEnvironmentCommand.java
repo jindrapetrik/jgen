@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -87,7 +91,7 @@ public class SetEnvironmentCommand extends GenericCommand
                     // so if a context to be read is not StandardContext or if parent context is not StandardContext
                     // then we throw an exception
                     if( !(context instanceof StandardContext) ) {
-                        throw new IVException( "expectStdContext" );
+                        throw new IVException( Resource.EXPECTSTDCONTEXT );
                     }
 
                     // this will throw an exception if the context to be read is not standard
@@ -97,11 +101,11 @@ public class SetEnvironmentCommand extends GenericCommand
             }
             catch ( IOException e )
             {
-                throw new IVException( e, "errDataRead", datasource, getCommandName() );
+                throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
             }
             catch ( Exception e )
             {
-                throw new IVException( "invalDataSource", datasource, getCommandName() );
+                throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
             }
         }
     }

@@ -1,3 +1,10 @@
+/*
+ * $Id$
+ *
+ * ===========================================================================
+ *
+ */
+
 package com.iv.flash.api.sound;
 
 import com.iv.flash.parser.*;
@@ -14,7 +21,7 @@ public class SoundStreamBuilder
     private MP3Helper mp3;
 
     /** Calculated ideal samples per block: sampleRate / frameRate */
-    
+
     private int idealSamplesPerBlock = 0;
 
     /** Frame rate of containing file */
@@ -26,13 +33,13 @@ public class SoundStreamBuilder
     private int samplesCompleted = 0;
 
     /** Total sound blocks completed so far */
-    
+
     private int blocksCompleted = 0;
-    
+
     /** Saves us the trouble of mark and reset */
 
     private byte[] firstFrameCache = null;
-    
+
     /** Data size (skavish 05/03/2001) */
     private int dataSize = 0;
 
@@ -48,14 +55,14 @@ public class SoundStreamBuilder
     public static SoundStreamBuilder newSoundStreamBuilder( FlashBuffer fob, int rate ) throws IOException, IVException
     {
         SoundStreamBuilder o = new SoundStreamBuilder();
-    
+
         o.mp3 = new MP3Helper( fob );
         o.frameRate = rate >> 8;
         o.dataSize = fob.getSize();
 
         return o;
     }
-    
+
     /** Get the SoundStreamHead object for this sound */
 
     public SoundStreamHead getSoundStreamHead() throws IOException, IVException
@@ -82,7 +89,7 @@ public class SoundStreamBuilder
         // This can only be set once a block has been read
 
         o.streamSampleCount = idealSamplesPerBlock = ( mp3.getFrequency() / frameRate );
-        
+
         return o;
     }
 
@@ -95,25 +102,25 @@ public class SoundStreamBuilder
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        // Increment the blocks completed upfront, so the division in the 
+        // Increment the blocks completed upfront, so the division in the
         // while loop works nicely.
 
         blocksCompleted++;
 
         // Add frames to the ouput buffer while the average samples per block
         // completed does not exceed the ideal.
-   
+
         while ( ( samplesCompleted / blocksCompleted ) < idealSamplesPerBlock )
         {
             // Get the next frame ( unless one is already cached )
-        
+
             if ( firstFrameCache == null )
             {
                 buffer = mp3.nextFrame();
             }
             else
             {
-                buffer = firstFrameCache; 
+                buffer = firstFrameCache;
 
                 firstFrameCache = null;
             }
@@ -128,7 +135,7 @@ public class SoundStreamBuilder
             // Write the frame to the output buffer
 
             out.write( buffer, 0, buffer.length );
-            
+
             samplesCompleted += mp3.getSamplesPerFrame();
             sampleCount += mp3.getSamplesPerFrame();
         }

@@ -91,7 +91,7 @@ public class JDBCUrl extends IVUrl {
     public JDBCUrl( String surl ) throws IVException {
         parms = parseQueryString( surl );
         if( parms == null ) {
-            throw new IVException( "invalUrl", surl );
+            throw new IVException( Resource.INVALURL, surl );
         }
         driver   = (String) parms.get("driver");
         url      = (String) parms.get("url");
@@ -104,7 +104,7 @@ public class JDBCUrl extends IVUrl {
             timeout  = (String) parms.get("timeout");
         */
         if( driver == null || url == null || query == null ) {
-            throw new IVException( "invalUrl", surl );
+            throw new IVException( Resource.INVALURL, surl );
         }
     }
 

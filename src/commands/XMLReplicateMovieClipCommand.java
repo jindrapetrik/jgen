@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -58,59 +62,59 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
     public XMLReplicateMovieClipCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException 
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
     {
         super.initParms( context );
 
         // parameters
-        
+
         boolean expand = getBoolParameter( context, "expand", true );
 
         int order;
         String sorder = getParameter( context, "order", "none" );
-        
+
         if ( sorder.equalsIgnoreCase( "descending" ) ) order = -1;
         else if ( sorder.equalsIgnoreCase( "ascending" ) ) order = 1;
         else order = 0;
 
         String sortby = getParameter( context, "sortby", "'none'" );
-        
+
         // read data and create context
-        
+
         GraphContext gc = getGraphContext( file, context );
 
         // select nodes
-        
+
         List contextList = gc.getValueList( select );
 
         // sort items
-        
+
         if ( order != 0 )
         {
             contextList = GraphContext.sortValueList( contextList, sortby, order == 1 );
         }
 
         // get the script to be replicated
-        
+
         Script template = getInstance().getScript();
         Script newScript = new Script(20);
 
         // process datasource
-        
+
         Context myContext;
         ListIterator iter = contextList.listIterator();
         int i = 1;
-        
-        while( iter.hasNext() ) 
+
+        while( iter.hasNext() )
         {
             myContext = ( Context ) iter.next();
 
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
-            
+
             // shift all the layers up, this fix some flash player bug
-            myScript.reserveLayers( i++, newScript.getMaxDepth() ); 
-            
+            myScript.reserveLayers( i++, newScript.getMaxDepth() );
+
             newScript.appendScript( myScript );
         }
 

@@ -136,7 +136,7 @@ public final class FontDef extends FlashDef {
         if( fontFile != null ) {
             IVVector v = fontFile.getLocalFonts();
             if( v.size() == 0 ) {
-                Log.log( "invlExternalFonts", fontFileName );
+                Log.log( Resource.INVLEXTERNALFONT, fontFileName );
                 return null;
             }
             return (Font) v.elementAt(0);
@@ -160,7 +160,7 @@ public final class FontDef extends FlashDef {
             fontName = Util.concatFileNames( PropertyManager.fontPath, fontName );
             f = new File( Util.installDir, fontName );
             if ( !f.exists() ) {
-                Log.log( "fileNotFound", fontName );
+                Log.log( Resource.FILENOTFOUND, fontName );
                 return null;
             }
         }
@@ -171,12 +171,12 @@ public final class FontDef extends FlashDef {
             fontFile = FlashFile.parse( fontName );
             IVVector v = fontFile.getLocalFonts();
             if ( v.size() == 0 ) {
-                Log.log( "invlExternalFonts", fontName );
+                Log.log( Resource.INVLEXTERNALFONT, fontName );
                 return null;
             }
             return (Font) v.elementAt(0);
         } catch( FileNotFoundException e ) {
-            Log.log( e, "fileNotFound", fontName );
+            Log.log( e, Resource.FILENOTFOUND, fontName );
             return null;
         } catch( IVException e ) {
             Log.log(e);
@@ -241,7 +241,7 @@ public final class FontDef extends FlashDef {
         font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
                       ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
                       ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
-        //Log.log( "str", "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
+        //Log.log( Resource.STR, "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
         // get code table
         int nGlyph = font.getNGlyph()-1;
         int[] codeTable = new int[nGlyph];
@@ -288,7 +288,7 @@ public final class FontDef extends FlashDef {
 
         boolean isNeedMerge = false;
         // check if these fonts have the same number of glyphs
-        //Log.log( "str", "parsing: "+fontName+", font2="+font2 );
+        //Log.log( Resource.STR, "parsing: "+fontName+", font2="+font2 );
         //Log.log( new Exception() );
         if( font2 != null ) {
             if( (nGlyph+1) == font2.getNGlyph() && flags == font2.flags ) {
@@ -499,9 +499,9 @@ public final class FontDef extends FlashDef {
      * @return new merged font
      */
     public static Font mergeFonts( Font f1, Font f2 ) {
-        //Log.log( "str", "Merging fonts: "+f2.getFontName() );
+        //Log.log( Resource.str, "Merging fonts: "+f2.getFontName() );
         int flags = f2.flags | f1.flags;
-        //Log.log( "str", "f2_flags: "+Util.w2h(f2.flags)+", f1_flags: "+Util.w2h(f2.flags) );
+        //Log.log( Resource.str, "f2_flags: "+Util.w2h(f2.flags)+", f1_flags: "+Util.w2h(f2.flags) );
 
         boolean f1_hasLayout = (f1.flags&Font.HAS_LAYOUT) != 0;
         boolean f2_hasLayout = (f2.flags&Font.HAS_LAYOUT) != 0;
@@ -532,7 +532,7 @@ public final class FontDef extends FlashDef {
             f2.copyTo(f1);
             return f2;
         }
-        //Log.log( "continue merge" );
+        //Log.log( Resource..STR, "continue merge" );
 
         int nGlyph = codeTable2.length+n;
         int[] codeTable = new int[nGlyph];

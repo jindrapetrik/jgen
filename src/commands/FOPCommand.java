@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -65,12 +69,12 @@ import java.util.*;
  *
  * @author James Taylor
  */
- 
-public class FOPCommand extends GenericCommand 
+
+public class FOPCommand extends GenericCommand
 {
     public FOPCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException 
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
     {
         String filename  = getParameter( context, "filename" );
         boolean cache = getBoolParameter( context, "cache", false );
@@ -81,56 +85,56 @@ public class FOPCommand extends GenericCommand
 
         Instance inst = getInstance();
 
-        if( filename == null ) 
+        if( filename == null )
         {
-            throw new IVException( "noText" );
+            throw new IVException( Resource.NOTEXT );
         }
-        
+
         String text = null;
-        
+
         IVUrl url = IVUrl.newUrl( filename, file );
 
         // check in cache first
-        
-        if( cache ) 
+
+        if( cache )
         {
             text = ( String ) MediaCache.getMedia( url );
         }
 
-        if( text == null ) 
+        if( text == null )
         {
             InputStream is = null;
-            
-            try 
+
+            try
             {
                 is = url.getInputStream();
                 BufferedReader reader = new BufferedReader( new InputStreamReader(is) );
                 StringBuffer sb = new StringBuffer(100);
                 String s = reader.readLine();
-                
-                while( s != null ) 
+
+                while( s != null )
                 {
                     sb.append( s );
                     sb.append( '\n' );
                     s = reader.readLine();
                 }
-                
+
                 text = sb.toString();
-                
-            } 
-            catch( IOException e ) 
+
+            }
+            catch( IOException e )
             {
-                throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
-            } 
-            finally 
+                throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
+            }
+            finally
             {
-                try 
+                try
                 {
                     if ( is != null ) is.close();
-                } 
+                }
                 catch( IOException e ) {}
             }
-            
+
             MediaCache.addMedia( url, text, text.length(), cache );
         }
 
@@ -150,18 +154,18 @@ public class FOPCommand extends GenericCommand
             Script script = fopHelper.getScript();
 
             inst.setScript( script );
-            
-            if ( scale ) 
+
+            if ( scale )
             {
                 Rect rect = fopHelper.getMaxPageBounds();
                 Matrix m = inst.matrix;
-                
+
                 int width = rect.getXMax() - rect.getXMin();
                 int height = rect.getYMax() - rect.getYMin();
 
                 double widthFactor = ( m.getScaleX() / width );
                 double heightFactor = ( m.getScaleY() / height );
-                
+
                 if ( maintainAspectRatio )
                 {
                     if ( widthFactor < heightFactor )
@@ -173,11 +177,11 @@ public class FOPCommand extends GenericCommand
                         widthFactor = heightFactor;
                     }
                 }
-                
+
                 m.setScaleX( 2048.0 * widthFactor );
                 m.setScaleY( 2048.0 * heightFactor );
 
-                m.translate( - ( m.getScaleX() * width ) / 2, 
+                m.translate( - ( m.getScaleX() * width ) / 2,
                              - ( m.getScaleY() * height ) / 2 );
             }
         }
@@ -186,7 +190,7 @@ public class FOPCommand extends GenericCommand
             throw new IVException( e );
         }
 
-        if ( instancename != null ) 
+        if ( instancename != null )
         {
             inst.name = instancename;
         }

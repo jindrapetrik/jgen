@@ -239,7 +239,7 @@ public final class FlashFile {
             addExternalFile( fileName, file );
             return file;
         } catch( IOException e ) {
-            throw new IVException( e, "errReadingFile", fileName );
+            throw new IVException( e, Resource.ERRREADINGFILE, fileName );
         }
     }
 
@@ -390,7 +390,7 @@ public final class FlashFile {
             if( context == null ) context = new StandardContext();
             script.process(this, context);
         } else {
-            throw new IVException( "infiniteLoop" );
+            throw new IVException( Resource.INFINITELOOP );
         }
         processCount--;
         script.setProcessed();
@@ -444,7 +444,7 @@ public final class FlashFile {
             parser.parseStream( is, file );
             return file;
         } catch( IOException e ) {
-            throw new IVException( e, "errParseTemplate", file.getFullName() );
+            throw new IVException( e, Resource.ERRPARSETEMPLATE, file.getFullName() );
         } finally {
             try {
                 is.close();
@@ -486,7 +486,7 @@ public final class FlashFile {
         } catch( FileNotFoundException e ) {
             throw e;
         } catch( IOException e ) {
-            throw new IVException( e, "errParseTemplate", path );
+            throw new IVException( e, Resource.ERRPARSETEMPLATE, path );
         }
     }
 

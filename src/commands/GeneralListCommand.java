@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -91,11 +95,11 @@ public class GeneralListCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException( e, "errDataRead", datasource, getCommandName() );
+            throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
         }
 
         if( data.length < 1 ) {
-            throw new IVException( "invalDataSource", datasource, getCommandName() );
+            throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
         }
 
         Instance mainInst = getInstance();
@@ -108,7 +112,7 @@ public class GeneralListCommand extends GenericCommand {
         int spaceIdx = findColumn( "space", data );
         int instancenameIdx = findColumn( "instancename", data );
         if( clipIdx == -1 ) {
-            throw new IVException( "colNotFoundCmd", "Clip", datasource, getCommandName() );
+            throw new IVException( Resource.COLNOTFOUND, "Clip", datasource, getCommandName() );
         }
 
         Script listScript = new Script(1);
@@ -121,7 +125,7 @@ public class GeneralListCommand extends GenericCommand {
             String clipName = data[row][clipIdx];
             Script template = file.getScript(clipName);
             if( template == null ) {
-                Log.log( "cmdScriptNotFound", clipName, "List" );
+                Log.log( Resource.CMDSCRIPTNOTFOUND, clipName, "List" );
             }
             else {
                 Script myScript = template.copyScript();

@@ -143,9 +143,9 @@ public final class Generator {
                     setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
                     Context myContext = fakeContext.getContext();
                     myContext.setParent( context );
-                    context = ( StandardContext ) myContext;       
+                    context = ( StandardContext ) myContext;
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
                                 file.getFullName(), "", "0", setenv_cmd.getCommandName() } ));
                 }
             }
@@ -160,13 +160,13 @@ public final class Generator {
             bos.write( fob.getBuf(), 0, fob.getSize() );
             bos.close();
         } catch( FileNotFoundException e ) {
-            Log.log( "fileNotFound", inFileName );
+            Log.log( Resource.FILENOTFOUND, inFileName );
         } catch( IVException e ) {
             Log.log(e);
         } catch( IOException e ) {
-            Log.log( e, "errWritingFile", outFileName );
+            Log.log( e, Resource.ERRWRITINGFILE, outFileName );
         } catch( RuntimeException e ) {
-            Log.log( e, "unknownError" );
+            Log.log( e, Resource.UNKNOWNERROR );
         }
 
         if( startTime != -1 ) {

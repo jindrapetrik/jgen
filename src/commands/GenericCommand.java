@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -315,14 +319,14 @@ public class GenericCommand {
         }
         Class cmdClazz = CommandCache.getCommandClass(className);
         if( cmdClazz == null ) {
-            Log.log( "cmdNotFound", className );
+            Log.log( Resource.CMDNOTFOUND, className );
             return null;
         }
         GenericCommand cmd = null;
         try {
             cmd = (GenericCommand) cmdClazz.newInstance();
         } catch( Exception e ) {
-            Log.log( e, "cmdNotCreated", className );
+            Log.log( e, Resource.CMDNOTCREATED, className );
             return null;
         }
 
@@ -399,9 +403,9 @@ public class GenericCommand {
         }
 
     }
-    
-    protected Context makeContext( Context context, String[][] data, int row ) 
-        throws IVException 
+
+    protected Context makeContext( Context context, String[][] data, int row )
+        throws IVException
     {
         return ContextFactory.createContext( context, data, row );
     }

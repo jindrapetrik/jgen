@@ -223,7 +223,7 @@ public final class RaceTest {
          } catch( IVException e ) {
              Log.log(e);
          } catch( RuntimeException e ) {
-             Log.log( e, "unknownError" );
+             Log.log( e, Resource.UNKNOWNERROR );
          }
          return null;
     }
@@ -240,11 +240,11 @@ public final class RaceTest {
              if( v ) System.out.println( "Done thread #"+ii+" processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
              return fob;
          } catch( FileNotFoundException e ) {
-             Log.log( "fileNotFound", myFileName );
+             Log.log( Resource.FILENOTFOUND, myFileName );
          } catch( IVException e ) {
              Log.log(e);
          } catch( RuntimeException e ) {
-             Log.log( e, "unknownError" );
+             Log.log( e, Resource.UNKNOWNERROR );
          }
          return null;
     }

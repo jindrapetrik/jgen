@@ -363,7 +363,7 @@ public final class Frame extends IVVector {
                 try {
                     cmd.doCommand( file, context, parent, frame );
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
                              file.getFullName(), parent.getName(),
                              String.valueOf(frame+1), cmd.getCommandName() } ));
 

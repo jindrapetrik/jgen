@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -54,18 +58,11 @@ import java.util.*;
 
 public class Log {
 
-    public static class Message {
-        public String key;
-        public int verboseLevel;
-        public String message;
-    }
-
     public static final int VERBOSE_HIGH   = 3;
     public static final int VERBOSE_MEDIUM = 2;
     public static final int VERBOSE_LOW    = 1;
     public static final int VERBOSE_NONE   = 0;
 
-    private static Hashtable messages = new Hashtable();
     private static int verboseLevel = VERBOSE_HIGH;
     private static Logger logger;
     private static PrintWriter err = new PrintWriter( System.err, true );
@@ -163,14 +160,14 @@ public class Log {
 
     public static String getMessage( String key, Object[] parms ) {
         if( key == null ) return null;
-        Message m = (Message) messages.get(key);
-        if( m == null ) {
+        if( key.charAt(0)-'0' > verboseLevel ) return null;
+
+        String msg = Resource.get( key );
+        if( msg == null ) {
             return "Log Error: Message with key '"+key+"' not found";
         }
-        if( m.verboseLevel > verboseLevel ) return null;
-        if( parms == null ) return m.message;
+        if( parms == null || parms.length == 0 ) return msg;
 
-        String msg = m.message;
         StringBuffer sb = new StringBuffer( msg.length() );
         for( int i=0; i<msg.length(); i++ ) {
             char ch = msg.charAt(i);
@@ -202,44 +199,7 @@ public class Log {
         return msg + Util.lineSeparator;
     }
 
-    private static void loadMessages() {
-        try {
-            String fileName = PropertyManager.getProperty("com.iv.flash.messageFile","bin/messages.txt");
-            File file = Util.getSysFile( fileName );
-            BufferedReader reader = new BufferedReader( new FileReader(file) );
-            String line;
-            int lineNum = 0;
-            while( (line=reader.readLine()) != null ) {
-                lineNum++;
-                int idx = line.indexOf(',');
-                if( idx < 0 ) {
-                    err( "Error in message file, line "+lineNum );
-                    continue;
-                }
-                String key = line.substring(0, idx).trim();
-                int si = idx+1;
-                idx = line.indexOf(',',si);
-                if( idx < 0 ) {
-                    err( "Error in message file, line "+lineNum );
-                    continue;
-                }
-                String verbose = line.substring(si, idx).trim();
-                int verboseLevel = Integer.valueOf(verbose).intValue();
-                si = idx+1;
-                String message = line.substring(si).trim();
-                Message m = new Message();
-                m.key = key;
-                m.verboseLevel = verboseLevel;
-                m.message = message;
-                messages.put(key, m);
-            }
-        } catch( Exception e ) {
-            err( "Error reading messages file", e );
-        }
-    }
-
     static {
-        loadMessages();
         // verbose level
         verboseLevel = PropertyManager.getIntProperty( "com.iv.flash.verbose", 0 );
     }

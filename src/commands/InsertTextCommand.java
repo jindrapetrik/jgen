@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -94,7 +98,7 @@ public class InsertTextCommand extends GenericCommand {
         // -----------------------------------------------------------
         if( text == null ) {
             if( filename == null ) {
-                throw new IVException( "noText" );
+                throw new IVException( Resource.NOTEXT );
             }
             IVUrl url = IVUrl.newUrl(filename, file);
 
@@ -117,7 +121,7 @@ public class InsertTextCommand extends GenericCommand {
                     }
                     text = sb.toString();
                 } catch( IOException e ) {
-                    throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
+                    throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
                 } finally {
                     try {
                         if( is != null ) is.close();

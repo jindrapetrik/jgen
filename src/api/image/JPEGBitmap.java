@@ -149,7 +149,7 @@ public class JPEGBitmap extends Bitmap {
 
     public void processImage( float quality ) {
         try {
-            Log.log( "reEncodingJPEG", new Float(quality).toString() );
+            Log.log( Resource.REENCODINGJPEG, new Float(quality).toString() );
             int size = data.end-data.start;
             InputStream is = data.getInputStream();
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( is );

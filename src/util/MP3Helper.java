@@ -131,7 +131,7 @@ public class MP3Helper
 
         if ( layer != 1 )
         {
-            throw new IVException( "invlMP3Layer" );
+            throw new IVException( Resource.INVLMP3LAYER );
         }
 
         // Get bitrate from bitrates array -- varies with mode
@@ -144,7 +144,7 @@ public class MP3Helper
 
         if ( frequency == -1 )
         {
-            throw new IVException( "invlMP3frequency" );
+            throw new IVException( Resource.INVLMP3FREQUENCY );
         }
 
         // Channel mode
@@ -183,7 +183,7 @@ public class MP3Helper
         {
             if ( in.read( header, 0, 1 ) != 1 )
             {
-                throw new IVException( "invlMP3" );
+                throw new IVException( Resource.INVLMP3 );
             }
         }
 
@@ -193,7 +193,7 @@ public class MP3Helper
         {
             if ( in.read( header, 1, 1 ) != 1 )
             {
-                throw new IVException( "invlMP3" );
+                throw new IVException( Resource.INVLMP3 );
             }
         }
 
@@ -201,7 +201,7 @@ public class MP3Helper
 
         if ( in.read( header, 2, 2 ) != 2 )
         {
-            throw new IVException( "invlMP3" );
+            throw new IVException( Resource.INVLMP3 );
         }
 
         isSynched = true;
@@ -237,7 +237,7 @@ public class MP3Helper
 
         if( in.read( frame, header.length, datasize ) == -1 )
         {
-            throw new IVException( "invlMP3" );
+            throw new IVException( Resource.INVLMP3 );
         }
 
         return frame;

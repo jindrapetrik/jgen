@@ -289,7 +289,7 @@ public final class Script extends FlashDef {
                     if( (cmd.getType()&0x08) == 0 ) { // check if it is global command
                         FlashItem item = (FlashItem) tFrame.elementAt( tFrame.size()-1 );
                         if( !(item instanceof Instance) ) {
-                            Log.log( "genCmd1", cmd.getCommandName() );
+                            Log.log( Resource.GENCMDERR, cmd.getCommandName() );
                         }
                         cmd.setInstance( (Instance) item );
                         ((Instance)item).setCommand(cmd);
@@ -410,7 +410,7 @@ public final class Script extends FlashDef {
                     break;
                     /* Unknown tags parsed here   */
                 default:
-                    Log.log( "unknownTag", Util.b2h(code) );
+                    Log.log( Resource.UNKNOWNTAG, Util.b2h(code) );
                     tFrame.addElement( p.newUnknownTag() );
                     break;
             }
@@ -488,7 +488,7 @@ public final class Script extends FlashDef {
                     cmd.doCommand(file, localContext!=null?localContext:fakeContext, this, 0);
                     localContext = fakeContext.getContext();
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
                                 file.getFullName(), this.getName(),
                                 "0", cmd.getCommandName() } ));
                 }

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -67,33 +71,33 @@ public class ActionCondition extends FlashItem {
 
     private int condition;
     private Program program;
-    
+
     public ActionCondition() {}
 
     public ActionCondition( int condition, Program program ) {
         this.condition = condition;
         this.program = program;
     }
-    
+
     public void setCondition( int condition ) { this.condition = condition; }
     public void setProgram( Program program ) { this.program = program; }
-    
+
     public int getCondition() { return condition; }
     public Program getProgram() { return program; }
-    
+
     public void write( FlashOutput fob ) {
         fob.writeWord(condition);
         program.write(fob);
     }
-    
+
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"    ActionCondition: condition="+condition );
         program.printContent(out, indent+"        ");
     }
-    
+
     public FlashItem getCopy( ScriptCopier copier ) {
         return new ActionCondition( condition, (Program) program.getCopy(copier) );
     }
-    
+
 }
 

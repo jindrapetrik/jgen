@@ -260,7 +260,7 @@ public abstract class ContextFactory
     {
         Object dsrc = readContext( surl, flashFile );
         if( !(dsrc instanceof LineReader)  ) {
-            throw new IVException( "expectStdContext" );
+            throw new IVException( Resource.EXPECTSTDCONTEXT );
         }
 
         DataSource ds = new DataSource( (LineReader) dsrc );
@@ -352,14 +352,14 @@ public abstract class ContextFactory
 
         if( j == data[0].length )
         {
-            throw new IVException( "colNotFound", "NAME" );
+            throw new IVException( Resource.COLNOTFOUND, "NAME" );
         }
 
         for( k = 0; k < data[ 0 ].length && ! data[ 0 ][ k ].equalsIgnoreCase( "VALUE" ); k++ );
 
         if( k == data[ 0 ].length )
         {
-            throw new IVException( "colNotFound", "VALUE" );
+            throw new IVException( Resource.COLNOTFOUND, "VALUE" );
         }
 
         for( int i = 1; i < data.length; i++ )

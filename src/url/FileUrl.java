@@ -54,6 +54,7 @@ import java.io.*;
 import java.net.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.log.*;
 
 /**
  * This class is implementation of IVUrl for local files
@@ -116,7 +117,7 @@ public class FileUrl extends IVUrl {
 
     private void check() throws IVException {
         if( !file.exists() || !file.isFile() )
-            throw new IVException( "fileNotFound", file.getAbsolutePath() );
+            throw new IVException( Resource.FILENOTFOUND, file.getAbsolutePath() );
     }
 
     public String getName() {

@@ -78,7 +78,7 @@ public class JavaUrl extends IVUrl {
     public JavaUrl( String surl ) throws IVException {
         parms = parseQueryString( surl );
         if( parms == null ) {
-            throw new IVException( "invalUrl", surl );
+            throw new IVException( Resource.INVALURL, surl );
         }
     }
 

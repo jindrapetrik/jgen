@@ -1,3 +1,10 @@
+/*
+ * $Id$
+ *
+ * ===========================================================================
+ *
+ */
+
 package com.iv.flash.api.sound;
 
 import com.iv.flash.api.*;
@@ -6,13 +13,13 @@ import com.iv.flash.util.*;
 import java.io.PrintStream;
 
 /**
- * Sound base class 
+ * Sound base class
  *
  * @author James Taylor
  *
  */
 
-public abstract class Sound extends FlashDef 
+public abstract class Sound extends FlashDef
 {
     public static final int COMPRESS_NONE  = 0;
     public static final int COMPRESS_ADPCM = 1;
@@ -26,24 +33,24 @@ public abstract class Sound extends FlashDef
     public static final int RATE_44  = 3;
 
     public static final int [] rates = { 5500, 11025, 22050, 44100 };
-    
+
     public int compressFormat;
     public int rate;
     public boolean isSample16bit;
     public boolean isStereo;
     public int sampleCount;
 
-    public int getTag() 
+    public int getTag()
     {
         return Tag.DEFINESOUND;
     }
 
-    public void printContent( PrintStream out, String indent ) 
+    public void printContent( PrintStream out, String indent )
     {
         out.println( indent+"Sound: id="+getID()+", name='"+getName()+"'" );
     }
 
-    public boolean isConstant() 
+    public boolean isConstant()
     {
         return true;
     }
@@ -52,8 +59,8 @@ public abstract class Sound extends FlashDef
      * Return data size
      */
     public abstract int getSize();
-    
-    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) 
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier )
     {
         super.copyInto( item, copier );
 

@@ -69,14 +69,14 @@ public abstract class GenericCache {
     }
 
     protected synchronized boolean addItem( CacheItem item ) {
-        //Log.log( "str", "Adding item to cache("+cacheSize+"): key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
+        //Log.log( Resource.STR, "Adding item to cache("+cacheSize+"): key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
         if( !checkCacheSize( item.getSize() ) ) {
-            //Log.log( "str", "Adding item to cache("+cacheSize+") FAILED: key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
+            //Log.log( Resource.STR, "Adding item to cache("+cacheSize+") FAILED: key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
             return false;
         }
         cache.put( item.getKey(), item );
         cacheSize += item.getSize();
-        //Log.log( "str", "Adding item to cache("+cacheSize+") SUCCED: key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
+        //Log.log( Resource.STR, "Adding item to cache("+cacheSize+") SUCCED: key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
         return true;
     }
 
@@ -111,7 +111,7 @@ public abstract class GenericCache {
      */
     protected synchronized void recycle( int size ) {
         if( cache.size() == 0 ) return;
-        //Log.log( "str", "Recycling cache("+cacheSize+")" );
+        //Log.log( Resource.STR, "Recycling cache("+cacheSize+")" );
 
         // sort list in ascending order, so older elements come first
         ArrayList l = new ArrayList( cache.values() );
@@ -131,7 +131,7 @@ public abstract class GenericCache {
                 removeItem( item );
             }
         }
-        //Log.log( "str", "Recycling cache("+cacheSize+") DONE" );
+        //Log.log( Resource.STR, "Recycling cache("+cacheSize+") DONE" );
     }
 
     protected synchronized void removeItem( CacheItem item ) {

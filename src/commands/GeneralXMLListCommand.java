@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -65,11 +69,11 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     protected boolean isFixed;
 
     protected int orient;
-    
+
     protected static final int ORIENT_HORIZ = 0;
     protected static final int ORIENT_VERT = 1;
     protected static final int ORIENT_TEMPORAL = 2;
-    
+
     protected int order;
 
     protected static final int ASCENDING_ORDER = 1;
@@ -87,10 +91,10 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     protected String sortby;
     protected String itemname;
 
-    protected void initParms( Context context ) throws IVException 
+    protected void initParms( Context context ) throws IVException
     {
         super.initParms( context );
-        
+
         mask = getBoolParameter( context, "mask", true );
         instancename = getParameter( context, "instancename" );
 
@@ -98,7 +102,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
         if ( sorient.equalsIgnoreCase( "vertical" ) )
         {
-            orient = ORIENT_VERT; 
+            orient = ORIENT_VERT;
         }
         else if ( sorient.equalsIgnoreCase( "temporal" ) )
         {
@@ -108,22 +112,22 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         {
             orient = ORIENT_HORIZ;
         }
-        
+
         String spacing = getParameter( context, "spacing", "auto" );
-        
+
         isFixed = spacing.equalsIgnoreCase("fixed");
 
         String sorder = getParameter( context, "order", "none" );
-        
+
         if ( sorder.equalsIgnoreCase("descending") )
         {
             order = DESCENDING_ORDER;
         }
-        else if ( sorder.equalsIgnoreCase("ascending") ) 
+        else if ( sorder.equalsIgnoreCase("ascending") )
         {
             order = ASCENDING_ORDER;
         }
-        else 
+        else
         {
             order = NO_ORDER;
         }
@@ -136,20 +140,20 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         itemname = getParameter( context, "itemname", null );
     }
 
-    protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException 
+    protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException
     {
         GraphContext gc = getGraphContext( file, context );
 
         if ( gc == null )
         {
-            throw new IVException( "noGraphContext" );
+            throw new IVException( Resource.NOGRAPHCONTEXT );
         }
 
         List contextList = gc.getValueList( select );
 
         if ( contextList == null )
         {
-            throw new IVException( "noMatchingContexts", select );
+            throw new IVException( Resource.NOMATCHINGCONTEXTS, select );
         }
 
         Instance mainInst = getInstance();
@@ -165,52 +169,52 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         {
             frame.addStopAction();
         }
-        
+
         int x = STARTX, y = STARTY;
 
         // sort items
-        
+
         if ( order != NO_ORDER )
         {
             contextList = GraphContext.sortValueList( contextList, sortby, order == ASCENDING_ORDER );
         }
-        
+
         // process datasource
-        
+
         Context myContext;
         ListIterator iter = contextList.listIterator();
         int i = 1;
-        
-        while( iter.hasNext() ) 
+
+        while( iter.hasNext() )
         {
             myContext = ( Context ) iter.next();
-        
+
             String clipName = evalStringParameter( myContext, clip, "" );
-            
+
             Script template = file.getScript( clipName );
-            
-            if( template == null ) 
+
+            if( template == null )
             {
-                Log.log( "cmdScriptNotFound", clipName, getCommandName() );
-            } 
-            else 
+                Log.log( Resource.CMDSCRIPTNOTFOUND, clipName, getCommandName() );
+            }
+            else
             {
                 Script script = template.copyScript();
-                
+
                 file.processScript( script, myContext );
 
                 int delta = 0;
-                
-                if( itemspace != null ) 
+
+                if( itemspace != null )
                 {
                     delta = getIntParameter( myContext, "itemspace", 0 ) * 20;
                 }
-                
+
                 Matrix matrix = new Matrix();
                 matrix.translate(x,y);
                 Instance scInst = frame.addInstance( script, i, matrix, null );
-                
-                if( itemname != null ) 
+
+                if( itemname != null )
                 {
                     scInst.name = evalStringParameter( myContext, itemname, "item"+i );
                 }
@@ -218,12 +222,12 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 Rect bounds = script.getBounds();
                 int width = bounds.getWidth();
                 int height = bounds.getHeight();
-                
-                if ( orient == ORIENT_VERT ) 
+
+                if ( orient == ORIENT_VERT )
                 {
                     if ( ! isFixed ) { delta += height; }
-                    y += delta;    
-                } 
+                    y += delta;
+                }
                 else if ( orient == ORIENT_HORIZ )
                 {
                     if ( ! isFixed ) { delta += width; }
@@ -238,14 +242,14 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 String s_valign = getParameter( myContext, valign, "top" );
 
                 // alignment
-                
+
                 double shiftX, shiftY;
-                
-                if ( orient == ORIENT_VERT ) 
+
+                if ( orient == ORIENT_VERT )
                 {
                     shiftX = winWidth;
                     shiftY = height;
-                } 
+                }
                 else if ( orient == ORIENT_HORIZ )
                 {
                     shiftX = width;
@@ -256,35 +260,35 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                     shiftX = 0;
                     shiftY = 0;
                 }
-                
-                if ( s_halign.equalsIgnoreCase( "right" ) ) 
+
+                if ( s_halign.equalsIgnoreCase( "right" ) )
                 {
                     matrix.translateX( shiftX );
-                } 
-                else if ( s_halign.equalsIgnoreCase("center") ) 
+                }
+                else if ( s_halign.equalsIgnoreCase("center") )
                 {
                     matrix.translateX( shiftX / 2 );
                 }
 
-                if ( s_valign.equalsIgnoreCase("bottom") ) 
+                if ( s_valign.equalsIgnoreCase("bottom") )
                 {
                     matrix.translateY( shiftY );
-                } 
-                else if ( s_valign.equalsIgnoreCase("center") ) 
+                }
+                else if ( s_valign.equalsIgnoreCase("center") )
                 {
                     matrix.translateY( shiftY / 2 );
                 }
             }
-            
+
             i++;
         }
 
         // calculate list size in twips
-        
-        if( orient == ORIENT_VERT ) 
+
+        if( orient == ORIENT_VERT )
         {
             listSize = y - STARTY;
-        } 
+        }
         else if ( orient == ORIENT_HORIZ )
         {
             listSize = x - STARTX;
@@ -295,7 +299,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         mainInst.matrix = deScaleMatrix( mainInst.matrix );
         mainInst.matrix = mainInst.matrix.multiply( myMatrix );
 
-        if ( instancename != null ) 
+        if ( instancename != null )
         {
             mainInst.name = instancename;
         }
@@ -303,12 +307,12 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         return listScript;
     }
 
-    protected void addMask( Script parent, int frameNum ) 
+    protected void addMask( Script parent, int frameNum )
     {
-        if ( mask ) 
+        if ( mask )
         {
             // adding mask
-            
+
             Rect mask_rect = new Rect(0, 0, winWidth, winHeight);
             int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
             Frame maskFrame = parent.getFrameAt(frameNum);
