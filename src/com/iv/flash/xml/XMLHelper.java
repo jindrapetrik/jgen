@@ -114,7 +114,7 @@ public class XMLHelper {
      *
      * @return new empty xml document
      */
-    public Document newDocument() {
+    public static Document newDocument() {
         return getDocumentBuilder().newDocument();
     }
 
