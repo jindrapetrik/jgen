@@ -1,0 +1,39 @@
+[Begin_Command]
+    Name                FOPCommand
+    Type                1
+    Token               com.iv.flash.commands.FOPCommand
+    Resource            Generator.Rsrc
+    ResID               304
+    
+    [Value]
+        Name            File Name
+        Type            Browse
+        Token           filename
+        HelpString      File name of the text file containing the text to insert. An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
+        
+    [Value]
+        Name                    Cache
+        Type                    List
+        Token                   cache
+        DValue                  false
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether the text file is cached on server.
+        
+    [Value]
+        Name                    Scale
+        Type                    List
+        Token                   cache
+        DValue                  true
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether the FOP pages are scaled to fit the template instance.
+        
+	[Value]
+		Name					Instance name
+		Type					String
+		Token					instancename				
+		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]
+

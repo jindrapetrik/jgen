@@ -89,6 +89,11 @@ public class FOPHelper
     {
         this.foInput = inputSource;
     }
+    
+    public void setXSLFOInputSource( String s )
+    {
+        this.foInput = new InputSource( new StringReader( s ) );
+    }
 
     /**
      * Generates the SWF movie from the passed input parameters using FOP.
