@@ -26,6 +26,7 @@
         <pathelement location="${servlet.jar}"/>
         <pathelement location="${xerces.jar}"/>
         <pathelement location="${xalan.jar}"/>
+        <pathelement location="${resin.jar}"/>
         <pathelement location="${fop.jar}"/>
         <pathelement location="${batik.jar}"/>
         <pathelement location="${commons-jpath.jar}"/>
@@ -36,9 +37,11 @@
 
     <fileset id="source" dir="${src.dir}">
     
-        <exclude name="servlet/**" unless="build.includes.servlet"/>
+        <exclude name="com/iv/flash/servlet/**" unless="build.includes.servlet"/>
+        <exclude name="com/iv/flash/xml/apache/**" unless="build.includes.apache"/>
+        <exclude name="com/iv/flash/xml/caucho/**" unless="build.includes.caucho"/>
         
-        <exclude name="**/*Test.class" unless="build.includes.tests"/>
+        <exclude name="**/*Test.java" unless="build.includes.tests"/>
         
     </fileset>
 
