@@ -17,7 +17,7 @@
     <!-- =================================================================== -->
     
     <property name="name" value="jgenerator"/>
-    <property name="version" value="1.2.3"/>
+    <property name="version" value="1.2.4"/>
     
     <property name="jar" value="jgen.jar"/>
     
