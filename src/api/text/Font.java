@@ -56,6 +56,7 @@ import com.iv.flash.cache.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
 import java.io.*;
+import java.awt.geom.Rectangle2D;
 
 /**
  * This class defines flash font.
@@ -211,12 +212,13 @@ public final class Font {
 
     public int flags;               // flags
     public String fontName;         // font name
-    public String fontKey;          // font key in cache
-    public byte[] fileBuffer;       // glyph buffer
+    public String fontKey;          // font key in cache (constructed from name and italic and bold flags)
+    public boolean cached = false;  // true if font is cached
+    public byte[] fileBuffer;       // glyph buffer (usually .swt file buffer)
     public int[] glyphOffsets;      // offsets of glyphs in glyph buffer
-    private BareShape[] glyphs;     // shapes of all glyphs
-    public int[] codeTable;         // array of all characters of the font
-    public int blankPos = 0;        // index of 'space'
+    private BareShape[] glyphs;     // shapes of all glyphs (these shapes are parsed from glyph buffer on demand)
+    public int[] codeTable;         // array of codes of all characters of the font, index in this array is index in every other array
+    public int blankPos = 0;        // index of 'space' (optimization)
     public int[] advanceTable;      // advance values for coresponding characters
     public int ascent;              // ascent of the font
     public int descent;             // descent of the font
@@ -229,6 +231,7 @@ public final class Font {
     public byte[] boundsBuffer;     // bounds buffer
     public int boundsOffset;        // offset of bounds table in bounds buffer
     public int boundsLength;        // length of bounds table in bounds buffer
+    private Rectangle2D[] bounds;   // parsed bounds (parsed from bounds buffer on demand)
 
     public Font() {
         init( null );
@@ -265,14 +268,23 @@ public final class Font {
      *
      * @return number of glyphs + 1
      */
-    public int getNGlyph() {
+    public int getGlyphTableSize() {
         return glyphOffsets.length;
     }
 
     /**
-     * Returns index of given character in codetable.
+     * Returns number of glyphs in the font
      *
-     * @param ch     specified character index of which is to be returned
+     * @return number of glyphs
+     */
+    public int getNumGlyph() {
+        return glyphOffsets.length-1;
+    }
+
+    /**
+     * Returns index of specified character in codetable.
+     *
+     * @param ch     specified character which index is to be returned
      * @return index of specified character or -1 if there is no such character
      */
     public int getIndex( int ch ) {
@@ -299,7 +311,7 @@ public final class Font {
     /**
      * Returns advance value for the character at specified index.
      *
-     * @param idx    index of character advance value of which is to be returned
+     * @param idx    index of character which advance value is to be returned
      * @return advance value at specified index
      */
     public int getAdvanceValue( int idx ) {
@@ -322,8 +334,7 @@ public final class Font {
      */
     public int getKerning( int ch_left, int ch_right ) {
         for( int i=0; i<kernLeftCodes.length; i++ ) {
-            if( ch_left == kernLeftCodes[i] &&
-                    ch_right == kernRightCodes[i] ) {
+            if( ch_left == kernLeftCodes[i] && ch_right == kernRightCodes[i] ) {
                 return kernAdjustment[i];
             }
         }
@@ -340,13 +351,48 @@ public final class Font {
     public BareShape[] getGlyphs() {
         if( glyphs == null ) {
             Parser p = new Parser();
-            glyphs = new BareShape[ getNGlyph()-1 ];
+            glyphs = new BareShape[ getNumGlyph() ];
             for( int i=0; i<glyphs.length; i++ ) {
                 p.init(fileBuffer, glyphOffsets[i], fileBuffer.length);
                 glyphs[i] = BareShape.parse(p);
             }
         }
         return glyphs;
+    }
+
+    /**
+     * Returns array of bounds of all glyphs of this font
+     *
+     * @return array of glyphs bounds
+     */
+    public Rectangle2D[] getGlyphBounds() {
+        if( bounds == null && boundsBuffer != null ) {
+            Parser p = new Parser();
+            bounds = new Rectangle2D[ getNumGlyph() ];
+            p.init(boundsBuffer, boundsOffset, boundsBuffer.length);
+            for( int i=0; i<bounds.length; i++ ) {
+                bounds[i] = p.getRect();
+            }
+        }
+        return bounds;
+    }
+
+    /**
+     * Returns true if this font is large then the specified one
+     * <P>
+     * Font is considered large if it has more glyphs and layout
+     *
+     * @param f      font to be compared with
+     * @return true if this font is large then the specified one
+     */
+    public boolean isLargeThan( Font f ) {
+        if( getNumGlyph() > f.getNumGlyph() ) return true;
+        if( getNumGlyph() < f.getNumGlyph() ) return false;
+
+        if( (f.flags&Font.HAS_LAYOUT) != 0 && (flags&Font.HAS_LAYOUT) == 0 ) return false;
+        if( (flags&Font.HAS_LAYOUT) != 0 && (f.flags&Font.HAS_LAYOUT) == 0 ) return true;
+
+        return getFontSize() > f.getFontSize();
     }
 
     /**
@@ -370,13 +416,13 @@ public final class Font {
     public void printContent( PrintStream out, String indent, int id ) {
         out.println( indent+"Font: id="+id+", fontName="+fontName+", flags="+Util.w2h(flags)+", nGlyph="+(glyphOffsets.length-1) );
 
-/*        out.println( indent+"  Glyphs:" );
+        out.println( indent+"  Glyphs:" );
         BareShape[] shapes = getGlyphs();
         for( int i=0; i<shapes.length; i++ ) {
             out.println( indent+"    i="+i+", code="+codeTable[i]);
             shapes[i].printContent(out, indent+"      ");
         }
-*/
+
         out.print( indent+"  CodeTable:" );
         for( int i=0; i<codeTable.length; i++ ) {
             if( (i%10) == 0 ) {
@@ -405,21 +451,29 @@ public final class Font {
         }
     }
 
+    /**
+     * Copy all data from this font to the specified one
+     *
+     * @param font   specified font copy all the data to
+     */
     public void copyTo( Font font ) {
-        font.flags = flags;
-        font.fontName = fontName;
-        font.fileBuffer = fileBuffer;
-        font.glyphOffsets = glyphOffsets;
-        font.codeTable = codeTable;
-        font.blankPos = blankPos;
-        font.advanceTable = advanceTable;
-        font.boundsBuffer = boundsBuffer;
-        font.boundsOffset = boundsOffset;
-        font.boundsLength = boundsLength;
-        font.ascent = ascent;
-        font.descent = descent;
-        font.leading = leading;
-        font.kernLeftCodes = kernLeftCodes;
+        font.flags          = flags;
+        font.fontName       = fontName;
+        font.fontKey        = fontKey;
+        font.fileBuffer     = fileBuffer;
+        font.glyphOffsets   = glyphOffsets;
+        font.glyphs         = glyphs;
+        font.codeTable      = codeTable;
+        font.blankPos       = blankPos;
+        font.advanceTable   = advanceTable;
+        font.boundsBuffer   = boundsBuffer;
+        font.boundsOffset   = boundsOffset;
+        font.boundsLength   = boundsLength;
+        font.bounds         = bounds;
+        font.ascent         = ascent;
+        font.descent        = descent;
+        font.leading        = leading;
+        font.kernLeftCodes  = kernLeftCodes;
         font.kernRightCodes = kernRightCodes;
         font.kernAdjustment = kernAdjustment;
         /*

@@ -69,6 +69,7 @@ public class Button extends FlashDef {
     protected IVVector conditions = new IVVector(4);
     protected ButtonCXForm buttonCXForm;
     protected ButtonSound buttonSound;
+    protected boolean isProcessed;
 
     public Button() {}
 
@@ -222,10 +223,18 @@ public class Button extends FlashDef {
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             FlashDef def = t.getDef();
-            if( def instanceof Script && !((Script)def).isProcessed() ) {
-                file.processScript((Script)def, context);
+            if( !isProcessed() ) {
+                file.processObject(def, context);
             }
         }
+    }
+
+    public boolean isProcessed() {
+        return isProcessed;
+    }
+
+    public void setProcessed() {
+        this.isProcessed = true;
     }
 
     public void apply( Context context ) {
@@ -246,6 +255,7 @@ public class Button extends FlashDef {
         ((Button)item).conditions = conditions.getCopy(copier);
         ((Button)item).buttonCXForm = buttonCXForm != null? (ButtonCXForm)buttonCXForm.getCopy(copier): null;
         ((Button)item).buttonSound = buttonSound != null? (ButtonSound)buttonSound.getCopy(copier): null;
+        ((Button)item).isProcessed = isProcessed;
         return item;
     }
 

@@ -65,8 +65,8 @@ public class SetBrightnessCommand extends GenericCommand {
         double f = 0.0;
 
         Instance inst = getInstance();
-        Script script = inst.getScript();
-        file.processScript( script, context );
+        file.processObject(inst, context);
+
         if( percent != null ) {
             try {
                 f = Double.valueOf(percent).doubleValue();

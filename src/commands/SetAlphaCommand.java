@@ -65,8 +65,8 @@ public class SetAlphaCommand extends GenericCommand {
         int f = 256;
 
         Instance inst = getInstance();
-        Script script = inst.getScript();
-        file.processScript( script, context );
+        file.processObject(inst, context);
+
         if( percent != null ) {
             try {
                 f = (int) (Double.valueOf(percent).doubleValue()*256/100.0);

@@ -370,6 +370,19 @@ public class Instance extends FlashObject {
         }
     }
 
+    public boolean isProcessed() {
+        if( def != null && !isCommand() ) {
+            return def.isProcessed();
+        }
+        return true;
+    }
+
+    public void setProcessed() {
+        if( def != null && !isCommand() ) {
+            def.setProcessed();
+        }
+    }
+
     public void apply( Context context ) {
         if( isCommand() ) return;
         super.apply(context);

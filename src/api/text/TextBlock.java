@@ -53,8 +53,9 @@ package com.iv.flash.api.text;
 import com.iv.flash.util.*;
 
 /**
- * This interface has to be implemeted by classes
- * which represent block of text.
+ * This interface represents block of text.
+ * <P>
+ * Text can be layed out.
  *
  * @author Dmitry Skavish
  */

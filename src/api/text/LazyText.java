@@ -223,7 +223,6 @@ public final class LazyText extends FlashDef implements TextBlock {
                 if( f != null ) lastFont = f;
             } else {
                 TextRecord tr = (TextRecord) o;
-                //tr.updateRecord(lastFont);        !!!!!!!!!!!!!!!!!!!!!!!! UNCOMMENT
                 int idx = tr.getMaxIndex();
                 int adv = tr.getMaxAdvance();
                 if( idx > maxIdx ) maxIdx = idx;
