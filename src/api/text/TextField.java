@@ -83,6 +83,217 @@ public final class TextField extends FlashDef {
 
     public TextField()  {}
 
+    /**
+     * Creates TextField
+     *
+     * @param initText initial text (optional)
+     * @param varName  variable name
+     * @param font     font of the field (optional)
+     * @param height   height of the font in twixels
+     * @param color    color of the text field (optional)
+     */
+    public TextField( String initText, String varName, Font font, int height, AlphaColor color ) {
+        this.initText = initText;
+        this.varName = varName;
+        this.font = font;
+        this.height = height;
+        this.color = color;
+        if( font != null ) flags = HASFONT;
+        if( color != null ) flags |= HASTEXTCOLOR;
+        if( initText != null ) flags |= HASTEXT;
+    }
+
+    /**
+     * Returns maximum length of this text field
+     *
+     * @return maximum length
+     */
+    public int getMaxLength() {
+        return maxlength;
+    }
+
+    /**
+     * Sets new maximum length to this text field
+     *
+     * @param maxLenth new maximum length
+     */
+    public void setMaxLength( int maxlength ) {
+        this.maxlength = maxlength;
+        if( maxlength >= 0 ) flags |= HASMAXLENGTH;
+        else flags &= ~HASMAXLENGTH;
+    }
+
+    /**
+     * Sets new font and height
+     *
+     * @param font   new font to be set
+     * @param height fonts height in twixels
+     */
+    public void setFont( Font font, int height ) {
+        this.font = font;
+        this.height = height;
+        if( font != null ) flags |= HASFONT;
+        else flags &= ~HASFONT;
+    }
+
+    /**
+     * Returns font
+     *
+     * @return this textfield font
+     */
+    public Font getFont() {
+        return font;
+    }
+
+    /**
+     * Returns font height
+     *
+     * @return font height
+     */
+    public int getHeight() {
+        return height;
+    }
+
+    /**
+     * Returns variable name
+     *
+     * @return variable name
+     */
+    public String getVarName() {
+        return varName;
+    }
+
+    /**
+     * Sets new variable name
+     *
+     * @param varName new variable name
+     */
+    public void setVarName( String varName ) {
+        this.varName = varName;
+    }
+
+    /**
+     * Returns initial text
+     *
+     * @return inittial text
+     */
+    public String getInitText() {
+        return initText;
+    }
+
+    /**
+     * Sets new initial text to this text field
+     *
+     * @param initText new initial text
+     */
+    public void setInitText( String initText ) {
+        this.initText = initText;
+        if( initText != null ) flags |= HASTEXT;
+        else flags &= ~HASTEXT;
+    }
+
+    /**
+     * Sets new flags to this text field
+     *
+     * @param flags  new flags to be set
+     */
+    public void setFlags( int flags ) {
+        this.flags = flags;
+    }
+
+    /**
+     * Returns current flags of this text field
+     *
+     * @return current flags
+     */
+    public int getFlags() {
+        return flags;
+    }
+
+    /**
+     * Adds specified flags to this text field flags
+     *
+     * @param flags  additional flags
+     * @return new flags
+     */
+    public int addFlags( int flags ) {
+        this.flags |= flags;
+        return flags;
+    }
+
+    /**
+     * Removes specified flags
+     *
+     * @param flags  flags to be removed
+     * @return new flags
+     */
+    public int removeFlags( int flags ) {
+        this.flags &= ~flags;
+        return flags;
+    }
+
+    /**
+     * Sets bounds to this text field
+     *
+     * @param bounds text field bounds
+     */
+    public void setBounds( Rect bounds ) {
+        this.bounds = bounds;
+    }
+
+    /**
+     * Returns bounds of this text field
+     *
+     * @return bounds
+     */
+    public Rect getBounds() {
+        return bounds;
+    }
+
+    /**
+     * Sets layout of the text in this text field
+     *
+     * @param align       alignment (0-left,1-right,2-center,3-justify)
+     * @param leftmargin  left margin in twixels
+     * @param rightmargin right margin in twixels
+     * @param indent      indentation in twixels
+     * @param leading     leading in twixels
+     */
+    public void setLayout( int align, int leftmargin, int rightmargin, int indent, int leading ) {
+        this.align = align;
+        this.leftmargin = leftmargin;
+        this.rightmargin = rightmargin;
+        this.indent = indent;
+        this.leading = leading;
+        flags |= HASLAYOUT;
+    }
+
+    public int getAlign() { return align; }
+    public int getLeftMargin() { return leftmargin; }
+    public int getRightMargin() { return rightmargin; }
+    public int getIndent() { return indent; }
+    public int getLeading() { return leading; }
+
+    /**
+     * Sets color
+     *
+     * @param color  text color
+     */
+    public void setColor( AlphaColor color ) {
+        this.color = color;
+        if( color != null ) flags |= HASTEXTCOLOR;
+        else flags &= ~HASTEXTCOLOR;
+    }
+
+    /**
+     * Returns text color
+     *
+     * @return text color
+     */
+    public AlphaColor getColor() {
+        return color;
+    }
+
     public int getTag() {
         return Tag.DEFINEEDITTEXT;
     }
@@ -189,10 +400,6 @@ public final class TextField extends FlashDef {
             int size = fob.getPos()-start-2;  // 2 - short tag
             fob.writeShortTagAt( getTag(), size, start );
         }
-    }
-
-    public Rect getBounds() {
-        return bounds;
     }
 
     public void printContent( PrintStream out, String indent ) {
