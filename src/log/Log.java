@@ -80,7 +80,11 @@ public class Log {
         logger = new FileLogger(fileName, commit);
     }
 
-    public static String log( String key ) {
+    public static void setLogger( Logger customLogger ) {
+        logger = customLogger;
+    }
+
+    public static String log( String key ) {    public static String log( String key ) {
         return _log( getMessage( key, null ) );
     }
 
