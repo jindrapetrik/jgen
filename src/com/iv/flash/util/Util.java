@@ -54,12 +54,14 @@ import com.iv.flash.api.*;
 
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
+import com.iv.flash.context.*;
 
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.AffineTransform;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import java.lang.reflect.*;
 
 /**
  * Utility class.
@@ -856,6 +858,119 @@ public class Util {
         }
 
         return fob;
+    }
+
+    /**
+     * Creates new instance of an specified class
+     *
+     * @param className specified class name
+     * @param parmsCls  parameters types of constructor
+     * @param parms     parameters of constructor
+     * @return new instance
+     * @exception Exception
+     */
+    public static Object newInstance( String className, Class[] parmsCls, Object[] parms ) throws Exception {
+        Class clazz = Class.forName(className);
+        if( parmsCls == null ) {
+            return clazz.newInstance();
+        } else {
+            Constructor constr = clazz.getConstructor(parmsCls);
+            return constr.newInstance(parms);
+        }
+    }
+
+    /**
+     * Executes specified javascript text in given Context
+     *
+     * @param context specified context
+     * @param js_text javascript text
+     * @param parms   parameters for javascript
+     * @return result of "printing" in javascript
+     */
+    public static String executeJSString( Context context, String js_text, String[] parms ) {
+        return executeJSHelperMethod("execString", context, js_text, parms);
+    }
+
+    /**
+     * Executes specified javascript file in given Context
+     *
+     * @param context specified context
+     * @param js_text javascript text
+     * @param parms   parameters for javascript
+     * @return result of "printing" in javascript
+     */
+    public static String executeJSFile( Context context, String fileName, String[] parms ) {
+        return executeJSHelperMethod("execFile", context, fileName, parms);
+    }
+
+    private static String executeJSHelperMethod( String method, Context context, String s, String[] parms ) {
+        FlashBuffer fb = new FlashBuffer(400);
+        try {
+            PrintStream out = new PrintStream(fb.getOutputStream());
+            Class clazz = Class.forName("com.iv.flash.js.JSHelper");
+            Method exec = clazz.getMethod(method,
+                                    new Class[] {String.class, String[].class,
+                                                 PrintStream.class, Context.class});
+            exec.invoke(null, new Object[] {s, parms, out, context});
+            out.flush();
+            return fb.toString();
+        } catch( Throwable e ) {
+            Log.log(e);
+            return null;
+        }
+    }
+
+    /**
+     * Parses parameters of url-string begining after the specified index (usually index of '?')
+     * <p>
+     * Parameters are pairs: name=value, separated by ampersand
+     *
+     * @param s      url
+     * @param idx    specified index
+     * @return hashtable of parameter
+     * @exception IVException
+     */
+    public static Hashtable parseUrlParms( String s, int idx ) {
+        s = s.substring(idx+1);
+        Hashtable parms = new Hashtable();
+        StringTokenizer st = new StringTokenizer(s,"&");
+        while( st.hasMoreTokens() ) {
+            String token = st.nextToken();
+            idx = token.indexOf('=');
+            if( idx == -1 ) {
+                parms.put(decodeURLEncoded(token).toLowerCase(), "");
+            } else {
+                String name = decodeURLEncoded(token.substring(0, idx)).toLowerCase();
+                String value = decodeURLEncoded(token.substring(idx+1));
+                parms.put(name, value);
+            }
+        }
+        return parms;
+    }
+
+    /**
+     * Decodes url-encoded string
+     *
+     * @param s      url-encoded string
+     * @return decoded string
+     */
+    public static String decodeURLEncoded( String s ) {
+        if( s.indexOf('+')<0 && s.indexOf('%')<0 ) return s;
+
+        StringBuffer sb = new StringBuffer(s.length());
+        for( int i=0; i<s.length(); i++ ) {
+            char ch = s.charAt(i);
+            if( ch == '+' ) {
+                sb.append(' ');
+            } else if( ch == '%' ) {
+                ch = (char) Integer.parseInt(s.substring(i+1,i+3), 16);
+                sb.append(ch);
+                i+=2;
+            } else {
+                sb.append(ch);
+            }
+        }
+        return new String(sb);
     }
 
     /**

@@ -99,8 +99,16 @@ public abstract class IVUrl {
             return new JDBCUrl( surl );
         } else if( surl.startsWith("fgjava:///") ) {
             return new JavaUrl( surl );
-        //} else if( surl.startsWith("fgjs:///") ) {
-            //return new JSUrl( surl );
+        } else if( surl.startsWith("fgjs:///") ) {
+            // return new JSUrl( surl, flashFile );
+            try {
+                return (IVUrl) Util.newInstance(
+                                "com.iv.flash.url.JSUrl",
+                                new Class[] {String.class, FlashFile.class},
+                                new Object[] {surl, flashFile});
+            } catch( Exception e ) {
+                throw new IVException(e);
+            }
         } else if( surl.startsWith("fgfilter:///") ) {
             return new FilterUrl( surl, flashFile );
         } else if( surl.startsWith("fgftp:///") ) {
@@ -218,46 +226,8 @@ public abstract class IVUrl {
      *
      * @param s      url
      */
-    protected void parse( String s, int idx ) throws IVException {
-        s = s.substring( idx+1 );
-        parms = new Hashtable();
-        StringTokenizer st = new StringTokenizer(s,"&");
-        while( st.hasMoreTokens() ) {
-            String token = st.nextToken();
-            idx = token.indexOf('=');
-            if( idx == -1 ) {
-                parms.put(decode(token).toLowerCase(), "");
-            } else {
-                String name = decode(token.substring(0, idx)).toLowerCase();
-                String value = decode(token.substring(idx+1));
-                parms.put(name, value);
-            }
-        }
-    }
-
-    /**
-     * Decodes url-encoded string
-     *
-     * @param s      url-encoded string
-     * @return decoded string
-     */
-    protected String decode( String s ) {
-        if( s.indexOf('+')<0 && s.indexOf('%')<0 ) return s;
-
-        StringBuffer sb = new StringBuffer(s.length());
-        for( int i=0; i<s.length(); i++ ) {
-            char ch = s.charAt(i);
-            if( ch == '+' ) {
-                sb.append(' ');
-            } else if( ch == '%' ) {
-                ch = (char) Integer.parseInt(s.substring(i+1,i+3), 16);
-                sb.append(ch);
-                i+=2;
-            } else {
-                sb.append(ch);
-            }
-        }
-        return new String(sb);
+    protected void parse( String s, int idx ) {
+        parms = Util.parseUrlParms(s, idx);
     }
 
     /**

@@ -312,7 +312,7 @@ public final class Generator {
          * @param name   output file name
          * @return output file name
          */
-        public String setOutputFile( String name ) {
+        public String setOutputFile( Context context, String name ) {
             outFileName = name;
             return outFileName;
         }
@@ -322,7 +322,7 @@ public final class Generator {
          *
          * @return output file name
          */
-        public String getOutputFile() {
+        public String getOutputFile( Context context ) {
             return outFileName;
         }
 
@@ -331,7 +331,7 @@ public final class Generator {
          *
          * @return input file name
          */
-        public String getInputFile() {
+        public String getInputFile( Context context ) {
             return inFileName;
         }
     }

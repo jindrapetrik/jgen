@@ -36,6 +36,7 @@
         <pathelement location="${jaxen-core.jar}"/>
         <pathelement location="${jaxen-dom.jar}"/>
         <pathelement location="${saxpath.jar}"/>
+        <pathelement location="${js.jar}"/>
     </path>
 
     <!-- Fileset that determines what parts of source are built -->
@@ -46,6 +47,8 @@
         <exclude name="com/iv/flash/xml/apache/**" unless="build.includes.apache"/>
         <exclude name="com/iv/flash/xml/caucho/**" unless="build.includes.caucho"/>
         <exclude name="com/iv/flash/xml/jaxen/**" unless="build.includes.jaxen"/>
+        <exclude name="com/iv/flash/js/**" unless="build.includes.js"/>
+        <exclude name="com/iv/flash/url/JSUrl.java" unless="build.includes.js"/>
         
         <exclude name="**/*Test.java" unless="build.includes.tests"/>
         

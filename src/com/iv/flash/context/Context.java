@@ -50,8 +50,10 @@
 
 package com.iv.flash.context;
 
+import java.io.*;
 import java.util.*;
-import com.iv.flash.util.PropertyManager;
+import java.lang.reflect.*;
+import com.iv.flash.util.*;
 
 /**
  * Abstract generator context<BR>
@@ -60,7 +62,7 @@ import com.iv.flash.util.PropertyManager;
  * @author Dmitry Skavish
  * @author James Taylor
  */
- 
+
 public abstract class Context {
 
     private Context parent;
@@ -98,17 +100,23 @@ public abstract class Context {
      * @return the value of evaluating the expression in the parent context,
      *         or null if there is no parent context.
      */
-
-    protected String getValueFromParent( String expr )
-    {
-        if ( parent != null )
-        {
+    protected String getValueFromParent( String expr ) {
+        if ( parent != null ) {
             return parent.getValue( expr );
-        }
-        else
-        {
+        } else {
             return null;
         }
+    }
+
+    /**
+     * Traverse the tree of context and find the root - CommandContext
+     *
+     * @return found CommandContext or null
+     */
+    public CommandContext getCommandContext() {
+        if( this instanceof CommandContext ) return (CommandContext) this;
+        if( parent != null ) return parent.getCommandContext();
+        return null;
     }
 
     /**
@@ -157,9 +165,26 @@ public abstract class Context {
 
                 // get variable name
                 String varName = new String( sa, pos+1, end-start1 );
-                String varName1 = apply(varName).trim();
-                String value = getValue(varName1);
-                //System.out.println( "   apply.getValue("+varName+")="+value );
+                String value = null;
+
+                if( varName.length()>1 ) {
+                    char ch = varName.charAt(0);
+                    if( ch == '$' ) {   // check for command
+                        String cmdCall = apply(varName).trim();
+                        CommandContext cmdexec = getCommandContext();
+                        if( cmdexec == null ) {
+                            value = getValue(cmdCall);
+                        } else {
+                            cmdexec.executeCommand(this, cmdCall);
+                        }
+                    } else if( ch == '#' ) { // check for inline javascript, convinient way to use js
+                        String js_text = varName.substring(1);
+                        value = Util.executeJSString(this, js_text, null);
+                    } else {
+                        String varName1 = apply(varName).trim();
+                        value = getValue(varName1);
+                    }
+                }
 
                 if( value != null ) {
                     int vlen = value.length();

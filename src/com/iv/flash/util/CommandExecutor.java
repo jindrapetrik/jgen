@@ -51,11 +51,12 @@
 package com.iv.flash.util;
 
 import com.iv.flash.api.*;
+import com.iv.flash.context.*;
 
 import java.util.*;
 import java.text.*;
+import java.io.*;
 import java.lang.reflect.*;
-
 
 /**
  * Standard executor of context commands.
@@ -72,56 +73,59 @@ import java.lang.reflect.*;
  */
 public class CommandExecutor {
 
-    protected FlashFile file;
+    protected FlashFile flashFile;
 
     /**
      * Create executor in environment of given flash file.
      *
      * @param file   environment for executor
      */
-    public CommandExecutor( FlashFile file ) {
-        this.file = file;
+    public CommandExecutor( FlashFile flashFile ) {
+        this.flashFile = flashFile;
     }
 
     public CommandExecutor() {
     }
 
-    public void setFlashFile( FlashFile file ) {
-        this.file = file;
+    public void setFlashFile( FlashFile flashFile ) {
+        this.flashFile = flashFile;
     }
 
     public FlashFile getFlashFile() {
-        return file;
+        return flashFile;
     }
 
     /**
      * Executes command.
      *
-     * @param name   name fo the command
-     * @param parms  parameters or null
+     * @param context context from which the command was called
+     * @param name    name fo the command
+     * @param parms   parameters or null
      * @return result of the command execution
      */
-    public String execute( String name, Vector parms ) {
+    public String execute( Context context, String name, Vector parms ) {
         try {
             Class c = getClass();
             Method m;
             Object[] mp;
             try {
                 if( parms == null ) {
-                    m = c.getMethod( name, null );
+                    m = c.getMethod( name, new Class[] {Context.class} );
                     mp = null;
                 } else {
-                    Class[] cmp = new Class[parms.size()];
-                    for( int i=0; i<cmp.length; i++ )
+                    Class[] cmp = new Class[parms.size()+1];
+                    cmp[0] = Context.class;
+                    for( int i=1; i<cmp.length; i++ )
                         cmp[i] = String.class;
                     m = c.getMethod( name, cmp );
-                    mp = new String[cmp.length];
-                    for( int i=0; i<cmp.length; i++ )
-                        mp[i] = (String) parms.elementAt(i);
+                    mp = new Object[cmp.length];
+                    mp[0] = context;
+                    for( int i=1; i<cmp.length; i++ )
+                        mp[i] = parms.elementAt(i);
                 }
             } catch( NoSuchMethodException e ) {
-                m = c.getMethod( name, new Class[] {Vector.class} );
-                mp = new Object[] {parms};
+                m = c.getMethod( name, new Class[] {Context.class, Vector.class} );
+                mp = new Object[] {context, parms};
             }
             Object res = m.invoke( this, mp );
             if( res == null ) return "";
@@ -140,7 +144,7 @@ public class CommandExecutor {
      *
      * @return current time and date
      */
-    public String date() {
+    public String date( Context context ) {
         return new Date().toLocaleString();
     }
 
@@ -154,7 +158,7 @@ public class CommandExecutor {
      * @param format date format
      * @return current formatted date
      */
-    public String date( String format ) {
+    public String date( Context context, String format ) {
         SimpleDateFormat formatter = new SimpleDateFormat(format);
         return formatter.format( new Date() );
     }
@@ -164,7 +168,7 @@ public class CommandExecutor {
      *
      * @return JGenerator version
      */
-    public String version() {
+    public String version( Context context ) {
         return Util.getVersion();
     }
 
@@ -175,7 +179,7 @@ public class CommandExecutor {
      * @param from   start index
      * @return substring
      */
-    public String substr( String s, String from ) {
+    public String substr( Context context, String s, String from ) {
         //System.out.println( "substr('"+s+"', '"+from+"')" );
         try {
             return s.substring( Util.toInt(from, -1) );
@@ -193,7 +197,7 @@ public class CommandExecutor {
      * @param to     to index
      * @return substring
      */
-    public String substr( String s, String from, String to ) {
+    public String substr( Context context, String s, String from, String to ) {
         //System.out.println( "substr('"+s+"', '"+from+"', '"+to+"')" );
         try {
             return s.substring( Util.toInt(from, -1), Util.toInt(to, -1) );
@@ -209,7 +213,7 @@ public class CommandExecutor {
      * @param s      specified string
      * @return length of the specified string
      */
-    public String len( String s ) {
+    public String len( Context context, String s ) {
         return Integer.toString(s.length());
     }
 
@@ -219,7 +223,7 @@ public class CommandExecutor {
      * @param s      string in hex representation
      * @return decimal representation
      */
-    public String h2d( String s ) {
+    public String h2d( Context context, String s ) {
         return Integer.toString(Integer.parseInt(s, 16));
     }
 
@@ -229,7 +233,7 @@ public class CommandExecutor {
      * @param s      string in decimal representation
      * @return hex representation
      */
-    public String d2h( String s ) {
+    public String d2h( Context context, String s ) {
         return Integer.toHexString(Integer.parseInt(s));
     }
 
@@ -239,7 +243,7 @@ public class CommandExecutor {
      * @param s      string in decimal representation
      * @return binary representation
      */
-    public String d2b( String s ) {
+    public String d2b( Context context, String s ) {
         return Integer.toBinaryString(Integer.parseInt(s));
     }
 
@@ -254,7 +258,7 @@ public class CommandExecutor {
      * @param s      color specified either by name or by webcolor
      * @return web representation of color
      */
-    public String color2web( String s ) {
+    public String color2web( Context context, String s ) {
         AlphaColor c = Util.toColor(s, AlphaColor.black);
         StringBuffer sb = new StringBuffer(10);
         sb.append('#');
@@ -271,7 +275,7 @@ public class CommandExecutor {
      * @param s      specified color either by its name or by web color
      * @return red component
      */
-    public String red( String s ) {
+    public String red( Context context, String s ) {
         AlphaColor c = Util.toColor(s, AlphaColor.black);
         return Integer.toString(c.getRed());
     }
@@ -282,7 +286,7 @@ public class CommandExecutor {
      * @param s      specified color either by its name or by web color
      * @return green component
      */
-    public String green( String s ) {
+    public String green( Context context, String s ) {
         AlphaColor c = Util.toColor(s, AlphaColor.black);
         return Integer.toString(c.getGreen());
     }
@@ -293,7 +297,7 @@ public class CommandExecutor {
      * @param s      specified color either by its name or by web color
      * @return blue component
      */
-    public String blue( String s ) {
+    public String blue( Context context, String s ) {
         AlphaColor c = Util.toColor(s, AlphaColor.black);
         return Integer.toString(c.getBlue());
     }
@@ -304,10 +308,44 @@ public class CommandExecutor {
      * @param s      specified color either by its name or by web color
      * @return alpha component
      */
-    public String alpha( String s ) {
+    public String alpha( Context context, String s ) {
         AlphaColor c = Util.toColor(s, AlphaColor.black);
         return Integer.toString(c.getAlpha());
     }
+
+    /**
+     * Loads and executes javascript file
+     *
+     * @param fileName file with javascript
+     * @return whatever was printed during execution of javascript
+     */
+    public String js( Context context, String fileName ) {
+        String s = fileName;
+        int idx = s.indexOf('?');
+        if( idx != -1 ) {
+            fileName = s.substring(0, idx);
+        }
+        fileName = fileName.trim();
+
+        File file = new File(fileName);
+        if( !file.isAbsolute() )
+            file = new File(flashFile.getFileDir(), file.getPath());
+        fileName = file.getAbsolutePath();
+
+        Hashtable parms = null;
+        if( idx >= 0 ) parms = Util.parseUrlParms(s, idx);
+
+        String[] args = new String[parms!=null?parms.size():0];
+        if( parms != null ) {
+            int i=0;
+            for( Enumeration e = parms.keys(); e.hasMoreElements(); ) {
+                args[i++] = (String) e.nextElement();
+            }
+        }
+
+        return Util.executeJSFile(context, fileName, args);
+    }
+
 }
 
 

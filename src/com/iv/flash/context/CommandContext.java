@@ -85,7 +85,7 @@ public class CommandContext extends StandardContext {
 
     public String getValue( String cmd ) {
         if( cmd.length() != 0 && cmd.charAt(0) == '$' ) {
-            String res = executeCommand( cmd );
+            String res = executeCommand(this, cmd);
             if( res != null ) return res;
         }
 
@@ -99,10 +99,11 @@ public class CommandContext extends StandardContext {
      * parameters can be commands as well, for example:<br>
      * <code>$command1($command2(p1,p2),p3)</code>
      *
+     * @param context execution context (the context from which the command was invoked)
      * @param cmd    command with possible parameters
      * @return result of command execution, never null
      */
-    public String executeCommand( String cmd ) {
+    public String executeCommand( Context context, String cmd ) {
         //System.out.println( "execute command: '"+cmd+"'" );
         int idx = cmd.indexOf('(');
         String name;
@@ -147,13 +148,13 @@ public class CommandContext extends StandardContext {
             for( int i=0; i<parms.size(); i++ ) {
                 String c = (String) parms.elementAt(i);
                 if( c.length() != 0 && c.charAt(0) == '$' ) {
-                    String res = executeCommand( c );
+                    String res = executeCommand(context, c);
                     if( res == null ) res = "";
                     parms.setElementAt(res,i);
                 }
             }
         }
-        return executor.execute(name,parms);
+        return executor.execute(context, name, parms);
     }
 
 }
