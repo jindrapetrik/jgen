@@ -96,7 +96,9 @@ public class XMLDataSource {
         }
 
         if( surl.charAt(0) == '#' || surl.charAt(0) == '=' ) {
-            node = XMLHelper.parse( new ByteArrayInputStream( surl.substring(1).getBytes() ) );
+            byte[] bytes = flashFile.getEncoding() != null? surl.substring(1).getBytes(flashFile.getEncoding()):
+                                                            surl.substring(1).getBytes();
+            node = XMLHelper.parse( new ByteArrayInputStream( bytes ) );
         } else {
             IVUrl url = IVUrl.newUrl( surl, flashFile );
             node = XMLHelper.getNode( url );

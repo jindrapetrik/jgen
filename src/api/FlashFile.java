@@ -79,6 +79,8 @@ public final class FlashFile {
     private boolean isTemplate = false;     // true - swt, false - swf
     private FlashFile defaultSymbolFile;    // file of default flash symbols
 
+    private String encoding;                // default encoding for this file
+
     private IVMap defsByID = new IVMap();   // all definitions defined in the file
 
     private Hashtable defsByName = new Hashtable();     // all definitions defined and named in the file
@@ -126,6 +128,10 @@ public final class FlashFile {
         this.frameRate = fr;
     }
 
+    public void setEncoding( String encoding ) {
+        this.encoding = encoding;
+    }
+
     public void setMainScript( Script main ) {
         this.main = main;
     }
@@ -144,6 +150,10 @@ public final class FlashFile {
 
     public int getFrameRate() {
         return frameRate;
+    }
+
+    public String getEncoding() {
+        return encoding;
     }
 
     public Script getMainScript() {

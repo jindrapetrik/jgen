@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,6 +50,7 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
+import java.util.*;
 
 public class MovieSetCommand extends GenericCommand {
 
@@ -60,10 +61,12 @@ public class MovieSetCommand extends GenericCommand {
         String width = getParameter( context, "width" );
         String height = getParameter( context, "height" );
         String color = getParameter( context, "color" );
+        String encoding = getParameter( context, "encoding", "default" );
 
+        // set frame rate
         if( rate != null ) {
             double f;
-            if( rate.equalsIgnoreCase("default") ) {
+            if( isDefault(rate) ) {
                 f = 12.0;
             } else {
                 f = Util.toDouble(rate, -1);
@@ -74,10 +77,11 @@ public class MovieSetCommand extends GenericCommand {
             }
             file.setFrameRate( ((int)f) << 8 );
         }
-        
+
+        // set movie width
         if( width != null ) {
             int v;
-            if( width.equalsIgnoreCase("default") ) {
+            if( isDefault(width) ) {
                 v = 550;
             } else {
                 v = Util.toInt(width, 550);
@@ -85,9 +89,10 @@ public class MovieSetCommand extends GenericCommand {
             file.getFrameSize().setXMax( v*20 );
         }
 
+        // set movie height
         if( height != null ) {
             int v;
-            if( height.equalsIgnoreCase("default") ) {
+            if( isDefault(height) ) {
                 v = 400;
             } else {
                 v = Util.toInt(height, 400);
@@ -95,15 +100,25 @@ public class MovieSetCommand extends GenericCommand {
             file.getFrameSize().setYMax( v*20 );
         }
 
+        // set background color
         if( color != null ) {
             Color c;
-            if( color.equalsIgnoreCase("default") ) {
+            if( isDefault(color) ) {
                 c = AlphaColor.white;
             } else {
                 c = Util.toColor( color, AlphaColor.white );
             }
             parent.setBackgroundColor( new SetBackgroundColor(c) );
         }
+
+        if( isDefault(encoding) ) {
+            if( Locale.getDefault().getLanguage().equals(Locale.JAPANESE.getLanguage()) ) {
+                file.setEncoding("SJIS");
+            }
+        } else {
+            file.setEncoding(encoding);
+        }
+
     }
 
 }
