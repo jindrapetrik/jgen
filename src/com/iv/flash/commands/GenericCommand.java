@@ -769,9 +769,12 @@ public class GenericCommand extends FlashObject {
             if( cmd != null ) {
                 // this actions represented jgenerator mx component, remove it from list of clipactions
                 acts.removeElementAt(i);
+                instance.actions.setMask( instance.actions.getMask()&~ClipAction.MXCOMPONENT );
                 break;  // no need for further processing
             }
         }
+
+        if( acts.size() == 0 ) instance.actions = null;
 
         return cmd;
     }

@@ -199,34 +199,36 @@ public final class Generator {
                 executor.setFlashFile(file);
 
                 if( dumpFileName != null ) dump( file, dumpFileName );
+                else {
+                    // load environment
+                    if( setenv_cmd != null ) {
+                        try {
+                            FakeContext fakeContext = new FakeContext(context);
+                            setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
+                            Context myContext = fakeContext.getContext();
+                            myContext.setParent(context);   // it's supposedly already done
+                            context = myContext;
+                        } catch( Exception e ) {
+                            Log.logRB( new IVException(Resource.ERRDOCMD, new Object[] {
+                                        file.getFullName(), "", "0", setenv_cmd.getCommandName() }, e));
+                        }
+                    }
 
-                // load environment
-                if( setenv_cmd != null ) {
-                    try {
-                        FakeContext fakeContext = new FakeContext(context);
-                        setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
-                        Context myContext = fakeContext.getContext();
-                        myContext.setParent(context);   // it's supposedly already done
-                        context = myContext;
-                    } catch( Exception e ) {
-                        Log.logRB( new IVException(Resource.ERRDOCMD, new Object[] {
-                                    file.getFullName(), "", "0", setenv_cmd.getCommandName() }, e));
+                    file.processFile(context);
+
+                    if( outFileName != null ) {
+                        try {
+                            file.setCompressed(compressOutput);
+                            FlashOutput fob = file.generate();
+                            BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
+                            bos.write( fob.getBuf(), 0, fob.getSize() );
+                            bos.close();
+                        } catch( IOException e ) {
+                            Log.logRB(Resource.ERRWRITINGFILE, new Object[] {outFileName}, e);
+                        }
                     }
                 }
 
-                file.processFile(context);
-
-                if( outFileName != null ) {
-                    try {
-                        file.setCompressed(compressOutput);
-                        FlashOutput fob = file.generate();
-                        BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
-                        bos.write( fob.getBuf(), 0, fob.getSize() );
-                        bos.close();
-                    } catch( IOException e ) {
-                        Log.logRB(Resource.ERRWRITINGFILE, new Object[] {outFileName}, e);
-                    }
-                }
             }
 
             /*
