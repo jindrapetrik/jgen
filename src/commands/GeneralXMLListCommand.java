@@ -130,8 +130,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
             Script template = file.getScript(clipName);
             if( template == null ) {
                 Log.log( "cmdScriptNotFound", clipName, getCommandName() );
-            }
-            else {
+            } else {
                 Script myScript = template.copyScript();
                 file.processScript( myScript, myContext );
 

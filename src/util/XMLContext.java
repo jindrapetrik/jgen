@@ -59,6 +59,10 @@ import org.w3c.dom.traversal.NodeIterator;
 import org.apache.xpath.*;
 import org.apache.xpath.objects.XObject;
 
+/**
+ * XML context
+ *
+ */
 public class XMLContext extends Context {
 
     private Node node;
@@ -66,23 +70,41 @@ public class XMLContext extends Context {
     
     public XMLContext() {}
 
-    public XMLContext( Context context, Node node ) {
-        setParent( context );
+    /**
+     * Create xml context with given parent and xml node
+     */
+    public XMLContext( Context parent, Node node ) {
+        setParent( parent );
         this.node = node;
         this.xpathContext = new XPathContext();
     }
 
+    /**
+     * Try to resolve given string in this context as XPath expression,<br>
+     * otherwise pass to parent
+     *
+     * @param name supposedly XPath expression
+     * @return string representation of result of xpath execution or result from the parent or null
+     */
     public String _getValue( String name ) {
         try {
-            String value = getValue( XMLHelper.getXPath( name ) );
-            //System.out.println( "getValue("+name+")="+value );
-            return value;
+            XPath xpath = XMLHelper.getXPath( name );
+            XObject xo = XMLHelper.evalXPath(xpathContext, node, xpath);
+            if( !isUndefined(xo) ) return XMLHelper.getXObjectData(xo);
         } catch( Exception e ) {
             Log.log(e);
-            return null;
         }
+        Context parent = getParent();
+        if( parent != null ) return parent._getValue( name );
+        return null;
     }
 
+    /**
+     * Execute given XPath in this context or nearest xml parent
+     *
+     * @param xpath compiled XPath expression
+     * @return string representation of result of xpath execution or empty string
+     */
     public String getValue( XPath xpath ) {
         try {
             XObject xo = eval(xpath);
@@ -93,6 +115,11 @@ public class XMLContext extends Context {
         }
     }
     
+    /**
+     * Return nearest xml parent skipping all non-xml
+     * 
+     * @return nearest xml parent context
+     */
     public XMLContext getXMLParent() {
         Context parent = getParent();
         while( parent != null && !(parent instanceof XMLContext) ) 
@@ -100,11 +127,17 @@ public class XMLContext extends Context {
         return (XMLContext) parent;
     }
     
+    /**
+     * Compile given string into XPath and execute in the context or parent
+     */
     public XObject eval( String expr ) throws TransformerException {
         XPath xpath = XMLHelper.getXPath( expr );
         return eval( xpath );
     }
     
+    /**
+     * Execute given XPath in the context or parent
+     */
     public XObject eval( XPath xpath ) throws TransformerException {
         //System.out.println( node.getNodeName()+".eval('"+xpath.getExpression()+"')" );
         XObject xo = XMLHelper.evalXPath(xpathContext, node, xpath);

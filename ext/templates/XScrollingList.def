@@ -5,14 +5,14 @@
 	Token						com.iv.flash.commands.XMLScrollingListCommand
 	InfoURL						html/List.htm
 	Resource					Generator.Rsrc
-	ResID						318
+	ResID						311
 
 	[Value]
 		Name					Data Source
 		Type					Browse
 		Token					datasource
 		DValue
-		HelpString				The data file for the list. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Field can also hold data formatted in the # style.
+		HelpString				The XML data file for the list. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Has to evaluate to one XML node.
 
 	[Value]
 		Name					Orientation

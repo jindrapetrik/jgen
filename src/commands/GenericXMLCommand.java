@@ -149,7 +149,8 @@ public class GenericXMLCommand extends GenericCommand {
      * @param nl NodeList to sort (sort in place)
      * @param sortby XPath expression to sort on
      * @param ascending if true then sort in ascending order, otherwise in descending
-     * @return sorted ArrayList
+     * @param sort do not sort if false, just convert NodeList to ArrayList
+     * @return sorted ArrayList of SortListNodes
      */
     protected ArrayList sort( NodeList nl, XPath sortby, final boolean ascending, boolean sort ) {
         int len = nl.getLength();
@@ -208,7 +209,6 @@ public class GenericXMLCommand extends GenericCommand {
             String expr = getParameter( context, name );
             if( expr == null ) expr = def;
             if( expr == null ) return null;
-            System.out.println( "lll: '"+expr+"'" );
             return XMLHelper.getXPath(expr);
         } catch( Exception e ) {
             Log.log(e);

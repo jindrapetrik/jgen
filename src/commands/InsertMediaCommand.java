@@ -106,7 +106,7 @@ public class InsertMediaCommand extends GenericCommand {
                 } catch( IOException e ) {}
             }
             
-            // determine media type
+            // detect media type
             if( fb.getUByte() == 'F' ) {    // check for swf format
                 if( fb.getUByte() == 'W' && fb.getUByte() == 'S' ) {
                     media = FlashFile.parse(filename, fb);
