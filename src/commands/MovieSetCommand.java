@@ -55,6 +55,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.context.Context;
+import java.util.Locale;
 
 public class MovieSetCommand extends GenericCommand {
 
@@ -65,10 +66,12 @@ public class MovieSetCommand extends GenericCommand {
         String width = getParameter( context, "width" );
         String height = getParameter( context, "height" );
         String color = getParameter( context, "color" );
+        String encoding = getParameter( context, "encoding", "default" );
 
+        // set frame rate
         if( rate != null ) {
             double f;
-            if( rate.equalsIgnoreCase("default") ) {
+            if( isDefault(rate) ) {
                 f = 12.0;
             } else {
                 f = Util.toDouble(rate, -1);
@@ -80,19 +83,21 @@ public class MovieSetCommand extends GenericCommand {
             file.setFrameRate( ((int)f) << 8 );
         }
 
+        // set movie width
         double mywidth  = file.getFrameSize().getWidth();
         double myheight = file.getFrameSize().getHeight();
 
         if( width != null ) {
-            if( width.equalsIgnoreCase("default") ) {
+            if( isDefault(width) ) {
                 mywidth = 550*20;
             } else {
                 mywidth = Util.toInt(width, 550)*20;
             }
         }
 
+        // set movie height
         if( height != null ) {
-            if( height.equalsIgnoreCase("default") ) {
+            if( isDefault(height) ) {
                 myheight = 400*20;
             } else {
                 myheight = Util.toInt(height, 400)*20;
@@ -101,15 +106,25 @@ public class MovieSetCommand extends GenericCommand {
 
         file.getFrameSize().setFrame( 0, 0, mywidth, myheight );
 
+        // set background color
         if( color != null ) {
             Color c;
-            if( color.equalsIgnoreCase("default") ) {
+            if( isDefault(color) ) {
                 c = AlphaColor.white;
             } else {
                 c = Util.toColor( color, AlphaColor.white );
             }
             parent.setBackgroundColor( new SetBackgroundColor(c) );
         }
+
+        if( isDefault(encoding) ) {
+            if( Locale.getDefault().getLanguage().equals(Locale.JAPANESE.getLanguage()) ) {
+                file.setEncoding("SJIS");
+            }
+        } else {
+            file.setEncoding(encoding);
+        }
+
     }
 
 }

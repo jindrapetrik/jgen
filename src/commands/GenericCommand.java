@@ -178,6 +178,13 @@ public class GenericCommand {
         return -1;
     }
 
+    protected boolean isDefault( String s ) {
+        return s.equalsIgnoreCase("default")     || s.equalsIgnoreCase("\u30c7\u30d5\u30a9\u30eb\u30c8") ||
+               s.equalsIgnoreCase("Standard")    || s.equalsIgnoreCase("D\u00e9faut")                    ||
+               s.equalsIgnoreCase("Padr\u00e3o") || s.equalsIgnoreCase("Predeterminado")                 ||
+               s.equalsIgnoreCase("Predefinita");
+    }
+
     public Shape getMask( Rectangle2D r ) {
         Shape s = new Shape();
         s.setFillStyle0( FillStyle.newSolid( AlphaColor.white ) );

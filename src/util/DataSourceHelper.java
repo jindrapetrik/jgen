@@ -91,7 +91,10 @@ public class DataSourceHelper {
         if( surl.charAt(0) == '#' ) {
             if( surl.charAt(1) == '<' ) {
                 // xml datasource
-                dsrc = new BufferedUrl( new FlashBuffer(surl.substring(1).getBytes()) );
+                byte[] bytes = flashFile.getEncoding() != null?
+                                    surl.substring(1).getBytes(flashFile.getEncoding()):
+                                    surl.substring(1).getBytes();
+                dsrc = new BufferedUrl( new FlashBuffer(bytes) );
             } else {
                 // text datasource
                 dsrc = new NativeLineReader(surl);
@@ -107,14 +110,14 @@ public class DataSourceHelper {
                     IVUrl url = IVUrl.newUrl( st.nextToken(), flashFile );
                     urls.addElement(url);
                 }
-                dsrc = new MultipleUrlsReader( urls );
+                dsrc = new MultipleUrlsReader( urls, flashFile.getEncoding() );
             }
         }
 
         if( dsrc instanceof BufferedUrl ) {
             BufferedUrl burl = (BufferedUrl) dsrc;
             if( burl.getFlashBuffer().getByteAt(0) != '<' ) {
-                dsrc = new InputStreamLineReader(burl.getInputStream());
+                dsrc = new InputStreamLineReader(burl.getInputStream(), flashFile.getEncoding());
             }
         }
 

@@ -226,7 +226,7 @@ public abstract class ContextFactory
                     IVUrl url = IVUrl.newUrl( st.nextToken(), flashFile );
                     urls.addElement(url);
                 }
-                dsrc = new MultipleUrlsReader( urls );
+                dsrc = new MultipleUrlsReader( urls, flashFile.getEncoding() );
             }
         }
 
@@ -236,7 +236,7 @@ public abstract class ContextFactory
 
             if( burl.getFlashBuffer().getByteAt(0) != '<' )
             {
-                dsrc = new InputStreamLineReader(burl.getInputStream());
+                dsrc = new InputStreamLineReader(burl.getInputStream(), flashFile.getEncoding());
             }
         }
 

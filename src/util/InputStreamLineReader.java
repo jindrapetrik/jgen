@@ -62,7 +62,13 @@ public class InputStreamLineReader extends LineReader {
     private BufferedReader reader;
 
     public InputStreamLineReader( InputStream is ) throws IOException {
-        reader = new BufferedReader( new InputStreamReader(is) );
+        this( is, null );
+    }
+
+    public InputStreamLineReader( InputStream is, String encoding ) throws IOException {
+        InputStreamReader isr = encoding == null? new InputStreamReader(is):
+                                                  new InputStreamReader(is, encoding);
+        reader = new BufferedReader( isr );
     }
 
     public String getLine() throws IOException {

@@ -63,6 +63,7 @@ public class MultipleUrlsReader extends LineReader {
     private IVVector urls;
     private LineReader curReader;
     private int current;
+    private String encoding;
 
     /**
      * Creates line reader from vector of urls.
@@ -70,15 +71,16 @@ public class MultipleUrlsReader extends LineReader {
      * @param urls   vector of {@link com.iv.flash.url.IVUrl} objects
      * @exception IOException
      */
-    public MultipleUrlsReader( IVVector urls ) throws IOException {
+    public MultipleUrlsReader( IVVector urls, String encoding ) throws IOException {
         this.urls = urls;
-        current = 0;
+        this.current = 0;
+        this.encoding = encoding;
         changeCurrent();
     }
 
     private void changeCurrent() throws IOException {
         IVUrl url = (IVUrl) urls.elementAt(current);
-        curReader = new InputStreamLineReader( url.getInputStream() );
+        curReader = new InputStreamLineReader( url.getInputStream(), encoding );
     }
 
     public String getLine() throws IOException {
