@@ -1,0 +1,58 @@
+/* This is the definition for the Insert MP3 template command */
+[Begin_Command]
+    Name                        Insert MP3 File
+    Token                       com.macromedia.generator.commands.MP3SoundCommand
+    Type                        1
+    InfoURL                     html/MP3Sound.htm
+    Resource                    Generator.Rsrc
+    ResID                       308
+    
+    [Value]
+        Name                    File Name
+        Type                    Browse
+        Token                   filename
+        DValue
+        HelpString              File name of the MP3 to insert.  Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external MP3 file are valid.
+
+    [Value]
+        Name                    Cache
+        Type                    List
+        Token                   cache
+        DValue                  false
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether the MP3 file is cached on server.
+
+    [Value]
+        Name                    Stream
+        Type                    List
+        Token                   stream
+        DValue                  true
+        ValueList               true
+        ValueList               false
+        HelpString              Determines if the MP3 sound should be streamed.
+
+    [Value]
+        Name                    Delay
+        Type                    String
+        Token                   delay
+        DValue                  0
+        HelpString              Specifies the delay before playing the sound.
+
+    [Value]
+        Name                    Stop
+        Type                    String
+        Token                   stopaction
+        DValue                  true
+        ValueList               true
+        ValueList               false
+        HelpString              Specifies whether to loop the sound or not.
+
+    [Value]
+        Name                    Instance name
+        Type                    String
+        Token                   instancename
+        DValue                  
+        HelpString              Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]
