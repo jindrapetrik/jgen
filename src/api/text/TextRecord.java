@@ -229,6 +229,47 @@ public final class TextRecord extends FlashItem {
     }
 
     /**
+     * Trims this record from the end
+     * <P>
+     * Removes all spaces from the end
+     *
+     * @return width in twixels of all removed spaces
+     */
+    public int trimEnd() {
+        int i;
+        int w = 0;
+        for( i=size; --i>=0; ) {
+            if( text[i] != ' ' ) break;
+            w += advances[i];
+        }
+        size = i+1;
+        return w;
+    }
+
+    /**
+     * Trims this record from the start
+     * <P>
+     * Removes all spaces from the start
+     *
+     * @return width in twixels of all removed spaces
+     */
+    public int trimStart() {
+        int i;
+        int w = 0;
+        for( i=0; i<=size; i++ ) {
+            if( text[i] != ' ' ) break;
+            w += advances[i];
+        }
+        if( i != 0 ) {
+            size -= i;
+            System.arraycopy( text,     i, text,     0, size );
+            System.arraycopy( advances, i, advances, 0, size );
+            System.arraycopy( indexes,  i, indexes,  0, size );
+        }
+        return w;
+    }
+
+    /**
      * Returns maximum index
      *
      * @return maximum index
