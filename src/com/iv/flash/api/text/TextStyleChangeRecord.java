@@ -164,7 +164,7 @@ public final class TextStyleChangeRecord extends FlashItem {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         ((TextStyleChangeRecord)item).font = font;
-        ((TextStyleChangeRecord)item).color = (Color) color.getCopy(copier);
+        ((TextStyleChangeRecord)item).color = color == null? null: (Color) color.getCopy(copier);
         ((TextStyleChangeRecord)item).xOffset = xOffset;
         ((TextStyleChangeRecord)item).yOffset = yOffset;
         ((TextStyleChangeRecord)item).height = height;

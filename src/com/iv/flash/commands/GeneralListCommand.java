@@ -83,6 +83,8 @@ public class GeneralListCommand extends GenericCommand {
     protected int fileWidthAdd;
     protected int fileHeightAdd;
 
+    protected String scrollPaneName;
+
     protected void initParms( Context context ) throws IVException {
         datasource   = getParameter( context, "datasource", "" );
         halign       = getParameter( context, "halign" );
@@ -90,6 +92,10 @@ public class GeneralListCommand extends GenericCommand {
         mask         = getBoolParameter( context, "mask", true );
         itemspace    = getIntParameter( context, "itemspace", 0 ) * 20;
         instancename = getParameter( context, "instancename" );
+
+        // mx stuff
+        scrollPaneName = getParameter( context, "scrollpanename" );
+        if( scrollPaneName != null && scrollPaneName.length() == 0 ) scrollPaneName = null;
 
         String orient = getParameter( context, "orient", "horizontal" );
         String spacing = getParameter( context, "spacing", "auto" );

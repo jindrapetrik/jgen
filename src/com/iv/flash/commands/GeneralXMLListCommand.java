@@ -97,6 +97,8 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     protected String sortby;
     protected String itemname;
 
+    protected String scrollPaneName;
+
     protected boolean isSetFileSize;
     protected int fileWidthAdd;
     protected int fileHeightAdd;
@@ -107,6 +109,10 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
         mask = getBoolParameter( context, "mask", true );
         instancename = getParameter( context, "instancename" );
+
+        // mx stuff
+        scrollPaneName = getParameter( context, "scrollpanename" );
+        if( scrollPaneName != null && scrollPaneName.length() == 0 ) scrollPaneName = null;
 
         String sorient = getParameter( context, "orient", "horizontal" );
 

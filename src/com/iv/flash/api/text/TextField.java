@@ -360,9 +360,7 @@ public final class TextField extends FlashDef {
         if( (flags&HASFONT) != 0 ) {
             FontDef fdef = fc.addFont( font, null );
             if( (flags&USEOUTLINES) != 0 ) {
-                if( PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText) ) {
-                    removeFlags(USEOUTLINES);
-                } else {
+                if( !PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText) ) {
                     fdef.setWriteLayout(true);
                     fdef.setWriteAllChars(true);    // we don't know what characters will be needed, so we direct to write all
                 }
@@ -371,53 +369,64 @@ public final class TextField extends FlashDef {
     }
 
     public void write( FlashOutput fob ) {
-        // if varName.length + initText.length > 22, then generate long tag
-        int l = varName.length() + ((flags&HASTEXT)!=0?initText.length():0);
-        int start = fob.getPos();     // save for tag
-
-        if( l > 22 ) {
-            fob.skip(6);    // 6 - long tag
-        } else {
+        if( (flags&USEOUTLINES) != 0 && PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText) ) {
+            int start = fob.getPos();     // save for tag
             fob.skip(2);
-        }
-
-        fob.writeDefID(this);
-        fob.write(bounds);
-        fob.writeWord(flags);
-
-        if( (flags&HASFONT) != 0 ) {
-            fob.writeFontID( font );
-            fob.writeWord(height);
-        }
-
-        if( (flags&HASTEXTCOLOR) != 0 ) {
-            color.write(fob);
-        }
-
-        if( (flags&HASMAXLENGTH) != 0 ) {
-            fob.writeWord(maxlength);
-        }
-
-        if( (flags&HASLAYOUT) != 0 ) {
-            fob.writeByte(align);
-            fob.writeWord(leftmargin);
-            fob.writeWord(rightmargin);
-            fob.writeWord(indent);
-            fob.writeWord(leading);
-        }
-
-        fob.writeStringZ(varName);
-
-        if( (flags&HASTEXT) != 0 ) {
-            fob.writeStringZ(initText);
-        }
-
-        if( l > 22 ) {
-            int size = fob.getPos()-start-6;  // 6 - long tag
-            fob.writeLongTagAt( getTag(), size, start );
-        } else {
+            fob.writeDefID(this);
+            fob.write(GeomHelper.newRectangle(0, 0, 1, 1));
+            fob.writeWord(0);
+            fob.writeStringZ("");
             int size = fob.getPos()-start-2;  // 2 - short tag
-            fob.writeShortTagAt( getTag(), size, start );
+            fob.writeShortTagAt(getTag(), size, start);
+        } else {
+            // if varName.length + initText.length > 22, then generate long tag
+            int l = varName.length() + ((flags&HASTEXT)!=0?initText.length():0);
+            int start = fob.getPos();     // save for tag
+
+            if( l > 22 ) {
+                fob.skip(6);    // 6 - long tag
+            } else {
+                fob.skip(2);
+            }
+
+            fob.writeDefID(this);
+            fob.write(bounds);
+            fob.writeWord(flags);
+
+            if( (flags&HASFONT) != 0 ) {
+                fob.writeFontID( font );
+                fob.writeWord(height);
+            }
+
+            if( (flags&HASTEXTCOLOR) != 0 ) {
+                color.write(fob);
+            }
+
+            if( (flags&HASMAXLENGTH) != 0 ) {
+                fob.writeWord(maxlength);
+            }
+
+            if( (flags&HASLAYOUT) != 0 ) {
+                fob.writeByte(align);
+                fob.writeWord(leftmargin);
+                fob.writeWord(rightmargin);
+                fob.writeWord(indent);
+                fob.writeWord(leading);
+            }
+
+            fob.writeStringZ(varName);
+
+            if( (flags&HASTEXT) != 0 ) {
+                fob.writeStringZ(initText);
+            }
+
+            if( l > 22 ) {
+                int size = fob.getPos()-start-6;  // 6 - long tag
+                fob.writeLongTagAt( getTag(), size, start );
+            } else {
+                int size = fob.getPos()-start-2;  // 2 - short tag
+                fob.writeShortTagAt( getTag(), size, start );
+            }
         }
     }
 

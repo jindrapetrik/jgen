@@ -68,12 +68,21 @@ public class ListCommand extends GeneralListCommand {
 
         Script listScript = makeList( file, context, parent, frameNum );
 
-        Script script = getInstance().copyScript();
-        Frame listFrame = script.newFrame();
-        Instance listInst = listFrame.addInstance(listScript, 1, null, null, "contents" );
+        if( scrollPaneName != null ) {
+            // mx scroll pane
+            ExportAssets es = new ExportAssets();
+            es.addAsset(scrollPaneName, listScript);
+            //parent.getFrameAt(frameNum).addFlashObject(es);
+            file.getMainScript().getFrameAt(0).addFlashObject(es);
+            parent.getFrameAt(frameNum).removeElement(getInstance());
+        } else {
+            Script script = getInstance().copyScript();
+            Frame listFrame = script.newFrame();
+            Instance listInst = listFrame.addInstance(listScript, 1, null, null, "contents" );
 
-        //addMask(parent, frameNum);
-        addMask(script, 0, listInst);
+            //addMask(parent, frameNum);
+            addMask(script, 0, listInst);
+        }
     }
 
 }

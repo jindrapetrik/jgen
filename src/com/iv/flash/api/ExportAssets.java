@@ -134,13 +134,14 @@ public class ExportAssets extends FlashObject {
     }
 
     public void collectFonts( FontsCollector fc ) {
-        // I am not sure about this, it has to be checked !!!!!!!!!!
-/*        for( int i=0; i<defs.size(); i++ ) {
+        for( int i=0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
-            if( def instanceof FontDef ) {
+            def.collectFonts(fc);
+            // I am not sure about this, it has to be checked !!!!!!!!!!
+            /*if( def instanceof FontDef ) {
                 defs.setElementAt( fc.addFont((FontDef)def), i );
-            }
-        }*/
+            }*/
+        }
     }
 
     public void write( FlashOutput fob ) {
