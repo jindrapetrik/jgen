@@ -1,0 +1,13 @@
+[Begin_Command]
+	Name						JQuicklink
+	Type						1
+	Token						com.iv.flash.commands.QuicklinkCommand
+	
+	[Value]
+		Name				Data Source
+		Type				Browse
+		Token				dataSource
+		DValue
+		HelpString			The data file for the list. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
+
+[End_Command]
