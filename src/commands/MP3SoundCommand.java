@@ -25,10 +25,11 @@ public class MP3SoundCommand extends GenericCommand
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
     {
         // Get object parameters
+
         String filename = getParameter( context, "filename", "" );
         boolean cache = getBoolParameter( context, "cache", false );
         boolean stream = getBoolParameter( context, "stream", false );
-        boolean stop = getBoolParameter( context, "stopaction", true );
+        boolean stopAction = getBoolParameter( context, "stopaction", true );
         int delay = getIntParameter( context, "delay", 0 );
         String instancename = getParameter( context, "instancename" );
 
@@ -41,13 +42,17 @@ public class MP3SoundCommand extends GenericCommand
         if ( stream )
         {
             SoundStreamBuilder ssb = null;
+
             try
             {
-                if( cache ) ssb = (SoundStreamBuilder) MediaCache.getMedia(url);
-                if( ssb == null ) {
+                if ( cache ) ssb = ( SoundStreamBuilder ) MediaCache.getMedia( url );
+                
+                if ( ssb == null ) 
+                {
                     ssb = SoundStreamBuilder.newSoundStreamBuilder( url, file.getFrameRate() );
                 }
-                if( cache ) MediaCache.addMedia(url, ssb, ssb.getSize(), cache);
+                
+                if ( cache ) MediaCache.addMedia( url, ssb, ssb.getSize(), cache );
 
                 SoundStreamHead head = ssb.getSoundStreamHead();
 
@@ -56,6 +61,7 @@ public class MP3SoundCommand extends GenericCommand
                 parent.getFrameAt( frame ).addFlashObject( head );
 
                 int frameCount = parent.getFrameCount();
+                
                 int f = frame;
 
                 SoundStreamBlock block;
@@ -75,7 +81,8 @@ public class MP3SoundCommand extends GenericCommand
                 }
 
                 getInstance().def = Shape.getEmptyShape();
-                stopFrame = parent.getFrameAt(f-1);
+                
+                stopFrame = parent.getFrameAt( f - 1 );
             }
             catch( IOException e )
             {
@@ -85,13 +92,21 @@ public class MP3SoundCommand extends GenericCommand
         else
         {
             MP3Sound sound = null;
-            try {
-                if( cache ) sound = (MP3Sound) MediaCache.getMedia(url);
-                if( sound == null ) {
-                    sound = MP3Sound.newMP3Sound(url);
+            
+            try 
+            {
+                if ( cache ) sound = ( MP3Sound ) MediaCache.getMedia( url );
+                
+                if ( sound == null ) 
+                {
+                    sound = MP3Sound.newMP3Sound( url );
                 }
-                if( cache ) MediaCache.addMedia(url, sound, sound.getSize(), cache);
-            } catch( IOException e ) {
+                
+                if ( cache ) MediaCache.addMedia( url, sound, sound.getSize(), cache );
+                
+            } 
+            catch( IOException e ) 
+            {
                 throw new IVException( e, "errCmdFileRead", filename, getCommandName() );
             }
 
@@ -108,6 +123,7 @@ public class MP3SoundCommand extends GenericCommand
 
             Frame newFrame = script.newFrame();
             newFrame.addFlashObject( startSound );
+            
             stopFrame = newFrame;
         }
 
@@ -116,12 +132,14 @@ public class MP3SoundCommand extends GenericCommand
             getInstance().name = instancename;
         }
 
-        if( stop )
+        if( stopAction )
         {
             DoAction action = new DoAction();
+            
             action.program = new Program();
             action.program.stop();
             action.program.none();
+            
             stopFrame.addFlashObject(action);
         }
     }
