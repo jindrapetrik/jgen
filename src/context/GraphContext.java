@@ -76,17 +76,18 @@ public abstract class GraphContext extends Context
 
         while ( parent != null )
         {
+            
             if ( parent instanceof GraphContext )
             {
                 return ( ( GraphContext ) parent ).getValueList( path ); 
             }
             else
             {
-                parent.getParent();
+                parent = parent.getParent();
             }
         }
 
-        // If no parent is a GraphContext, return null.
+        // If no parent is a GraphContext, return an empty list.
 
         return null;
     }

@@ -150,7 +150,7 @@ public class XMLContext extends GraphContext
 
             // If the path evaluated to a nodeset, fill a list with those nodes
 
-            if ( xo.getType() == XObject.CLASS_NODESET )
+            if ( xo != null && xo.getType() == XObject.CLASS_NODESET )
             {
                 ArrayList list = new ArrayList();
             

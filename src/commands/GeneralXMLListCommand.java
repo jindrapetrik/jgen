@@ -116,7 +116,17 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     {
         GraphContext gc = getGraphContext( file, context );
 
+        if ( gc == null )
+        {
+            throw new IVException( "noGraphContext" );
+        }
+
         List contextList = gc.getValueList( select );
+
+        if ( contextList == null )
+        {
+            throw new IVException( "noMatchingContexts", select );
+        }
 
         Instance mainInst = getInstance();
         Matrix deRotate = deRotateMatrix( mainInst.matrix );

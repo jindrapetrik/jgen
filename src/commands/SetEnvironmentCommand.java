@@ -68,7 +68,7 @@ public class SetEnvironmentCommand extends GenericCommand
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
     {
         String datasource = getParameter( context, "datasource" );
-        
+
         if ( datasource != null )
         {
             Context myContext;
@@ -77,6 +77,7 @@ public class SetEnvironmentCommand extends GenericCommand
             {
                 if ( context instanceof FakeContext )
                 {
+                    
                     myContext = ContextFactory.createContext( context.getParent(), datasource, file, false );
                     
                     ( ( FakeContext ) context ).setContext( myContext );
