@@ -71,8 +71,6 @@ public class TableCommand extends GenericCommand {
     public static final int HALF   = 2;
     public static final int DOUBLE = 3;
 
-    public static final int GRIDWIDTH = 25;
-
     protected String  datasource;       // datasource
     protected String  halign;           // left, center, right
     protected String  valign;           // top, center, bottom
@@ -126,16 +124,35 @@ public class TableCommand extends GenericCommand {
         return AUTO;
     }
 
+    protected void initParms( Context context ) throws IVException {
+        datasource      = getParameter( context, "datasource", "" );
+        halign          = getParameter( context, "halign" );
+        valign          = getParameter( context, "valign" );
+        rows            = getIntParameter( context, "rows", 0 );
+        cols            = getIntParameter( context, "cols", 0 );
+        sizing          = parseSizing( getParameter( context, "sizing" ) );
+        defsym          = getParameter( context, "defsym" );
+        labelformat     = getParameter( context, "labelformat" );
+        labelsizing     = parseLabelSizing( getParameter( context, "labelsizing" ) );
+        rlabels         = parseLabels( getParameter( context, "rlabels" ) );
+        clabels         = parseLabels( getParameter( context, "clabels" ) );
+        mediafile       = getParameter( context, "mediafile" );
+        borders         = getBoolParameter( context, "borders", true );
+        bordercolor     = getColorParameter( context, "bordercolor", AlphaColor.black );
+        borderthickness = borders? getIntParameter( context, "borderthickness", 20 ): 0;
+        instancename = getParameter( context, "instancename" );
+    }
+
     protected Instance putSymbolInCell( Frame frame, FlashDef sym, Rect rect, int layer, int sizing, boolean prop ) {
         Matrix m = new Matrix();
-        m.translate(rect.getXMin()+GRIDWIDTH, rect.getYMin()+GRIDWIDTH);
+        m.translate(rect.getXMin(), rect.getYMin());
         switch( sizing ) {
             case FIXED:
                 break;
             case AUTO: {
                 Rect b = sym.getBounds();
-                double xk = ((double)cellWidth-GRIDWIDTH*2)/b.getWidth();
-                double yk = ((double)cellHeight-GRIDWIDTH*2)/b.getHeight();
+                double xk = (double)cellWidth/b.getWidth();
+                double yk = (double)cellHeight/b.getHeight();
                 if( prop ) {
                     double k = Math.min(xk,yk);
                     m.scale(k);
@@ -152,25 +169,6 @@ public class TableCommand extends GenericCommand {
                 break;
         }
         return frame.addInstance(sym, layer, m, null);
-    }
-
-    protected void initParms( Context context ) throws IVException {
-        datasource      = getParameter( context, "datasource", "" );
-        halign          = getParameter( context, "halign" );
-        valign          = getParameter( context, "valign" );
-        rows            = getIntParameter( context, "rows", 0 );
-        cols            = getIntParameter( context, "cols", 0 );
-        sizing          = parseSizing( getParameter( context, "sizing" ) );
-        defsym          = getParameter( context, "defsym" );
-        labelformat     = getParameter( context, "labelformat" );
-        labelsizing     = parseLabelSizing( getParameter( context, "labelsizing" ) );
-        rlabels         = parseLabels( getParameter( context, "rlabels" ) );
-        clabels         = parseLabels( getParameter( context, "clabels" ) );
-        mediafile       = getParameter( context, "mediafile" );
-        borders         = getBoolParameter( context, "borders", true );
-        bordercolor     = getColorParameter( context, "bordercolor", AlphaColor.black );
-        borderthickness = getIntParameter( context, "borderthickness", 20 );
-        instancename = getParameter( context, "instancename" );
     }
 
     protected Rect getCellRect( int col, int row ) {
@@ -232,29 +230,30 @@ public class TableCommand extends GenericCommand {
         if( clabels != null ) totalRows++;
 
         // calculate cell width and height
-        if( borders ) {
-            cellWidth  = (winWidth-borderthickness*(totalCols+1)) / totalCols;
-            cellHeight = (winHeight-borderthickness*(totalRows+1)) / totalRows;
-        } else {
-            cellWidth  = winWidth/totalCols;
-            cellHeight = winHeight/totalRows;
-        }
+        cellWidth  = (winWidth-borderthickness*(totalCols+1)) / totalCols;
+        cellHeight = (winHeight-borderthickness*(totalRows+1)) / totalRows;
 
         if( cellWidth <= 0 || cellHeight <= 0 ) {
             Log.log( "borderTooThick" );
         }
 
+        // buidl grid cells
         Rect[][] cellRects = new Rect[totalCols][totalRows];
-        // create grid (borders)
+        for( int c=0; c<totalCols; c++ ) {
+            for( int r=0; r<totalRows; r++ ) {
+                cellRects[c][r] = getCellRect( c, r );
+            }
+        }
+        // draw grid (borders)
         if( borders ) {
             Shape shape = new Shape();
-            int fullColor = shape.addLineStyle( new LineStyle(GRIDWIDTH, bordercolor) );
-            int reducedColor = shape.addLineStyle( new LineStyle(GRIDWIDTH, bordercolor.getReducedColor()) );
+            int fullColor = shape.addLineStyle( new LineStyle(25, bordercolor) );
+            int reducedColor = shape.addLineStyle( new LineStyle(25, bordercolor.getReducedColor()) );
             // draw cells with full color
             shape.setLineStyle(fullColor);
             for( int c=0; c<totalCols; c++ ) {
                 for( int r=0; r<totalRows; r++ ) {
-                    Rect rect = cellRects[c][r] = getCellRect( c, r );
+                    Rect rect = cellRects[c][r];
                     shape.moveTo(rect.getXMin(), rect.getYMax());
                     shape.lineTo(rect.getXMin(), rect.getYMin());
                     shape.lineTo(rect.getXMax(), rect.getYMin());
