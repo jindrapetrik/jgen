@@ -61,6 +61,9 @@ public class SetAlphaCommand extends GenericCommand {
     public SetAlphaCommand() {}
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+        // process corresponding flash def first
+        processFlashDef(file, context);
+
         String percent = getParameter( context, "percent" );
         int f = 256;
 

@@ -367,9 +367,6 @@ public final class Frame extends IVVector {
             if( !(fo instanceof Instance) ) continue;
             Instance instance = (Instance) fo;
             if( instance.isCommand() ) {
-                if( instance.def != null ) {
-                    instance.def.process(file, context);
-                }
                 GenericCommand cmd = (GenericCommand) instance.command;
                 try {
                     cmd.doCommand( file, context, parent, frame );

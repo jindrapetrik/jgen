@@ -251,8 +251,7 @@ public class XPathHelper {
     }
 
     public static String getXObjectData( XObject xo ) {
-        //return xo.toString();
-        switch( xo.getType() ) {
+        /*switch( xo.getType() ) {
             case XObject.CLASS_BOOLEAN:
             case XObject.CLASS_STRING:
             case XObject.CLASS_NULL:
@@ -275,10 +274,11 @@ public class XPathHelper {
                     //return xo.str();
                 } catch( javax.xml.transform.TransformerException e ) {
                 }
-        }
+        }*/
         return xo.toString();
     }
 
+/*
     public static void getNodeData(Node node, StringBuffer buf) {
 
         switch( node.getNodeType() ) {
@@ -313,5 +313,6 @@ public class XPathHelper {
                 break;
         }
     }
+*/
 }
 

@@ -340,6 +340,12 @@ public class GenericCommand extends FlashItem {
         return newText( file, msg, font, size, color, rect );
     }
 
+    protected void processFlashDef( FlashFile file, Context context ) throws IVException {
+        if( instance.def != null ) {
+            instance.def.process(file, context);
+        }
+    }
+
     protected Context makeContext( Context context, String[][] data, int row )
         throws IVException
     {

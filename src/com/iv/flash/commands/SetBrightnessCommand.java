@@ -61,6 +61,9 @@ public class SetBrightnessCommand extends GenericCommand {
     public SetBrightnessCommand() {}
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+        // process corresponding flash def first
+        processFlashDef(file, context);
+
         String percent = getParameter( context, "percent" );
         double f = 0.0;
 

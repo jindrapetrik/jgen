@@ -73,6 +73,9 @@ public class SetTintCommand extends GenericCommand {
     }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+        // process corresponding flash def first
+        processFlashDef(file, context);
+
         int percent = parseNumber( getParameter( context, "percent" ), 100, 100 );
         int red     = parseNumber( getParameter( context, "red" ), 0, 255 );
         int green   = parseNumber( getParameter( context, "green" ), 0, 255 );
