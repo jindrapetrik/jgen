@@ -454,7 +454,8 @@ public final class Text extends FlashDef implements TextBlock {
         myLayout.write(fob);
 
         int size = fob.getPos()-start-6;  // 6 - long tag
-        fob.writeLongTagAt(getTag(), size, start );
+        // we need to generate Tag.DEFINETEXT2 all the time tag because from generator text we get rgba colors
+        fob.writeLongTagAt(Tag.DEFINETEXT2, size, start );
     }
 
     public void printContent( PrintStream out, String indent ) {

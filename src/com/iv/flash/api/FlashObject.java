@@ -184,6 +184,10 @@ public abstract class FlashObject extends FlashItem {
         return false;
     }
 
+    protected void setConstant( boolean is_const ) {
+        isConstant = is_const? (byte)1: (byte)2;
+    }
+
     /**
      * Returns true if this object is not subject to generator substitutions or commands<BR>
      * You usually don't need to override this method, this method is merely a cache for

@@ -163,6 +163,8 @@ public final class LazyText extends FlashDef implements TextBlock {
         int nGlyphBits = p.getUByte();
         int nAdvanceBits = p.getUByte();
 
+        boolean is_swt = p.getFile().isTemplate();
+        boolean is_const = true;
         //System.out.println("LazyText.parse: nGlyphBits="+nGlyphBits+", nAdvanceBits="+nAdvanceBits);
 
         // get textrecords
@@ -187,6 +189,14 @@ public final class LazyText extends FlashDef implements TextBlock {
                     char ch = (char) curFont.codeTable[idx];   // codetable has to be already setup
                     //System.out.println("LazyText.parse: idx="+idx+", adv="+adv+", ch="+ch);
                     tr.add(ch, idx, adv);
+                }
+                if( !is_swt && is_const ) {
+                    for( int i=0; i<flags; i++ ) {
+                        if( tr.getChar(i) == '{' && (i+1>=flags || tr.getChar(i+1)!='{') ) {
+                            is_const = false;
+                            break;
+                        }
+                    }
                 }
                 //tr.printContent(System.out, "trrecord: ");
             } else {
@@ -215,6 +225,7 @@ public final class LazyText extends FlashDef implements TextBlock {
             }
             isData = !isData;
         }
+        setConstant(is_const);
     }
 
     public void write( FlashOutput fob ) {
@@ -404,6 +415,9 @@ public final class LazyText extends FlashDef implements TextBlock {
 
             if( tsr.getColor() != null ) {
                 color = tsr.getColor();
+                if( !(color instanceof AlphaColor) ) {
+                    color = new AlphaColor(color.getRGB());
+                }
                 newItem = true;
             }
             //System.out.println("  newItem="+newItem);
@@ -502,20 +516,6 @@ public final class LazyText extends FlashDef implements TextBlock {
     }
 
     protected boolean _isConstant() {
-        // the result of this method is cached in call to isConstant()
-        for( int i=0; i<records.size(); i++ ) {
-            Object o = records.elementAt(i);
-            if( o instanceof TextRecord ) {
-                TextRecord tr = (TextRecord) o;
-                int size = tr.getSize();
-                for( int j=0; j<size; j++ ) {
-                    if( tr.getChar(j) == '{' ) {
-                        int k = j+1;
-                        if( k < size && tr.getChar(k) != '{' ) return false;
-                    }
-                }
-            }
-        }
         return true;
     }
 
