@@ -248,6 +248,7 @@ public final class Script extends FlashDef {
         if( !isMain ) {
             objID = p.getUWord();
         }
+
         // number of frames
         int frameNum = p.getUWord();
         // create script
@@ -255,7 +256,7 @@ public final class Script extends FlashDef {
 
         Timeline tl = sc.getTimeline();
         IVVector tFrame = new IVVector();
-        sc.zero_frame = tFrame;
+        sc.zero_frame = new IVVector();
         String frameName = null;
 
         for(;;) {
@@ -432,10 +433,10 @@ public final class Script extends FlashDef {
                     tFrame.addElement( p.newUnknownTag() );
                     break;
                 case Tag.EXPORTASSETS:
-                    tFrame.addElement( ExportAssets.parse(p) );
+                    sc.zero_frame.addElement( ExportAssets.parse(p) );
                     break;
                 case Tag.IMPORTASSETS:
-                    tFrame.addElement( ImportAssets.parse(p) );
+                    sc.zero_frame.addElement( ImportAssets.parse(p) );
                     break;
                     /* Unknown tags parsed here   */
                 //case 0x3b:
@@ -1103,6 +1104,15 @@ public final class Script extends FlashDef {
                 tblock.changeFont(old_font, new_font);
             }
         }
+    }
+
+    /**
+     * zero_frame IVVector accessor
+     *
+     * @return IVVector
+     */
+    public IVVector getZero_frame() {
+        return zero_frame;
     }
 
 }

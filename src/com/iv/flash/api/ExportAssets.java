@@ -88,6 +88,14 @@ public class ExportAssets extends FlashObject {
         return Tag.EXPORTASSETS;
     }
 
+    public IVVector getDefs() {
+        return defs;
+    }
+
+    public IVVector getNames() {
+        return names;
+    }
+
     public void addAsset( String name, FlashDef def ) {
         if( defs == null ) {
             names = new IVVector();

@@ -370,6 +370,49 @@ public final class FlashFile {
     public Script getScript( String name ) {
         FlashDef def = getDefFromLibrary( name );
         if( def instanceof Script ) return (Script) def;
+        if ( def == null ) return getScriptInAssets( name );
+        return null;
+    }
+
+    /**
+     * Finds script by name defined as an ExportAsset within this file or any external files
+     *
+     * @param name   script name
+     * @return found script or null
+     */
+    public Script getScriptInAssets( String name ) {
+        FlashDef def = null;
+        IVVector zero_frame = main.getZero_frame();
+        if ( zero_frame != null ) {
+            for (int i = 0; i < zero_frame.size(); i++) {
+                Object obj = zero_frame.elementAt(i);
+                if (obj instanceof ExportAssets) {
+                    ExportAssets ea = (ExportAssets) obj;
+                    IVVector names = ea.getNames();
+                    int whichOne = -1;
+                    for (int j = 0; j < names.size(); j++) {
+                        String assetName = (String) names.elementAt(j);
+                        if (assetName.equalsIgnoreCase(name)) {
+                            whichOne = j;
+                            break;
+                        }
+                    }
+                    if (whichOne > -1) {
+                        IVVector defs = ea.getDefs();
+                        def = (FlashDef) defs.elementAt(whichOne);
+                    }
+                }
+            }
+        }
+        if( def != null && def instanceof Script ) return (Script) def;
+        if( externalFiles.size() > 0 ) {
+            Enumeration files = externalFiles.elements();
+            while( files.hasMoreElements() ) {
+                FlashFile file = (FlashFile) files.nextElement();
+                def = file.getScriptInAssets( name );
+                if( def != null ) return (Script) def;
+            }
+        }
         return null;
     }
 

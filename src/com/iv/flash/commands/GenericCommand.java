@@ -84,6 +84,9 @@ public class GenericCommand extends FlashObject {
     private IVVector values = new IVVector();
     private Instance instance;
 
+    /** Needed to track if the command was created from a MX component */
+    private boolean isComponent = false;
+
     private static final String MACROMEDIACLASS = "com.macromedia.generator.commands.";
 
     public GenericCommand() {}
@@ -91,6 +94,24 @@ public class GenericCommand extends FlashObject {
     public void doCommand( FlashFile file, Context context, Script parent, int frame )
         throws IVException
     {
+    }
+
+    /**
+     * Sets the isComponent flag
+     *
+     * @param isComponent boolean
+     */
+    public void setIsComponent(boolean isComponent) {
+        this.isComponent = isComponent;
+    }
+
+    /**
+     * Gets the isComponent flag
+     *
+     * @retun boolean
+     */
+    public boolean getIsComponent() {
+        return isComponent;
     }
 
     /**

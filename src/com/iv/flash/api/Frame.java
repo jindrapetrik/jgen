@@ -415,6 +415,8 @@ public final class Frame extends IVVector {
                         // set the command
                         instance.setCommand(cmd);
                         cmd.setInstance(instance);
+                        // indicate we created it from a MX component
+                        cmd.setIsComponent(true);
                     }
                 }
             }
@@ -479,99 +481,104 @@ public final class Frame extends IVVector {
         for (int i = 0; i < acts.size(); i++)
         {
             ClipAction action = (ClipAction) acts.elementAt(i);
-            Program prog = action.getProgram();
-
-            FlashBuffer body = prog.body();
-            body.setPos(0);
-            String var = null;
-            String value = null;
-            boolean getouttathisloop = false;
-            String[] strings = null;
-
-            // loop to retrieve all the variables and set the Hashtable
-            for (;;)
+            //if ( action.getFlags() > 0 )
+            if ( action.getFlags() == ClipAction.MXCOMPONENT )
             {
-                int offset = body.getPos();
-                int code = body.getUByte();
-                boolean hasLength = (code&0x80) != 0;
-                int length = hasLength? body.getUWord(): 0;
-                int nextPos = body.getPos()+length;
-                switch( code )
-                {
-                    case Actions.None:
-                        body.setPos(nextPos);
-                        getouttathisloop = true;
-                        break;
-                    case Actions.PushData: {
-                        for( int l=length; l>0; ) {
-                            int type = body.getUByte();
-                            l--;
-                            switch( type ) {
-                                case 0:
-                                    String ss = body.getString();
-                                    if (var == null)
-                                        var = ss;
-                                    else
-                                        value = ss;
-                                    l-=ss.length()+1;
-                                    break;
-                                case 1:
-                                    value = new Float(Float.intBitsToFloat(body.getUDWord())).toString();
-                                    l-=4;
-                                    break;
-                                case 2:
-                                case 3:
-                                    break;
-                                case 4:
-                                    l--;
-                                    break;
-                                case 5:
-                                    value = new Boolean( body.getUByte()!=0 ).toString();
-                                    l--;
-                                    break;
-                                case 6:
-                                    long dbits = ( ((long)body.getUDWord())<<32 ) | (((long)body.getUDWord())&0xffffffffL);
-                                    value = new Double(Double.longBitsToDouble(dbits)).toString();
-                                    l-=8;
-                                    break;
-                                case 7:
-                                    value = new Integer(body.getUDWord()).toString();
-                                    l-=4;
-                                    break;
-                                case 8:
-                                    int index = body.getUByte();
-                                    if ( strings != null && index < strings.length )
-                                    {
-                                        if (var == null)
-                                            var = strings[index];
-                                        else
-                                            value = strings[index];
-                                    }
-                                    l--;
-                                    break;
-                            }
-                        }
-                        break;
-                    }
-                    case Actions.ConstantPool: {
-                        int num = body.getUWord();
-                        strings = new String[num];
-                        for( int j=0; j<num; j++ ) {
-                            strings[j] = body.getString();
-                        }
-                        break;
-                    }
-                    case Actions.SetVariable:
-                        if (var.equalsIgnoreCase("JGeneratorCommand"))
-                            jgen = value;
+                Program prog = action.getProgram();
 
-                        vars.put( var, value );
-                        var = null;
+                FlashBuffer body = prog.body();
+                body.setPos(0);
+                String var = null;
+                String value = null;
+                boolean getouttathisloop = false;
+                String[] strings = null;
+
+                // loop to retrieve all the variables and set the Hashtable
+                for (;;)
+                {
+                    int offset = body.getPos();
+                    int code = body.getUByte();
+                    boolean hasLength = (code&0x80) != 0;
+                    int length = hasLength? body.getUWord(): 0;
+                    int nextPos = body.getPos()+length;
+                    switch( code )
+                    {
+                        case Actions.None:
+                            body.setPos(nextPos);
+                            getouttathisloop = true;
+                            break;
+                        case Actions.PushData: {
+                            for( int l=length; l>0; ) {
+                                int type = body.getUByte();
+                                l--;
+                                switch( type ) {
+                                    case 0:
+                                        String ss = body.getString();
+                                        if (var == null)
+                                            var = ss;
+                                        else
+                                            value = ss;
+                                        l-=ss.length()+1;
+                                        break;
+                                    case 1:
+                                        value = new Float(Float.intBitsToFloat(body.getUDWord())).toString();
+                                        l-=4;
+                                        break;
+                                    case 2:
+                                    case 3:
+                                        break;
+                                    case 4:
+                                        l--;
+                                        break;
+                                    case 5:
+                                        value = new Boolean( body.getUByte()!=0 ).toString();
+                                        l--;
+                                        break;
+                                    case 6:
+                                        long dbits = ( ((long)body.getUDWord())<<32 ) | (((long)body.getUDWord())&0xffffffffL);
+                                        value = new Double(Double.longBitsToDouble(dbits)).toString();
+                                        l-=8;
+                                        break;
+                                    case 7:
+                                        value = new Integer(body.getUDWord()).toString();
+                                        l-=4;
+                                        break;
+                                    case 8:
+                                        int index = body.getUByte();
+                                        if ( strings != null && index < strings.length )
+                                        {
+                                            if (var == null)
+                                                var = strings[index];
+                                            else
+                                                value = strings[index];
+                                        }
+                                        l--;
+                                        break;
+                                }
+                            }
+                            break;
+                        }
+                        case Actions.ConstantPool: {
+                            int num = body.getUWord();
+                            strings = new String[num];
+                            for( int j=0; j<num; j++ ) {
+                                strings[j] = body.getString();
+                            }
+                            break;
+                        }
+                        case Actions.SetVariable:
+                            if (var.equalsIgnoreCase("JGeneratorCommand"))
+                                jgen = value;
+
+                            vars.put( var, value );
+                            var = null;
+                            break;
+                    }
+                    if ( getouttathisloop )
                         break;
                 }
-                if ( getouttathisloop )
-                    break;
             }
+
         }
 
         if ( jgen != null )
