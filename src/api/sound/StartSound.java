@@ -55,36 +55,36 @@ public class StartSound extends FlashObject {
 
     protected FlashDef def;
     protected SoundInfo soundInfo;
-	
+
     public StartSound() {}
 
     public int getTag() {
-    	return Tag.STARTSOUND;
+        return Tag.STARTSOUND;
     }
 
     public static StartSound parse( Parser p ) {
-	
+
         StartSound o = new StartSound();
-		
+
         o.def = p.getDef( p.getUWord() );
-		
+
         o.soundInfo = new SoundInfo();
-		o.soundInfo.parse( p );
-		
+        o.soundInfo.parse( p );
+
         return o;
 
     }
-	
-	public static StartSound newStartSound( Sound def, SoundInfo soundInfo ) {
 
-		StartSound startSound = new StartSound();
-		
-		startSound.def = def;
-		startSound.soundInfo = soundInfo;
-		
-		return startSound;
+    public static StartSound newStartSound( Sound def, SoundInfo soundInfo ) {
 
-	}
+        StartSound startSound = new StartSound();
+
+        startSound.def = def;
+        startSound.soundInfo = soundInfo;
+
+        return startSound;
+
+    }
 
     public void collectDeps( DepsCollector dc ) {
         if( def != null ) dc.addDep(def);
@@ -92,7 +92,7 @@ public class StartSound extends FlashObject {
 
     public void write( FlashOutput fob ) {
 
-    	fob.writeTag( getTag(), 2 + soundInfo.length() );
+        fob.writeTag( getTag(), 2 + soundInfo.length() );
 
         fob.writeDefID( def );
 

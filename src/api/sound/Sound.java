@@ -13,14 +13,14 @@ import com.iv.flash.parser.*;
 
 public abstract class Sound extends LazySound {
 
-	/** Create a new Instance of this sound */
-	
-	public Instance newInstance() 
-	{        
-		Instance inst = new Instance();
-		
+    /** Create a new Instance of this sound */
+
+    public Instance newInstance()
+    {
+        Instance inst = new Instance();
+
         inst.def = this;
-		
-		return inst;
-    } 
+
+        return inst;
+    }
 }

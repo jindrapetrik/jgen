@@ -16,76 +16,76 @@ import java.io.*;
 
 public class MP3Sound extends Sound {
 
-	int delaySeek;
-	
-	/** Create MP3Sound from file */
-	
-	public static MP3Sound newMP3Sound( String filename ) throws IVException, IOException {
+    int delaySeek;
 
-		return newMP3Sound( IVUrl.newUrl( filename ) );
+    /** Create MP3Sound from file */
 
-	}
+    public static MP3Sound newMP3Sound( String filename ) throws IVException, IOException {
 
-	/** Create MP3Sound from URL */
+        return newMP3Sound( IVUrl.newUrl( filename ) );
 
-	public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException {
+    }
 
-		byte [] buffer;
+    /** Create MP3Sound from URL */
 
-		// MP3Helper will load the MP3 from the url -- FIXME: need to consider the media cache here
-	
-		MP3Helper mp3 = new MP3Helper( url );
+    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException {
 
-		// Read the mp3 frames and put the into an array in memory. Must read 
-		// before extracting properties.
-		
-		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		
-		while ( ( buffer = mp3.nextFrame() ) != null )
-		{		
-			out.write( buffer, 0, buffer.length );
-		}
-	
-		MP3Sound sound = new MP3Sound();
+        byte [] buffer;
 
-		sound.compressFormat = COMPRESS_MP3;
+        // MP3Helper will load the MP3 from the url -- FIXME: need to consider the media cache here
 
-		// Set the rate from the MP3's frequency
+        MP3Helper mp3 = new MP3Helper( url );
 
-		switch ( mp3.getFrequency() )
-		{
-			case 11025: sound.rate = RATE_11; break;
-			case 22050: sound.rate = RATE_22; break;
-			case 44100: sound.rate = RATE_44; break;
-		}
+        // Read the mp3 frames and put the into an array in memory. Must read
+        // before extracting properties.
 
-		// MP3's are always 16 bit
-		
-		sound.isSample16bit = true;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-		// Stereo includes anything that isn't mono ( joint stereo, dual mono )
-		
-		sound.isStereo = mp3.getStereo();
+        while ( ( buffer = mp3.nextFrame() ) != null )
+        {
+            out.write( buffer, 0, buffer.length );
+        }
 
-		// Sample count as determined for just the frames read
-		
-		sound.sampleCount = mp3.getSamples();
+        MP3Sound sound = new MP3Sound();
 
-		// Default the delay seek to 0 until a better idea comes along
-		
-		sound.delaySeek = 0;
+        sound.compressFormat = COMPRESS_MP3;
 
-		// Datamarker containing just valid MP3 frames
+        // Set the rate from the MP3's frequency
 
-		sound.data = new DataMarker( out.toByteArray(), 0, out.size() );
-		
-		return sound;
+        switch ( mp3.getFrequency() )
+        {
+            case 11025: sound.rate = RATE_11; break;
+            case 22050: sound.rate = RATE_22; break;
+            case 44100: sound.rate = RATE_44; break;
+        }
 
-	}
+        // MP3's are always 16 bit
 
-	/** Write MP3Sound to output buffer */
-	
-	public void write( FlashOutput fob ) {
+        sound.isSample16bit = true;
+
+        // Stereo includes anything that isn't mono ( joint stereo, dual mono )
+
+        sound.isStereo = mp3.getStereo();
+
+        // Sample count as determined for just the frames read
+
+        sound.sampleCount = mp3.getSamples();
+
+        // Default the delay seek to 0 until a better idea comes along
+
+        sound.delaySeek = 0;
+
+        // Datamarker containing just valid MP3 frames
+
+        sound.data = new DataMarker( out.toByteArray(), 0, out.size() );
+
+        return sound;
+
+    }
+
+    /** Write MP3Sound to output buffer */
+
+    public void write( FlashOutput fob ) {
 
         fob.writeTag( getTag(), 2 + 1 + 4 + 2 + data.length() );
         fob.writeDefID( this );
@@ -95,8 +95,8 @@ public class MP3Sound extends Sound {
         fob.writeBool( isSample16bit );
         fob.writeBool( isStereo );
         fob.flushBits();
-        fob.writeDWord( sampleCount ); 
-		fob.writeWord( delaySeek ); 		// Only addition for MP3SOUNDDATA
+        fob.writeDWord( sampleCount );
+        fob.writeWord( delaySeek ); 		// Only addition for MP3SOUNDDATA
         data.write(fob);
 
     }
