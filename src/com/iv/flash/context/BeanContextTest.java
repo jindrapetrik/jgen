@@ -50,6 +50,7 @@ public class BeanContextTest extends TestCase
         assertEquals( "1", ctx.getValue( "object.intField" ) );
         assertEquals( "foo.stringField", ctx.getValue( "object.stringField" ) );
         assertEquals( "arrayItemZero", ctx.getValue( "object.arrayField.0" ) );
+        assertEquals( "arrayItemOne", ctx.getValue( "object.arrayField[1]" ) );
 
         assertEquals( "15", ctx.getValue( "object.stringField.length()" ) );
     }
