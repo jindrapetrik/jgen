@@ -158,12 +158,16 @@ public final class Parser extends FlashBuffer {
         // Copy the data already read from the file.
         System.arraycopy(fileHdr, 0, fileBuf, 0, 8);
 
-        // Read the file into the buffer.
+        // Read the rest of the file into the buffer.
         int cur = 8;
-        int avl = 0;
-        while( (avl = is.available()) != 0 ) {
-            cur += is.read(fileBuf, cur, avl);
+        int len = 0;
+        int left = fileSize - 8;
+        while (left > 0 && (len = is.read(fileBuf, cur, left)) != -1) {
+            cur += len;
+            left -= len;
         }
+        if (cur != fileSize)
+            throw new IVException( "fileTooShort", file.getFullName() );
         is.close();
 
         parseBuffer( fileBuf, file );
