@@ -26,7 +26,7 @@ public class SoundStreamBuilder {
 
     /** Frame rate of containing file */
 
-    private int frameRate = 0;
+    private float frameRate = 0;
 
     /** Total samples completed so far */
 
@@ -55,7 +55,8 @@ public class SoundStreamBuilder {
         SoundStreamBuilder o = new SoundStreamBuilder();
 
         o.mp3 = new MP3Helper(fob);
-        o.frameRate = rate >> 8;
+        // Convert from 8:8 fixed point framerate to float
+        o.frameRate = (float)rate / (1<<8);
         o.dataSize = fob.getSize();
 
         return o;
@@ -90,7 +91,7 @@ public class SoundStreamBuilder {
 
         // This can only be set once a block has been read
 
-        o.streamSampleCount = idealSamplesPerBlock = (mp3.getFrequency()/frameRate);
+        o.streamSampleCount = idealSamplesPerBlock = (int)(mp3.getFrequency()/frameRate);
 
         return o;
     }
@@ -122,10 +123,10 @@ public class SoundStreamBuilder {
                 firstFrameCache = null;
             }
 
-            // End loop prematurely if there are no more frames
+            // Finished if no more sound frames
 
             if( buffer == null ) {
-                break;
+                return null;
             }
 
             // Write the frame to the output buffer
@@ -136,13 +137,9 @@ public class SoundStreamBuilder {
             sampleCount += mp3.getSamplesPerFrame();
         }
 
-        // If no samples are in the buffer at this point, there must be no more sound
 
-        if( sampleCount == 0 ) {
-            return null;
-        }
-
-        // If all has gone well, build the new block and return it
+        // If all has gone well, build the new block and return it.
+        // This may be a zero length block (e.g. for high swf framerate with low mp3 frequency)
 
         MP3SoundStreamBlock o = new MP3SoundStreamBlock();
 
