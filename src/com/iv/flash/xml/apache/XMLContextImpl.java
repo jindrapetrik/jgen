@@ -195,6 +195,7 @@ public class XMLContextImpl extends XMLContext {
      * @exception TransformerException
      */
     private boolean isUndefined( XObject xo ) throws TransformerException {
+        if( xo == null ) return true;
         int type = xo.getType();
 
         return ( type == XObject.CLASS_UNKNOWN ||
