@@ -314,11 +314,11 @@ public class Util {
     }
 
     /**
-     * Creates word from two bytes.
+     * Creates signed word from two bytes.
      *
      * @param a      low byte
      * @param b      high byte
-     * @return word
+     * @return signed word
      */
     public static int getWord(byte a, byte b) {
         return (a&0xff) | (b << 8);
@@ -336,13 +336,13 @@ public class Util {
     }
 
     /**
-     * Creates dword from four bytes.
+     * Creates signed dword from four bytes.
      *
      * @param a      0 byte (low)
      * @param b      1 byte
      * @param c      2 byte
      * @param d      3 byte (high)
-     * @return dword
+     * @return signed dword
      */
     public static int getDWord(byte a, byte b, byte c, byte d) {
         return (a&0xff) | ((b&0xff) << 8) | ((c&0xff) << 16) | (d << 24);
@@ -387,7 +387,7 @@ public class Util {
     }
 
     /**
-     * Returns maximum of two numbers.
+     * Returns maximum of absolute values of two numbers.
      *
      * @param a      specified number
      * @param b      specified number
@@ -401,7 +401,7 @@ public class Util {
     }
 
     /**
-     * Returns maximum of three numbers.
+     * Returns maximum of absolute values of three numbers.
      *
      * @param a      specified number
      * @param b      specified number
@@ -418,13 +418,13 @@ public class Util {
     }
 
     /**
-     * Returns maximum of four numbers.
+     * Returns maximum of absolute values of four numbers.
      *
      * @param a      specified number
      * @param b      specified number
      * @param c      specified number
      * @param d      specified number
-     * @return maximum of four numbers
+     * @return maximum of four specified numbers
      */
     public static int getMax( int a, int b, int c, int d ) {
         if( a < 0 ) a = -a;
@@ -491,9 +491,15 @@ public class Util {
         if( (v & ~0x000f) != 0 ) {
             n+= 4; v >>>=  4;
         }
-        for( ; v != 0; n++ ) v >>>= 1;
+        // for( ; v != 0; n++ ) v >>>= 1;
+        n += BITS_LENGTH[v];
         return n;
     }
+
+    private static final int[] BITS_LENGTH = {
+    //  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F
+        0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4
+    };
 
     private static final double FRACTION = (double) 0x10000;
 
@@ -519,6 +525,12 @@ public class Util {
         'c' , 'd' , 'e' , 'f'
     };
 
+    /**
+     * Returns hexadecimal representation of specified byte
+     *
+     * @param v      specified byte
+     * @return hex repsentation of specified byte
+     */
     public static String b2h( int v ) {
         char[] r = new char[2];
         r[0] = digits[ (v&0xf0)>>4 ];
@@ -526,6 +538,12 @@ public class Util {
         return new String( r );
     }
 
+    /**
+     * Returns hexadecimal representation of specified word
+     *
+     * @param v      specified word
+     * @return hex repsentation of specified word
+     */
     public static String w2h( int v ) {
         char[] r = new char[4];
         r[0] = digits[ (v&0xf000)>>12 ];
@@ -535,6 +553,12 @@ public class Util {
         return new String( r );
     }
 
+    /**
+     * Returns hexadecimal representation of specified dword
+     *
+     * @param v      specified dword
+     * @return hex repsentation of specified dword
+     */
     public static String d2h( int v ) {
         char[] r = new char[8];
         r[0] = digits[ (v&0xf0000000)>>30 ];
@@ -548,6 +572,12 @@ public class Util {
         return new String( r );
     }
 
+    /**
+     * Returns specified char if it's printable or '.'
+     *
+     * @param ch     char to be converted to printable char
+     * @return printable char
+     */
     public static char toPrint( char ch ) {
         if( Character.isISOControl(ch) ) return '.';
         return ch;
@@ -571,6 +601,14 @@ public class Util {
         }
     }
 
+    /**
+     * Prints hex dump of part of byte array to specified stream
+     *
+     * @param buffer buffer to be dumped
+     * @param start  offset in the buffer to start the dump from
+     * @param size   size of the dumped area
+     * @param out    stream to print the dump to
+     */
     public static void dump( byte[] buffer, int start, int size, PrintStream out ) {
         StringBuffer sb = new StringBuffer();
         int pos = 0;
@@ -593,10 +631,20 @@ public class Util {
         return s != null && s.indexOf('{') != -1;
     }
 
+    /**
+     * Returns version of currently running virtual machine as float
+     *
+     * @return version of VM (1.2, 1.3 etc)
+     */
     public static float getJavaVersion() {
         return Float.valueOf(javaVersion).floatValue();
     }
 
+    /**
+     * Returns true if currently running VM is at least of version 1.2
+     *
+     * @return true if VM version is at least 1.2
+     */
     public static boolean isJava2() {
         return getJavaVersion() >= 1.2f;
     }

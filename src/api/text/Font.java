@@ -210,6 +210,7 @@ public final class Font {
 
     public int flags;               // flags
     public String fontName;         // font name
+    public String fontKey;          // font key in cache
     public byte[] fileBuffer;       // glyph buffer
     public int[] glyphOffsets;      // offsets of glyphs in glyph buffer
     public int[] codeTable;         // array of all characters of the font

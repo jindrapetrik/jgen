@@ -66,16 +66,8 @@ public class JGExample {
     }
 
     public static void init() {
-
-        String installDir = System.getProperty("com.iv.flash.installDir");
-        if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
-        if( installDir == null ) {
-            err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
-            System.exit(2);
-        }
-        Util.init(installDir);
+        Util.init();
         Log.setLogToConsole();
-
     }
 
     public void generate( String filename, FlashFile file ) {

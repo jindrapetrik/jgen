@@ -66,9 +66,9 @@ import java.io.*;
  */
 public final class FontDef extends FlashDef {
 
-    private boolean isWriteLayout = false;          // true if to write font outlines
+    private boolean isWriteLayout = false;          // if true - write font outlines as well
     private Font font;                              // font
-    private IVVector textBlocks = new IVVector();   // vector of TextBlock's
+    private IVVector textBlocks = new IVVector();   // vector of TextBlock's using this font
 
     public FontDef() {}
 
@@ -111,7 +111,7 @@ public final class FontDef extends FlashDef {
     }
 
     /**
-     * Parse External font tag
+     * Parses External font tag
      */
     public static FontDef parse3( Parser p ) {
         int id = p.getUWord();
@@ -122,7 +122,7 @@ public final class FontDef extends FlashDef {
     }
 
     /**
-     * Load external font to the file
+     * Loads external font to the file
      */
     public static Font load( String fontFileName, FlashFile file ) {
         FlashFile fontFile;
@@ -142,17 +142,18 @@ public final class FontDef extends FlashDef {
             return (Font) v.elementAt(0);
         }
         return null;
-//      return Font.createDummyFont( fontFileName );
     }
 
     /**
-     * Load font from file (FFT)
+     * Loads font from file (FFT)
+     *
+     * @param fontName font name
+     * @return loaded font
      */
     public static Font load( String fontName ) {
         FlashFile fontFile;
 
         // Find the font
-
         fontName = Util.translatePath( fontName );
         File f = new File( fontName );
         if( !f.exists() ) {
@@ -166,7 +167,6 @@ public final class FontDef extends FlashDef {
         fontName = f.getAbsolutePath();
 
         // Load the font
-
         try {
             fontFile = FlashFile.parse( fontName );
             IVVector v = fontFile.getLocalFonts();
@@ -185,7 +185,14 @@ public final class FontDef extends FlashDef {
     }
 
     /**
-     * Parse  DefineFont tag
+     * Parses DefineFont tag.
+     * <P>
+     * We expect that after DefineFont tag, DefineFontInfo tag will follow
+     * which will define codetable for this font.<br>
+     * This is not always true of course, but in majority of cases it is.
+     *
+     * @param p      parser
+     * @return font def
      */
     public static FontDef parse( Parser p ) {
         // get id
@@ -222,9 +229,9 @@ public final class FontDef extends FlashDef {
         String fontName = p.getString( p.getUByte() );
         int flags = p.getUByte();
         String ext = ((flags&0x04)!=0?"%i":"") + ((flags&0x02)!=0?"%b":"");
-        String key = fontName+ext;
+        String fontKey = fontName+ext;
 
-        Font font2 = FontCache.getFont( key );
+        Font font2 = FontCache.getFont( fontKey );
 
         //if( font2 != null && (font2.flags&Font.HAS_LAYOUT) != 0 )
         boolean isNeedMerge = font2 != null;

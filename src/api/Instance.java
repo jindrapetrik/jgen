@@ -123,15 +123,55 @@ public class Instance extends FlashObject {
     public static final int HAS_CHARACTER    = 0x02;
     public static final int MOVE             = 0x01;
 
+    /**
+     * true if this instance just for changing an object properties,
+     * such as transformation etc.
+     */
     public boolean isMove;
+
+    /**
+     * Transformation matrix
+     */
     public Matrix matrix;
+
+    /**
+     * Color transformation matrix or null
+     */
     public CXForm cxform;
+
+    /**
+     * Morphing ratio or -1
+     */
     public int ratio = -1;
+
+    /**
+     * Clip layer number or -1
+     */
     public int clip = -1;
+
+    /**
+     * Layer depth or -1
+     */
     public int depth = -1;
+
+    /**
+     * Instance name or null
+     */
     public String name;
+
+    /**
+     * Flash definition or null
+     */
     public FlashDef def;
+
+    /**
+     * Clip actions or null
+     */
     public ClipActions actions;
+
+    /**
+     * Generator command applied to this instance or null
+     */
     public GenericCommand command;
 
     public Instance() {}
@@ -190,6 +230,73 @@ public class Instance extends FlashObject {
         }
         o.isMove = (flags&MOVE) != 0;
         return o;
+    }
+
+
+    /**
+     * Returns true if this is instance of a script
+     *
+     * @return true if this is instance of a script
+     */
+    public boolean isScript() {
+        return def instanceof Script;
+    }
+
+    /**
+     * Returns flash definition as a Script
+     *
+     * @return definition as a Script
+     */
+    public Script getScript() {
+        return (Script) def;
+    }
+
+    /**
+     * Sets specified script as flash definition of this instance
+     *
+     * @param script specified script
+     * @return specified script
+     */
+    public Script setScript( Script script ) {
+        def = script;
+        return script;
+    }
+
+    /**
+     * Makes a copy of a script which is the flash definition of this instance
+     *
+     * @return copy of the script
+     */
+    public Script copyScript() {
+        def = ((Script)def).copyScript();
+        return (Script) def;
+    }
+
+    /**
+     * Return true if there is generator command attached to this instance
+     *
+     * @return true if there is generator command attached to this instance
+     */
+    public boolean isCommand() {
+        return command != null;
+    }
+
+    /**
+     * Attaches generator command to this instance
+     *
+     * @param command generator command to be attached
+     */
+    public void setCommand( GenericCommand command ) {
+        this.command = command;
+    }
+
+    /**
+     * Returns attached generator command
+     *
+     * @return attached generator command
+     */
+    public GenericCommand getCommand() {
+        return command;
     }
 
     public void collectDeps( DepsCollector dc ) {
@@ -262,45 +369,10 @@ public class Instance extends FlashObject {
         if( def != null ) def.apply(context);
     }
 
-    /**
-     * Returns true if this is instance of a script
-     *
-     * @return true if this is instance of a script
-     */
-    public boolean isScript() {
-        return def instanceof Script;
-    }
-
-    public Script getScript() {
-        return (Script) def;
-    }
-
-    public Script setScript( Script script ) {
-        def = script;
-        return script;
-    }
-
-    public Script copyScript() {
-        def = ((Script)def).copyScript();
-        return (Script) def;
-    }
-
     public Rect getBounds() {
         if( def == null ) return null;
         if( matrix == null ) return def.getBounds();
         return matrix.transform( def.getBounds() );
-    }
-
-    public boolean isCommand() {
-        return command != null;
-    }
-
-    public void setCommand( GenericCommand command ) {
-        this.command = command;
-    }
-
-    public GenericCommand getCommand() {
-        return command;
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {

@@ -127,7 +127,7 @@ public class InsertTextCommand extends GenericCommand {
         }
 
         // ---------------------------------------------------------------
-        // get the font (it's a little bit ugly, needs to ne changed!!!)
+        // get the font (it's a little bit ugly, needs to be changed!!!)
         // ---------------------------------------------------------------
         if( fftFile == null ) {
             fftFile = fontType.replace( ' ', 'G' )+".fft";
