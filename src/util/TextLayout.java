@@ -177,6 +177,7 @@ public final class TextLayout {
     private int y;
     private int max_ascent;
     private int max_descent;
+    private int max_linesp;
 
     private Font lastFont;
     private Color lastColor;
@@ -191,7 +192,8 @@ public final class TextLayout {
         Font font = curItem.font;
         int height = curItem.height;
         max_ascent = (font.ascent * height) / 1024;
-        max_descent = (font.descent * height) / 1024 + curItem.linesp;
+        max_linesp = curItem.linesp;
+        max_descent = (font.descent * height) / 1024 + max_linesp;
     }
 
     private void endLine() {
@@ -261,7 +263,10 @@ public final class TextLayout {
             int ascent = (font.ascent * height) / 1024;
             int descent = (font.descent * height) / 1024 + curItem.linesp;
             if( ascent > max_ascent ) max_ascent = ascent;
-            if( descent > max_descent ) max_descent = descent;
+            if( descent > max_descent ) {
+                max_descent = descent;
+                max_linesp = curItem.linesp;
+            }
 
             String text = curItem.text;
 
@@ -313,6 +318,8 @@ public final class TextLayout {
         }
 
         endLine();
+        
+        y -= max_linesp;
 
         // calculate bounds
         int maxX = Integer.MIN_VALUE;
@@ -322,8 +329,10 @@ public final class TextLayout {
             if( max > maxX ) maxX = max;
         }
 
-        if( maxX > bounds.getXMax() ) bounds.setXMax( maxX );
-        if( y > bounds.getYMax() ) bounds.setYMax( y );
+        if( maxX > bounds.getWidth() ) 
+            bounds.setXMax( bounds.getXMin()+maxX );
+        if( y > bounds.getHeight() ) 
+            bounds.setYMax( bounds.getYMin()+y );
 
         myText.setBounds(bounds);
     }
