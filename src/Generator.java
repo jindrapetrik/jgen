@@ -59,57 +59,19 @@ import com.iv.flash.log.*;
  */
 public final class Generator {
 
-    public static FlashFile parse( String name ) throws IVException, FileNotFoundException {
-        return FlashFile.parse( name );
-    }
+    private String outFileName;
+    private String inFileName;
 
-    public static void process( FlashFile file, Context context ) throws IVException {
-        file.processFile(context);
-    }
+    public void doCommandLine( String[] args ) {
 
-    public static FlashOutput generate( FlashFile file ) throws IVException {
-        return file.generate();
-    }
+        String dumpFileName = null;
 
-    public static void help() {
-        System.err.println( "JGenerator Version "+Util.getVersion() );
-        System.err.println( "Copyright (c) Dmitry Skavish, 2000-2001. All rights reserved." );
-        System.err.println( "" );
-        System.err.println( "Usage: jgenerate [options] <filename.swt>" );
-        System.err.println( "" );
-        System.err.println( "Options:" );
-        System.err.println( "    -help                  displays usage text" );
-        System.err.println( "    -log                   log messages to system log file" );
-        System.err.println( "    -swf <filename.swf>    output a Flash movie" );
-        System.err.println( "    -param <name> <value>  specifies a named parameter" );
-        System.err.println( "    -dump <filename>       dump template content into specified file" );
-        System.err.println( "    -time                  print processing time" );
-        System.err.println( "    -credits               print credits" );
-        System.err.println( "" );
-        System.exit(1);
-    }
-
-    public static void err( String msg ) {
-        Log.err( msg );
-        help();
-    }
-
-    public static void main( String[] args ) {
-
-        String installDir = System.getProperty("com.iv.flash.installDir");
-        if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
-        if( installDir == null ) {
-            Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
-            System.exit(2);
-        }
-        Util.init(installDir);
+        long startTime = -1;
         Log.setLogToConsole();
 
-        String outFileName = null;
-        String inFileName = null;
-        String dumpFileName = null;
-        long startTime = -1;
-        StandardContext context = new StandardContext();
+        CommandExecutor executor = new OfflineCommandExecutor();
+        CommandContext context = new CommandContext( executor );
+
         // parse options
         int l = args.length-1;
         for( int i=0; i<=l; i++ ) {
@@ -150,13 +112,15 @@ public final class Generator {
 
         FlashFile file;
         try {
-            file = parse( inFileName );
+            file = FlashFile.parse( inFileName );
+
+            executor.setFlashFile(file);
 
             if( dumpFileName != null ) dump( file, dumpFileName );
 
-            process(file,context);
+            file.processFile(context);
 
-            FlashOutput fob = generate(file);
+            FlashOutput fob = file.generate();
 
             BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
             bos.write( fob.getBuf(), 0, fob.getSize() );
@@ -175,6 +139,37 @@ public final class Generator {
             System.err.println( "Processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
         }
 
+    }
+
+    public class OfflineCommandExecutor extends CommandExecutor {
+
+        public String setOutputFile( Vector parms ) {
+            String name = (String) parms.elementAt(0);
+            outFileName = name;
+            return outFileName;
+        }
+
+        public String getOutputFile() {
+            return outFileName;
+        }
+
+        public String getInputFile() {
+            return inFileName;
+        }
+    }
+
+    public static void main( String[] args ) {
+        String installDir = System.getProperty("com.iv.flash.installDir");
+        if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
+        if( installDir == null ) {
+            Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
+            System.exit(2);
+        }
+        Util.init(installDir);
+
+        Generator gen = new Generator();
+        gen.doCommandLine(args);
+
         System.exit(0);
     }
 
@@ -188,6 +183,29 @@ public final class Generator {
             FlashDef def = (FlashDef) defs.nextElement();
             def.printContent( out, "" );
         }
+    }
+
+    public static void help() {
+        System.err.println( "JGenerator Version "+Util.getVersion() );
+        System.err.println( "Copyright (c) Dmitry Skavish, 2000-2001. All rights reserved." );
+        System.err.println( "" );
+        System.err.println( "Usage: jgenerate [options] <filename.swt>" );
+        System.err.println( "" );
+        System.err.println( "Options:" );
+        System.err.println( "    -help                  displays usage text" );
+        System.err.println( "    -log                   log messages to system log file" );
+        System.err.println( "    -swf <filename.swf>    output a Flash movie" );
+        System.err.println( "    -param <name> <value>  specifies a named parameter" );
+        System.err.println( "    -dump <filename>       dump template content into specified file" );
+        System.err.println( "    -time                  print processing time" );
+        System.err.println( "    -credits               print credits" );
+        System.err.println( "" );
+        System.exit(1);
+    }
+
+    public static void err( String msg ) {
+        Log.err( msg );
+        help();
     }
 
 }

@@ -76,7 +76,7 @@ public class StandardContext extends Context {
         return null;
     }
 
-    private StandardContext( StandardContext from ) {
+    protected StandardContext( StandardContext from ) {
         table = (Hashtable) from.table.clone();
         setParent( from.getParent() );
     }

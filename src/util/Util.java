@@ -60,7 +60,7 @@ import java.util.*;
  */
 public class Util {
 
-    public static String genVersion = "1.3.0";
+    public static String genVersion = "1.3.1";
 
     public static String javaVersion = "1.2";
     public static String installDir;

@@ -84,11 +84,8 @@ public abstract class Context {
      * @return value of variable or null
      */
     public String getValue( String name ) {
-        //if( name.charAt(0) == '$' ) {
-        //} else {
-            if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
-            return _getValue( name );
-        //}
+        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
+        return _getValue( name );
     }
 
     /**
@@ -115,7 +112,7 @@ public abstract class Context {
         int start = s.indexOf('{');
         if( start == -1 ) return s;
 
-        //System.out.println( "apply("+s+")" );
+        //System.out.println( "length="+s.length()+", apply='"+s+"'" );
         int pos = 0;
         int from = 0;
         int slen = s.length();
@@ -147,7 +144,7 @@ public abstract class Context {
 
                 // get variable name
                 String varName = new String( sa, pos+1, end-start1 );
-                String varName1 = apply(varName);
+                String varName1 = apply(varName).trim();
                 String value = getValue(varName1);
                 //System.out.println( "   apply.getValue("+varName+")="+value );
 
