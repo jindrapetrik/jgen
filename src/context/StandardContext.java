@@ -105,8 +105,8 @@ public class StandardContext extends Context {
      * @return value of the specified name
      */
     public String getValue( String name ) {
-        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
-        String value = (String) table.get(name);
+        String _name = PropertyManager.varCaseSensitive? name: name.toUpperCase();
+        String value = (String) table.get(_name);
         if( value != null ) return value;
         return getValueFromParent(name);
     }
