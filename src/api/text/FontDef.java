@@ -139,13 +139,22 @@ public final class FontDef extends FlashDef {
     public static FontDef parse3( Parser p ) {
         int id = p.getUWord();
         String fontFileName = p.getString();
+        Font font = load( fontFileName, p.getFile() );
+        if( font != null ) return new FontDef( font, id );
+        return null;
+    }
+
+    /**
+     * Load external font to the file
+     */
+    public static Font load( String fontFileName, FlashFile file ) {
         FlashFile fontFile;
         try {
-            fontFile = p.getFile().addExternalFile( fontFileName, true );
+            fontFile = file.addExternalFile( fontFileName, true );
         } catch( IVException e ) {
             Log.log(e);
             // load default symbol file and pick first font from it
-            fontFile = p.getFile().loadDefaultSymbolFile();
+            fontFile = file.loadDefaultSymbolFile();
         }
         if( fontFile != null ) {
             IVVector v = fontFile.getLocalFonts();
@@ -154,12 +163,12 @@ public final class FontDef extends FlashDef {
                 return null;
             }
             FontDef fontDef = (FontDef) v.elementAt(0);
-            return new FontDef( fontDef.font, id );
+            return fontDef.font;
         }
         return null;
-//      return new FontDef( Font.createDummyFont( fontFileName ), id );
+//      return Font.createDummyFont( fontFileName );
     }
-
+    
     /**
      * Parse  DefineFont tag
      */

@@ -71,10 +71,11 @@ public final class TextItem extends FlashItem {
 
     public TextItem() {}
     
-    public TextItem( String text, Font font, int height ) {
+    public TextItem( String text, Font font, int height, Color color ) {
         this.text = text;
         this.font = font;
         this.height = height;
+        this.color = color;
     }
 
     public void apply( Context context ) {

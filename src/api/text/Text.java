@@ -68,6 +68,12 @@ public final class Text extends FlashDef implements TextBlock {
     public Text( boolean withAlpha )	{
         this.withAlpha = withAlpha;
     }
+    
+    public static Text newText() {
+        Text t = new Text(true);
+        t.matrix = new Matrix();
+        return t;
+    }
 
     public int getTag() {
         if( withAlpha ) return Tag.DEFINETEXT2;
@@ -156,7 +162,8 @@ public final class Text extends FlashDef implements TextBlock {
         this.items = items;
     }
     public TextItem addTextItem( TextItem item ) {
-        items.addElement(item); return item;
+        items.addElement(item); 
+        return item;
     }
 
     public void setMatrix( Matrix matrix ) {
