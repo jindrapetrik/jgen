@@ -69,20 +69,24 @@ public class FileLogger extends Logger {
 
         public void run() {
             for(;;) {
-                IVVector entries;
-                while( (entries=takeEntries()) == null ) {
-                    try {
-                        Thread.sleep(1000); // sleep for 1 sec
-                    } catch( InterruptedException e ) {
-                        continue;
+                try {
+                    IVVector entries;
+                    while( (entries=takeEntries()) == null ) {
+                        try {
+                            Thread.sleep(5000); // sleep for 5 sec
+                        } catch( InterruptedException e ) {
+                            continue;
+                        }
                     }
+                    RandomAccessFile file = open();
+                    for( int i=0; i<entries.size(); i++ ) {
+                        LogEntry entry = (LogEntry) entries.elementAt(i);
+                        writeToLog( file, entry.getMessage(), entry.getDate() );
+                    }
+                    close( file );
+                } catch( Throwable e ) {
+                    Log.err( e.getLocalizedMessage() );
                 }
-                RandomAccessFile file = open();
-                for( int i=0; i<entries.size(); i++ ) {
-                    LogEntry entry = (LogEntry) entries.elementAt(i);
-                    writeToLog( file, entry.getMessage(), entry.getDate() );
-                }
-                close( file );
             }
         }
     }
@@ -114,8 +118,12 @@ public class FileLogger extends Logger {
 
     protected void writeToLog( String msg, Date date ) {
         RandomAccessFile file = open();
-        writeToLog( file, msg, date );
-        close( file );
+        if( file != null ) {
+            writeToLog( file, msg, date );
+            close( file );
+        } else {
+            Log.err( msg );
+        }
     }
 
     protected void writeToLog( RandomAccessFile file, String msg, Date date ) {
