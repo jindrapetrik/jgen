@@ -77,6 +77,7 @@ public class JPEGBitmap extends Bitmap {
         JPEGBitmap o = new JPEGBitmap();
         o.setID( p.getUWord() );
         o.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+        o.readyToGen = true;
         o.tagCode = p.getTagCode();
         if( o.tagCode == Tag.DEFINEBITS ) {
             o.jpegTables = p.getDefFromLibrary(jpegTablesName);
