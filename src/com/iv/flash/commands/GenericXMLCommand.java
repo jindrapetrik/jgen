@@ -170,7 +170,7 @@ public class GenericXMLCommand extends GenericCommand {
      * @return result as a int
      */
 
-    protected int evalIntParameter( XMLContext context, String path, int def )
+    protected int evalIntParameter( Context context, String path, int def )
     {
         return Util.toInt( context.getValue( path ), def );
     }
@@ -183,7 +183,7 @@ public class GenericXMLCommand extends GenericCommand {
      * @param def default value returned in case of any errors
      * @return result as a double
      */
-    protected double evalDoubleParameter( XMLContext context,  String path, double def )
+    protected double evalDoubleParameter( Context context,  String path, double def )
     {
         return Util.toDouble( context.getValue( path ), def );
     }
