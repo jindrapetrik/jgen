@@ -1,0 +1,79 @@
+[Begin_Command]
+    Name                    Columned List
+    Type                    1
+    Token                   com.iv.flash.commands.ColumnedListCommand
+    Resource                Generator.Rsrc
+
+    [Value]
+        Name                Data Source
+        Type                Browse
+        Token               data_source
+        DValue
+        HelpString          The data file for the lists. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
+
+    [Value]
+        Name                Instance name
+        Type                String
+        Token               instance_name
+        DValue
+        HelpString          Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+    [Value]
+        Name                Columns per Page
+        Type                Number
+        Token               columns
+        DValue              0
+        HelpString          The number of items per page. If 0 the number will be determined automatically, fitting as many columns on a page as possible.
+
+    [Value]
+        Name                Column Spacing
+        Type                Number
+        Token               column_spacing
+        DValue              0
+        HelpString          Column spacing to fix column distances. If 0 the number will be determined automatically.
+
+    [Value]
+        Name                Column Padding
+        Type                Number
+        Token               column_padding
+	DValue		    0
+        HelpString          Padding in between columns.
+
+    [Value]
+        Name                Rows per Column
+        Type                Number
+        Token               rows
+        DValue              0
+        HelpString          The number of rows per column. If 0 the number will be determined automatically, fitting as many in a row as possible.
+
+    [Value]
+        Name                Row Spacing
+        Type                Number
+        Token               row_spacing
+        DValue              0
+        HelpString          Row spacing to fix row distances. If 0 the number will be determined automatically.
+
+    [Value]
+        Name                Row Padding
+        Type                Number
+        Token               row_padding
+	DValue		    0
+        HelpString          Padding in between rows.
+
+    [Value]
+	Name                Url Mask
+	Type                List
+	Token               url_mask
+	DValue              false
+	ValueList           true
+	ValueList           false
+	HelpString          If a url column is present should the hit are be equal to the object's bounding box.
+
+    [Value]
+        Name                Window
+        Type                String
+        Token               window
+        DValue
+        HelpString          The window that the rest of the lists will open up in. Can be a html window, _parent, _blank, or a flash _level.
+
+[End_Command]
