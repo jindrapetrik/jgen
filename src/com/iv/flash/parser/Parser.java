@@ -52,6 +52,7 @@ package com.iv.flash.parser;
 
 import java.io.*;
 import java.util.*;
+import java.util.zip.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
@@ -160,7 +161,14 @@ public final class Parser extends FlashBuffer {
             throw new IVException( Resource.CANTREADHEADER, new Object[] {file.getFullName()} );
         }
 
-        if( fileHdr[0] != 'F' || fileHdr[1] != 'W' || fileHdr[2] != 'S' ) {
+        if( fileHdr[1] != 'W' || fileHdr[2] != 'S' ) {
+            throw new IVException( Resource.ILLEGALHEADER, new Object[] {file.getFullName()} );
+        }
+
+        boolean isCompressed = false;
+        if( fileHdr[0] == 'C' ) {
+            isCompressed = true;
+        } else if( fileHdr[0] != 'F' ) {
             throw new IVException( Resource.ILLEGALHEADER, new Object[] {file.getFullName()} );
         }
 
@@ -171,45 +179,71 @@ public final class Parser extends FlashBuffer {
             throw new IVException( Resource.FILETOOSHORT, new Object[] {file.getFullName()} );
         }
 
-        byte[] fileBuf = new byte[fileSize];
-
-        // Copy the data already read from the file.
-        System.arraycopy(fileHdr, 0, fileBuf, 0, 8);
-
-        // Read the rest of the file into the buffer.
-        int cur = 8;
-        int len = 0;
-        int left = fileSize - 8;
-        while (left > 0 && (len = is.read(fileBuf, cur, left)) != -1) {
-            cur += len;
-            left -= len;
+        FlashBuffer fb;
+        try {
+            fb = new FlashBuffer(fileSize+8);
+        } catch( OutOfMemoryError e ) {
+            throw new IVException( Resource.FILETOOBIG, new Object[] {file.getFullName()} );
         }
-        if (cur != fileSize)
-            throw new IVException( Resource.FILETOOSHORT, new Object[] {file.getFullName()} );
-        is.close();
 
-        parseBuffer( fileBuf, file );
+        fb.writeArray(fileHdr, 0, 8);
+
+        if( isCompressed ) {
+            is = new InflaterInputStream(is);
+        }
+
+        fb.write(is);
+
+        file.setCompressed(isCompressed);
+        _parseBuffer(fb, file);
     }
 
     /**
      * Parse FlashBuffer
      */
-    public void parseBuffer( FlashBuffer fb, FlashFile file ) throws IVException {
-        this.file = file;
-        init( fb.getBuf(), 0, fb.getSize() );
-        parse();
+    public void parseBuffer( FlashBuffer fob, FlashFile file ) throws IVException {
+        boolean isCompressed = false;
+
+        if( fob.getBuf()[0] == 'C' ) {
+            isCompressed = true;
+        } else if( fob.getBuf()[0] != 'F' ) {
+            throw new IVException( Resource.ILLEGALHEADER, new Object[] {file.getFullName()} );
+        }
+
+        if( isCompressed ) {  // decompress buffer
+            int fileSize = fob.getDWordAt(4);
+
+            if( fileSize < 21 ) {
+                throw new IVException( Resource.FILETOOSHORT, new Object[] {file.getFullName()} );
+            }
+
+            FlashBuffer fb;
+            try {
+                fb = new FlashBuffer(fileSize+8);
+            } catch( OutOfMemoryError e ) {
+                throw new IVException( Resource.FILETOOBIG, new Object[] {file.getFullName()} );
+            }
+
+            fb.writeArray(fob.getBuf(), 0, 8);
+
+            try {
+                fb.write( new InflaterInputStream(fob.getInputStream(8)) );
+            } catch( IOException e ) {
+                throw new IVException(e);
+            }
+            fob = fb;
+        }
+
+        file.setCompressed(isCompressed);
+        _parseBuffer(fob, file);
     }
 
     /**
-     * Parse array
      */
-    public void parseBuffer( byte[] buffer, FlashFile file ) throws IVException {
+    private void _parseBuffer( FlashBuffer fb, FlashFile file ) throws IVException {
         this.file = file;
-        init( buffer, 0, buffer.length );
-        parse();
-    }
 
-    protected void parse() throws IVException {
+        init( fb.getBuf(), 0, fb.getSize() );
 
         // get version
         file.setVersion( (int) getByteAt(3) );

@@ -138,7 +138,7 @@ public class FlashBuffer {
         try {
             int count = is.available();
             if( count <= 0 ) count = 4096;
-            buf = new byte[count];
+            buf = new byte[count+8];    // make it a little bit bigger to avoid reallocation
             for(;;) {
                 count = is.read(buf, size, buf.length - size);
                 if( count == -1 ) break;
@@ -163,14 +163,14 @@ public class FlashBuffer {
     }
 
     /**
-     * Ensures that the buffer will accept at least 'cap' bytes more.
+     * Ensures that the buffer is as big as specified number of bytes
      *
-     * @param cap number of bytes to ensure
+     * @param cap required size of buffer
      */
     public final void ensureCapacity( int cap ) {
-        if( cap >= buf.length ) {
+        if( cap > buf.length ) {
             int max = buf.length*2;
-            if( cap > max ) max = cap+10;
+            if( cap > max ) max = cap+16;
             if( max < 4096 ) max = 4096;
             byte[] newBuf = new byte[max];
             System.arraycopy(buf, 0, newBuf, 0, buf.length);
@@ -310,7 +310,7 @@ public class FlashBuffer {
      * @param b      byte to write
      */
     public final void writeByte( int b ) {
-        ensureCapacity( pos );
+        ensureCapacity( pos+1 );
         buf[pos] = (byte) b;
         incPos();
     }
@@ -321,7 +321,7 @@ public class FlashBuffer {
      * @param b      word to write
      */
     public final void writeWord( int b ) {
-        ensureCapacity( pos+1 );
+        ensureCapacity( pos+2 );
         buf[pos] = (byte) b;
         buf[pos+1] = (byte) (b>>8);
         setPos( pos+2 );
@@ -333,7 +333,7 @@ public class FlashBuffer {
      * @param b      dword to write
      */
     public final void writeDWord( int b ) {
-        ensureCapacity( pos+3 );
+        ensureCapacity( pos+4 );
         buf[pos] = (byte) b;
         buf[pos+1] = (byte) (b>>8);
         buf[pos+2] = (byte) (b>>16);
@@ -557,6 +557,29 @@ public class FlashBuffer {
     public final void initBits() {
         bitBuf = 0;
         bitPos = 0;
+    }
+
+    /**
+     * Writes specified inputstream to this buffer
+     *
+     * @param is     input stream
+     */
+    public final void write( InputStream is ) throws IOException {
+        try {
+            int count = is.available();
+            if( count <= 0 ) count = 4096;
+            ensureCapacity(pos+count+8);
+            for(;;) {
+                count = is.read(buf, pos, buf.length - pos);
+                if( count == -1 ) break;
+                pos += count;
+                if( pos == buf.length )
+                    ensureCapacity(buf.length + 4096 * 4);
+            }
+            setPos(pos);
+        } finally {
+            is.close();
+        }
     }
 
     /*-----------------------------------------------------------------------
@@ -840,11 +863,26 @@ public class FlashBuffer {
         return new FlashBufferInputStream();
     }
 
+    /**
+     * Creates input stream which can be used to read data from this buffer.
+     *
+     * @param pos    first input position, position to start reading from
+     * @return input stream
+     * @see #getOutputStream
+     */
+    public InputStream getInputStream( int pos ) {
+        return new FlashBufferInputStream(pos);
+    }
+
     public class FlashBufferInputStream extends InputStream {
 
         private int curPos = 0;
 
         public FlashBufferInputStream() {
+        }
+
+        public FlashBufferInputStream( int curPos ) {
+            this.curPos = curPos;
         }
 
         public int read() throws IOException {

@@ -52,6 +52,7 @@ package com.iv.flash.api;
 
 import java.io.*;
 import java.util.*;
+import java.util.zip.*;
 import java.awt.geom.Rectangle2D;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
@@ -90,6 +91,8 @@ public final class FlashFile {
     private Hashtable defsByName = new Hashtable();     // all definitions defined and named in the file
 
     private Hashtable externalFiles = new Hashtable();  // all external media loaded from within the file
+
+    private boolean isCompressed = false;   // true if the file is compressed (flash 6)
 
     public FlashFile() {}
 
@@ -138,6 +141,14 @@ public final class FlashFile {
 
     public void setMainScript( Script main ) {
         this.main = main;
+    }
+
+    public void setCompressed( boolean isCompressed ) {
+        this.isCompressed = isCompressed;
+    }
+
+    public boolean isCompressed() {
+        return isCompressed;
     }
 
     public int getVersion() {
@@ -447,23 +458,37 @@ public final class FlashFile {
         FlashOutput fob = new FlashOutput( getFileSize() );
 
         // write signature
-        fob.writeByte( 'F' );
+        fob.writeByte( isCompressed?'C':'F' );
         fob.writeByte( 'W' );
         fob.writeByte( 'S' );
         // write version
         fob.writeByte( version );
         // skip file size
         fob.skip(4);
-        // write file rect
-        fob.write( frameSize );
-        // write frame rate
-        fob.writeWord( frameRate );
 
-        // write main timeline
-        main.generate( fob );
+        int filesize;
+        if( isCompressed ) {
+            FlashOutput b_fob = new FlashOutput(getFileSize());
+            b_fob.write( frameSize );       // write file rect
+            b_fob.writeWord( frameRate );   // write frame rate
+            main.generate( b_fob );         // write main timeline
+            filesize = b_fob.getSize()+8;
+            try {
+                OutputStream os = new DeflaterOutputStream(fob.getOutputStream());
+                os.write(b_fob.getBuf(), 0, b_fob.getSize());
+                os.close();
+            } catch( IOException e ) {
+                throw new IVException(e);
+            }
+        } else {
+            fob.write( frameSize );         // write file rect
+            fob.writeWord( frameRate );     // write frame rate
+            main.generate( fob );           // write main timeline
+            filesize = fob.getSize();
+        }
 
         // write file size
-        fob.writeDWordAt( fob.getSize(), 4 );
+        fob.writeDWordAt( filesize, 4 );
 
         return fob;
     }
@@ -574,6 +599,7 @@ public final class FlashFile {
         file.setFileSize( fileSize );
         file.processCount = processCount;
         file.isTemplate = isTemplate;
+        file.isCompressed = isCompressed;
 
         // copy main script
         ScriptCopier copier = new ScriptCopier();
