@@ -80,9 +80,15 @@ public class XMLHelper {
     private static Hashtable xpaths = new Hashtable();
 
     static {
+        DocumentBuilderFactory factory;
         try {
             System.setProperty( "javax.xml.parsers.DocumentBuilderFactory", DocumentBuilderFactoryImpl.class.getName() );
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory = DocumentBuilderFactory.newInstance();
+        } catch( java.security.AccessControlException e ) {
+            factory = new DocumentBuilderFactoryImpl();
+        }
+
+        try {
             factory.setExpandEntityReferences(false);
             factory.setValidating(false);
             dbuilder = factory.newDocumentBuilder();
