@@ -111,12 +111,12 @@ public abstract class IVUrl {
             }
         } else if( surl.startsWith("fgfilter:///") ) {
             return new FilterUrl( surl, flashFile );
-        } else if ( surl.startsWith("ftp://") ) {
+        } else if ( surl.startsWith("ftp://") || surl.startsWith("fgftp://") ) {
             try {
                 return (IVUrl) Util.newInstance(
                                "com.iv.flash.url.FTPUrl",
-                                new Class[] {String.class},
-                                new Object[] {surl});
+                                new Class[] { String.class, Boolean.class },
+                                new Object[] { surl, new Boolean(surl.startsWith("fgftp://")) });
             } catch( Exception e ) {
                 throw new IVException(e);
             }

@@ -59,7 +59,7 @@ import com.iv.flash.api.*;
 import com.enterprisedt.net.ftp.*;
 
 /**
- * Implementation of ftp url
+ * Implementation of ftp:// or fgftp:// url
  *
  * @author Patrick Talbot
  */
@@ -74,14 +74,22 @@ public class FTPUrl extends IVUrl {
     private long lastConnect = 0;
 
     /**
-     * Creates FTPUrl from URL
+     * Creates FTPUrl from URLString
      *
-     * @param url    specified URL
+     * @param urlString String specified URL String
+     * @param fgftp Boolean flag set if the urlString must be processed before creating the URL
      * @exception IVException
      */
-    public FTPUrl( String urlString ) throws IVException {
+    public FTPUrl( String urlString, Boolean fgftp ) throws IVException {
+        if ( fgftp.booleanValue() )
+        {
+            // because fgftp use | as a separator between username and password :
+            urlString = urlString.replace( '|', ':' );
+            // get rid of the fg before the ftp protocol name :
+            urlString = urlString.substring(2, urlString.length());
+        }
         try {
-            url = new URL( urlString);
+            url = new URL( urlString );
         } catch (MalformedURLException e ) {
             throw new IVException(e.getClass().getName() + "\r\n" + e.getMessage());
         }
