@@ -46,4 +46,3 @@ retrievingContent, 1, Retrieving content of &0 ...
 invlMP3Layer,      1, Invalid MP3 - only MPEG Audio Layer 3 supported
 invlMP3,           1, Invalid MP3 header
 invlMP3frequency,  1, Invalid MP3 frequency - must be 11025Hz, 22050Hz or 44100Hz
-
