@@ -77,6 +77,13 @@ import com.iv.flash.cache.*;
 import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 
+/**
+ * XMl Helper class
+ * <P>
+ * Provides various methods for XML stuff
+ *
+ * @author Dmitry Skavish
+ */
 public class XMLHelper {
 
     private static DocumentBuilder dbuilder;
@@ -109,6 +116,17 @@ public class XMLHelper {
         return defaultResolver;
     }
 
+    /**
+     * Compiles specified string into XPath
+     * <P>
+     * Tries to retrieve compiled XPath expression from cache,
+     * if it's not in the cache then compiles give string into XPath
+     * and caches in the cache.
+     *
+     * @param expr   string representing XPath expression
+     * @return compiled XPath expression
+     * @exception TransformerException
+     */
     public synchronized static XPath getXPath( String expr ) throws TransformerException {
         XPath xpath = (XPath) xpaths.get( expr );
         if( xpath != null ) return xpath;
@@ -117,30 +135,75 @@ public class XMLHelper {
         return xpath;
     }
 
+    /**
+     * Evaluates specified XPath expression in the specified xml node
+     *
+     * @param xpathContext
+     * @param node   xml node to evaluated on
+     * @param expr   xpath expression
+     * @return result of xpath execution
+     * @exception TransformerException
+     */
     public static XObject evalXPath( XPathContext xpathContext, Node node, String expr )
         throws TransformerException
     {
         return evalXPath( xpathContext, node, getXPath( expr ) );
     }
 
+    /**
+     * Evaluates specified XPath expression in the specified xml node
+     *
+     * @param xpathContext
+     * @param node   xml node to evaluated on
+     * @param xpath  xpath expression
+     * @return result of xpath execution
+     * @exception TransformerException
+     */
     public static XObject evalXPath( XPathContext xpathContext, Node node, XPath xpath )
         throws TransformerException
     {
         return xpath.execute(xpathContext, node, getPrefixResolver(node));
     }
 
+    /**
+     * Evaluates XPath to list of nodes
+     *
+     * @param xpathContext
+     * @param node   xml node to evaluated on
+     * @param expr   XPath expression
+     * @return result of xpath execution - list of nodes
+     * @exception TransformerException
+     */
     public static NodeList selectNodeList( XPathContext xpathContext, Node node, String expr )
         throws TransformerException
     {
         return getNodeList( evalXPath(xpathContext, node, expr) );
     }
 
+    /**
+     * Evaluates XPath to list of nodes
+     *
+     * @param xpathContext
+     * @param node   xml node to evaluated on
+     * @param xpath  XPath expression
+     * @return result of xpath execution - list of nodes
+     * @exception TransformerException
+     */
     public static NodeList selectNodeList( XPathContext xpathContext, Node node, XPath xpath )
         throws TransformerException
     {
         return getNodeList( evalXPath(xpathContext, node, xpath) );
     }
 
+    /**
+     * Evaluates XPath to one node
+     *
+     * @param xpathContext
+     * @param node   xml node to be evaluated on
+     * @param expr   XPath expression
+     * @return xml node
+     * @exception TransformerException
+     */
     public static Node selectSingleNode( XPathContext xpathContext, Node node, String expr )
         throws TransformerException
     {
@@ -149,6 +212,15 @@ public class XMLHelper {
         return null;
     }
 
+    /**
+     * Evaluates XPath to one node
+     *
+     * @param xpathContext
+     * @param node   xml node to be evaluated on
+     * @param xpath   XPath expression
+     * @return xml node
+     * @exception TransformerException
+     */
     public static Node selectSingleNode( XPathContext xpathContext, Node node, XPath xpath )
         throws TransformerException
     {
@@ -157,6 +229,13 @@ public class XMLHelper {
         return null;
     }
 
+    /**
+     * Converts result of XPath evaluation to nodelist
+     *
+     * @param xo     result of xpath evaluation
+     * @return nodelist
+     * @exception TransformerException
+     */
     public static NodeList getNodeList( XObject xo ) throws TransformerException {
         NodeSet nodeset = xo.mutableNodeset();
 //        if( !nodeset.getShouldCacheNodes() )
@@ -164,6 +243,12 @@ public class XMLHelper {
         return (NodeList) nodeset;
     }
 
+    /**
+     * Returns String representation of specified xml node
+     *
+     * @param node   the specified xml node
+     * @return string representation of the node
+     */
     public static String getNodeData( Node node ) {
         switch( node.getNodeType() ) {
             case Node.DOCUMENT_FRAGMENT_NODE:
@@ -202,19 +287,40 @@ public class XMLHelper {
         }*/
     }
 
+    /**
+     * Parses input stream of some xml data into xml document
+     *
+     * @param is     xml input stream
+     * @return xml document
+     * @exception IOException
+     * @exception SAXException
+     */
     public static Document parse( InputStream is ) throws IOException, SAXException {
         return parse( new InputSource(is) );
     }
 
+    /**
+     * Parses input source of some xml data into xml document
+     *
+     * @param isrc   xml input source
+     * @return xml document
+     * @exception IOException
+     * @exception SAXException
+     */
     public static Document parse( InputSource isrc ) throws IOException, SAXException {
         return getDocumentBuilder().parse( isrc );
     }
 
     /**
-     * Get document from cache, if it is not cached, retrieve, parse, cache and return
+     * Parses xml document specified by url
+     * <P>
+     * First tries to retrieve xml document from cache.
+     * If it is not cached then reads it, parses it and caches (if needed).
      *
-     * !!! needs to be changed (provide some lock in document url to avoid
-     * !!! multiple parsing by several threads)
+     * @param url    url to xml document
+     * @return xml document
+     * @exception IOException
+     * @exception SAXException
      */
     public static Document getDocument( IVUrl url ) throws IOException, SAXException {
         Document doc = XMLCache.getXMLDocument( url );
@@ -225,10 +331,20 @@ public class XMLHelper {
     }
 
     /**
-     * Get node from given url
+     * Parses xml document specified by url and resolves it to one node
+     * <P>
+     * First tries to retrieve xml document from cache.
+     * If it is not cached then reads it, parses it and caches (if needed).
+     * Then if there is no any xpath expression in url returns Document itself as a xml node.
+     * If there is some Xpath then evaluates this XPath to one xml node and returns it.
+     * <P>
+     * The url's format: <url itself>#<xpath expression which returns single node><BR>
+     * Example: <CODE>http://myserver.com/mydata.xml#/doc/item/firstNode</CODE>
      *
-     * the url's format: <url itself>#<xpath expression which returns single node>
-     * example: http://myserver.com/mydata.xml#/doc/item/firstNode
+     * @param url    url to xml document
+     * @return xml node
+     * @exception IOException
+     * @exception SAXException
      */
     public static Node getNode( IVUrl url ) throws IOException, SAXException {
         Document doc = getDocument( url );
@@ -242,21 +358,5 @@ public class XMLHelper {
         }
         return node;
     }
-
-/*    public static NodeIterator selectNodeIterator( XPathContext xpathContext, Node node, String expr )
-        throws TransformerException
-    {
-        XObject list = evalXPath(xpathContext, node, expr);
-
-        return list.nodeset();
-    }
-
-    public static NodeIterator selectNodeIterator( XPathContext xpathContext, Node node, XPath xpath )
-        throws TransformerException
-    {
-        XObject list = evalXPath(xpathContext, node, xpath);
-
-        return list.nodeset();
-    }*/
 
 }

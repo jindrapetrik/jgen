@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -53,23 +57,38 @@ import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 
 /**
- * Abstract generator url.<br><br>
+ * Abstract generator url
+ * <p>
  * Usage example:<br>
- * <pre>
+ * <pre><code>
  * // creates url to file 'data.txt' in the same directory where 'file' is
  * IVUrl url = IVUrl.newUrl( "data.txt", file );
  *
  * // creates url to http://server/getdata.cgi
  * IVUrl url = IVUrl.newUrl( "http://server/getdata.cgi?parm=text" );
  *
- * </pre>
+ * </code></pre>
  */
 public abstract class IVUrl {
 
+    /**
+     * Creates new url from specified string
+     *
+     * @param surl   absolute url
+     * @return generator url
+     * @exception IVException
+     */
     public static IVUrl newUrl( String surl ) throws IVException {
         return newUrl( surl, null );
     }
 
+    /**
+     * Creates new url relative from specified file
+     *
+     * @param surl   relative or absolute url
+     * @return generator url
+     * @exception IVException
+     */
     public static IVUrl newUrl( String surl, FlashFile flashFile ) throws IVException {
         if( surl.startsWith("fgjdbc:///") ) {
             return new JDBCUrl( surl );
@@ -89,38 +108,49 @@ public abstract class IVUrl {
     }
 
     /**
-     * Return name of the url. Used mostly for logging.
+     * Returns name of the url.
+     *
+     * @return name of this url
      */
     public abstract String getName();
 
     /**
-     * Return input stream for the url
+     * Returns input stream for this url
+     *
+     * @return url input stream
+     * @exception IOException
      */
     public abstract InputStream getInputStream() throws IOException;
-    
+
     /**
-     * Return parameter of the url by name (if any)<br>
+     * Returns parameter of the url by name
+     * <p>
      * Parameters are standard url parameters like 'parm' in: http://server/getdata.cgi?parm=text
+     *
+     * @param name   parameter name
+     * @return parameter value or null
      */
     public String getParameter( String name ) {
         return null;
     }
 
     /**
-     * Return timestamp of last time this url was modified
+     * Returns timestamp of last time this url was modified
+     *
+     * @return last modified time
      */
     public long lastModified() {
         return 0;
     }
-    
+
     /**
-     * Refresh this url. Update last modified.
+     * Refreshes this url. Updates last modified.
      */
     public void refresh() {
     }
 
     /**
-     * Return true if this url can provide data in name,value format right away 
+     * Returns true if this url can provide data in name,value format right away
      * without parsing input stream. If returns true must implement getData() too.
      */
     public boolean hasDataReady() {
@@ -128,7 +158,7 @@ public abstract class IVUrl {
     }
 
     /**
-     * Return data in name,value format ready to be used.
+     * Returns data in name,value format ready to be used.
      */
     public String[][] getData() throws IOException {
         return null;
@@ -137,15 +167,15 @@ public abstract class IVUrl {
     public String toString() {
         return getName();
     }
-    
+
     public String getRef() {
         return null;
     }
-    
+
     protected Hashtable parseQueryString( String s ) {
         return parse( decode( s ) );
     }
-    
+
     protected Hashtable parse( String s ) {
         int idx = s.indexOf('?');
         if( idx == -1 ) return null;

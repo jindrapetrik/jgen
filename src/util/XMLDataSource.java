@@ -77,6 +77,13 @@ import javax.xml.parsers.ParserConfigurationException;
 import com.iv.flash.api.*;
 import com.iv.flash.url.*;
 
+/**
+ * XML datasource
+ * <P>
+ * Helps in reading and parsing xml data
+ *
+ * @author Dmitry Skavish
+ */
 public class XMLDataSource {
 
     private Node node;

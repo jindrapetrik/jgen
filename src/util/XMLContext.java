@@ -65,7 +65,11 @@ import org.apache.xpath.objects.XObject;
 
 /**
  * XML context
+ * <P>
+ * Represents one xml node
  *
+ * @author Dmitry Skavish
+ * @see StandardContext
  */
 public class XMLContext extends Context {
 
@@ -75,7 +79,10 @@ public class XMLContext extends Context {
     public XMLContext() {}
 
     /**
-     * Create xml context with given parent and xml node
+     * Creates xml context with specified parent and xml node
+     *
+     * @param parent parent context
+     * @param node   xml node represented by this context
      */
     public XMLContext( Context parent, Node node ) {
         setParent( parent );
@@ -84,10 +91,12 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Try to resolve given string in this context as XPath expression,<br>
-     * otherwise pass to parent
+     * Gets value of given xpath expression
+     * <P>
+     * Tries to resolve given string in this context as XPath expression,
+     * otherwise passes it to its parent.
      *
-     * @param name supposedly XPath expression
+     * @param name   XPath expression or variable name (in this last case it will be passed to parent)
      * @return string representation of result of xpath execution or result from the parent or null
      */
     public String _getValue( String name ) {
@@ -95,6 +104,8 @@ public class XMLContext extends Context {
             XPath xpath = XMLHelper.getXPath( name );
             XObject xo = XMLHelper.evalXPath(xpathContext, node, xpath);
             if( !isUndefined(xo) ) return XMLHelper.getXObjectData(xo);
+        } catch( TransformerException e ) {
+            // ignore this exception, it usually means that it is not an xpath, but just a variable
         } catch( Exception e ) {
             Log.log(e);
         }
@@ -104,7 +115,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Execute given XPath in this context or nearest xml parent
+     * Executes specified XPath in this context or nearest xml parent
      *
      * @param xpath compiled XPath expression
      * @return string representation of result of xpath execution or empty string
@@ -113,6 +124,8 @@ public class XMLContext extends Context {
         try {
             XObject xo = eval(xpath);
             return XMLHelper.getXObjectData(xo);
+        } catch( TransformerException e ) {
+            // ignore this exception, it usually means that it is not an xpath, but just a variable
         } catch( Exception e ) {
             Log.log(e);
             return null;
@@ -120,7 +133,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Return nearest xml parent skipping all non-xml
+     * Returns nearest xml parent skipping all non-xml
      *
      * @return nearest xml parent context
      */
@@ -132,7 +145,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Return context node
+     * Returns context node
      *
      * @return context node
      */
@@ -141,7 +154,11 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Compile given string into XPath and execute in the context or parent
+     * Compiles given string into XPath and execute it in this context or its parent
+     *
+     * @param expr   supposedly XPath expression
+     * @return result of XPath execution
+     * @exception TransformerException
      */
     public XObject eval( String expr ) throws TransformerException {
         XPath xpath = XMLHelper.getXPath( expr );
@@ -149,7 +166,11 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Execute given XPath in the context or parent
+     * Executes specified XPath in this context or nearest xml parent
+     *
+     * @param xpath  compiled XPath expression
+     * @return result of xpath execution
+     * @exception TransformerException
      */
     public XObject eval( XPath xpath ) throws TransformerException {
         //System.out.println( node.getNodeName()+".eval('"+xpath.getExpression()+"')" );
@@ -161,26 +182,61 @@ public class XMLContext extends Context {
         return xo;
     }
 
+    /**
+     * Check whether the specified XObject undefined or not
+     *
+     * @param xo     XObject, usually results of XPath execution
+     * @return true if specified xobject is undefined
+     * @exception TransformerException
+     */
     public boolean isUndefined( XObject xo ) throws TransformerException {
         int t = xo.getType();
         return t == XObject.CLASS_UNKNOWN ||
                (t == XObject.CLASS_NODESET && XMLHelper.getNodeList(xo).getLength() == 0);
     }
 
+    /**
+     * Evaluates XPath in this context to list of nodes
+     *
+     * @param expr   string considered to be XPath expression
+     * @return result of xpath execution - list of nodes
+     * @exception TransformerException
+     */
     public NodeList selectNodeList( String expr ) throws TransformerException {
         return XMLHelper.getNodeList( eval(expr) );
     }
 
+    /**
+     * Evaluates XPath in this context to list of nodes
+     *
+     * @param xpath     XPath expression
+     * @return result of xpath execution - list of nodes
+     * @exception TransformerException
+     */
     public NodeList selectNodeList( XPath xpath ) throws TransformerException {
         return XMLHelper.getNodeList( eval(xpath) );
     }
 
+    /**
+     * Evaluates XPath in this context to one node
+     *
+     * @param expr     string considered to be XPath expression
+     * @return xml node
+     * @exception TransformerException
+     */
     public Node selectSingleNode( String expr ) throws TransformerException {
         NodeList nl = selectNodeList(expr);
         if( nl.getLength() > 0 ) return nl.item(0);
         return null;
     }
 
+    /**
+     * Evaluates XPath in this context to one node
+     *
+     * @param xpath     XPath expression
+     * @return xml node
+     * @exception TransformerException
+     */
     public Node selectSingleNode( XPath xpath ) throws TransformerException {
         NodeList nl = selectNodeList(xpath);
         if( nl.getLength() > 0 ) return nl.item(0);
