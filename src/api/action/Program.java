@@ -1227,6 +1227,53 @@ public final class Program extends FlashObject {
     }
 
     /**
+     * Pushes array of data to the stack
+     * <P>
+     * <ul>
+     * <li>String  - is pushed as string
+     * <li>Integer - is pushed as int
+     * <li>Double  - is pushed as double
+     * <li>Float   - is pushed as float
+     * <li>Boolean - is pushed as bool
+     * <li>Byte    - is pushed as index in constant pool
+     * <li>null    - is pushed as null
+     *
+     * @param data   array of data
+     */
+    public void push( Object[] data ) {
+        FlashBuffer fb = new FlashBuffer(40);
+        for( int i=0; i<data.length; i++ ) {
+            Object o = data[i];
+            if( o instanceof String ) {
+                fb.writeByte(0);
+                fb.writeStringZ((String)o);
+            } else if( o instanceof Float ) {
+                fb.writeByte(1);
+                fb.writeDWord( Float.floatToIntBits(((Float)o).floatValue()) );
+            } else if( o instanceof Boolean ) {
+                fb.writeByte(5);
+                fb.writeByte(((Boolean)o).booleanValue()?1:0);
+            } else if( o instanceof Double ) {
+                fb.writeByte(6);
+                long dbits = Double.doubleToLongBits(((Double)o).doubleValue());
+                fb.writeDWord((int)(dbits>>>32));
+                fb.writeDWord((int)(dbits&0xffffffffL));
+            } else if( o instanceof Integer ) {
+                fb.writeByte(7);
+                fb.writeDWord(((Integer)o).intValue());
+            } else if( o instanceof Byte ) {
+                fb.writeByte(8);
+                fb.writeByte(((Byte)o).byteValue());
+            } else if( o == null ) {
+                fb.writeByte(2);
+            }
+        }
+        body.writeByte(Actions.PushData);
+        body.writeWord(fb.getSize());
+        body.writeFOB(fb);
+    }
+
+    /**
      * Unconditional branch.
      * <P>
      * <OL>
@@ -1404,6 +1451,41 @@ public final class Program extends FlashObject {
         body.writeByte( Actions.WaitForFrameExpression );
         body.writeWord(1);
         body.writeByte(skip);
+    }
+
+    /**
+     * Creates constant pool
+     *
+     * @param constants array of constants to be created
+     * @since flash 5
+     */
+    public void addConstantPool( String[] constants ) {
+        int size = 2;
+        for( int i=0; i<constants.length; i++ ) {
+            size += constants[i].length()+1;
+        }
+        body.writeByte(Actions.ConstantPool);
+        body.writeWord(size);
+        body.writeWord(constants.length);
+        for( int i=0; i<constants.length; i++ ) {
+            body.writeStringZ(constants[i]);
+        }
+    }
+
+    /**
+     * New Object
+     * @since flash 5
+     */
+    public void newObject() {
+        body.writeByte(Actions.NewObject);
+    }
+
+    /**
+     * Call Method
+     * @since flash 5
+     */
+    public void callMethod() {
+        body.writeByte(Actions.CallMethod);
     }
 
     /* --------------------------------------------------------------------------------
