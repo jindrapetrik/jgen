@@ -54,7 +54,7 @@ import com.iv.flash.xml.XPathProcessor;
 import java.util.Iterator;
 import javax.xml.transform.TransformerException;
 import org.jaxen.JaxenException;
-import org.jaxen.dom.XPath;
+import org.jaxen.dom.DOMXPath;
 import org.w3c.dom.Node;
 
 
@@ -77,7 +77,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      */
     public Iterator selectNodeList(String path, Node node) throws TransformerException {
         try {
-            XPath xpath = new XPath(path);
+            DOMXPath xpath = new DOMXPath(path);
             return xpath.selectNodes(node).iterator();
         } catch (JaxenException e) {
             throw new TransformerException(e);
@@ -94,7 +94,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      */
     public Node selectSingleNode(String path, Node node) throws TransformerException {
         try {
-            XPath xpath = new XPath(path);
+            DOMXPath xpath = new DOMXPath(path);
             return (Node)xpath.selectSingleNode(node);
         } catch (JaxenException e) {
             throw new TransformerException((Throwable)e);

@@ -50,48 +50,56 @@
 
 package com.iv.flash.context;
 
-import com.iv.flash.api.*;
-import java.util.*;
+import org.apache.commons.jexl.Expression;
+import org.apache.commons.jexl.ExpressionFactory;
+import org.apache.commons.jexl.context.HashMapContext;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * A Context that provides access to a graph of objects (beans and collections)
- * using XPath syntax.
+ * using Jexl (JSTL expression language + extenstions) syntax.
  *
  * Unlike the other contexts in JGen, this is not easily creatable from a
  * datasource, and is intended to be used where JGen is embedded in another
  * framework.
  *
- * @author James Taylor
+ * @author <a href="james@jamestaylor.org">James Taylor</a>
  */
-
-public class BeanContext extends GraphContext
+public class BeanContext extends GraphContext implements Map
 {
-    // The JPathContext provides XPath style access to the graph of objects
-    // starting at root.
+    /** Key used to store root object when building a context for a list item */
+    public static final String ROOT_ITEM_KEY = "root";
 
-    private org.apache.commons.jxpath.JXPathContext jxpathContext;
-
-    // This object is the root of the context. Can be a bean, a map, or any
-    // other class for which JPath supports introspection.
-
-    private Object root;
+    /** The JexlContext */
+    private HashMapContext jexlContext = new HashMapContext();
 
     /**
      * Creates empty context.
      */
-
-    public BeanContext() {}
+    public BeanContext()
+    {
+    }
 
     /**
      * Creates context from specified hashtable.
      *
      * @param context parent context
+     * @param values Map of initial values to populate context with
      */
-
-    public BeanContext( Context context, Object root )
+    public BeanContext( Context context, Map values )
     {
         setParent( context );
-        this.root = root;
+
+        if ( values != null )
+        {
+            this.jexlContext.setVars( values );
+        }
     }
 
     /**
@@ -108,17 +116,9 @@ public class BeanContext extends GraphContext
 
     public String getValue( String path )
     {
-        // Acquire the JPathContext if it is not already available
+        // Evaluate path against our context
 
-        if ( jxpathContext == null )
-        {
-            acquireContext();
-        }
-
-        // Process the path expression with the context and store the object
-        // it selects in 'o'
-
-        Object o = jxpathContext.getValue( path );
+        Object o = evaluatePath( path );
 
         // If o is null, that indicates that the path expression did not
         // select an object in the context. This is perfectly acceptable,
@@ -142,97 +142,172 @@ public class BeanContext extends GraphContext
     }
 
     /**
-     * Tries to resolve given string in this context as XPath expression,
-     * using JPath. If the path expression evaluates to a non-empty list,
-     * that list is returned. Otherwise the path is passed to the parent
-     * context. If there is not parent context, null is returned.
+     * Tries to resolve given string in this context as Jexl expression.
+     * If the path expression evaluates to a non-empty list, a list of contexts
+     * corresponding to each value in that list will be returned. Otherwise
+     * the path is passed to the parent context. If there is no parent
+     * context, null is returned.
      *
-     * @param path XPath/JPath expression
+     * The wrapping contexts will have the single element 'root' which is the
+     * object selected as a list item.
      *
-     * @return List of objects selected by path or result
-     *         from the parent or null
+     * @param path Jexl expression
+     *
+     * @return List of objects (wrapped in BeanContext) selected by path or
+     *         result from the parent or null
      */
-
     public List getValueList( String path )
     {
-        // Acquire the JPathContext if it is not already available
+        // Evaluate path against our context
 
-        if ( jxpathContext == null )
-        {
-            acquireContext();
-        }
+        Object o = evaluatePath( path );
 
-        // Process the path expression with the context and store the object
-        // it selects in 'o'
-
-        List list = jxpathContext.eval( path );
-
-        // If list is empty, that indicates that the path expression did not
-        // select any objecta in the context. This is perfectly acceptable,
+        // If o is null, that indicates that the path expression did not
+        // select an object in the context. This is perfectly acceptable,
         // and we pass the path to the parent context.
 
-        if ( list == Collections.EMPTY_LIST || list == null )
+        if ( o == null )
         {
             return getValueListFromParent( path );
         }
 
-        // If list was not empty, we return a list of contexts for the objects
-        // it contains
+        // If o is a list, we build a list of contexts for each object it
+        // contains. If o is a single object we'll just build a context list
+        // with one item.
 
-        else
+        ArrayList contextList = new ArrayList();
+
+        if ( o instanceof List )
         {
-            // JPath returns a list of the actual objects matched by the path,
-            // but for encapsulation reasons we just want to return Contexts,
-            // thus we wrap each object in the list in a new JPathContext (with
-            // the current context as it's parent, and return that.
-
-            ListIterator iter = list.listIterator();
-
-            ArrayList contextList = new ArrayList();
-
-            Object o;
+            ListIterator iter = ( ( List ) o ).listIterator();
 
             while ( iter.hasNext() )
             {
-                contextList.add( new BeanContext( this, iter.next() ) );
+                addToContextList( iter.next(), contextList );
             }
+        }
+        else
+        {
+            addToContextList( o, contextList );
+        }
 
-            return contextList;
+        return contextList;
+    }
+
+    /**
+     * Build a BeanContext around and object and add it to the provided list.
+     *
+     * @param o Object to add
+     * @param contextList List to add context to
+     */
+    private void addToContextList( Object o, List contextList )
+    {
+        BeanContext newContext = new BeanContext( this, null );
+
+        newContext.put( ROOT_ITEM_KEY, o );
+
+        contextList.add( newContext );
+    }
+
+    /**
+     * Evaluate a path as a Jexl expression on the contained context.
+     *
+     * @param path Expression to evaluate
+     * @return Object if found or null
+     */
+    private Object evaluatePath( String path )
+    {
+        try
+        {
+            // Parse the path into a Jexl Expression
+
+            Expression expr = ExpressionFactory.createExpression( path );
+
+            // Execute the expression against our context
+
+            Object o = expr.evaluate( jexlContext );
+
+            return o;
+        }
+        catch ( Exception e )
+        {
+            // Expression could not be parsed or evaluated as Jexl, so return
+            // null which will cause the path to be passed up to that parent
+
+            return null;
         }
     }
 
-    /**
-     * The specified object becomes the new root of the context graph.
-     */
+    // ------------------------------ interface Map, delegate to HashMapContext
 
-    public void setRoot( Object root )
+    public int size()
     {
-        // When the graph changes, the context must be reacquired, but that
-        // can be dealyed until the next call to 'getValue'
-
-        resetContext();
-
-        this.root = root;
+        return jexlContext.size();
     }
 
-    /**
-     * Void the old jxpathContext and require that a new one be acquired. This
-     * MUST be called if the graph of object under the context hashtable
-     * changes, for jpath to work properly.
-     */
-
-    public void resetContext()
+    public boolean isEmpty()
     {
-        jxpathContext = null;
+        return jexlContext.isEmpty();
     }
 
-    /**
-     * Create a JPathContext with the root object as its root "node".
-     */
-
-    private void acquireContext()
+    public boolean containsKey( Object key )
     {
-        jxpathContext =
-            org.apache.commons.jxpath.JXPathContext.newContext( root );
+        return jexlContext.containsKey( key );
     }
+
+    public boolean containsValue( Object value )
+    {
+        return jexlContext.containsValue( value );
+    }
+
+    public Object get( Object key )
+    {
+        return jexlContext.get( key );
+    }
+
+    public Object put( Object key, Object value )
+    {
+        return jexlContext.put( key, value );
+    }
+
+    public Object remove( Object key )
+    {
+        return jexlContext.remove( key );
+    }
+
+    public void putAll( Map t )
+    {
+        jexlContext.putAll( t );
+    }
+
+    public void clear()
+    {
+        jexlContext.clear();
+    }
+
+    public Set keySet()
+    {
+        return jexlContext.keySet();
+    }
+
+    public Collection values()
+    {
+        return jexlContext.values();
+    }
+
+    public Set entrySet()
+    {
+        return jexlContext.entrySet();
+    }
+
+    public boolean equals( Object o )
+    {
+        return jexlContext.equals( o );
+    }
+
+    public int hashCode()
+    {
+        return jexlContext.hashCode();
+    }
+
 }

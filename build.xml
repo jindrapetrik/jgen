@@ -10,7 +10,7 @@
 <project name="" default="compile" basedir=".">
    <!-- Load Properties -->
    <!-- Allow any user specific values to override the defaults -->
-   <property file="${user.home}/build.properties"/>
+   <!-- property file="${user.home}/build.properties"/ -->
    <!-- Set default values for the build -->
    <property file="build.properties"/>
    <!-- Build classpath -->
@@ -22,7 +22,9 @@
       <pathelement location="${resin.jar}"/>
       <pathelement location="${fop.jar}"/>
       <pathelement location="${batik.jar}"/>
-      <pathelement location="${commons-jpath.jar}"/>
+      <pathelement location="${commons-jexl.jar}"/>
+      <pathelement location="${commons-logging.jar}"/>
+      <pathelement location="${velocity.jar}"/>
       <pathelement location="${junit.jar}"/>
       <pathelement location="${log4j.jar}"/>
       <pathelement location="${jaxen-core.jar}"/>
@@ -71,7 +73,6 @@
    <!-- =================================================================== -->
    <!-- Runs the unit tests - Broken                                        -->
    <!-- =================================================================== -->
-   <!--
     
     <target name="unittests" depends="compile">
         <junit printsummary="true">
@@ -91,7 +92,6 @@
         </junit>
     </target>
 
-    -->
    <!-- =================================================================== -->
    <!-- Creates the JAR                                                     -->
    <!-- =================================================================== -->

@@ -56,7 +56,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import org.jaxen.JaxenException;
-import org.jaxen.dom.XPath;
+import org.jaxen.dom.DOMXPath;
+import org.jaxen.dom.DOMXPath;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Node;
 
@@ -89,7 +90,7 @@ public class XMLContextImpl extends XMLContext {
      */
     public String getValue(String path) {
         try {
-            XPath xpath = new XPath(path);
+            DOMXPath xpath = new DOMXPath(path);
             Object value = xpath.evaluate(node);
             if (value != null) {
                 if (value instanceof List) {
@@ -150,11 +151,11 @@ public class XMLContextImpl extends XMLContext {
      * the nodes in that nodeset is returned, otherwise null
      *
      * @param path String containing XPath expression
-     * @returns List of contexts or null
+     * @return List of contexts or null
      */
     public List getValueList(String path) {
         try {
-            XPath xpath = new XPath(path);
+            DOMXPath xpath = new DOMXPath(path);
             List nodes = xpath.selectNodes(node);
 
             int size = nodes.size();

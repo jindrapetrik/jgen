@@ -164,12 +164,12 @@ public abstract class ContextFactory
 
     // Bean Contexts
 
-    public static Context createContext( Object o )
+    public static Context createContext( Map o )
     {
         return createContext( null, o );
     }
 
-    public static Context createContext( Context parent, Object o )
+    public static Context createContext( Context parent, Map o )
     {
         return new BeanContext( parent, o );
     }
