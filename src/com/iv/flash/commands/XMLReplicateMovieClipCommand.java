@@ -103,7 +103,6 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
         Context myContext;
         ListIterator iter = contextList.listIterator();
-        int i = 1;
 
         while( iter.hasNext() )
         {
@@ -113,7 +112,7 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
             file.processScript( myScript, myContext );
 
             // shift all the layers up, this fix some flash player bug
-            myScript.reserveLayers( i++, newScript.getMaxDepth() );
+            myScript.reserveLayers(1, newScript.getMaxDepth());
 
             newScript.appendScript( myScript );
         }

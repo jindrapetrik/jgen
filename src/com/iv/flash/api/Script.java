@@ -742,6 +742,7 @@ public final class Script extends FlashDef {
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
                     if( inst.depth > max ) max = inst.depth;
+                    if( inst.clip > max ) max = inst.clip;
                 }
             }
         }

@@ -119,7 +119,6 @@ public class DataSourceHelper {
         if( dsrc instanceof BufferedUrl ) {
             BufferedUrl burl = (BufferedUrl) dsrc;
             byte[] buf = burl.getFlashBuffer().getBuf();
-            System.out.println("0="+buf[0]+", 1="+buf[1]+", 2="+buf[2]);
             if( !(buf.length > 3 && (buf[0] == '<' || (buf[0] == -1 && buf[1] == -2 && buf[2] == '<'))) ) {
                 dsrc = new InputStreamLineReader(burl.getInputStream(), flashFile.getEncoding());
             }
