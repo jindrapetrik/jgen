@@ -171,7 +171,8 @@ public class MultiPageListsCommand extends GenericCommand {
         double cur_page_height = 0;                                             // this will be a cumlative total of clip heights on a page
         double page_height = height-symbol_height;                              // this will be used to determine the total height we have on a page to work with
         int start = 1;
-        int stop = 2;
+        int stop = 1;
+        int data_length = data.length-1;
         GeneratorServletContext gs_context = GeneratorServletContext.getContext();
         HttpServletRequest request = gs_context.getHttpServletRequest();
         vars = new StringBuffer();
@@ -184,12 +185,14 @@ public class MultiPageListsCommand extends GenericCommand {
         }
         if(start<1) {
             start = 1;
-            stop = 2;
+            stop = 1;
         }
-        if(stop==2&&items_per_page!=0) stop = start+items_per_page;             // if we are just starting out, check it items_per_page was specified
-        else if(stop!=2) items_per_page = stop-start;
-        if(stop>data.length) stop = data.length;
-        for(int row=start;row<stop;row++) {
+        boolean stop_unknown = false;
+        if(stop==1&&items_per_page!=0) stop = start+items_per_page-1;             // if we are just starting out, check it items_per_page was specified
+        else if(stop==1) stop_unknown = true;
+        else if(stop!=1) items_per_page = stop-start+1;
+        if(stop>data_length) stop = data_length;
+        for(int row=start;row<=data_length;row++) {
             Script clip_script = flash_file.getScript(data[row][clip_column]).copyScript();        // get a copy of the clip script
             Context clip_context = null;
             try {
@@ -204,44 +207,44 @@ public class MultiPageListsCommand extends GenericCommand {
             }
             clip_height = clip_script.getBounds().getHeight();                  // get the height before creating and adding a sub menu
             cur_page_height += clip_height;                                     // add the clip height to our current page's height
-            if(cur_page_height<page_height) {                                   // check to see if there is still room on the page
-                if(url_mask) {
-                    Button2 button2 = createButton(data,row,clip_script);
-                    frame.addInstance(button2,1,AffineTransform.getTranslateInstance(x,y),null);
-                } else {
-                    frame.addInstance(clip_script,1,AffineTransform.getTranslateInstance(x,y),null);
+            if(cur_page_height<page_height) {                                   // check to see if there is still room on the page                
+                if(stop_unknown) {
+                    stop = row;
+                    items_per_page++;
                 }
-                y += clip_height;                                               // add the clip height to the current y position
-                if(items_per_page==0&&stop<data.length&&((cur_page_height+clip_height)<page_height)) stop++;
-            }
+                if(row<=stop) {
+                    if(url_mask) {
+                        Button2 button2 = createButton(data,row,clip_script);
+                        frame.addInstance(button2,1,AffineTransform.getTranslateInstance(x,y),null);
+                    } else {
+                        frame.addInstance(clip_script,1,AffineTransform.getTranslateInstance(x,y),null);
+                    }
+                    y += clip_height;
+                }
+            } else break;
         }
         Script nav_script = new Script(1);
         Frame nav_frame = nav_script.getFrameAt(0);
-        if(items_per_page==0) items_per_page = stop-start;
-        int num_of_pages = data.length/items_per_page;                                                          // we have more pages than numbers so get the toal pages
-        String string_num_of_pages = ""+((float)data.length/(float)items_per_page);
-        if(num_of_pages>1&&!string_num_of_pages.substring(string_num_of_pages.indexOf(".")+1).equals("0")) num_of_pages++;      // getto whole number check nasty code
+        int num_of_pages = ghetto_rounder((float)data_length/(float)items_per_page);
         if(num_of_pages<num_of_nums) num_of_nums = num_of_pages;                                                // limit the amount of page numbers due to lack of pages
-        int page = (stop-1)/items_per_page;
-        String string_page = ""+((float)(stop-1)/(float)items_per_page);
-        if(page>1&&!string_page.substring(string_page.indexOf(".")+1).equals("0")) page++;                              // ghetto whole number check nasty code
+        int page = ghetto_rounder((float)stop/(float)items_per_page);
         frame.addInstance(createText(page+" of "+num_of_pages+" page(s)",AlphaColor.black),1,AffineTransform.getTranslateInstance(x,nav_y),null);
-        Text t = createText((data.length-1)+" item(s)",AlphaColor.black);
+        Text t = createText(data_length+" item(s)",AlphaColor.black);
         frame.addInstance(t,1,AffineTransform.getTranslateInstance(((width/2)-t.getBounds().getWidth()),nav_y),null);
         if(page>1) {
-            if(stop>=data.length) prev_button.addActionCondition(onRelease(request,start-items_per_page,start));
+            if(stop>=data_length) prev_button.addActionCondition(onRelease(request,start-items_per_page,start-1));
             else prev_button.addActionCondition(onRelease(request,start-items_per_page,stop-items_per_page));
             nav_frame.addInstance(prev_button,1,AffineTransform.getTranslateInstance(x,0),null);
             x += prev_button.getBounds().getWidth()+(padding*2);
         }
-        if(stop<data.length) next_button.addActionCondition(onRelease(request,start+items_per_page,stop+items_per_page));
+        if(stop<data_length) next_button.addActionCondition(onRelease(request,start+items_per_page,stop+items_per_page));
         int nav_page = 1;
         if(page>num_of_nums) nav_page = (page/num_of_nums)*num_of_nums;
-        stop = nav_page*items_per_page+1;
-        start = stop-items_per_page;
+        stop = nav_page*items_per_page;
+        start = stop-items_per_page+1;
         for(int p=1;p<=num_of_nums&&nav_page<=num_of_pages;p++) {
             if(page==nav_page) {
-                Text text = createText(""+nav_page);
+                Text text = createText(""+nav_page,AlphaColor.black);
                 nav_frame.addInstance(text,1,AffineTransform.getTranslateInstance(x,0),null);
                 x += text.getBounds().getWidth()+padding;
             } else {
@@ -257,6 +260,14 @@ public class MultiPageListsCommand extends GenericCommand {
         x += padding;
         if(page<num_of_pages) nav_frame.addInstance(next_button,1,AffineTransform.getTranslateInstance(x,0),null);
         frame.addInstance(nav_script,1,AffineTransform.getTranslateInstance((width-nav_script.getBounds().getWidth())/2,nav_y),null);
+    }
+    protected int ghetto_rounder(float f) {
+        String s = ""+f;
+        int d = s.indexOf(".");
+        int wn = Integer.parseInt(s.substring(0,d));
+        int n = Integer.parseInt(s.substring(d+1));
+        if(n>0) return(wn+1);
+        else return(wn);
     }
     protected Button2 createButton(FlashDef flash_def) {
         Button2 button2 = new Button2();
