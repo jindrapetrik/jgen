@@ -127,6 +127,26 @@ public final class ShapeStyle extends FlashItem {
     }
 
     /**
+     * Returns line style by its index
+     *
+     * @param index  index of line style to be returned
+     * @return line style at specified index
+     */
+    public LineStyle getLineStyle( int index ) {
+        return (LineStyle) lineStyles.elementAt(index);
+    }
+
+    /**
+     * Returns fill style by its index
+     *
+     * @param index  index of fill style to be returned
+     * @return fill style at specified index
+     */
+    public FillStyle getFillStyle( int index ) {
+        return (FillStyle) fillStyles.elementAt(index);
+    }
+
+    /**
      * Returns maximum number of bits required to hold fillstyles' indexes
      *
      * @return maximum number of bits required to hold fillstyles' indexes

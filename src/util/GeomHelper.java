@@ -56,7 +56,10 @@ import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 
 import java.awt.geom.Rectangle2D;
+import java.awt.geom.Point2D;
 import java.awt.geom.AffineTransform;
+import java.awt.Rectangle;
+import java.awt.Point;
 import java.io.*;
 import java.util.*;
 
@@ -73,7 +76,7 @@ public class GeomHelper {
      * @return empty rectangle (everything zero)
      */
     public static Rectangle2D newRectangle() {
-        return new java.awt.Rectangle();
+        return new Rectangle();
     }
 
     /**
@@ -86,7 +89,7 @@ public class GeomHelper {
      * @return new rectangle
      */
     public static Rectangle2D newRectangle( int x, int y, int w, int h ) {
-        return new java.awt.Rectangle(x,y,w,h);
+        return new Rectangle(x,y,w,h);
     }
 
     /**
@@ -99,7 +102,7 @@ public class GeomHelper {
      * @return new rectangle
      */
     public static Rectangle2D newRectangle( double x, double y, double w, double h ) {
-        return new java.awt.Rectangle((int)x,(int)y,(int)w,(int)h);
+        return new Rectangle((int)x,(int)y,(int)w,(int)h);
     }
 
     /**
@@ -302,6 +305,229 @@ public class GeomHelper {
         m.transform( a, 0, a, 0, 3 );
 
         return newRectangle( 0, 0, getDist(a,2), getDist(a,0) );
+    }
+
+    /**
+     * Quadratic Bezier interpolation
+     * <p>
+     * B(t) = P0*(1-t)^2 + P1*2*t*(1-t) + P2*t^2
+     *
+     * @param p0     first control point (anchor)
+     * @param p1     second control point (control)
+     * @param p2     third control point (anchor)
+     * @param t      parameter from 0 to 1
+     * @return point on the curve corresponding given parameter
+     */
+    public static Point2D quadraticBezier( Point2D p0, Point2D p1, Point2D p2, double t ) {
+        double tt  = t*t;       // t^2
+        double t1  = 1-t;       // 1-t
+        double tt1 = t1*t1;     // (1-t)^2
+        double tt4 = 2*t*t1;    // 2*t*(1-t)
+
+        double x = p0.getX()*tt1 + p1.getX()*tt4 + p2.getX()*tt;
+        double y = p0.getY()*tt1 + p1.getY()*tt4 + p2.getY()*tt;
+
+        return new Point2D.Double(x,y);
+    }
+
+    /**
+     * Cubic Bezier interpolation
+     * <p>
+     * B(t) = P0*(1-t)^3 + P1*3*t*(1-t)^2 + P2*3*t^2*(1-t) + P3*t^3
+     *
+     * @param p0     first control point
+     * @param p1     second control point
+     * @param p2     third control point
+     * @param p3     fourth control point
+     * @param t      parameter from 0 to 1
+     * @return point on the curve corresponding given parameter
+     */
+    public static Point2D cubicBezier( Point2D p0, Point2D p1, Point2D p2, Point2D p3, double t ) {
+        double tt  = t*t;       // t^2
+        double ttt = tt*t;      // t^3
+        double t1  = 1-t;       // 1-t
+        double tt1 = t1*t1;     // (1-t)^2
+        double tt2 = tt1*t1;    // (1-t)^3
+        double tt3 = 3*t*tt1;   // 3*t*(1-t)^2
+        double tt4 = 3*tt*t1;   // 3*t^2*(1-t)
+
+        double x = p0.getX()*tt2 + p1.getX()*tt3 + p2.getX()*tt4 + p3.getX()*ttt;
+        double y = p0.getY()*tt2 + p1.getY()*tt3 + p2.getY()*tt4 + p3.getY()*ttt;
+
+        return new Point2D.Double(x, y);
+    }
+
+    /**
+     * Converts qubic bezier to quadratic one with some approximation
+     * <P>
+     * Used the following algorithm by Jens Alfke:<BR>
+     * James Smith writes:
+     * <P>
+     * <LI>
+     * <I> Can anyone show me a way to convert a Bezier cubic curve to a quadratic spline?
+     *     Is this a trivial conversion?
+     *     Can this conversion (if possible) be done to produce an identical curve from the Bezier to the spline?
+     * </I></LI>
+     * <P>
+     * The answer is it's not trivial, and it will necessarily be an approximation
+     * (since you're going from 3rd order to 2nd order). The usual technique is recursive subdivision:
+     * <P>
+     * <OL>
+     * <LI>Create a quadric that tries to approximate your cubic.
+     * <LI>Apply some metric to see how close an approximation it is.
+     * <LI>If it's not close enough, break the cubic in half at the midpoint and recurse on each half.
+     * </OL>
+     * <P>
+     * Call the Bezier curve ABCD, where A and D are the endpoints and B and C the control points.
+     * For step (1) I found the intersection of AB and CD (call it E) and used AED as the quadric.
+     * This is about your only option because the curve at A has to be parallel to AE, and at D has
+     * to be parallel to ED. In step (2), I used as my metric the distance from the midpoint of the
+     * quadric to the midpoint of the Bezier. The midpoint of the quadric is, if I remember correctly,
+     * halfway between the midpoint of AE and the midpoint of ED. The midpoint of the Bezier involves
+     * computing a few more midpoints; it's a standard construction that you should be able to find in a text.
+     * <P>
+     * This worked well enough but tended to produce more quadrics than was optimal. (In general there
+     * were 2-3 times as many quadrics as Beziers. But the quadrics are faster to render, so it balances out.)
+     * I know some people at Apple with more mathematical savvy than I have had worked on this a bit and
+     * had interesting techniques where they didn't always break the Bezier in the middle, and were sometimes
+     * able to merge pieces of adjacent Beziers into the same quadrics. This produced much more efficient
+     * results. To my knowlege their results haven't been published anywhere; but they probably ought to be
+     * now that the ship of QuickDraw GX is imminent. (If you have GX, you might look at the "cubic library",
+     * which apparently does some or all of this stuff. It does describe cubics in quadric form, but I'm not
+     * sure it does all the optimizations I've described in this paragraph...)
+     *
+     * @param p0     1-st control point of cubic bezier
+     * @param p1     2-st control point of cubic bezier
+     * @param p2     3-st control point of cubic bezier
+     * @param p3     4-st control point of cubic bezier
+     * @return array of qudratic bezier. each curve consists of three control points (Point2D)
+     */
+    public static Point2D[] CubicToQudratricBezier( Point2D p0, Point2D p1, Point2D p2, Point2D p3 ) {
+        IVVector quadPoints = new IVVector();
+
+        if( debug ) {
+            debugData = new IVVector();
+        }
+
+        Point2D q0 = p0;
+        Point2D q1 = getIntersectionPoint(p0, p1, p2, p3);
+        Point2D q2 = p3;
+
+        breakCubic( p0, p1, p2, p3, q0, q1, q2, 0.0, 1.0, quadPoints );
+
+        Point2D[] res = new Point2D[ quadPoints.size() ];
+        quadPoints.copyInto( res );
+        return res;
+    }
+
+    public static final boolean debug = false;
+    public static IVVector debugData;
+
+    private static void breakCubic( Point2D c0, Point2D c1, Point2D c2, Point2D c3,
+                                  Point2D q0, Point2D q1, Point2D q2,
+                                  double t0, double t1, IVVector result )
+    {
+        if( debug ) {
+            System.out.println( "break: Qs=["+q0+","+q1+","+q2+"]" );
+            System.out.println( "       t=["+t0+","+t1+"]" );
+            debugData.addElement( q0 );
+            debugData.addElement( q1 );
+            debugData.addElement( q2 );
+        }
+
+        double mp = t0+(t1-t0)*0.5;
+        Point2D cubic_mid_point = cubicBezier(c0, c1, c2, c3, mp);
+        Point2D quad_mid_point = quadraticBezier(q0, q1, q2, mp);
+        double dist = quad_mid_point.distance( cubic_mid_point );
+
+        if( debug ) {
+            System.out.println( "   qubic_mid_point="+cubic_mid_point );
+            System.out.println( "    quad_mid_point="+quad_mid_point );
+            System.out.println( "              dist="+dist );
+            debugData.addElement( cubic_mid_point );
+            debugData.addElement( quad_mid_point );
+        }
+
+        if( dist < 3 ) {
+            result.addElement( q0 );
+            result.addElement( q1 );
+            result.addElement( q2 );
+            if( debug ) {
+                debugData.addElement(null);
+            }
+            return;
+        }
+
+        // compute tangent of cubic curve in mid point
+        Point2D dl = derivativeOfCubicBezier(c0, c1, c2, c3, mp);
+        if( debug ) {
+            System.out.println( "   derivative="+dl );
+        }
+        // transfer tangent vector to cibic mid point, so they they together represent true tangent
+        dl.setLocation( dl.getX()+cubic_mid_point.getX(), dl.getY()+cubic_mid_point.getY() );
+        if( debug ) {
+            System.out.println( "   derivative+midpoint="+dl );
+            debugData.addElement( dl );
+        }
+
+        // left
+        Point2D qq1 = getIntersectionPoint(q0, q1, cubic_mid_point, dl);
+        breakCubic( c0, c1, c2, c3, q0, qq1, cubic_mid_point, t0, mp, result );
+
+        // right
+        qq1 = getIntersectionPoint(q2, q1, cubic_mid_point, dl);
+        breakCubic( c0, c1, c2, c3, cubic_mid_point, qq1, q2, mp, t1, result );
+    }
+
+    /**
+     * Computes derivative of cubic bezier at specified point
+     *
+     * @param p0     cubic curve parameter
+     * @param p1     cubic curve parameter
+     * @param p2     cubic curve parameter
+     * @param p3     cubic curve parameter
+     * @param t      specified point on the curve
+     * @return derivative of specified curve at specified point
+     */
+    private static Point2D derivativeOfCubicBezier( Point2D p0, Point2D p1, Point2D p2, Point2D p3, double t ) {
+        double ax = 3*p1.getX() - 3*p2.getX() - p0.getX() + p3.getX();
+        double bx = 3*(p0.getX() - 2*p1.getX() + p2.getX());
+        double cx = 3*(p1.getX() - p0.getX());
+
+        double ay = 3*p1.getY() - 3*p2.getY() - p0.getY() + p3.getY();
+        double by = 3*(p0.getY() - 2*p1.getY() + p2.getY());
+        double cy = 3*(p1.getY() - p0.getY());
+
+        double x = 3*ax*t*t + 2*bx*t + cx;
+        double y = 3*ay*t*t + 2*by*t + cy;
+
+        return new Point2D.Double(x, y);
+    }
+
+    /**
+     * Computes intersection of two lines
+     * <P>
+     * Lines are specified by two points
+     *
+     * @param a0     first point of line A
+     * @param a1     second point of line A
+     * @param b0     first point of line B
+     * @param b1     second point of line B
+     * @return intersection point
+     */
+    public static Point2D getIntersectionPoint( Point2D a0, Point2D a1, Point2D b0, Point2D b1 ) {
+        double dAx = a1.getX()-a0.getX();
+        double dAy = a1.getY()-a0.getY();
+        double dBx = b1.getX()-b0.getX();
+        double dBy = b1.getY()-b0.getY();
+        double Fa  = dAx*a0.getY() - dAy*a0.getX();
+        double Fb  = dBx*b0.getY() - dBy*b0.getX();
+        double ddd = dBy*dAx - dBx*dAy;
+
+        double x = (Fa*dBx - Fb*dAx) / ddd;
+        double y = (Fa*dBy - Fb*dAy) / ddd;
+
+        return new Point2D.Double(x,y);
     }
 }
 

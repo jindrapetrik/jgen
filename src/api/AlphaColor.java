@@ -240,6 +240,10 @@ public final class AlphaColor extends Color {
         return (AlphaColor) colors.get(name.toLowerCase());
     }
 
+    public static Enumeration getAllColors() {
+        return colors.elements();
+    }
+
     // static stuff
     private static final Hashtable colors = new Hashtable();
 
