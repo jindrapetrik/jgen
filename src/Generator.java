@@ -109,7 +109,7 @@ public final class Generator {
                 if( i+2 > l ) err( "Error declaring parameter" );
                 String name = args[++i];
                 String value = args[++i];
-                if( value.charAt(0) == '"' && value.charAt( value.length()-1 ) == '"' ) {
+                if( value.length() > 0 && value.charAt(0) == '"' && value.charAt( value.length()-1 ) == '"' ) {
                     value = value.substring(1, value.length()-1);
                 }
                 context.setValue(name, Util.processEscapes(value) );

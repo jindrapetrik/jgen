@@ -77,6 +77,7 @@ public final class GetUrl {
         String surl = args[0];
         String filename = args[1];
 
+        //surl = "http://belfast:8080/loadmovie.swt?sNotes=Bien%20s%FBr%2C%20un%20design%20percutant%20attire%20l%27attention%2E%20Mais%20le%20v%E9ritable%20d%E9fi%2C%20c%27est%20de%20cr%E9er%20un%20tout%20qui%20int%E8gre%20les%20valeurs%2C%20les%20forces%20et%20la%20vision%20de%20votre%20entreprise%2C%20pour%20raconter%20une%20histoire%20vraie%2C%20unique%20:%20la%20v%F4tre%2E%20C%27est%20alors%20que%20vos%20communications%20deviennent%20le%20reflet%20exact%20de%20ce%20que%20vous%20%EAtes%20et%20voulez%20%EAtre%2E";
         try {
             URL url = new URL( surl );
             byte[] buffer = new byte[4096*4];
