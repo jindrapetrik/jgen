@@ -461,8 +461,11 @@ public final class Script extends FlashDef {
                     tFrame.addElement( ImportAssets.parse(p) );
                     break;
                     /* Unknown tags parsed here   */
+                case 777:
+                    tFrame.addElement( p.newUnknownTag() );
+                    break;
                 default:
-                    Log.logRB(Resource.UNKNOWNTAG, new Object[] {Util.b2h(code)});
+                    Log.logRB(Resource.UNKNOWNTAG, new Object[] {Util.w2h(code)});
                     tFrame.addElement( p.newUnknownTag() );
                     break;
             }
@@ -773,16 +776,19 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Creates linear interpolation of the two specified matrixes
+     * Creates interpolation of the two specified matrixes
      *
      * @param t      coefficient of the interpolation [0..1]
      * @param startMatrix first matrix
      * @param endMatrix   second matrix
      * @return interpolation of the two specified matrixes
      */
-    public static AffineTransform interLinear(
+    public static AffineTransform interpolate(
                 double t, AffineTransform startMatrix, AffineTransform endMatrix )
     {
+        if( startMatrix == endMatrix ) return startMatrix;
+        if( t == 0.0 ) return startMatrix;
+        if( t == 1.0 ) return endMatrix;
         double t1 = 1.0-t;
         double m00 = startMatrix.getScaleX()*t1 + endMatrix.getScaleX()*t;
         double m11 = startMatrix.getScaleY()*t1 + endMatrix.getScaleY()*t;
@@ -820,6 +826,27 @@ public final class Script extends FlashDef {
      * @param def        symbol to be tweened
      * @param layer      layer on which to place the symbol and do the tweening
      * @param startFrame start frame
+     * @param startMatrix start transformation matrix
+     * @param startCXF   start color matrix (optional)
+     * @param endFrame   end frame (included)
+     * @param endMatrix  end transformation matrix
+     * @param endCXF     end color matrix (optional)
+     * @return last frame
+     */
+    public Frame addBiTweening( FlashDef def, int layer,
+                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                             int endFrame, AffineTransform endMatrix, CXForm endCXF, boolean isOut )
+    {
+        return addBiTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
+                           startMatrix, startCXF, endMatrix, endCXF, isOut);
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
+     * @param def        symbol to be tweened
+     * @param layer      layer on which to place the symbol and do the tweening
+     * @param startFrame start frame
      * @param startMatrix
      *                   start transformation matrix
      * @param startCXF   start color matrix (optional)
@@ -835,6 +862,29 @@ public final class Script extends FlashDef {
     {
         return addTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
                            startMatrix, startCXF, endMatrix, endCXF, name);
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
+     * @param def       symbol to be tweened
+     * @param layer     layer on which to place the symbol and do the tweening
+     * @param startFrame start frame
+     * @param startMatrix
+     *                   start transformation matrix
+     * @param startCXF   start color matrix (optional)
+     * @param endFrame   end frame (included)
+     * @param endMatrix  end transformation matrix
+     * @param endCXF     end color matrix (optional)
+     * @param name       instance name
+     * @return last frame
+     */
+    public Frame addBiTweening( FlashDef def, int layer,
+                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                             int endFrame, AffineTransform endMatrix, CXForm endCXF, String name, boolean isOut )
+    {
+        return addBiTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
+                           startMatrix, startCXF, endMatrix, endCXF, name, isOut);
     }
 
     /**
@@ -868,6 +918,26 @@ public final class Script extends FlashDef {
      * @param startCXF  start color matrix (optional)
      * @param endMatrix end transformation matrix
      * @param endCXF    end color matrix (optional)
+     * @return last frame
+     */
+    public Frame addBiTweening( FlashDef def, int layer, Frame frame, int num,
+                             AffineTransform startMatrix, CXForm startCXF,
+                             AffineTransform endMatrix, CXForm endCXF, boolean isOut )
+    {
+        return addBiTweening(def, layer, frame, num, startMatrix, startCXF, endMatrix, endCXF, null, isOut);
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
+     * @param def       symbol to be tweened
+     * @param layer     layer on which to place the symbol and do the tweening
+     * @param frame     first frame to start the tweening
+     * @param num       number of frames for the tweening (in addition to the first frame)
+     * @param startMatrix start transformation matrix
+     * @param startCXF  start color matrix (optional)
+     * @param endMatrix end transformation matrix
+     * @param endCXF    end color matrix (optional)
      * @param name      instance name (optional), is set on first instance
      * @return last frame
      */
@@ -880,8 +950,44 @@ public final class Script extends FlashDef {
         frame.addInstance(def, layer, startMatrix, startCXF, name);
         for( int i=1; i<num; i++ ) {
             double t = (double)i/num;
-            AffineTransform matrix = interLinear(t, startMatrix, endMatrix);
-            CXForm cxform = startCXF!=null? CXForm.interLinear(t, startCXF, endCXF): null;
+            AffineTransform matrix = interpolate(t, startMatrix, endMatrix);
+            CXForm cxform = startCXF!=null? CXForm.interpolate(t, startCXF, endCXF): null;
+            frame = getFrameAt(startFrame+i);
+            frame.addInstance(layer, matrix, cxform);
+        }
+        if( startFrame != endFrame ) {
+            frame = getFrameAt(endFrame);
+            frame.addInstance(layer, endMatrix, endCXF);
+        }
+        return frame;
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
+     * @param def       symbol to be tweened
+     * @param layer     layer on which to place the symbol and do the tweening
+     * @param frame     first frame to start the tweening
+     * @param num       number of frames for the tweening (in addition to the first frame)
+     * @param startMatrix start transformation matrix
+     * @param startCXF  start color matrix (optional)
+     * @param endMatrix end transformation matrix
+     * @param endCXF    end color matrix (optional)
+     * @param name      instance name (optional), is set on first instance
+     * @return last frame
+     */
+    public Frame addBiTweening( FlashDef def, int layer, Frame frame, int num,
+                             AffineTransform startMatrix, CXForm startCXF,
+                             AffineTransform endMatrix, CXForm endCXF, String name, boolean isOut )
+    {
+        int startFrame = getFrameIndex(frame);
+        int endFrame = startFrame+num;
+        frame.addInstance(def, layer, startMatrix, startCXF, name);
+        for( int i=1; i<num; i++ ) {
+            double t = (double)i/num;
+            t = isOut? Math.sqrt(t): t*t;
+            AffineTransform matrix = interpolate(t, startMatrix, endMatrix);
+            CXForm cxform = startCXF!=null? CXForm.interpolate(t, startCXF, endCXF): null;
             frame = getFrameAt(startFrame+i);
             frame.addInstance(layer, matrix, cxform);
         }
@@ -906,8 +1012,8 @@ public final class Script extends FlashDef {
             Instance inst = (Instance) layers.elementAt(i);
             if( inst == null ) continue;
             for( int j=1; j<=num; j++ ) {
-                double t = (double)j/num;
-                CXForm cxform = CXForm.interLinear(t, startcx, endcx);
+                double t = Math.sqrt((double)j/num);    // bilinear
+                CXForm cxform = CXForm.interpolate(t, startcx, endcx);
                 Frame frame = getFrameAt(startFrame+j);
                 frame.addInstance(i, null, cxform);
             }

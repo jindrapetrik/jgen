@@ -175,4 +175,18 @@ public final class Gradient extends FlashItem {
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new Gradient(), copier );
     }
+
+    public boolean equals( Object o ) {
+        if( o instanceof Gradient ) {
+            Gradient g = (Gradient) o;
+            if( g.nGrads == nGrads ) {
+                for( int i=0; i<nGrads; i++ ) {
+                    if( g.ratios[i] != ratios[i] ) return false;
+                    if( !g.colors[i].equals(colors[i]) ) return false;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
 }

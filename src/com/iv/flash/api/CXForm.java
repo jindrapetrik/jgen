@@ -240,14 +240,17 @@ public final class CXForm extends FlashItem {
     }
 
     /**
-     * Creates linear interpolation of the two specified transformation
+     * Creates interpolation of the two specified transformation
      *
      * @param t      coefficient of the interpolation [0..1]
      * @param c1     first matrix
      * @param c2     second matrix
      * @return interpolation of two specified matrixes
      */
-    public static CXForm interLinear( double t, CXForm c1, CXForm c2 ) {
+    public static CXForm interpolate( double t, CXForm c1, CXForm c2 ) {
+        if( c1 == c2 ) return c1;
+        if( t == 0.0 ) return c1;
+        if( t == 1.0 ) return c2;
         double t1 = 1.0-t;
         CXForm n = new CXForm();
         n.withAlpha = c1.withAlpha||c2.withAlpha;
@@ -262,6 +265,7 @@ public final class CXForm extends FlashItem {
         return n;
 
     }
+
     /**
      * Transforms specified color
      *

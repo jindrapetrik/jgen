@@ -318,7 +318,7 @@ public final class FlashFile {
 
         if( media == null ) {
             // read the media
-                InputStream is = url.getInputStream();
+            InputStream is = url.getInputStream();
             FlashBuffer fb = new FlashBuffer(is);
 
             // detect media type
