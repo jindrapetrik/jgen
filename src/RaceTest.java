@@ -1,0 +1,225 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash;
+
+import java.io.*;
+import java.util.*;
+
+import com.iv.flash.api.*;
+import com.iv.flash.parser.*;
+import com.iv.flash.util.*;
+import com.iv.flash.log.*;
+
+/**
+ * Command-line (offline) generator
+ */
+public final class RaceTest {
+
+    public static FlashFile parse( String name ) throws IVException, FileNotFoundException {
+        return FlashFile.parse( name );
+    }
+
+    public static void process( FlashFile file, Context context ) throws IVException {
+        file.processFile(context);
+    }
+
+    public static FlashOutput generate( FlashFile file ) throws IVException {
+        return file.generate();
+    }
+
+    public static void help() {
+        System.err.println( "JGenerator Race Condition Test Version "+Util.getVersion() );
+        System.err.println( "Copyright (c) Dmitry Skavish, 2000. All rights reserved." );
+        System.err.println( "" );
+        System.err.println( "Usage: racetest [options] <filename.swt>" );
+        System.err.println( "" );
+        System.err.println( "Options:" );
+        System.err.println( "    -help                  displays usage text" );
+        System.err.println( "    -param <name> <value>  specifies a named parameter" );
+        System.err.println( "    -threads <num>         number of created threads (50 default)" );
+        System.err.println( "    -iters <num>           number of iterations in each thread (1 default)" );
+        System.err.println( "    -verbose               verbose output" );
+        System.err.println( "" );
+        System.exit(1);
+    }
+
+    public static void err( String msg ) {
+        Log.err( msg );
+        help();
+    }
+
+    public static void main( String[] args ) {
+
+        String installDir = System.getProperty("com.iv.flash.installDir");
+        if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
+        if( installDir == null ) {
+            Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
+            System.exit(2);
+        }
+        Util.init(installDir);
+        Log.setLogToConsole();
+
+        String outFileName = null;
+        String inFileName = null;
+        int threads = 50;
+        int iters = 1;
+        boolean verbose = false;
+        StandardContext context = new StandardContext();
+        // parse options
+        int l = args.length-1;
+        for( int i=0; i<=l; i++ ) {
+            if( args[i].equals("-help") ) {
+                help();
+            } else if( args[i].equals("-param") ) {
+                if( i+2 > l ) err( "Error declaring parameter" );
+                String name = args[++i];
+                String value = args[++i];
+                if( value.charAt(0) == '"' && value.charAt( value.length()-1 ) == '"' ) {
+                    value = value.substring(1, value.length()-1);
+                }
+                context.setValue(name, value);
+            } else if( args[i].equals("-threads") ) {
+                if( i+1 > l ) err( "Number of threads is not specified" );
+                threads = Util.toInt( args[++i], 50 );
+            } else if( args[i].equals("-iters") ) {
+                if( i+1 > l ) err( "Number of iterations is not specified" );
+                iters = Util.toInt( args[++i], 1 );
+            } else if( args[i].equals("-verbose") ) {
+                verbose = true;
+            } else {
+                inFileName = args[i];
+                if( i != l ) err( "Too many parameters" );
+            }
+        }
+
+        if( inFileName == null ) err( "Input file is not specified" );
+        if( outFileName == null ) {
+            if( inFileName.endsWith(".swt") ) {
+                outFileName = inFileName.substring(0, inFileName.length()-3)+"swf";
+            } else {
+                outFileName = inFileName+".swf";
+            }
+        }
+
+        final String myFileName = inFileName;
+        final Context myContext = context;
+        final boolean myVerbose = verbose;
+        final int myIters = iters;
+        final FlashOutput[] fobs = new FlashOutput[threads];
+        for( int i=0; i<threads; i++ ) {
+            final int ii = i;
+            Thread st = new Thread() {
+                public void run() {
+                    for( int j=0; j<myIters; j++ ) {
+                        fobs[ii] = process( myFileName, myContext, ii, myVerbose );
+                    }
+                }
+            };
+            st.start();
+        }
+
+        // compare all fobs
+        if( verbose ) System.out.println( "Comparing fobs ... " );
+        boolean f = true;
+        FlashOutput fob = getFob( fobs, 0 );
+        for( int i=1; i<threads; i++ ) {
+            FlashOutput fb = getFob( fobs, i );
+            if( !compare( fob, fb ) ) {
+                if( verbose ) System.out.println( "are not equal #0 and #"+i );
+                f = false;
+            }
+        }
+        if( f ) {
+            System.out.println( "Comparing ok" );
+        } else {
+            System.out.println( "Comparing failed" );
+        }
+//        System.exit(0);
+    }
+
+    private static FlashOutput process( String myFileName, Context myContext, int ii, boolean v ) {
+         try {
+             long startTime = System.currentTimeMillis();
+             if( v ) System.out.println( "Parsing thread #"+ii );
+             FlashFile file = parse( myFileName );
+             if( v ) System.out.println( "Processing thread #"+ii );
+             process(file,myContext);
+             if( v ) System.out.println( "Generating thread #"+ii );
+             FlashOutput fob = generate(file);
+             if( v ) System.out.println( "Done thread #"+ii+" processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
+             return fob;
+         } catch( FileNotFoundException e ) {
+             Log.log( "fileNotFound", myFileName );
+         } catch( IVException e ) {
+             Log.log(e);
+         } catch( RuntimeException e ) {
+             Log.log( e, "unknownError" );
+         }
+         return null;
+    }
+    
+    private static boolean compare( FlashOutput fob1, FlashOutput fob2 ) {
+        int size = fob1.getSize();
+        if( size != fob2.getSize() ) return false;
+        byte[] buf1 = fob1.getBuf();
+        byte[] buf2 = fob2.getBuf();
+        for( int i=0; i<size; i++ ) {
+            if( buf1[i] != buf2[i] ) return false;
+        }
+        return true;
+    }
+    
+    private static FlashOutput getFob( FlashOutput[] fobs, int i ) {
+        while( fobs[i] == null ) {
+            try {
+                Thread.sleep(10);
+            } catch( InterruptedException e ) {}
+        }
+        return fobs[i];
+    }
+
+}

@@ -1,0 +1,166 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.api.shape;
+
+import com.iv.flash.util.*;
+import com.iv.flash.api.*;
+import java.io.PrintStream;
+
+public final class StrightEdgeRecord extends FlashItem {
+
+    public static final int GENERAL_LINE = 0;
+    public static final int VERT_LINE    = 1;
+    public static final int HORIZ_LINE   = 2;
+
+    private int type;
+    private int deltaX;
+    private int deltaY;
+
+    public StrightEdgeRecord() {}
+
+    public int getType() {
+        return type;
+    }
+    public void setType( int type ) {
+        this.type = type;
+    }
+
+    public int getDeltaX() {
+        return deltaX;
+    }
+    public void setDeltaX( int deltaX ) {
+        this.deltaX = deltaX;
+    }
+
+    public int getDeltaY() {
+        return deltaY;
+    }
+    public void setDeltaY( int deltaY ) {
+        this.deltaY = deltaY;
+    }
+
+    public static StrightEdgeRecord newLine( int x, int y ) {
+        StrightEdgeRecord sr = new StrightEdgeRecord();
+        sr.setType( GENERAL_LINE );
+        sr.setDeltaX( x );
+        sr.setDeltaY( y );
+        return sr;
+    }
+
+    public static StrightEdgeRecord newHLine( int x ) {
+        StrightEdgeRecord sr = new StrightEdgeRecord();
+        sr.setType( HORIZ_LINE );
+        sr.setDeltaX( x );
+        return sr;
+    }
+
+    public static StrightEdgeRecord newVLine( int y ) {
+        StrightEdgeRecord sr = new StrightEdgeRecord();
+        sr.setType( VERT_LINE );
+        sr.setDeltaY( y );
+        return sr;
+    }
+
+    public void write( FlashOutput fob ) {
+        fob.writeBits(0x3, 2);
+        switch( type ) {
+            case GENERAL_LINE: {
+                int nBits = Util.getMinBitsS( Util.getMax(deltaX, deltaY) );
+                if( nBits < 3 ) nBits = 3;
+                fob.writeBits(nBits-2, 4);
+                fob.writeBit(1);
+                fob.writeBits(deltaX, nBits);
+                fob.writeBits(deltaY, nBits);
+                break;
+            }
+            case VERT_LINE: {
+                int nBits = Util.getMinBitsS( deltaY );
+                if( nBits < 3 ) nBits = 3;
+                fob.writeBits(nBits-2, 4);
+                fob.writeBit(0);
+                fob.writeBit(1);
+                fob.writeBits(deltaY, nBits);
+                break;
+            }
+            case HORIZ_LINE: {
+                int nBits = Util.getMinBitsS( deltaX );
+                if( nBits < 3 ) nBits = 3;
+                fob.writeBits(nBits-2, 4);
+                fob.writeBit(0);
+                fob.writeBit(0);
+                fob.writeBits(deltaX, nBits);
+                break;
+            }
+        }
+    }
+
+    public void printContent( PrintStream out, String indent ) {
+        out.println( indent+"StrightEdgeRecord:" );
+        switch( type ) {
+            case GENERAL_LINE:
+                out.println( indent+"   LineTo ("+deltaX+","+deltaY+")" );
+                break;
+            case VERT_LINE:
+                out.println( indent+"   VLine ("+deltaY+")" );
+                break;
+            case HORIZ_LINE:
+                out.println( indent+"   HLine ("+deltaX+")" );
+                break;
+        }
+    }
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        ((StrightEdgeRecord)item).type = type;
+        ((StrightEdgeRecord)item).deltaX = deltaX;
+        ((StrightEdgeRecord)item).deltaY = deltaY;
+        return item;
+    }
+
+    public FlashItem getCopy( ScriptCopier copier ) {
+        return copyInto( new StrightEdgeRecord(), copier );
+    }
+}

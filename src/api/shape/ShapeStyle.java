@@ -1,0 +1,146 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.api.shape;
+
+import com.iv.flash.util.*;
+import com.iv.flash.api.*;
+import java.io.PrintStream;
+
+public final class ShapeStyle extends FlashItem {
+
+    public IVVector fillStyles = new IVVector();
+    public IVVector lineStyles = new IVVector();
+
+    public ShapeStyle() {}
+
+    public int addFillStyle( FillStyle fs ) {
+        fillStyles.addElement(fs);
+        return fillStyles.size();
+    }
+
+    public int addLineStyle( LineStyle ls ) {
+        lineStyles.addElement(ls);
+        return lineStyles.size();
+    }
+
+    public int getFillStyleIndex( FillStyle fs ) {
+        for( int i=0; i<fillStyles.size(); i++ ) {
+            FillStyle ffs = (FillStyle) fillStyles.elementAt(i);
+            if( ffs == fs ) return i+1;
+        }
+        return -1;
+    }
+
+    public int getLineStyleIndex( LineStyle ls ) {
+        for( int i=0; i<lineStyles.size(); i++ ) {
+            LineStyle lls = (LineStyle) lineStyles.elementAt(i);
+            if( lls == ls ) return i+1;
+        }
+        return -1;
+    }
+
+    public int calcNFillBits() {
+        return Util.getMinBitsU( fillStyles.size() );
+    }
+
+    public int calcNLineBits() {
+        return Util.getMinBitsU( lineStyles.size() );
+    }
+
+    public void collectDeps( DepsCollector dc ) {
+        int fillStyleSize = fillStyles.size();
+        for( int i=0; i<fillStyleSize; i++ ) {
+            FillStyle fillStyle = (FillStyle) fillStyles.elementAt(i);
+            if( fillStyle.getBitmap() != null ) dc.addDep(fillStyle.getBitmap());
+        }
+    }
+
+    public void write( FlashOutput fob ) {
+        int fillStyleSize = fillStyles.size();
+        if( fillStyleSize > 254 ) {
+            fob.writeByte(255);
+            fob.writeWord(fillStyleSize);
+        } else {
+            fob.writeByte(fillStyleSize);
+        }
+        for( int i=0; i<fillStyleSize; i++ ) {
+            ((FillStyle)fillStyles.elementAt(i)).write(fob);
+        }
+        int lineStyleSize = lineStyles.size();
+        if( lineStyleSize > 254 ) {
+            fob.writeByte(255);
+            fob.writeWord(lineStyleSize);
+        } else {
+            fob.writeByte(lineStyleSize);
+        }
+        for( int i=0; i<lineStyleSize; i++ ) {
+            ((LineStyle)lineStyles.elementAt(i)).write(fob);
+        }
+    }
+
+    public void printContent( PrintStream out, String indent ) {
+        out.println( indent+"ShapeStyle:" );
+        int fillStyleSize = fillStyles.size();
+        for( int i=0; i<fillStyleSize; i++ ) {
+            ((FillStyle)fillStyles.elementAt(i)).printContent(out, indent+"    ");
+        }
+        int lineStyleSize = lineStyles.size();
+        for( int i=0; i<lineStyleSize; i++ ) {
+            ((LineStyle)lineStyles.elementAt(i)).printContent(out, indent+"    ");
+        }
+    }
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        ((ShapeStyle)item).fillStyles = fillStyles.getCopy(copier);
+        ((ShapeStyle)item).lineStyles = lineStyles.getCopy(copier);
+        return item;
+    }
+
+    public FlashItem getCopy( ScriptCopier copier ) {
+        return copyInto( new ShapeStyle(), copier );
+    }
+}

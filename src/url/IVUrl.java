@@ -1,0 +1,141 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.url;
+
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import com.iv.flash.api.*;
+import com.iv.flash.util.*;
+
+public abstract class IVUrl {
+
+    public static IVUrl newUrl( String surl, FlashFile flashFile ) throws IVException {
+        if( surl.startsWith("fgjdbc:///") ) {
+            return new JDBCUrl( surl, flashFile );
+        } else if( surl.startsWith("fgjava:///") ) {
+            return new JavaUrl( surl, flashFile );
+        } else if( surl.startsWith("fgftp:///") ) {
+            return null;//new FTPURL( surl, flashFile );
+        }
+        else {
+            try {
+                URL url = new URL(surl);
+                return new URLUrl( url, flashFile );
+            } catch( MalformedURLException e ) {
+                return new FileUrl( surl, flashFile );
+            }
+        }
+    }
+
+    public abstract String getName();
+
+    public abstract InputStream getInputStream() throws IOException;
+    
+    public String getParameter( String name ) {
+        return null;
+    }
+    
+    public long lastModified() {
+        return 0;
+    }
+    
+    public void refresh() {
+    }
+
+    public boolean hasDataReady() {
+        return false;
+    }
+
+    public String[][] getData() throws IOException {
+        return null;
+    }
+
+    protected Hashtable parseQueryString( String s ) {
+        return parse( decode( s ) );
+    }
+    
+    protected Hashtable parse( String s ) {
+        int idx = s.indexOf('?');
+        if( idx == -1 ) return null;
+        s = s.substring( idx+1 );
+        Hashtable table = new Hashtable();
+        StringTokenizer st = new StringTokenizer(s,"&");
+        while( st.hasMoreTokens() ) {
+            String token = st.nextToken();
+            idx = token.indexOf('=');
+            if( idx == -1 ) return null;
+            table.put( token.substring(0, idx), token.substring(idx+1) );
+        }
+        return table;
+    }
+
+    protected String decode( String s ) {
+        StringBuffer sb = new StringBuffer(s.length());
+        for( int i=0; i<s.length(); i++ ) {
+            char ch = s.charAt(i);
+            if( ch == '+' ) {
+                sb.append(' ');
+            } else if( ch == '%' ) {
+                ch = (char) Integer.parseInt(s.substring(i+1,i+3), 16);
+                sb.append(ch);
+                i+=2;
+            } else {
+                sb.append(ch);
+            }
+        }
+        return new String(sb);
+    }
+
+    public String toString() {
+        return getName();
+    }
+    
+    public int hashCode() {
+        return getName().hashCode();
+    }
+}

@@ -1,0 +1,373 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.util;
+
+import com.iv.flash.api.*;
+import com.iv.flash.log.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+/**
+ * Utility class
+ */
+public class Util {
+
+    public static String genVersion = "1.2.2";
+
+    public static String javaVersion = "1.2";
+    public static String installDir;
+    public static char fileSeparator = '/';
+    public static char pathSeparator = ':';
+    public static String lineSeparator = "\n";
+
+    public static void init( String installDir ) {
+        Util.installDir = translatePath(installDir);
+
+        try {
+            javaVersion = System.getProperty("java.version");
+            javaVersion = javaVersion.substring(0, 3);
+            fileSeparator = System.getProperty("file.separator","/").charAt(0);
+            pathSeparator = System.getProperty("path.separator",":").charAt(0);
+            lineSeparator = System.getProperty("line.separator","\n");
+        } catch( Throwable e ) {
+            Log.err( "Cannot retrieve system properties, using defaults" );
+        }
+
+        PropertyManager.init();
+    }
+
+    public static int toInt( String v, int def ) {
+        if( v == null ) return def;
+        try {
+            return Integer.valueOf( v ).intValue();
+        } catch( NumberFormatException e ) {
+            return def;
+        }
+    }
+    
+    public static long toLong( String v, long def ) {
+        if( v == null ) return def;
+        try {
+            return Long.valueOf( v ).longValue();
+        } catch( NumberFormatException e ) {
+            return def;
+        }
+    }
+    
+    public static double toDouble( String v, double def ) {
+        if( v == null ) return def;
+        try {
+            return Double.valueOf( v ).doubleValue();
+        } catch( NumberFormatException e ) {
+            return def;
+        }
+    }
+    
+    public static boolean toBool( String v, boolean def ) {
+        if( v == null ) return def;
+        return v.equalsIgnoreCase("TRUE") || v.equalsIgnoreCase("YES") || v.equalsIgnoreCase("1") || v.equalsIgnoreCase("ON");
+    }
+
+    public static AlphaColor toColor( String v, AlphaColor def ) {
+        if( v == null ) return def;
+        if( v.charAt(0) == '#' ) {
+            try {
+                int rgba = Integer.parseInt( v.substring(1), 16 );
+                if( v.length() <= 7 ) rgba |= 0xff000000;  // + alpha
+                return new AlphaColor( rgba );
+            } catch( NumberFormatException e ) {
+                return def;
+            }
+        } else {
+            AlphaColor c = AlphaColor.getColor(v);
+            if( c == null ) return def;
+            return c;
+        }
+    }
+
+    public static int getUByte(byte a) {
+        return a & 0xff;
+    }
+
+    public static int getWord(byte a, byte b) {
+        return (a&0xff) | (b << 8);
+    }
+
+    public static int getUWord(byte a, byte b) {
+        return (a&0xff) | ((b&0xff) << 8);
+    }
+
+    public static int getDWord(byte a, byte b, byte c, byte d) {
+        return (a&0xff) | ((b&0xff) << 8) | ((c&0xff) << 16) | (d << 24);
+    }
+
+    public static int getUDWord(byte a, byte b, byte c, byte d) {
+        return (a&0xff) | ((b&0xff) << 8) | ((c&0xff) << 16) | ((d&0xff) << 24);
+    }
+
+    public static int getMax( int[] arr, int size ) {
+        int max = Integer.MIN_VALUE;
+        for( int i=0; i<size; i++ ) {
+            if( arr[i] > max ) max = arr[i];
+        }
+        return max;
+    }
+    
+    public static int getMax( int[] arr ) {
+        return getMax( arr, arr.length );
+    }
+    
+    public static int getMax( int a, int b ) {
+        if( a < 0 ) a = -a;
+        if( b < 0 ) b = -b;
+        if( a >= b ) return a;
+        return b;
+    }
+
+    public static int getMax( int a, int b, int c ) {
+        if( a < 0 ) a = -a;
+        if( b < 0 ) b = -b;
+        if( c < 0 ) c = -c;
+        if( a >= b && a >= c ) return a;
+        if( b >= a && b >= c ) return b;
+        return c;
+    }
+
+    public static int getMax( int a, int b, int c, int d ) {
+        if( a < 0 ) a = -a;
+        if( b < 0 ) b = -b;
+        if( c < 0 ) c = -c;
+        if( d < 0 ) d = -d;
+
+        if( a > b ) {
+            if( a > c ) {
+                if( a > d ) {
+                    return a;
+                } else {
+                    return d;
+                }
+            } else {
+                if( c > d ) {
+                    return c;
+                } else {
+                    return d;
+                }
+            }
+        } else {
+            if( b > c ) {
+                if( b > d ) {
+                    return b;
+                } else {
+                    return d;
+                }
+            } else {
+                if( c > d ) {
+                    return c;
+                } else {
+                    return d;
+                }
+            }
+        }
+    }
+
+    public static int getMinBitsS( int v ) {
+        if( v < 0 ) v = -v;
+        return getMinBitsU( v )+1;
+    }
+
+    public static int getMinBitsU( int v ) {
+        int n = 0;
+        if( (v & ~0xffff) != 0 ) {
+            n+=16; v >>>= 16;
+        }
+        if( (v & ~0x00ff) != 0 ) {
+            n+= 8; v >>>=  8;
+        }
+        if( (v & ~0x000f) != 0 ) {
+            n+= 4; v >>>=  4;
+        }
+        for( ; v != 0; n++ ) v >>>= 1;
+        return n;
+    }
+
+    private static final double FRACTION = (double) 0x10000;
+
+    public static double fixed2double( int value ) {
+        return (double)value / FRACTION;
+    }
+
+    public static double twips2double( int value ) {
+        return (double)value / 20.0;
+    }
+
+    public static int double2twips( double value ) {
+        return (int) (value * 20.0);
+    }
+
+    public static int double2fixed( double value ) {
+        return (int) (value * FRACTION);
+    }
+
+    public static final char[] digits = {
+        '0' , '1' , '2' , '3' , '4' , '5' ,
+        '6' , '7' , '8' , '9' , 'a' , 'b' ,
+        'c' , 'd' , 'e' , 'f'
+    };
+
+    public static String b2h( int v ) {
+        char[] r = new char[2];
+        r[0] = digits[ (v&0xf0)>>4 ];
+        r[1] = digits[ (v&0x0f)    ];
+        return new String( r );
+    }
+
+    public static String w2h( int v ) {
+        char[] r = new char[4];
+        r[0] = digits[ (v&0xf000)>>12 ];
+        r[1] = digits[ (v&0x0f00)>>8  ];
+        r[2] = digits[ (v&0x00f0)>>4  ];
+        r[3] = digits[ (v&0x000f)     ];
+        return new String( r );
+    }
+
+    public static String d2h( int v ) {
+        char[] r = new char[8];
+        r[0] = digits[ (v&0xf0000000)>>30 ];
+        r[1] = digits[ (v&0x0f000000)>>24 ];
+        r[2] = digits[ (v&0x00f00000)>>20 ];
+        r[3] = digits[ (v&0x000f0000)>>16 ];
+        r[4] = digits[ (v&0x0000f000)>>12 ];
+        r[5] = digits[ (v&0x00000f00)>>8  ];
+        r[6] = digits[ (v&0x000000f0)>>4  ];
+        r[7] = digits[ (v&0x0000000f)     ];
+        return new String( r );
+    }
+
+    public static char toPrint( char ch ) {
+        if( Character.isISOControl(ch) ) return '.';
+        return ch;
+    }
+
+    private static void _dump( byte[] buffer, int pos, int size, PrintStream out ) {
+        if( size == 0 ) return;
+        for( int i=0; i<16; i++ ) {
+            if( i >= size ) {
+                out.print( ".. " );
+            } else {
+                out.print( b2h(buffer[pos+i])+' ' );
+            }
+        }
+        for( int i=0; i<16; i++ ) {
+            if( i >= size ) {
+                out.print( " " );
+            } else {
+                out.print( toPrint( (char) buffer[pos+i] ) );
+            }
+        }
+    }
+
+    public static void dump( byte[] buffer, int start, int size, PrintStream out ) {
+        StringBuffer sb = new StringBuffer();
+        int pos = 0;
+        for( int i=0; i<size/16; i++ ) {
+            _dump( buffer, start+pos, 16, out );
+            pos += 16;
+            out.println();
+        }
+        _dump( buffer, start+pos, size-pos, out );
+        out.println();
+    }
+
+    public static boolean hasVar( String s ) {
+        return s != null && s.indexOf('{') != -1;
+    }
+
+    public static float getJavaVersion() {
+        return Float.valueOf(javaVersion).floatValue();
+    }
+
+    public static boolean isJava2() {
+        return getJavaVersion() >= 1.2f;
+    }
+
+    public static File getSysFile( String name ) {
+        name = translatePath( name );
+        File file = new File( name );
+        if( file.isAbsolute() ) return file;
+        return new File( installDir, name );
+    }
+
+    public static String translatePath( String path ) {
+        if( fileSeparator == '\\' ) {
+            path = path.replace('/', '\\');
+        }
+        if( fileSeparator == '/' ) {
+            path = path.replace('\\', '/');
+        }
+        return path;
+    }
+
+    public static URL toURL( File file ) throws MalformedURLException {
+        String path = file.getAbsolutePath();
+        if( fileSeparator != '/' ) {
+            path = path.replace( fileSeparator, '/' );
+        }
+        if( path.charAt(0) != '/' ) {
+            path = '/'+path;
+        }
+        if( !path.endsWith("/") && file.isDirectory() ) {
+            path = path+'/';
+        }
+        return new URL("file", "", path);
+    }
+
+    public static String getVersion() {
+        return genVersion;
+    }
+
+}

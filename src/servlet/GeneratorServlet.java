@@ -1,0 +1,401 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.servlet;
+
+import java.rmi.RemoteException;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+import com.iv.flash.api.*;
+import com.iv.flash.util.*;
+import com.iv.flash.parser.*;
+import com.iv.flash.cache.*;
+import com.iv.flash.log.*;
+
+/**
+ * Generator servlet
+ * processes http requests from clients
+ */
+public class GeneratorServlet extends HttpServlet {
+
+    private String errorTemplateName;
+    private int currentThreadNum = 0;
+    private int maxThreads = 0;
+    private int gcAfterJobsCount = 0;
+    private int jobsCountSinceLastGC = 0;
+
+    public void init( ServletConfig config ) throws ServletException {
+        super.init( config );
+        Util.init( getInitParameter("com.iv.flash.installDir") );
+        Log.setLogToFile( false );  // false means delayed commit
+        StatManager.init();
+        maxThreads = PropertyManager.getIntProperty( "com.iv.flash.maxThreads", 0 );
+        gcAfterJobsCount = PropertyManager.getIntProperty( "com.iv.flash.garbageCollectAfterJobCount", 0 );
+    }
+
+    /** 
+     * Send error to the client.
+     */
+    private void showTextError( String msg, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        res.setContentType("text/html");
+        PrintWriter pw = res.getWriter();
+        pw.print( "<html><body><font color=red>"+msg+"</font></body></html>" );
+        pw.close();
+    }
+
+    /**
+     * Wrap given exception in our error.swt end send to the client
+     */
+    private void showError( Exception e, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        if( errorTemplateName == null ) {   // get the name of error template
+            errorTemplateName = "";
+            String fileName = PropertyManager.getProperty("com.iv.flash.errorTemplate","bin/error.swt");
+            if( fileName != null ) {
+                File errFile = Util.getSysFile( fileName );
+                if( errFile.exists() ) {
+                    errorTemplateName = errFile.getAbsolutePath();
+                }
+            }
+        }
+
+        String fullMessage = Log.log(e);
+
+        if( errorTemplateName.length() == 0 ) {
+            showTextError( fullMessage, res );
+        } else {
+            try {
+                StandardContext context = new StandardContext();
+                context.setValue( "bulkErrMessage", fullMessage );
+                /*        if( e instanceof IVException ) {
+                          context.setValue("detailed", "yes");
+                          IVException ive = (IVException) e;
+                          String key = ive.getMessageKey();
+                          Exception nested = ive.getNestedException();
+                          Object[] parms = ive.getParameters();
+                          String msg = Log.log( key, parms );
+                          context.setValue("errorMessage", msg);
+                          if( nested != null ) {
+                            context.setValue("nested", "yes");
+                            context.setValue("exception", Log.log( nested ) );
+                          }
+                        } else {
+                        }*/
+
+                FlashOutput fob = process( errorTemplateName, context );
+                send( fob, res );
+            } catch( Exception e1 ) {
+                Log.log( e1 );
+                showTextError( fullMessage, res );
+            }
+        }
+    }
+
+    /**
+     * Create generator context from servlet parameters
+     */
+    private Context createServletContext( HttpServletRequest req ) {
+        StandardContext context = new StandardContext();
+        Enumeration e = req.getParameterNames();
+        while( e.hasMoreElements() ) {
+            String name = (String) e.nextElement();
+            String value = req.getParameter(name);
+            context.setValue(name, value);
+        }
+        return context;
+    }
+
+    protected long getLastModified( HttpServletRequest req ) {
+        return -1;
+    }
+      
+    public void doGet( HttpServletRequest req, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        doGen( req, res );
+    }
+    
+    public void doPost( HttpServletRequest req, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        doGen( req, res );
+    }
+    
+    public void doGen( HttpServletRequest req, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        if( maxThreads > 0 && currentThreadNum >= maxThreads ) {
+            res.sendError( res.SC_SERVICE_UNAVAILABLE );
+            return;
+        }
+        
+        try {
+            currentThreadNum++;
+            
+            String fileName = getRequestedFileName( req );
+        
+            // check for admin requests
+            if( fileName.endsWith( "__admin__.swt" ) ) {
+                adminRequest( req, res );
+                return;
+            }
+            
+            processTemplate( fileName, req, res );
+        } finally {
+            currentThreadNum--;
+            
+            jobsCountSinceLastGC++;
+            if( gcAfterJobsCount > 0 && jobsCountSinceLastGC >= gcAfterJobsCount ) {
+                System.runFinalization();
+                System.gc();
+                jobsCountSinceLastGC = 0;
+            }
+        }
+    }
+    
+    /**
+     * Process template
+     */
+    public void processTemplate( String fileName, HttpServletRequest req, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        long totalTime = System.currentTimeMillis();
+        long processTime = totalTime;
+        
+        FlashOutput fob = null;
+        
+        // check for request cache parameters
+        int timeToLive = -1;
+        String key = null;
+        boolean grc = Util.toBool( req.getParameter("grc"), false ); // request cache
+        grc = grc || RequestCache.getSettings().isForce();
+        if( grc ) {
+            timeToLive = Util.toInt( req.getParameter("gre"), -1 );    // time in seconds
+            // try to retrieve file from cache
+            key = fileName+"?"+req.getQueryString();
+            fob = RequestCache.getRequest( key );
+        }
+        
+        boolean needToCache = grc && fob == null;
+        
+        // process template
+        if( fob == null ) {
+            try {
+                Context context = createServletContext( req );
+                fob = process( fileName, context );
+                
+                processTime = System.currentTimeMillis()-processTime;
+            } catch( FileNotFoundException e ) {
+                Log.log( "fileNotFound", fileName );
+                res.sendError( res.SC_NOT_FOUND );
+                return;
+            } catch( Exception e ) {
+                showError( e, res );
+                return;
+            }
+        }
+
+        // cache the result
+        if( needToCache ) {
+            RequestCache.addRequest( key, fob, timeToLive );
+        }
+        
+        // everything is ok, send movie to the client
+        send( fob, res );
+        
+        // log 
+        totalTime = System.currentTimeMillis()-totalTime;
+        Log.log( "processRequest", new Object[] { fileName, new Integer(fob.getSize()), new Long(processTime), new Long(totalTime) } );
+
+        // generate statistics
+        StatManager.addRequest( fileName, fob.getSize(), processTime, totalTime );
+    }
+
+    /**
+     * Process template
+     *  - parse template
+     *  - process (perform substitutions and generator commands)
+     *  - generate movie
+     */
+    protected FlashOutput process( String fileName, Context context )
+        throws ServletException, IVException, IOException 
+    {
+        FlashFile file = FlashFile.parse( fileName );
+
+        file.processFile( context );
+
+        return file.generate();
+    }
+
+    /** 
+     * Send generator output buffer to the client
+     */
+    protected void send( FlashOutput fob, HttpServletResponse res )
+        throws ServletException, IOException 
+    {
+        res.setContentLength( fob.getSize() );
+        res.setContentType( "application/x-shockwave-flash" );
+
+        ServletOutputStream sos = res.getOutputStream();
+        try {
+            sos.write( fob.getBuf(), 0, fob.getPos() );
+        } catch( IOException e ) {
+            Log.log( e );
+            throw e;
+        } finally {
+            sos.close();
+        }
+    }
+
+    /**
+     * Returns absolute path of requested template
+     */
+    protected String getRequestedFileName( HttpServletRequest req ) {
+        return req.getRealPath( req.getServletPath() );
+    }
+
+    private void debugInfo( HttpServletRequest req ) {
+        Log.log("str","req.getPathInfo()="+req.getPathInfo());
+        Log.log("str","req.getPathTranslated()="+req.getPathTranslated());
+        Log.log("str","req.getQueryString()="+req.getQueryString());
+        Log.log("str","req.getRealPath()="+req.getRealPath(""));
+        Log.log("str","req.getRequestURI()="+req.getRequestURI());
+        Log.log("str","req.getServletPath()="+req.getServletPath());
+        
+/*        if( server == 0 ) {
+          String wwwRoot = req.getPathTranslated();
+          if( wwwRoot.endsWith( "\\" ) || wwwRoot.endsWith( "/" ) ) wwwRoot = wwwRoot.substring(0,wwwRoot.length()-1);
+          String fileName = wwwRoot+req.getRequestURI();
+          return fileName;
+        } else if( server == 1 ) {
+        }*/
+    }
+
+    /**
+     * Admin request
+     * admin requests come in form of: http://host/__admin__.swt?parm=value&parm=value...
+     * possible parameters:
+     *   showHTMLStat
+     */
+    public void adminRequest( HttpServletRequest req, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        // very stupid and simple authentication
+        String userName = req.getParameter( "username" );
+        String password = req.getParameter( "password" );
+        String myUserName = PropertyManager.getProperty( "com.iv.flash.adminUserName" );
+        String myPassword = PropertyManager.getProperty( "com.iv.flash.adminPassword" );
+        if( myUserName == null || myPassword == null ||
+            userName == null || password == null     ||
+            !myUserName.equals(userName)             || 
+            !myPassword.equals(password)               ) 
+        {
+            res.sendError( res.SC_UNAUTHORIZED );
+            return;
+        }
+        
+        // parse admin request
+        if( req.getParameter( "showHTMLStat" ) != null ) {
+            showHTMLStat( req, res );
+        } else if( req.getParameter( "getCurrentStat" ) != null ) {
+            getCurrentStat( req, res );
+        } else {
+            showTextError( "unknown admin request", res );
+        }
+    }
+
+    /**
+     * Get current stat
+     */
+    public void getCurrentStat( HttpServletRequest req, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        res.setContentType( "application/x-www-urlformencoded" );
+        PrintWriter pw = res.getWriter();
+        
+        pw.print( "threadsNum=" + currentThreadNum );
+        pw.print( "&serverInfo=" + URLEncoder.encode(getServletContext().getServerInfo()) );
+        
+        StatUnit sinceStartup = StatManager.getSinceStartup();
+        long upTime = System.currentTimeMillis() - sinceStartup.getStartTime();
+        String upTimeStr = (upTime/3600000)+"h+"+((upTime/60000)%60)+"m+"+((upTime/1000)%60)+"s";
+        pw.print( "&upTime=" + upTimeStr );
+        sinceStartup.printVars(pw);
+        pw.close();
+    }
+    
+    /**
+     * Show HTML stat
+     */
+    public void showHTMLStat( HttpServletRequest req, HttpServletResponse res ) 
+        throws ServletException, IOException 
+    {
+        res.setContentType("text/html");
+        PrintWriter pw = res.getWriter();
+        pw.print( "<html><body>" );
+        pw.print( "Current number of threads running: "+currentThreadNum+"<br>" );
+        pw.print( "<hr>Since startup: " );
+        StatManager.getSinceStartup().print(pw);
+        Vector v = StatManager.getStatistic();
+        for( int i=0; i<v.size(); i++ ) {
+            pw.print("<hr>");
+            StatUnit su = (StatUnit) v.elementAt(i);
+            su.print(pw);
+        }
+        pw.print("<hr>");
+        pw.print( "</body></html>" );
+        pw.close();
+    }
+}
+

@@ -1,0 +1,141 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.api;
+
+import java.io.PrintStream;
+import com.iv.flash.parser.*;
+import com.iv.flash.util.*;
+import com.iv.flash.commands.*;
+
+public class ExportAssets extends FlashObject {
+
+    private IVVector defs;
+    private IVVector names;
+
+    public ExportAssets() {}
+
+    public int getTag() {
+        return Tag.EXPORTASSETS;
+    }
+
+    public static ExportAssets parse( Parser p ) {
+        ExportAssets o = new ExportAssets();
+        int num = p.getUWord();
+        o.defs = new IVVector(num);
+        o.names = new IVVector(num);
+        for( int i=0; i<num; i++ ) {
+            FlashDef def = p.getDef( p.getUWord() );
+            String name = p.getString();
+            o.defs.addElement( def );
+            o.names.addElement( name );
+        }
+        return o;
+    }
+
+    public void collectDeps( DepsCollector dc ) {
+        for( int i=0; i<defs.size(); i++ ) {
+            FlashDef def = (FlashDef) defs.elementAt(i);
+            dc.addDep(def);
+        }
+    }
+
+    public void collectFonts( FontsCollector fc ) {
+        // I am not sure about this, it has to be checked !!!!!!!!!!
+/*        for( int i=0; i<defs.size(); i++ ) {
+            FlashDef def = (FlashDef) defs.elementAt(i);
+            if( def instanceof FontDef ) {
+                defs.setElementAt( fc.addFont((FontDef)def), i );
+            }
+        }*/
+    }
+
+    public void write( FlashOutput fob ) {
+        int tagPos = fob.getPos();
+        fob.skip(6);
+
+        fob.writeWord( defs.size() );
+        for( int i=0; i<defs.size(); i++ ) {
+            FlashDef def = (FlashDef) defs.elementAt(i);
+            String name = (String) names.elementAt(i);
+            fob.writeDefID( def );
+            fob.writeStringZ(name);
+        }
+
+        fob.writeLongTagAt( getTag(), fob.getPos()-tagPos-6, tagPos );
+    }
+
+    public void printContent( PrintStream out, String indent ) {
+        out.println( indent+"ExportAssets:" );
+    }
+
+    protected boolean _isConstant() {
+        for( int i=0; i<names.size(); i++ ) {
+            String name = (String) names.elementAt(i);
+            if( Util.hasVar(name) ) return false;
+        }
+        return true;
+    }
+
+    public void apply( Context context ) {
+        for( int i=0; i<names.size(); i++ ) {
+            String name = (String) names.elementAt(i);
+            name = context.apply(name);
+            names.setElementAt(name, i);
+        }
+    }
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        super.copyInto( item, copier );
+        ((ExportAssets)item).defs = defs.getCopy(copier);
+        ((ExportAssets)item).names = (IVVector) names.clone();
+        return item;
+    }
+
+    public FlashItem getCopy( ScriptCopier copier ) {
+        return copyInto( new ExportAssets(), copier );
+    }
+}

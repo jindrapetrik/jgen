@@ -1,0 +1,67 @@
+IIS, JRun, Macromedia Generator Developer Edition, 1 user
+
+1. insert_symbol.swt, insert_symbol.txt
+
+total size: 8801328, total time: 15000ms, number: 352
+avg size: 25003, avg time: 42ms
+requests per second: 23.441662226957913
+
+2. insList.swt, list.txt
+
+total size: 6575768, total time: 14985ms, number: 211
+avg size: 31164, avg time: 71ms
+requests per second: 14.066666666666666
+   
+3. insMovie.swt, movie_to_insert.swf
+
+total size: 19644056, total time: 19985ms, number: 101
+avg size: 194495, avg time: 197ms
+requests per second: 5.0421846138485344
+
+4. insScroll.swt, list.txt
+
+total size: 2413712, total time: 19922ms, number: 70
+avg size: 34481, avg time: 284ms
+requests per second: 3.5
+
+5. insTable.swt, table.txt
+
+total size: 8049032, total time: 20000ms, number: 279
+avg size: 28849, avg time: 71ms
+requests per second: 13.939545340994254
+
+6. insTicker.swt, list.txt
+
+total size: 549592, total time: 14172ms, number: 17
+avg size: 32328, avg time: 833ms
+requests per second: 1.1321257325519445
+
+7. repText, replace_text.txt
+
+total size: 7975667, total time: 30000ms, number: 1371
+avg size: 5817, avg time: 21ms
+requests per second: 45.65282541373914
+
+8. replicate.swt, list.txt
+
+total size: 4282546, total time: 25000ms, number: 244
+avg size: 17551, avg time: 102ms
+requests per second: 9.753757595139112
+
+9. alpha.swt, set_alpha.txt
+
+total size: 15661391, total time: 24969ms, number: 827
+avg size: 18937, avg time: 30ms
+requests per second: 33.060163901659
+
+10. tint.swt, set_tint.txt
+
+total size: 12262707, total time: 19969ms, number: 628
+avg size: 19526, avg time: 31ms
+requests per second: 31.4
+
+11. test.swt (insert jpeg), test.jpg (42Kb)
+
+total size: 13429990, total time: 15000ms, number: 297
+avg size: 45218, avg time: 50ms
+requests per second: 19.78021978021978

@@ -1,0 +1,67 @@
+IIS, JRun, JGenerator 1.1.4 (cache disabled), 1 user
+
+1. insert_symbol.swt, insert_symbol.txt
+
+total size: 19222894, total time: 29969ms, number: 821
+avg size: 23414, avg time: 36ms
+requests per second: 27.366666666666667
+
+2. insList.swt, list.txt
+
+total size: 20334300, total time: 30000ms, number: 690
+avg size: 29470, avg time: 43ms
+requests per second: 22.9762578668709
+   
+3. insMovie.swt, movie_to_insert.swf
+
+total size: 18036567, total time: 19953ms, number: 513
+avg size: 35159, avg time: 38ms
+requests per second: 25.6294964028777
+
+4. insScroll.swt, list.txt
+
+total size: 19168752, total time: 25000ms, number: 582
+avg size: 32936, avg time: 42ms
+requests per second: 23.26511032938919
+ 
+5. insTable.swt, table.txt
+
+total size: 12530826, total time: 20000ms, number: 462
+avg size: 27123, avg time: 43ms
+requests per second: 23.08268798401199
+
+6. insTicker.swt, list.txt
+
+total size: 13408932, total time: 19985ms, number: 438
+avg size: 30614, avg time: 45ms
+requests per second: 21.882494004796165
+
+7. repText, replace_text.txt
+
+total size: 4233196, total time: 20000ms, number: 1034
+avg size: 4094, avg time: 19ms
+requests per second: 51.65867306155076
+
+8. replicate.swt, list.txt
+
+total size: 10410694, total time: 29969ms, number: 694
+avg size: 15001, avg time: 43ms
+requests per second: 23.121772447109777
+
+9. alpha.swt, set_alpha.txt
+
+total size: 13177125, total time: 19984ms, number: 765
+avg size: 17225, avg time: 26ms
+requests per second: 38.219424460431654
+
+10. tint.swt, set_tint.txt
+
+total size: 9815514, total time: 14984ms, number: 551
+avg size: 17814, avg time: 27ms
+requests per second: 36.69419286094832
+
+11. test.swt (insert jpeg), test.jpg (42Kb)
+
+total size: 24677541, total time: 15015ms, number: 567
+avg size: 43523, avg time: 26ms
+requests per second: 37.722041115028944

@@ -1,0 +1,258 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.api;
+
+import java.io.*;
+import com.iv.flash.parser.*;
+import com.iv.flash.util.*;
+
+public final class CXForm extends FlashItem {
+
+    private int rAdd;
+    private int gAdd;
+    private int bAdd;
+    private int aAdd;
+    private int rMul;
+    private int gMul;
+    private int bMul;
+    private int aMul;
+    private boolean withAlpha;
+
+    public CXForm() {}
+
+    public CXForm( boolean withAlpha ) {
+        this.withAlpha = withAlpha;
+    }
+
+    public int getRedAdd()   {
+        return rAdd;
+    }
+    public int getGreenAdd() {
+        return gAdd;
+    }
+    public int getBlueAdd()  {
+        return bAdd;
+    }
+    public int getAlphaAdd() {
+        return aAdd;
+    }
+
+    public int getRedMul()   {
+        return rMul;
+    }
+    public int getGreenMul() {
+        return gMul;
+    }
+    public int getBlueMul()  {
+        return bMul;
+    }
+    public int getAlphaMul() {
+        return aMul;
+    }
+
+    public void setRedAdd( int v )   {
+        rAdd = v;
+    }
+    public void setGreenAdd( int v ) {
+        gAdd = v;
+    }
+    public void setBlueAdd( int v )  {
+        bAdd = v;
+    }
+    public void setAlphaAdd( int v ) {
+        aAdd = v;
+    }
+
+    public void setRedMul( int v )   {
+        rMul = v;
+    }
+    public void setGreenMul( int v ) {
+        gMul = v;
+    }
+    public void setBlueMul( int v )  {
+        bMul = v;
+    }
+    public void setAlphaMul( int v ) {
+        aMul = v;
+    }
+
+    public void setWithAlpha( boolean withAlpha ) {
+        this.withAlpha = withAlpha;
+    }
+
+    public void initDefault() {
+        rMul = gMul = bMul = aMul = 256;
+        rAdd = gAdd = bAdd = aAdd = 0;
+    }
+
+    private boolean hasAdd() {
+        return rAdd != 0 || gAdd != 0 || bAdd != 0 || aAdd != 0;
+    }
+
+    private boolean hasMul() {
+        return rMul != 0 || gMul != 0 || bMul != 0 || aMul != 0;
+    }
+
+    public static CXForm parse( Parser p, boolean withAlpha ) {
+        p.initBits();
+        CXForm f = new CXForm();
+        f.withAlpha = withAlpha;
+        boolean hasAdd = p.getBool();
+        boolean hasMul = p.getBool();
+        int nBits = p.getBits(4);
+        if( hasMul ) {
+            f.rMul = p.getSBits(nBits);
+            f.gMul = p.getSBits(nBits);
+            f.bMul = p.getSBits(nBits);
+            if( withAlpha ) f.aMul = p.getSBits(nBits);
+            else f.aMul = 256;
+        } else {
+            f.rMul = f.gMul = f.bMul = f.aMul = 256;
+        }
+        if( hasAdd ) {
+            f.rAdd = p.getSBits(nBits);
+            f.gAdd = p.getSBits(nBits);
+            f.bAdd = p.getSBits(nBits);
+            if( withAlpha ) f.aAdd = p.getSBits(nBits);
+            else f.aAdd = 0;
+        } else {
+            f.rAdd = f.gAdd = f.bAdd = f.aAdd = 0;
+        }
+        return f;
+    }
+
+    public void write( FlashOutput fob ) {
+        fob.initBits();
+        if( withAlpha ) writeWithAlpha( fob );
+        else writeNoAlpha( fob );
+        fob.flushBits();
+    }
+
+    protected final void writeWithAlpha( FlashOutput fob ) {
+        int nBits;
+        boolean hasAdd = hasAdd();
+        boolean hasMul = hasMul();
+        if( hasAdd && hasMul ) {
+            int max1 = Util.getMax(rAdd, gAdd, bAdd, aAdd);
+            int max2 = Util.getMax(rMul, gMul, bMul, aMul);
+            nBits = Util.getMinBitsS( Util.getMax(max1, max2) );
+            fob.writeBits(0x3, 2);
+        } else if( hasAdd ) {
+            nBits = Util.getMinBitsS( Util.getMax(rAdd, gAdd, bAdd, aAdd) );
+            fob.writeBits(0x2, 2);
+        } else {
+            nBits = Util.getMinBitsS( Util.getMax(rMul, gMul, bMul, aMul) );
+            fob.writeBits(0x1, 2);
+        }
+        fob.writeBits(nBits, 4);
+        if( hasMul ) {
+            fob.writeBits(rMul, nBits);
+            fob.writeBits(gMul, nBits);
+            fob.writeBits(bMul, nBits);
+            fob.writeBits(aMul, nBits);
+        }
+        if( hasAdd ) {
+            fob.writeBits(rAdd, nBits);
+            fob.writeBits(gAdd, nBits);
+            fob.writeBits(bAdd, nBits);
+            fob.writeBits(aAdd, nBits);
+        }
+    }
+
+    protected final void writeNoAlpha( FlashOutput fob ) {
+        int nBits;
+        boolean hasAdd = hasAdd();
+        boolean hasMul = hasMul();
+        if( hasAdd && hasMul ) {
+            int max1 = Util.getMax(rAdd, gAdd, bAdd);
+            int max2 = Util.getMax(rMul, gMul, bMul);
+            nBits = Util.getMinBitsS( Util.getMax(max1, max2) );
+            fob.writeBits(0x3, 2);
+        } else if( hasAdd ) {
+            nBits = Util.getMinBitsS( Util.getMax(rAdd, gAdd, bAdd) );
+            fob.writeBits(0x2, 2);
+        } else {
+            nBits = Util.getMinBitsS( Util.getMax(rMul, gMul, bMul) );
+            fob.writeBits(0x1, 2);
+        }
+        fob.writeBits(nBits, 4);
+        if( hasMul ) {
+            fob.writeBits(rMul, nBits);
+            fob.writeBits(gMul, nBits);
+            fob.writeBits(bMul, nBits);
+        }
+        if( hasAdd ) {
+            fob.writeBits(rAdd, nBits);
+            fob.writeBits(gAdd, nBits);
+            fob.writeBits(bAdd, nBits);
+        }
+    }
+
+    public void printContent( PrintStream out, String indent ) {
+        out.println( indent+"CXForm: withAlpha="+withAlpha );
+        out.println( indent+"    Add: |0x"+Util.b2h(rAdd)+",0x"+Util.b2h(gAdd)+",0x"+Util.b2h(bAdd)+",0x"+Util.b2h(aAdd)+"|" );
+        out.println( indent+"    Mul: |0x"+Util.w2h(rMul)+",0x"+Util.w2h(gMul)+",0x"+Util.w2h(bMul)+",0x"+Util.w2h(aMul)+"|" );
+    }
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        super.copyInto( item, copier );
+        ((CXForm)item).rAdd  = rAdd;
+        ((CXForm)item).gAdd  = gAdd;
+        ((CXForm)item).bAdd  = bAdd;
+        ((CXForm)item).aAdd  = aAdd;
+        ((CXForm)item).rMul = rMul;
+        ((CXForm)item).gMul = gMul;
+        ((CXForm)item).bMul = bMul;
+        ((CXForm)item).aMul = aMul;
+        ((CXForm)item).withAlpha = withAlpha;
+        return item;
+    }
+    public FlashItem getCopy( ScriptCopier copier ) {
+        return copyInto( new CXForm(), copier );
+    }
+}
+

@@ -1,0 +1,192 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.api.text;
+
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+import com.iv.flash.cache.*;
+import com.iv.flash.api.*;
+import java.io.*;
+
+public final class Font {
+
+    public static final int HAS_LAYOUT    = 0x0080;
+    public static final int SHIFT_JIS     = 0x0040;
+    public static final int UNICODE       = 0x0020;
+    public static final int ANSI          = 0x0010;
+    public static final int WIDE_OFFSETS  = 0x0008;
+    public static final int WIDE_CODES    = 0x0004;
+    public static final int ITALIC        = 0x0002;
+    public static final int BOLD          = 0x0001;
+
+    public int flags;
+    public String fontName;
+    public byte[] fileBuffer;
+    public int[] glyphOffsets;
+    public int[] codeTable;
+    public int blankPos = 0;
+    public int[] advanceTable;
+    //  public Rect[] boundsTable;
+    public int ascent;
+    public int descent;
+    public int leading;
+    // kerning tables
+    public int[] kernLeftCodes;
+    public int[] kernRightCodes;
+    public int[] kernAdjustment;
+
+    public Font()	{}
+
+    public int getNGlyph() {
+        return glyphOffsets.length;
+    }
+
+    /**
+     * Return index of given char in codeTable
+     */
+    public int getIndex( int ch ) {
+        try {
+            int idx = ch-' '+blankPos;
+            if( codeTable[idx] == ch ) return idx;
+        } catch( ArrayIndexOutOfBoundsException e ) {}
+
+        for( int i=0; i<codeTable.length; i++ ) {
+            if( ch == codeTable[i] ) return i;
+        }
+        return -1;
+    }
+
+    public String getFontName() {
+        return fontName;
+    }
+    
+    public int getAdvanceValue( int idx ) {
+        try {
+            return advanceTable[idx];
+        } catch( Exception e ) {
+            return 0;
+        }
+    }
+
+    // MAY BE IMPROVED BY USING BINARY SEARCH !!!!!!!!!!!!
+    public int getKerning( int ch_left, int ch_right ) {
+        for( int i=0; i<kernLeftCodes.length; i++ ) {
+            if( ch_left == kernLeftCodes[i] &&
+                    ch_right == kernRightCodes[i] ) {
+                return kernAdjustment[i];
+            }
+        }
+        return 0;
+    }
+
+    public void printContent( PrintStream out, String indent, int id ) {
+        out.println( indent+"Font: id="+id+", fontName="+fontName+", flags="+Util.w2h(flags)+", nGlyph="+(glyphOffsets.length-1) );
+        out.print( indent+"  CodeTable:" );
+        for( int i=0; i<codeTable.length; i++ ) {
+            if( (i%10) == 0 ) {
+                out.println(); out.print( indent+"    " );
+            }
+            out.print( Util.b2h(i)+"["+Util.toPrint( (char)codeTable[i] )+"] " );
+        }
+        out.println();
+        if( (flags&HAS_LAYOUT) != 0 ) {
+            out.println( indent+"  hasLayout: ascent="+ascent+", descent="+descent+", leading="+leading );
+            out.print( indent+"  AdvanceTable:" );
+            for( int i=0; i<advanceTable.length; i++ ) {
+                if( (i%10) == 0 ) {
+                    out.println(); out.print( indent+"    " );
+                }
+                out.print( Util.b2h(i)+"["+advanceTable[i]+"] " );
+            }
+            out.println();
+            out.println( indent+"  KerningTable:" );
+            for( int i=0; i<kernLeftCodes.length; i++ ) {
+                int lc = kernLeftCodes[i];
+                int rc = kernRightCodes[i];
+                int ad = kernAdjustment[i];
+                out.println( indent+"    "+"["+Util.toPrint((char)lc)+"] --> ["+Util.toPrint((char)rc)+"] = "+ad );
+            }
+        }
+    }
+
+    public int getFontSize() {
+        int size = fileBuffer.length;
+        if( codeTable != null ) size += codeTable.length*4;
+        if( advanceTable != null ) size += advanceTable.length*4;
+        if( kernLeftCodes != null ) size += kernLeftCodes.length*4;
+        if( kernRightCodes != null ) size += kernRightCodes.length*4;
+        if( kernAdjustment != null ) size += kernAdjustment.length*4;
+        return size;
+    }
+    
+    /*  protected Object copyInto( FlashItem item ) {
+        super.copyInto( item );
+        ((Font)item).flags = flags;
+        ((Font)item).fontName = fontName;
+        ((Font)item).blankPos = blankPos;
+        ((Font)item).ascent = ascent;
+        ((Font)item).descent = descent;
+        ((Font)item).leading = leading;
+        ((Font)item).glyphOffsets = new int[glyphOffsets.length];
+        System.arraycopy(glyphOffsets, 0, ((Font)item).glyphOffsets, 0, glyphOffsets.length);
+        ((Font)item).codeTable = new int[codeTable.length];
+        System.arraycopy(codeTable, 0, ((Font)item).codeTable, 0, codeTable.length);
+        ((Font)item).advanceTable = new int[advanceTable.length];
+        System.arraycopy(advanceTable, 0, ((Font)item).advanceTable, 0, advanceTable.length);
+        ((Font)item).kernLeftCodes = new int[kernLeftCodes.length];
+        System.arraycopy(kernLeftCodes, 0, ((Font)item).kernLeftCodes, 0, kernLeftCodes.length);
+        ((Font)item).kernRightCodes = new int[kernRightCodes.length];
+        System.arraycopy(kernRightCodes, 0, ((Font)item).kernRightCodes, 0, kernRightCodes.length);
+        ((Font)item).kernAdjustment = new int[kernAdjustment.length];
+        System.arraycopy(kernAdjustment, 0, ((Font)item).kernAdjustment, 0, kernAdjustment.length);
+        return item;
+      }
+      public Object clone() {
+        return copyInto( new Font() );
+      }
+    */
+}

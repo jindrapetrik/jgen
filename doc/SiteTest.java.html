@@ -1,0 +1,201 @@
+<HTML><HEAD><TITLE>SiteTest.java</TITLE>
+</HEAD>
+<body topmargin="0" leftmargin="0"bgcolor="#FFFFFF"
+link="navy" vlink="navy" alink="red">
+<pre>
+
+<A NAME=":1"></A><font color="green">/*
+<A NAME=":2"></A> * Copyright (C) 2000  Dmitry Skavish  skavish@usa.net
+<A NAME=":3"></A> *
+<A NAME=":4"></A> * This program is free software; you can redistribute it and/or modify
+<A NAME=":5"></A> * it under the terms of the GNU Lesser General Public License as published by
+<A NAME=":6"></A> * the Free Software Foundation; either version 2.1 of the License, or
+<A NAME=":7"></A> * (at your option) any later version.
+<A NAME=":8"></A> *
+<A NAME=":9"></A> * This program is distributed in the hope that it will be useful,
+<A NAME=":10"></A> * but WITHOUT ANY WARRANTY; without even the implied warranty of
+<A NAME=":11"></A> * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+<A NAME=":12"></A> * GNU Lesser General Public License for more details.
+<A NAME=":13"></A> *
+<A NAME=":14"></A> * You should have received a copy of the GNU General Public License
+<A NAME=":15"></A> * along with this program; if not, write to the Free Software
+<A NAME=":16"></A> * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+<A NAME=":17"></A> *
+<A NAME=":18"></A> */</font>
+<A NAME=":19"></A>
+<A NAME=":20"></A><font color="blue">package</font> <A>com</A>.<A>iv</A>.<A>flash</A>;
+<A NAME=":21"></A>
+<A NAME=":22"></A><font color="blue">import</font> <A>java</A>.<A>io</A>.*;
+<A NAME=":23"></A><font color="blue">import</font> <A>java</A>.<A>util</A>.*;
+<A NAME=":24"></A><font color="blue">import</font> <A>java</A>.<A>net</A>.*;
+<A NAME=":25"></A>
+<A NAME=":26"></A><font color="green">/**
+<A NAME=":27"></A> */</font>
+<A NAME=":28"></A><font color="blue">public</font> <font color="blue">final</font> <font color="blue">class</font> SiteTest {
+<A NAME=":29"></A>
+<A NAME=":30"></A>    <font color="blue">public</font> <font color="blue">static</font> <font color="blue">void</font> help() {
+<A NAME=":31"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "Site test v1.0" );
+<A NAME=":32"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "Copyright (c) Dmitry Skavish, 2000. All rights reserved." );
+<A NAME=":33"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "" );
+<A NAME=":34"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "Usage: sitetest [options] &lt;url&gt;" );
+<A NAME=":35"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "" );
+<A NAME=":36"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "Options:" );
+<A NAME=":37"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "    -help                  displays usage text" );
+<A NAME=":38"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "    -users &lt;num&gt;           number of users (20 default)" );
+<A NAME=":39"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "    -verbose               verbose output" );
+<A NAME=":40"></A>        <A>System</A>.<A>err</A>.<A>println</A>( "" );
+<A NAME=":41"></A>        <A>System</A>.<A>exit</A>(1);
+<A NAME=":42"></A>    }
+<A NAME=":43"></A>
+<A NAME=":44"></A>    <font color="blue">public</font> <font color="blue">static</font> <font color="blue">void</font> err( <A>String</A> msg ) {
+<A NAME=":45"></A>        <A>System</A>.<A>err</A>.<A>println</A>( <A HREF="sitetest.java.html#:44">msg</A> );
+<A NAME=":46"></A>        <A HREF="sitetest.java.html#:30">help</A>();
+<A NAME=":47"></A>    }
+<A NAME=":48"></A>
+<A NAME=":49"></A>    <font color="blue">public</font> <font color="blue">static</font> <font color="blue">void</font> main( <A>String</A>[] args ) <font color="blue">throws</font> <A>MalformedURLException</A> {
+<A NAME=":50"></A>
+<A NAME=":51"></A>        <A>String</A> url = <font color="blue">null</font>;
+<A NAME=":52"></A>        <font color="blue">int</font> users = 50;
+<A NAME=":53"></A>        <font color="blue">boolean</font> verbose = <font color="blue">false</font>;
+<A NAME=":54"></A>        <font color="green">// parse options</font>
+<A NAME=":55"></A>        <font color="blue">int</font> l = <A HREF="sitetest.java.html#:49">args</A>.<A>length</A>-1;
+<A NAME=":56"></A>        <font color="blue">for</font>( <font color="blue">int</font> i=0; <A HREF="sitetest.java.html#:56">i</A>&lt;=<A HREF="sitetest.java.html#:55">l</A>; <A HREF="sitetest.java.html#:56">i</A>++ ) {
+<A NAME=":57"></A>            <font color="blue">if</font>( <A HREF="sitetest.java.html#:49">args</A>[<A HREF="sitetest.java.html#:56">i</A>].<A>equals</A>("-help") ) {
+<A NAME=":58"></A>                <A HREF="sitetest.java.html#:30">help</A>();
+<A NAME=":59"></A>            } <font color="blue">else</font> <font color="blue">if</font>( <A HREF="sitetest.java.html#:49">args</A>[<A HREF="sitetest.java.html#:56">i</A>].<A>equals</A>("-users") ) {
+<A NAME=":60"></A>                <font color="blue">if</font>( <A HREF="sitetest.java.html#:56">i</A>+1 &gt; <A HREF="sitetest.java.html#:55">l</A> ) <A HREF="sitetest.java.html#:44">err</A>( "Number of users is not specified" );
+<A NAME=":61"></A>                <A HREF="sitetest.java.html#:52">users</A> = <A>Integer</A>.<A>parseInt</A>( <A HREF="sitetest.java.html#:49">args</A>[++<A HREF="sitetest.java.html#:56">i</A>] );
+<A NAME=":62"></A>            } <font color="blue">else</font> <font color="blue">if</font>( <A HREF="sitetest.java.html#:49">args</A>[<A HREF="sitetest.java.html#:56">i</A>].<A>equals</A>("-verbose") ) {
+<A NAME=":63"></A>                <A HREF="sitetest.java.html#:53">verbose</A> = <font color="blue">true</font>;
+<A NAME=":64"></A>            } <font color="blue">else</font> {
+<A NAME=":65"></A>                <A HREF="sitetest.java.html#:51">url</A> = <A HREF="sitetest.java.html#:49">args</A>[<A HREF="sitetest.java.html#:56">i</A>];
+<A NAME=":66"></A>                <font color="blue">if</font>( <A HREF="sitetest.java.html#:56">i</A> != <A HREF="sitetest.java.html#:55">l</A> ) <A HREF="sitetest.java.html#:44">err</A>( "Too many parameters" );
+<A NAME=":67"></A>            }
+<A NAME=":68"></A>        }
+<A NAME=":69"></A>
+<A NAME=":70"></A>        <font color="blue">if</font>( <A HREF="sitetest.java.html#:51">url</A> == <font color="blue">null</font> ) <A HREF="sitetest.java.html#:44">err</A>( "Url is not specified" );
+<A NAME=":71"></A>
+<A NAME=":72"></A>        <A>start</A> = <A>System</A>.<A>currentTimeMillis</A>();
+<A NAME=":73"></A>        
+<A NAME=":74"></A>        <font color="blue">final</font> <font color="blue">boolean</font> myVerbose = <A HREF="sitetest.java.html#:53">verbose</A>;
+<A NAME=":75"></A>        <font color="blue">for</font>( <font color="blue">int</font> i=0; <A HREF="sitetest.java.html#:75">i</A>&lt;<A HREF="sitetest.java.html#:52">users</A>; <A HREF="sitetest.java.html#:75">i</A>++ ) {
+<A NAME=":76"></A>            <A>Thread</A> st = <font color="blue">new</font> <A>User</A>( <A HREF="sitetest.java.html#:51">url</A> );
+<A NAME=":77"></A>            <A HREF="sitetest.java.html#:76">st</A>.<A>start</A>();
+<A NAME=":78"></A>        }
+<A NAME=":79"></A>
+<A NAME=":80"></A>        <font color="blue">new</font> <A>Thread</A>() {
+<A NAME=":81"></A>            <font color="blue">public</font> <font color="blue">void</font> run() {
+<A NAME=":82"></A>                <font color="blue">try</font> {
+<A NAME=":83"></A>                    <font color="blue">for</font>(;;) {
+<A NAME=":84"></A>                        <A>Thread</A>.<A>sleep</A>(5000);
+<A NAME=":85"></A>                        <font color="blue">int</font> size;
+<A NAME=":86"></A>                        <font color="blue">long</font> time;
+<A NAME=":87"></A>                        <font color="blue">int</font> num;
+<A NAME=":88"></A>                        <font color="blue">synchronized</font>( <A HREF="sitetest.java.html#:28">SiteTest</A>.<font color="blue">class</font> ) {
+<A NAME=":89"></A>                            <A HREF="sitetest.java.html#:85">size</A> = <A>totalSize</A>;
+<A NAME=":90"></A>                            <A HREF="sitetest.java.html#:86">time</A> = <A>totalTime</A>;
+<A NAME=":91"></A>                            <A HREF="sitetest.java.html#:87">num</A> = <A>number</A>;
+<A NAME=":92"></A>                        }
+<A NAME=":93"></A>                        <A>System</A>.<A>err</A>.<A>println</A>( "----------------------------------------------------------------------" );
+<A NAME=":94"></A>                        <A>System</A>.<A>err</A>.<A>println</A>( "total size: "+<A HREF="sitetest.java.html#:85">size</A>+", total time: "+<A HREF="sitetest.java.html#:86">time</A>+"ms, number: "+<A HREF="sitetest.java.html#:87">num</A> );
+<A NAME=":95"></A>                        <A>System</A>.<A>err</A>.<A>println</A>( "avg size: "+(<A HREF="sitetest.java.html#:85">size</A>/<A HREF="sitetest.java.html#:87">num</A>)+", avg time: "+(<A HREF="sitetest.java.html#:86">time</A>/<A HREF="sitetest.java.html#:87">num</A>)+"ms" );
+<A NAME=":96"></A>                        <font color="blue">double</font> nps = (<A HREF="sitetest.java.html#:87">num</A>*1000.0)/(<A>System</A>.<A>currentTimeMillis</A>()-<A>start</A>);
+<A NAME=":97"></A>                        <A>System</A>.<A>err</A>.<A>println</A>( "requests per second: "+<A HREF="sitetest.java.html#:96">nps</A> );
+<A NAME=":98"></A>                    }
+<A NAME=":99"></A>                } <font color="blue">catch</font>( <A>InterruptedException</A> e ) {
+<A NAME=":100"></A>                }
+<A NAME=":101"></A>            }
+<A NAME=":102"></A>        }.<A>start</A>();
+<A NAME=":103"></A>        
+<A NAME=":104"></A><font color="green">//        System.exit(0);</font>
+<A NAME=":105"></A>    }
+<A NAME=":106"></A>
+<A NAME=":107"></A>    <font color="blue">private</font> <font color="blue">static</font> <font color="blue">long</font> start = 0;
+<A NAME=":108"></A>    <font color="blue">private</font> <font color="blue">static</font> <font color="blue">int</font> totalSize = 0;
+<A NAME=":109"></A>    <font color="blue">private</font> <font color="blue">static</font> <font color="blue">long</font> totalTime = 0;
+<A NAME=":110"></A>    <font color="blue">private</font> <font color="blue">static</font> <font color="blue">int</font> number = 0;
+<A NAME=":111"></A>    
+<A NAME=":112"></A>    <font color="blue">public</font> <font color="blue">synchronized</font> <font color="blue">static</font> <font color="blue">void</font> addData( <font color="blue">int</font> size, <font color="blue">long</font> time ) {
+<A NAME=":113"></A>        <A HREF="sitetest.java.html#:108">totalSize</A> += <A HREF="sitetest.java.html#:112">size</A>;
+<A NAME=":114"></A>        <A HREF="sitetest.java.html#:109">totalTime</A> += <A HREF="sitetest.java.html#:112">time</A>;
+<A NAME=":115"></A>        <A HREF="sitetest.java.html#:110">number</A>++;
+<A NAME=":116"></A>    }
+<A NAME=":117"></A>    
+<A NAME=":118"></A>    <font color="blue">public</font> <font color="blue">static</font> <font color="blue">class</font> User <font color="blue">extends</font> <A>Thread</A> {
+<A NAME=":119"></A>        <font color="blue">private</font> <A>URL</A> url;
+<A NAME=":120"></A>        <font color="blue">private</font> <font color="blue">byte</font>[] buffer = <font color="blue">new</font> <font color="blue">byte</font>[4096*4];
+<A NAME=":121"></A>        
+<A NAME=":122"></A>        <font color="blue">public</font> <A HREF="sitetest.java.html#:118">User</A>( <A>String</A> urlStr ) <font color="blue">throws</font> <A>MalformedURLException</A> {
+<A NAME=":123"></A>            <A HREF="sitetest.java.html#:119">url</A> = <font color="blue">new</font> <A>URL</A>( <A HREF="sitetest.java.html#:122">urlStr</A> );
+<A NAME=":124"></A>        }
+<A NAME=":125"></A>        
+<A NAME=":126"></A>        <font color="blue">public</font> <font color="blue">void</font> run() {
+<A NAME=":127"></A>            <font color="blue">for</font>(;;) {
+<A NAME=":128"></A>                <font color="blue">try</font> {
+<A NAME=":129"></A>                    <font color="blue">long</font> time = <A>System</A>.<A>currentTimeMillis</A>();
+<A NAME=":130"></A>                    <A>URLConnection</A> conn = <A HREF="sitetest.java.html#:119">url</A>.<A>openConnection</A>();
+<A NAME=":131"></A>                    <A HREF="sitetest.java.html#:130">conn</A>.<A>connect</A>();
+<A NAME=":132"></A>                    <A>InputStream</A> is = <A HREF="sitetest.java.html#:130">conn</A>.<A>getInputStream</A>();
+<A NAME=":133"></A>                    <font color="blue">int</font> thisSize = 0;
+<A NAME=":134"></A>                    <font color="blue">int</font> size;
+<A NAME=":135"></A>                    <font color="blue">while</font>( (<A HREF="sitetest.java.html#:134">size</A>=<A HREF="sitetest.java.html#:132">is</A>.<A>read</A>(<A HREF="sitetest.java.html#:120">buffer</A>, 0, <A HREF="sitetest.java.html#:120">buffer</A>.<A>length</A>))&gt;0 ) {
+<A NAME=":136"></A>                        <A HREF="sitetest.java.html#:133">thisSize</A> += <A HREF="sitetest.java.html#:134">size</A>;
+<A NAME=":137"></A>                    }
+<A NAME=":138"></A>                    <A HREF="sitetest.java.html#:129">time</A> = <A>System</A>.<A>currentTimeMillis</A>() - <A HREF="sitetest.java.html#:129">time</A>;
+<A NAME=":139"></A>                    <A HREF="sitetest.java.html#:112">addData</A>( <A HREF="sitetest.java.html#:133">thisSize</A>, <A HREF="sitetest.java.html#:129">time</A> );
+<A NAME=":140"></A>                    <A HREF="sitetest.java.html#:132">is</A>.<A>close</A>();
+<A NAME=":141"></A>                } <font color="blue">catch</font>( <A>IOException</A> e ) {
+<A NAME=":142"></A>                    <A HREF="sitetest.java.html#:44">err</A>( <A HREF="sitetest.java.html#:141">e</A>.<A>getMessage</A>() );
+<A NAME=":143"></A>                }
+<A NAME=":144"></A>            }
+<A NAME=":145"></A>        }
+<A NAME=":146"></A>    }
+<A NAME=":147"></A>}
+<A NAME=":148"></A>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+<hr>
+<p><font size=-1><center>
+This document was generated by <A HREF="http://www.xref-tech.com/speller/" target="_top"><B>Xref-Speller</B></A>  version 1.3.7  on Mon Jan 29 19:34:22 2001
+
+<br>Trial version licensed until Wed Dec 31 19:00:00 1969
+</center></font><p>
+</BODY></HTML>

@@ -1,0 +1,332 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+    <title>JGenerator. Free generator of dynamic Flash content.</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <meta name="keywords" content="flash generator design webdesign free animation server java macromedia shockwave">
+    <meta name="description" content="Pure-Java Generator of Dynamic Flash Content">
+    <meta name="copyright" content="Copyright © 2000 Dmitry Skavish">
+	<meta name="revisit" content="30 days">
+    <link rel="stylesheet" href="iv.css">
+
+<script language="JavaScript" src="myscript.js"></script>
+
+</head>
+<script language="JavaScript"> 
+header();
+</script>
+<!-- Content -->
+<p class="heading">Frequently Asked Questions</p>
+
+<p class=faqhead><A HREF="#_1">Installation</A></p>
+<p class=faqcontent>
+<A HREF="#1">How to install it?</A><br>
+<A HREF="#2">How to configure the JGenerator to work with Tomcat?</A><br>
+<A HREF="#3">How to configure the JGenerator to work with JRun?</A><br>
+<A HREF="#6">Configuring jGenerator on IIS4/ServletExec 3.x (by CJ Smessaert cj@ignitionstate.com)</A><br>
+<A HREF="#4">How to use the JGenerator for offline processing?</A><br>
+<A HREF="#5">What all these files under JGenerator directory are for ?</A><br>
+</p>
+
+<p class=faqhead><A HREF="#_100">General questions</a></p>
+<p class=faqcontent>
+<A HREF="#100">Will JGenerator support custom objects?</A><br>
+<A HREF="#101">Does JGenerator run on the Macintosh platform?</A><br>
+<A HREF="#102">Why not open-source?</A><br>
+<A HREF="#103">I would like to have some java-based api to JGenerator. Are there any plans for that?</A><br>
+<A HREF="#104">Does JGenerator produce the same output formats that Generator does (most impotantly jpeg, and gif)?</A><br>
+<A HREF="#105">Do you have any performance benchmarks that you could share?</A><br>
+<A HREF="#106">Does this version do multithreading? The reason for wanting to know this is to see if
+the JGenerator would be up to high volume serving.</A><br>
+<A HREF="#107">Also, do the internals of JGenerator use any of the java.awt API - as I was wondering if it would
+work on a server with no display server.</A><br>
+<A HREF="#108">Would there be a way to run Jgenerator off a CD with a JDK on the CD as well, without having to install
+anything ?</A><br>
+</p>
+
+<BR>
+<hr>
+<BR>
+
+<p class=faqhead><A NAME="_1">Installation</A></p>
+<p class=faqhead1><A NAME="1">How to install it?</A></p>
+<BLOCKQUOTE class=faqcontent>
+	The JGenerator is a Java application, compliant with JDK 1.2 and so a Java virtual machine is required to run the product. 
+	I highly recommend that you obtain the latest copy of the JDK from Sun Microsystems. As of this writing it is the JDK 1.3.
+	You can download it from <a href="http://www.javasoft.com/j2se/1.3/">here</a>.
+	Or you can just install Java Runtime Environment (which is much smaller) from <a href="http://www.javasoft.com/products/hotspot/index.html">here</a>.
+	Note that if you have some servlet engine installed on your computer you probably already
+	have some JDK installed too, so if this is the case you don't have to install another JDK.
+	<b>And again I strongly recommend you to use Hotspot VM (JDK 1.3) for online processing. In my tests Hotspot faster than JDK 1.2 in 1.5 times !</b>
+	<p>
+	The JGenerator itself is simple to install. You just need to unzip jgenerator.zip into some directory, for example c:\.
+	It will create you the directory c:\jgenerator-vX.Y.Z. 
+	<p>
+	If you are going to use the JGenerator in offline mode you have to set an environment variable IVGEN_HOME to 
+	this directory. In our example you have to set IVGEN_HOME to c:\jgenerator-vX.Y.Z
+	<p>
+    If you are also going to use the JGenerator in online mode you need to install some servlet engine.
+	Right now it works with <a href="http://jakarta.apache.org/tomcat/index.html">Tomcat</a>, 
+	<a href="http://www.allaire.com/Products/JRun/">JRun</a> and ServletExec 3.x.
+	If you already have one of them installed, go to corresponding configuration page: 
+	<a href="#2">for Tomcat</a>, <a href="#3">for JRun</a> and <a href="#6">for ServletExec 3.x</a>.
+	Otherwise you need to download one of them, install and configure, then you can configure the JGenerator to work with them.
+	The JGenerator should work with the other servlet engines as well, I just have not checked this yet. 
+	If it works with the others, please let me know.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="2">How to configure the JGenerator to work with Tomcat?</A></p>
+<BLOCKQUOTE class=faqcontent>
+    Install the JGenerator as described <A href="#1">here</A>.<br>
+	I am not an expert in Tomcat or Apache configuration, so I will just give you one very simple and
+	workable way of making it up and running. All the issues related to security
+	and to similar stuff I let you manage by yourself.<br>
+	First you have to create a context in servlet.xml file, something like this:<pre>
+        &lt;Context path="" 
+                 docBase="webapps/ROOT"
+                 crossContext="false"
+                 debug="0" 
+                 reloadable="true" &gt; 
+        &lt;/Context&gt;
+	</pre>
+	path="" means you want to process .swt's from any directory. Note that if you already have a similar context you should
+	not create it again.
+	<p>
+	Then you add servlet entry to web.xml in corresponding &lt;docBase&gt;/WEB_INF directory (in my example 
+	it's webapps/ROOT/WEB-INF):<pre>
+    &lt;servlet&gt;
+        &lt;servlet-name&gt;
+            swt
+        &lt;/servlet-name&gt;
+        &lt;servlet-class&gt;
+            com.iv.flash.servlet.GeneratorServlet
+        &lt;/servlet-class&gt;
+        &lt;init-param&gt;
+            &lt;param-name&gt;com.iv.flash.installDir&lt;/param-name&gt;
+            &lt;param-value&gt;c:\jgenerator-vX.Y.Z&lt;/param-value&gt;
+        &lt;/init-param&gt;
+    &lt;/servlet&gt;
+
+    &lt;servlet-mapping&gt;
+        &lt;servlet-name&gt;
+            swt
+        &lt;/servlet-name&gt;
+        &lt;url-pattern&gt;
+            *.swt
+        &lt;/url-pattern&gt;
+    &lt;/servlet-mapping&gt;
+	</pre>
+	You have to put the directory where you installed the JGenerator into &lt;init-param&gt; com.iv.flash.installDir value.
+	<p>
+	Now you have to copy jgen.jar (which can be found in jgenerator-vX.Y.Z/lib/) into &lt;docBase&gt;/WEB_INF/lib directory 
+	(in my example it's webapps/ROOT/WEB-INF/lib). If &lt;docBase&gt;/WEB_INF/lib does not exist just create it.
+	<p>
+	So now you are done with Tomcat configuration. If you want to configure Apache JServ as well you'd better read Apache and
+	Tomcat documentation. As a simple solution add these two lines to your my_tomcat_apache.conf:<pre>
+AddType text/swt .swt
+AddHandler jserv-servlet .swt
+	</pre>
+	Enjoy!
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="3">How to configure the JGenerator to work with JRun?</A></p>
+<BLOCKQUOTE class=faqcontent>
+    Install the JGenerator as described <A href="#1">here</A>.<br>
+	Run JRunAdmin (whether from command line or from GUI).<br>
+	Go to Services, select jse (Java Servlet Engine) and click on Service Config.
+	<p><img src="images/jrun_scr1.gif">
+	<p>Go to Mappings and add new entry. Put *.swt into Virtual Path/Extension and JGenerator to Servlet Invoked.
+	<p><img src="images/jrun_scr2.gif"><br>
+	<p>Then go to Aliases and add new entry. Put JGenerator into Name, com.iv.flash.servlet.GeneratorServlet into Class Name,
+	com.iv.flash.installDir=&lt;directory where the JGenerator is installed&gt; into initArguments.
+	<p><img src="images/jrun_scr3.gif"><br>
+	<p>Then save your changes. You also have to add &lt;directory where JGenerator is installed&gt;/lib/jgen.jar to JRun's classpath.
+    Just go to JRunAdmin->General->Java->Java Classpath.
+	<p><img src="images/jrun_scr4.gif"><br>
+	<p>These steps are for JRun 2.3, for JRun 3.0 it may be different, but you probably got the idea.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="6">Configuring jGenerator on IIS4/ServletExec 3.x (by CJ Smessaert cj@ignitionstate.com)</A></p>
+<BLOCKQUOTE class=faqcontent>
+the following instructions assume you've already installed and configured ServletExec 3.x on NT4/IIS4. 
+the concept of a virtual server still applies since SE considers the 'default' web site as if it were also a virtual. 
+if you need specific configuration help, feel free to email me at cj@ignitionstate.com.
+<p>
+jGenerator 'install'
+<p>
+-download latest jGenerator package<br>
+-unarchive jGenerator (note path) onto local machine. NOTE: instructions below refer to this path as &lt;jgeneratorpath&gt;.
+<p>
+Configuring ServletExec's Properties
+<p>
+Using ServletExec's Administration Console (http://virtualhostdomainname/servlet/admin) for a specific Virtual Server:
+<p>
+-add &lt;jgeneratorpath&gt;\lib\jgen.jar to classpath
+<p>
+-under Servlets/Configure, 'Add Servlet', assigning the following name/value pairs:
+<p>
+Servlet Name: GeneratorServlet<br>
+Servlet Class: com.iv.flash.servlet.GeneratorServlet
+<p>
+Initialization Parameters<br>
+Name = iv.flash.installDir<br>
+Value = &lt;jgeneratorpath&gt;
+<p>
+-under Servlets/Aliases, define the following:<br>
+Alias = *.swt<br>
+Servlet Name(s) = GeneratorServlet
+<p>
+Configuring IIS's Virtual Server Properties (need to map .swt extension to servlet engine)
+<p>
+-open IIS Administration Console<br>
+-open Properties for specific Virtual Server (right-click)<br>
+-click 'Home Directory' tab<br>
+-press Configuration button under Application Settings<br>
+-under Application Mappings, click Add button<br>
+-assign the following:
+<p>
+Executable = full path ServletExec_ISAPI.dll on local drive<br>
+Extension = .swt
+<p>
+-click OK<br>
+-click OK
+<p>
+DONE!
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="4">How to use the JGenerator for offline processing?</A></p>
+<BLOCKQUOTE class=faqcontent>
+    Install the JGenerator as described <A href="#1">here</A>.<br>
+	You have to set an environment variable IVGEN_HOME to the directory where the JGenerator is installed.<br>
+	You also may want to add jgenerator/bin directory to your PATH environment variable.<br>
+	Then you can run the JGenerator in offline mode by running the command: jgenerate.
+	If you run jgenerate -help you will get the following output:
+	<pre>
+JGenerator Version 1.1.4
+Copyright (c) Dmitry Skavish, 2000. All rights reserved.
+
+Usage: jgenerate [options] &lt;filename.swt&gt;
+
+Options:
+    -help                  displays usage text
+    -log                   log messages to system log file
+    -swf &lt;filename.swf&gt;    output a Flash movie
+    -param &lt;name&gt; &lt;value&gt;  specifies a named parameter	
+    -dump &lt;filename&gt;  dump template content into specified file	
+    -time                  print processing time
+    -credits               print credits	
+	</pre>
+	This is quite self-explanatory. I'll just give you some examples:<pre>
+	jgenerate test.swt                  - processes test.swt and generates test.swf
+	jgenerate -swf test1.swf test.swt   - processes test.swt and generates test1.swf
+	jgenerate -swf test1.swf -param Name "Dmitry Skavish" -param age 30 test.swt   
+                - processes test.swt with two parameters: 
+                   Name="Dmitry Skavish" and age=30 and generates test1.swf
+	</pre>
+	Right now this offline mode is not very effective because every time you invoke jgenerate, it creates java virtual
+	machine which takes some time. In future releases I will provide some way for batch processing. This means that you
+	will create some file with all the neccesary information included, like what files you want to be processed with all 
+	the required parameters. Then you will just run jgenerate and pass this file as a parameter, so it can process all of the files
+	without these delays caused by VM invokation. Note that the online mode does not have this kind of problems.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="5">What all these files under JGenerator directory are for?</A></p>
+<BLOCKQUOTE class=faqcontent>
+	When you unzip JGenerator on your computer you have the directory structure like this:<pre>
+       jgenerator-vX.Y.Z/
+          bin/
+          doc/
+          lib/
+          log/
+	</pre>
+	<b>jgenerator-vX.Y.Z/bin/</b><br> 
+    <b>jgenerator-vX.Y.Z/bin/message.txt</b> - a message file which you can edit if you want to.<br>
+	<b>jgenerator-vX.Y.Z/bin/error.swt &amp; .fla</b> - error.swt is processed and send to the user if there were some errors 
+	encountered during Flash template processing.<br>
+	<b>jgenerator-vX.Y.Z/bin/DefaultSymbolFile.swt &amp; .fla</b> - symbol file used by commands like Table and Charts<br>
+	<b>jgenerator-vX.Y.Z/bin/jgenerate.cmd</b> - command to run offline JGenerator on Windows<br>
+	<b>jgenerator-vX.Y.Z/bin/jgenerate</b> - command (bash script by "renard" jmf.renard@free.fr) to run offline JGenerator on Unix<br>
+	<p>
+	<b>jgenerator-vX.Y.Z/lib/</b> - contains file jgen.jar. This file you have to add to the classpath of the servlet engine you
+	will be using.
+	<p>
+	<b>jgenerator-vX.Y.Z/log/</b> - contains log file jgenerator.log and file with statistic information
+	<p>
+	<b>jgenerator-vX.Y.Z/</b> - contains iv.properties file. You can edit this file if you want to configure the JGenerator
+	in some way. The entries in this file are self-explanatory.
+	<p>
+</blockquote>
+
+<hr>
+
+<p class=faqhead><A NAME="_100">General quiestions</a></p>
+<p class=faqhead1><A NAME="100">Will JGenerator support custom objects?</A></p>
+<blockquote class=faqcontent>
+	Yes. But not the Macromedia Generator's object. 
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="101">Does JGenerator run on the Macintosh platform?</A></p>
+<blockquote class=faqcontent>
+	I don't know yet. I just don't have any Macintosh available to test.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="102">Why not open-source?</A></p>
+<blockquote class=faqcontent>
+	Since version 1.2.0 JGenerator is open sourced (Apache style license). 
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="103">I would like to have some java-based api to JGenerator. Are there any plans for that?</A></p>
+<blockquote class=faqcontent>
+	There is some simple API for parsing/generating Flash templates. Here is javadoc to this: <a href="GenUtil.html">GenUtil</a><br>
+	This is actually kind of obsolete. Since JGenerator is open sourced you can use its API which is obviously much capable.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="104">Does JGenerator produce the same output formats that Generator does (most impotantly jpeg, and gif)?</A></p>
+<blockquote class=faqcontent>
+	The JGenerator produces only Flash content (.swf) right now, but there are plans to provide support for gif and jpeg.
+	I expect it to be available not earlier than March or even April.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="105">Do you have any performance benchmarks that you could share?</A></p>
+<blockquote class=faqcontent>
+	Yes. Check <a href="benchmark.html">here</a>.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="106">Does this version do multithreading? The reason for wanting to know this is to see if
+the JGenerator would be up to high volume serving.</A></p>
+<blockquote class=faqcontent>
+The short answer to both questions is Yes.<br>
+The long answer is that it does not have any restrictions on that. <br>
+I mean that if the servlet engine you are using does create new 
+threads on each new request then the JGenerator makes use of it. JGenerator is thread safe and thread aware.
+
+<p>For example if you run JGenerator with JRun developer's edition then you will 
+have no more than 3 threads in one time, but if you use Tomcat or JRun enterprise 
+edition then you will have as many threads as requests (actually as many as you configure it to have).
+It means that JGenerator is very well scalable, the more CPUs you have the more users will be served simultaneously.
+
+<p>You can control the number of created threads in iv.properties file with property: com.iv.flash.maxThreads
+
+<p>For more info about the perfomance see <a href="benchmark.html">benchmark tests</a>.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="107">Also, do the internals of JGenerator use any of the java.awt API - as I was wondering if it would
+work on a server with no display server.</A></p>
+<blockquote class=faqcontent>
+No, it does not use awt at all. I am planning to use Java2D to produce images in addition to
+.swf, but all the work will be done in memory, it will not require any display server.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="108">Would there be a way to run Jgenerator off a CD with a JDK on the CD as well, without having to install
+anything ?</A></p>
+<blockquote class=faqcontent>
+For offline processing the answer is definitely Yes. You probably just have to modify the script which is used to start jgenerator.
+</BLOCKQUOTE>
+
+<!-- End-of-Content -->	
+<script language="JavaScript"> 
+footer();
+</script>
+
+</html>
+

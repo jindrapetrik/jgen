@@ -1,0 +1,139 @@
+/*
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer. 
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:  
+ *    "This product includes software developed by Dmitry Skavish 
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote 
+ *    products derived from this software without prior written permission. 
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.api;
+
+import java.util.*;
+import com.iv.flash.util.PropertyManager;
+
+/**
+ * Abstract generator context
+ * contains variables with theirs values and reference to parent context
+ * there is only one known implementation com.iv.flash.util.StandardContext
+ */
+public abstract class Context {
+
+    private Context parent;
+
+    public void setParent( Context parent ) {
+        this.parent = parent;
+    }
+
+    public Context getParent() {
+        return parent;
+    }
+
+    public final String getValue( String name ) {
+        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
+        Context context = this;
+        do {
+            String value = context._getValue( name );
+            if( value != null ) return value;
+            context = context.getParent();
+        } while( context != null );
+        return null;
+    }
+
+    public void setValue( String name, String value ) {}
+
+    protected abstract String _getValue( String name );
+
+    /**
+     * Apply this context to the given string
+     */
+    public String apply( String s ) {
+        if( s == null ) return s;
+        int start = s.indexOf('{');
+        if( start == -1 ) return s;
+
+        int pos = 0;
+        int from = 0;
+        int slen = s.length();
+        char[] sa = new char[slen+10];
+
+        for(;;) {
+            int start1 = start+1;
+            if( start1 < slen && s.charAt(start1) == '{' ) {
+                s.getChars(from, start1, sa, pos);
+                pos += start1-from;
+                from = start1+1;
+            } else {
+                int end = s.indexOf('}', start1);
+                if( end == -1 ) {
+                    s.getChars(from, start, sa, pos);
+                    pos += start-from;
+                    break;
+                }
+                s.getChars(from, end, sa, pos);
+                pos += start-from;
+
+                // get variable name
+                String varName = new String( sa, pos+1, end-start1 );
+                String value = getValue( varName );
+
+                if( value != null ) {
+                    int vlen = value.length();
+                    if( vlen > (varName.length()+10) ) {
+                        char[] t = new char[sa.length+vlen];
+                        System.arraycopy(sa, 0, t, 0, sa.length);
+                        sa = t;
+                    }
+                    value.getChars(0, vlen, sa, pos);
+                    pos += vlen;
+                }
+                from = end+1;
+            }
+            start = s.indexOf('{', from);
+            if( start == -1 ) {
+                s.getChars(from, slen, sa, pos);
+                pos += slen-from;
+                break;
+            }
+        }
+
+        return new String(sa, 0, pos);
+    }
+}
