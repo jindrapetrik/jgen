@@ -156,6 +156,11 @@ public class GenericCommand {
         return Util.toInt( v, def );
     }
 
+    public double getDoubleParameter( Context context, String name, double def ) {
+        String v = context.apply( getParameter( name ) );
+        return Util.toDouble( v, def );
+    }
+
     protected Context makeContext( Context context, String[][] data, int row ) throws IVException {
         Context myContext = new StandardContext( context );
         try {

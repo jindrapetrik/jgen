@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -62,6 +62,7 @@ public class PropertyManager {
     public static boolean symCaseSensitive = false;
     public static boolean showErrorsInline = true;
     public static boolean textMMStyle      = false;
+    public static String fontPath          = "fonts/";
 
     private static Properties myProperties;
 
@@ -72,7 +73,7 @@ public class PropertyManager {
         cs.setRecycle( getBoolProperty( prefix+"CacheRecycle", false ) );
         cs.setCheckModifiedSince( getBoolProperty( prefix+"CacheCheckModifiedSince", false ) );
     }
-    
+
     private static void saveCacheProperties( CacheSettings cs, String prefix ) {
         setProperty( prefix+"CacheMaxSize", cs.getMaxSize() );
         setProperty( prefix+"CacheDefaultExpire", cs.getDefaultExpire() );
@@ -80,13 +81,14 @@ public class PropertyManager {
         setProperty( prefix+"CacheRecycle", cs.isRecycle() );
         setProperty( prefix+"CacheCheckModifiedSince", cs.isCheckModifiedSince() );
     }
-    
+
     public static void init() {
         load();
         varCaseSensitive = getBoolProperty( "com.iv.flash.varCaseSensitive", true );
         symCaseSensitive = getBoolProperty( "com.iv.flash.symCaseSensitive", false );
         showErrorsInline = getBoolProperty( "com.iv.flash.showErrorsInline", true );
         textMMStyle      = getBoolProperty( "com.iv.flash.textBoundsMMStyle", false );
+        fontPath         = getProperty( "com.iv.flash.fontPath", "fonts/" );
     }
 
     public static void load() {
@@ -101,7 +103,7 @@ public class PropertyManager {
         loadCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
         loadCacheProperties( getXMLCacheSettings(), "com.iv.flash.xml" );
     }
-    
+
     public static void save() throws IOException {
         saveCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
         saveCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
@@ -111,10 +113,11 @@ public class PropertyManager {
         setProperty( "com.iv.flash.symCaseSensitive", symCaseSensitive );
         setProperty( "com.iv.flash.showErrorsInline", showErrorsInline );
         setProperty( "com.iv.flash.textBoundsMMStyle", textMMStyle );
+        setProperty( "com.iv.flash.fontPath", fontPath );
         // has to be replaced with store
         myProperties.save( new FileOutputStream( Util.getSysFile( "iv.properties" ) ), "" );
     }
-    
+
     public static void setProperty( String name, String value ) {
         myProperties.put(name, value);
     }
@@ -142,33 +145,33 @@ public class PropertyManager {
     public static int getIntProperty( String property, int def ) {
         return Util.toInt( getProperty(property), def );
     }
-    
+
     public static long getLongProperty( String property, long def ) {
         return Util.toLong( getProperty(property), def );
     }
-    
+
     public static boolean getBoolProperty( String property, boolean def ) {
         return Util.toBool( getProperty(property), def );
     }
-    
+
     public static double getDoubleProperty( String property, double def ) {
         return Util.toDouble( getProperty(property), def );
     }
-    
+
     public static CacheSettings getRequestCacheSettings() {
         return RequestCache.getSettings();
     }
-    
+
     public static CacheSettings getFontCacheSettings() {
         return FontCache.getSettings();
     }
-    
+
     public static CacheSettings getMediaCacheSettings() {
         return MediaCache.getSettings();
     }
-    
+
     public static CacheSettings getXMLCacheSettings() {
         return XMLCache.getSettings();
     }
-    
+
 }

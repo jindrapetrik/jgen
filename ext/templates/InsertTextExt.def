@@ -1,0 +1,161 @@
+[Begin_Command]
+    Name                InsertTextExt
+    Type                1
+    Token               com.iv.flash.commands.InsertTextCommand
+    Resource            Generator.Rsrc
+    ResID               304
+    
+    [Value]
+        Name            Text
+        Type            String
+        Token           text
+        HelpString      The text that will be inserted into the movie. 
+
+    [Value]
+        Name            Filename
+        Type            Browse
+        Token           filename
+        HelpString      File name of the text file containing the text to insert. An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
+
+    [Value]
+        Name            Color
+        Type            ColorList
+        Token           fontColor
+        DValue          Red
+        HelpString      Specifies the color of the inserted text. 
+
+    [Value]
+        Name                    Size
+        Type                    List
+        Token                   fontSize
+        Dvalue                  12
+        ValueList               8
+        ValueList               9
+        ValueList               10
+        ValueList               11
+        ValueList               12
+        ValueList               14
+        ValueList               16
+        ValueList               18
+        ValueList               20
+        ValueList               22
+        ValueList               24
+        ValueList               26
+        ValueList               28
+        ValueList               36
+        ValueList               48
+        ValueList               72
+        HelpString              Specifies the font size in pts.
+
+    [Value]
+        Name                    Type
+        Type                    List
+        Token                   fontType
+        DValue          Arial
+        ValueList               Arial
+        ValueList               Arial Black
+        ValueList               Comic Sans MS
+        ValueList               Courier New
+        ValueList               Impact
+        ValueList               Times New Roman
+        ValueList               Verdana
+        HelpString      Specifies the font type used. Note, you must use the Font File setting to specify a font type on a Macintosh.
+
+    [Value]
+        Name                    Font File
+        Type                    Browse
+        Token                   fftFilePath
+        HelpString      Specifies a path to an external font file. If this is specified then the Bold, and Italic settings below do not apply to the text.
+
+    [Value]
+        Name                    Bold
+        Type                    List
+        Token                   bold
+        DValue          false
+        ValueList               true
+        ValueList               false
+        HelpString      Specifies whether the text will be bold. 
+
+    [Value]
+        Name                    Italic
+        Type                    List
+        Token                   italic
+        DValue          false
+        ValueList               true
+        ValueList               false
+        HelpString      Specifies whether the text will be italicized.  
+
+    [Value]
+        Name                    Alignment
+        Type                    List
+        Token                   alignment
+        DValue          left
+        ValueList               left
+        ValueList               right
+        ValueList               center
+        ValueList               justify
+        HelpString      Specifies the font alignment. 
+
+    [Value]
+        Name                    Letter Spacing
+        Type                    List
+        Token                   letterSpacing
+        Dvalue                  0
+        ValueList               -2
+        ValueList               -1.5
+        ValueList               -1
+        ValueList               -.5
+        ValueList               0
+        ValueList               .5
+        ValueList               1
+        ValueList               1.5
+        ValueList               2
+        HelpString              Specifies the the amount of spacing between each letter. Measured in half-pixels.
+
+    [Value]
+        Name                    Line Spacing
+        Type                    List
+        Token                   lineSpacing
+        Dvalue                  2
+        ValueList               -2
+        ValueList               -1
+        ValueList               0
+        ValueList               1
+        ValueList               2
+        HelpString              Specifies the the amount of spacing between lines of text. Measured in points.
+
+    [Value]
+        Name            Transparency
+        Type            List
+        Token           transparency
+        DValue                  100
+        ValueList               100
+        ValueList               95
+        ValueList               90
+        ValueList               85
+        ValueList               80
+        ValueList               75
+        ValueList               70
+        ValueList               65
+        ValueList               60
+        ValueList               55
+        ValueList               50
+        ValueList               45
+        ValueList               40
+        ValueList               35
+        ValueList               30
+        ValueList               25
+        ValueList               20
+        ValueList               15
+        ValueList               10
+        ValueList               5
+        ValueList               0
+        HelpString              The transparency level of the font. Must be a value between 0 and 100.
+
+[End_Command]
+
+/*
+ *  Config file for InsertText Generator custom object.  
+ *  
+ *  Created by Mike Chambers mesh@speakeasy.org / mesh@rocketmail.com
+*/

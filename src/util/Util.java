@@ -416,6 +416,14 @@ public class Util {
         return getJavaVersion() >= 1.2f;
     }
 
+    public static String concatFileNames( String path, String name ) {
+        if( path.length() == 0 ) return name;
+        char ch = path.charAt( path.length()-1 );
+        if( ch != '\\' && ch != '/' ) path += fileSeparator;
+        if( name.charAt(0) == '/' || name.charAt(0) == '\\' ) return path+name.substring(1);
+        return path+name;
+    }
+
     public static File getSysFile( String name ) {
         name = translatePath( name );
         File file = new File( name );

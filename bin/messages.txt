@@ -39,3 +39,5 @@ errReadingJpg,     1, Error reading JPEG stream
 errDoCmd,          1, Error occured in file '&0', movie clip '&1', frame '&2', command '&3':
 errReadingPng,     1, Error reading PNG stream
 unsupMedia,        1, Unsupported media file '&0'
+noText,            1, No text for 'InsertText' command
+fontNotFound,      1, Font '&0' not found in command 'InsertText'
