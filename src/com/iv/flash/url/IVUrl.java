@@ -120,8 +120,7 @@ public abstract class IVUrl {
             } catch( Exception e ) {
                 throw new IVException(e);
             }
-        }
-        else {
+        } else {
             try {
                 URL url = new URL(surl);
                 return new URLUrl( url );

@@ -1083,4 +1083,8 @@ public class FlashBuffer {
     public String toString() {
         return new String(buf, 0, pos);
     }
+
+    public String toString( String encoding ) throws java.io.UnsupportedEncodingException {
+        return new String(buf, 0, pos, encoding);
+    }
 }

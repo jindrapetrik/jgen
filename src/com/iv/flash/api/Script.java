@@ -445,9 +445,11 @@ public final class Script extends FlashDef {
                 case Tag.ENABLEDEBUGGER:
                     tFrame.addElement( p.newUnknownTag() );
                     break;
-                case Tag.EXPORTASSETS:
-                    tFrame.addElement( ExportAssets.parse(p) );
+                case Tag.EXPORTASSETS: {
+                    ExportAssets ea = ExportAssets.parse(p);
+                    if( ea != null ) tFrame.addElement(ea);
                     break;
+                }
                 case Tag.IMPORTASSETS:
                     tFrame.addElement( ImportAssets.parse(p) );
                     break;

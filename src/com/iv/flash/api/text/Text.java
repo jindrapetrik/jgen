@@ -186,7 +186,6 @@ public final class Text extends FlashDef implements TextBlock {
         doLayout();
     }
 
-
     public boolean isConstant() {
         for( int i=0; i<items.size(); i++ ) {
             TextItem t = (TextItem) items.elementAt(i);
@@ -199,6 +198,10 @@ public final class Text extends FlashDef implements TextBlock {
         // do I have to call layout here ? probably yes
         layout();
         return bounds;
+    }
+
+    public void setGenBounds( Rectangle2D bounds ) {
+        this.genBounds = bounds;
     }
 
     public void setBounds( Rectangle2D bounds ) {
@@ -436,9 +439,13 @@ public final class Text extends FlashDef implements TextBlock {
     }
 
     public void write( FlashOutput fob ) {
+        write(fob, this);
+    }
+
+    public void write( FlashOutput fob, FlashDef def ) {
         int start = fob.getPos();     // save for tag
         fob.skip( 6 );    // 6 - long tag
-        fob.writeDefID( this );
+        fob.writeDefID(def);
 
         layout();
         fob.write(bounds);
@@ -447,7 +454,7 @@ public final class Text extends FlashDef implements TextBlock {
         myLayout.write(fob);
 
         int size = fob.getPos()-start-6;  // 6 - long tag
-        fob.writeLongTagAt( Tag.DEFINETEXT2, size, start );
+        fob.writeLongTagAt(getTag(), size, start );
     }
 
     public void printContent( PrintStream out, String indent ) {

@@ -122,11 +122,12 @@ public class Util {
      * basic properties and iv.properties file
      *
      * @param installDir jgenerator installation directory
+     * @param propFileName iv.properties file name
      */
-    public static void init( String installDir ) {
+    public static void init( String installDir, String propFileName ) {
         Util.installDir = translatePath(installDir);
 
-        PropertyManager.init();
+        PropertyManager.init(propFileName);
 
         try {
             String jVersion = System.getProperty("java.version").substring(0, 3);
@@ -137,7 +138,18 @@ public class Util {
         } catch( Throwable e ) {
             Log.error(Resource.get(Resource.CANTLOADSYSPROPS));
         }
+    }
 
+    /**
+     * Initialize JGenerator.
+     * <P>
+     * Sets installation directory and reads and caches some
+     * basic properties and iv.properties file
+     *
+     * @param installDir jgenerator installation directory
+     */
+    public static void init( String installDir ) {
+        init(installDir, null);
     }
 
     /**

@@ -703,11 +703,13 @@ public final class TextLayout {
         int nAdvanceBits = getNAdvanceBits();
         fob.writeByte(nGlyphBits);
         fob.writeByte(nAdvanceBits);
+        //System.out.println("Layout write: nGlyphBits="+nGlyphBits+", nAdvanceBits="+nAdvanceBits);
         fob.setUserData( new int[] {nGlyphBits, nAdvanceBits} );
 
         for( int i=0; i<lines.size(); i++ ) {
             TextLine line = (TextLine) lines.elementAt(i);
             line.write(fob);
+            //line.printContent(System.out, "Layout Write: ");
         }
         fob.writeByte(0);
     }

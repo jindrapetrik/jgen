@@ -78,6 +78,7 @@ public final class LazyText extends FlashDef implements TextBlock {
     public Rectangle2D bounds;                  // bounds of the text
     public AffineTransform matrix;              // matrix of the text
     public IVVector records = new IVVector();   // vector of TextRecord's and TextStyleChangeRecord's
+    private Text text;                          // reconstructed text
 
     public LazyText() {}
 
@@ -86,6 +87,7 @@ public final class LazyText extends FlashDef implements TextBlock {
     }
 
     public Rectangle2D getBounds() {
+        if( text != null ) return text.getBounds();
         return bounds;
     }
 
@@ -98,7 +100,8 @@ public final class LazyText extends FlashDef implements TextBlock {
      *
      * @return vector of {@link TextRecord} or/and {@link TextStyleChangeRecord}
      */
-    public IVVector getTextRecords() {
+    public IVVector getAllTextRecords1() {
+        if( text != null ) return text.getAllTextRecords();
         return records;
     }
 
@@ -107,7 +110,7 @@ public final class LazyText extends FlashDef implements TextBlock {
      *
      * @param records  new vector of {@link TextItem} or/and {@link TextStyleChangeRecord}
      */
-    public void setTextRecords( IVVector records ) {
+    public void setAllTextRecords( IVVector records ) {
         this.records = records;
     }
 
@@ -134,6 +137,7 @@ public final class LazyText extends FlashDef implements TextBlock {
     }
 
     public AffineTransform getMatrix() {
+        if( text != null ) return text.getMatrix();
         return matrix;
     }
 
@@ -159,6 +163,8 @@ public final class LazyText extends FlashDef implements TextBlock {
         int nGlyphBits = p.getUByte();
         int nAdvanceBits = p.getUByte();
 
+        //System.out.println("LazyText.parse: nGlyphBits="+nGlyphBits+", nAdvanceBits="+nAdvanceBits);
+
         // get textrecords
         Font curFont = null;
         boolean isData = false;
@@ -167,6 +173,7 @@ public final class LazyText extends FlashDef implements TextBlock {
             if( flags == 0 ) {
                 break;
             }
+            //System.out.println("LazyText.parse: flags="+Util.b2h(flags));
             //if( (flags&0x80) != 0 ) {
             if( isData || (flags&0x80) == 0 ) {
                 TextRecord tr = new TextRecord( flags );    // flags contains number of glyphs
@@ -174,11 +181,14 @@ public final class LazyText extends FlashDef implements TextBlock {
                 // glyph record
                 p.initBits();
                 for( int i=0; i<flags; i++ ) {
+                    //System.out.println("LazyText.parse: i="+i);
                     int idx = p.getBits(nGlyphBits);
                     int adv = p.getSBits(nAdvanceBits);
                     char ch = (char) curFont.codeTable[idx];   // codetable has to be already setup
+                    //System.out.println("LazyText.parse: idx="+idx+", adv="+adv+", ch="+ch);
                     tr.add(ch, idx, adv);
                 }
+                //tr.printContent(System.out, "trrecord: ");
             } else {
                 // control record
                 TextStyleChangeRecord ts = new TextStyleChangeRecord();
@@ -201,49 +211,54 @@ public final class LazyText extends FlashDef implements TextBlock {
                 if( (flags&HAS_FONT) != 0 ) {
                     ts.setHeight( p.getUWord() );
                 }
+                //ts.printContent(System.out, "StyleChange: ");
             }
             isData = !isData;
         }
     }
 
     public void write( FlashOutput fob ) {
-        int start = fob.getPos();     // save for tag
-        fob.skip( 6 );    // 6 - long tag
-        fob.writeDefID( this );
-        fob.write(bounds);
-        fob.write(matrix);
+        if( text != null ) {
+            text.write(fob, this);
+        } else {
+            int start = fob.getPos();     // save for tag
+            fob.skip( 6 );    // 6 - long tag
+            fob.writeDefID( this );
+            fob.write(bounds);
+            fob.write(matrix);
 
-        // update indexes from font and calculate maximum index and advance value
-        int maxIdx = Integer.MIN_VALUE;
-        int maxAdv = Integer.MIN_VALUE;
-        Font lastFont = null;
-        for( int i=0; i<records.size(); i++ ) {
-            Object o = records.elementAt(i);
-            if( o instanceof TextStyleChangeRecord ) {
-                Font f = ((TextStyleChangeRecord)o).getFont();
-                if( f != null ) lastFont = f;
-            } else {
-                TextRecord tr = (TextRecord) o;
-                int idx = tr.getMaxIndex();
-                int adv = tr.getMaxAdvance();
-                if( idx > maxIdx ) maxIdx = idx;
-                if( adv > maxAdv ) maxAdv = adv;
+            // update indexes from font and calculate maximum index and advance value
+            int maxIdx = Integer.MIN_VALUE;
+            int maxAdv = Integer.MIN_VALUE;
+            Font lastFont = null;
+            for( int i=0; i<records.size(); i++ ) {
+                Object o = records.elementAt(i);
+                if( o instanceof TextStyleChangeRecord ) {
+                    Font f = ((TextStyleChangeRecord)o).getFont();
+                    if( f != null ) lastFont = f;
+                } else {
+                    TextRecord tr = (TextRecord) o;
+                    int idx = tr.getMaxIndex();
+                    int adv = tr.getMaxAdvance();
+                    if( idx > maxIdx ) maxIdx = idx;
+                    if( adv > maxAdv ) maxAdv = adv;
+                }
+
             }
+            int nGlyphBits = Util.getMinBitsU(maxIdx);
+            int nAdvanceBits = Util.getMinBitsS(maxAdv);
 
+            fob.writeByte(nGlyphBits);
+            fob.writeByte(nAdvanceBits);
+
+            fob.setUserData( new int[] {nGlyphBits, nAdvanceBits} );
+            records.write( fob );
+
+            fob.writeByte(0);
+
+            int size = fob.getPos()-start-6;  // 6 - long tag
+            fob.writeLongTagAt( getTag(), size, start );
         }
-        int nGlyphBits = Util.getMinBitsU(maxIdx);
-        int nAdvanceBits = Util.getMinBitsS(maxAdv);
-
-        fob.writeByte(nGlyphBits);
-        fob.writeByte(nAdvanceBits);
-
-        fob.setUserData( new int[] {nGlyphBits, nAdvanceBits} );
-        records.write( fob );
-
-        fob.writeByte(0);
-
-        int size = fob.getPos()-start-6;  // 6 - long tag
-        fob.writeLongTagAt( getTag(), size, start );
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -261,6 +276,7 @@ public final class LazyText extends FlashDef implements TextBlock {
      * Does nothing, because the text is already laid out.
      */
     public void layout() {
+        if( text != null ) text.layout();
     }
 
     /**
@@ -271,6 +287,7 @@ public final class LazyText extends FlashDef implements TextBlock {
      * @return text records of specified font
      */
     public IVVector getTextRecords( Font font ) {
+        if( text != null ) return text.getTextRecords(font);
         IVVector trs = new IVVector();
         Font lastFont = null;
         for( int k=0; k<records.size(); k++ ) {
@@ -295,33 +312,42 @@ public final class LazyText extends FlashDef implements TextBlock {
      * @param new_font new font
      */
     public void changeFont( Font old_font, Font new_font ) {
-        FontDef.changeRecordsFont(records, old_font, new_font);
+        if( text != null ) {
+            text.changeFont(old_font, new_font);
+        } else {
+            FontDef.changeRecordsFont(records, old_font, new_font);
+        }
     }
 
     // ------------------------------------------------------- //
 
     public void collectDeps( DepsCollector dc ) {
-        for( int i=0; i<records.size(); i++ ) {
-            FlashItem t = (FlashItem) records.elementAt(i);
-            if( t instanceof TextStyleChangeRecord ) {
-                TextStyleChangeRecord ts = (TextStyleChangeRecord) t;
-                if( ts.getFont() != null ) dc.addDep(ts.getFont());
+        if( text != null ) {
+            text.collectDeps(dc);
+        } else {
+            for( int i=0; i<records.size(); i++ ) {
+                FlashItem t = (FlashItem) records.elementAt(i);
+                if( t instanceof TextStyleChangeRecord ) {
+                    TextStyleChangeRecord ts = (TextStyleChangeRecord) t;
+                    if( ts.getFont() != null ) dc.addDep(ts.getFont());
+                }
             }
         }
     }
 
     public void collectFonts( FontsCollector fc ) {
-        for( int i=0; i<records.size(); i++ ) {
-            FlashItem t = (FlashItem) records.elementAt(i);
-            if( t instanceof TextStyleChangeRecord ) {
-                TextStyleChangeRecord ts = (TextStyleChangeRecord) t;
-                if( ts.getFont() != null ) fc.addFont( ts.getFont(), this );
+        if( text != null ) {
+            text.collectFonts(fc);
+        } else {
+            for( int i=0; i<records.size(); i++ ) {
+                FlashItem t = (FlashItem) records.elementAt(i);
+                if( t instanceof TextStyleChangeRecord ) {
+                    TextStyleChangeRecord ts = (TextStyleChangeRecord) t;
+                    if( ts.getFont() != null ) fc.addFont( ts.getFont(), this );
+                }
             }
         }
     }
-
-    private static final int EPS = 10;
-
 
     /**
      * if x == 0 && prevX was at the end then append
@@ -329,11 +355,17 @@ public final class LazyText extends FlashDef implements TextBlock {
      * if x != 0 then check if rest of x != 0 then if they are equal it's 'center'
      * @return
      */
-/*    public Text createText() {
+    public Text createText() {
         Font font = null;
         Color color = null;
-        int x = 0, y = 0;
+        int lastX = -1, lastY = 0;
         int height = 0;
+        int last_rem = 0;   // remainder in last line
+        char end_ch = '\0'; // last char in line
+
+        int max_ascent = 0;
+        int max_descent = 0;
+        int first_not_updated = 0;
 
         boolean newItem = false;
         IVVector items = new IVVector();
@@ -345,35 +377,128 @@ public final class LazyText extends FlashDef implements TextBlock {
             o = records.elementAt(i++);
             if( !(o instanceof TextRecord) ) return null;
             TextRecord tr = (TextRecord) o;
+            String str = new String(tr.getText(), 0, tr.getSize());
 
+            //System.out.println("New record: '"+str+"'");
+            // calculate first word size
+            int first_word_size = 0;
+            int k = 0;
+            int max_adv = 0;
+            for(; k<tr.getSize(); k++) if( tr.getChar(k) != ' ' ) break;
+            for(; k<tr.getSize(); k++) {
+                if( tr.getChar(k) == ' ' ) break;
+                int adv = tr.getAdvance(k);
+                if( adv > max_adv ) max_adv = adv;
+                first_word_size += adv;
+            }
+            first_word_size += max_adv-1;
+            //System.out.println("  first word size="+first_word_size);
+
+            newItem = false;
+            // get new font props
             if( tsr.getFont() != null ) {
                 font = tsr.getFont();
                 height = tsr.getHeight();
                 newItem = true;
             }
 
-            if( tsr.getX() != Integer.MAX_VALUE ) {
-                x = tsr.getX();
+            if( tsr.getColor() != null ) {
+                color = tsr.getColor();
+                newItem = true;
             }
-            if( tsr.getY() != Integer.MAX_VALUE ) y = tsr.getY();
+            //System.out.println("  newItem="+newItem);
 
-            String str = new String(tr.getText(), 0, tr.getSize());
-            String str1 = context.apply(str);
-            if( str == str1 ) continue;
-        }
-    }
-*/
-/*    public void apply( Context context ) {
-        super.apply( context );
-        for( int i=0; i<records.size(); i++ ) {
-            Object o = records.elementAt(i);
-            if( o instanceof TextRecord ) {
-                TextRecord tr = (TextRecord) o;
-                String str = new String(tr.getText(), 0, tr.getSize());
-                String str1 = context.apply(str);
-                if( str == str1 ) continue;
+            if( newItem ) {
+                if( curItem != null ) items.addElement(curItem);
+                curItem = new TextItem("", font, height, color);
             }
+
+            // check whether x and y have been changed
+            int newX = tsr.getX();
+            int newY = tsr.getY();
+            boolean x_changed = newX == Integer.MAX_VALUE? false: newX != lastX;
+            boolean y_changed = newY == Integer.MAX_VALUE? false: newY != lastY;
+            //System.out.println("  x_changed="+x_changed+", newX="+newX);
+            //System.out.println("  y_changed="+y_changed+", newY="+newY);
+
+            // calculate linesp
+            /*if( y_changed && i >= 2 ) {
+                int delta = newY-lastY; // ascent+descent+linesp
+                int linesp = delta-max_ascent-max_descent;
+                for(; first_not_updated<items.size(); first_not_updated++ ) {
+                    TextItem item = (TextItem) items.elementAt(first_not_updated);
+                    item.linesp = linesp;
+                }
+                max_ascent = 0;
+                max_descent = 0;
+            }
+
+            if( tsr.getFont() != null ) {
+                int ascent = (font.ascent * height) / 1024;
+                //int descent = (font.descent * height) / 1024 + curItem.linesp;
+                int descent = (font.descent * height) / 1024;
+                if( ascent > max_ascent ) max_ascent = ascent;
+                if( descent > max_descent ) max_descent = descent;
+
+            } */
+
+            if( x_changed && y_changed ) {
+                // next line
+                //if( newX == 0 ) {
+                    // normal new line
+                    if( end_ch == ' ' && last_rem < first_word_size ) {
+                        // add this text to current item
+                        curItem.text += str;
+                    } else {
+                        // it's a newline
+                        curItem.text += "\n"+str;
+                    }
+                //} else {
+                    // aligned new line: most likely to right
+                //}
+            } else if( y_changed ) {
+                // x was not changed, usually it's a first record
+                // if it's a first record do not add newline
+                if( i == 2 ) curItem.text += str;
+                else {
+                    curItem.text += "\n"+str;
+                }
+            } else if( x_changed ) {
+                // y was not change, very strange -> do not properly handle
+                curItem.text += str;
+            } else {
+                // no x nor y were changed, just add text
+                curItem.text += str;
+            }
+
+            end_ch = str.length() == 0? '\0': str.charAt(str.length()-1);
+            // calculate the end of this record
+            if( x_changed ) lastX = newX;
+            for( int j=0; j<tr.getSize(); j++ ) {
+                lastX += tr.getAdvance(j);
+            }
+            last_rem = (int) bounds.getMaxX()-lastX;
+            if( y_changed ) lastY = newY;
         }
+
+        if( curItem != null ) items.addElement(curItem);
+
+        Text text = new Text(withAlpha);
+        text.setBounds(bounds);
+        text.setGenBounds(bounds);
+        text.setMatrix(matrix);
+        text.setTextItems(items);
+        //text.printContent(System.out, "");
+
+        return text;
+    }
+
+    public void apply( Context context ) {
+        if( isConstant() ) return;
+        text = createText();
+        if( text == null ) return;
+        text.apply(context);
+        //text.printContent(System.out, "apply: ");
     }
 
     protected boolean _isConstant() {
@@ -393,11 +518,6 @@ public final class LazyText extends FlashDef implements TextBlock {
         }
         return true;
     }
-*/
-
-    public boolean isConstant() {
-        return true;
-    }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
@@ -405,6 +525,7 @@ public final class LazyText extends FlashDef implements TextBlock {
         ((LazyText)item).bounds = (Rectangle2D) bounds.clone();
         ((LazyText)item).matrix = (AffineTransform) matrix.clone();
         ((LazyText)item).records = records.getCopy(copier);
+        ((LazyText)item).text = text==null? null: (Text) text.getCopy(copier);
         return item;
     }
 

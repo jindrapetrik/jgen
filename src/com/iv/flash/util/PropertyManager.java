@@ -91,6 +91,14 @@ public class PropertyManager {
      * Property com.iv.flash.defaultEncoding
      */
     public static String defaultEncoding   = null;
+    /**
+     * Property com.iv.flash.mxLibrarySymbolPrefix
+     */
+    public static String mxLibrarySymbolPrefix = "__";
+    /**
+     * Property com.iv.flash.mxLibraryFontID
+     */
+    public static String mxLibraryFontID = "[jgen]";
 
     private static Properties myProperties;
 
@@ -114,15 +122,20 @@ public class PropertyManager {
      * Initalizes manager.
      * <P>
      * Reads and caches all the properties
+     *
+     * @param propFileName iv.properties file name - can be absolute name
      */
-    public static void init() {
-        load();
+    public static void init( String propFileName ) {
+        if( propFileName == null ) propFileName = "iv.properties";
+        load(propFileName);
         varCaseSensitive = getBoolProperty( "com.iv.flash.varCaseSensitive", true );
         symCaseSensitive = getBoolProperty( "com.iv.flash.symCaseSensitive", false );
         showErrorsInline = getBoolProperty( "com.iv.flash.showErrorsInline", true );
         textMMStyle      = getBoolProperty( "com.iv.flash.textBoundsMMStyle", false );
         fontPath         = getProperty( "com.iv.flash.fontPath", "fonts/" );
         defaultEncoding  = getProperty( "com.iv.flash.defaultEncoding" );
+        mxLibrarySymbolPrefix = getProperty( "com.iv.flash.mxLibrarySymbolPrefix", "__" );
+        mxLibraryFontID = getProperty( "com.iv.flash.mxLibraryFontID", "[jgen]" );
         if( defaultEncoding != null ) {
             defaultEncoding = defaultEncoding.trim();
             if( defaultEncoding.length() == 0 || Util.isDefault(defaultEncoding) ) {
@@ -132,12 +145,21 @@ public class PropertyManager {
     }
 
     /**
+     * Initalizes manager.
+     * <P>
+     * Reads and caches all the properties
+     */
+    public static void init() {
+        init("iv.properties");
+    }
+
+    /**
      * Loads iv.properties file and caches "cache" related properties.
      */
-    public static void load() {
+    public static void load( String propFileName ) {
         myProperties = new Properties();
         try {
-            myProperties.load( new FileInputStream( Util.getSysFile( "iv.properties" ) ) );
+            myProperties.load( new FileInputStream( Util.getSysFile( propFileName ) ) );
         } catch( Exception e ) {
             try {
                 myProperties.load( Util.getResource("/iv.properties").openStream() );
@@ -157,7 +179,7 @@ public class PropertyManager {
      *
      * @exception IOException
      */
-    public static void save() throws IOException {
+    public static void save( String propFileName ) throws IOException {
         saveCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
         saveCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
         saveCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
@@ -169,7 +191,7 @@ public class PropertyManager {
         setProperty( "com.iv.flash.fontPath", fontPath );
         if( defaultEncoding != null ) setProperty( "com.iv.flash.defaultEncoding", defaultEncoding );
         // has to be replaced with store
-        myProperties.save( new FileOutputStream( Util.getSysFile( "iv.properties" ) ), "" );
+        myProperties.save( new FileOutputStream( Util.getSysFile(propFileName) ), "" );
     }
 
     /**

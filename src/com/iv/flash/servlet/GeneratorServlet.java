@@ -96,7 +96,9 @@ public class GeneratorServlet extends HttpServlet {
             }
         }
 
-        Util.init( installDir );
+        String propFileName = getInitParameter("com.iv.flash.propertiesFile");
+
+        Util.init(installDir, propFileName);
 
         /* do not set log to file, let log4j initialize itself, either by:
             - getting value of log4j.configuration property as url of properties file

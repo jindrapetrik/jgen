@@ -113,12 +113,16 @@ public class ExportAssets extends FlashObject {
         for( int i=0; i<num; i++ ) {
             FlashDef def = p.getDef( p.getUWord() );
             String name = p.getString();
-            o.defs.addElement( def );
-            o.names.addElement( name );
+            // if name starts with jgenerator prefix do not add it, it's our library
+            if( !name.startsWith(PropertyManager.mxLibrarySymbolPrefix) ) {
+                o.defs.addElement( def );
+                o.names.addElement( name );
+            }
             // add definition to file export table
             // !!! possible problem with apply(), it does not update export table
             p.getFile().addDefInAssets(name.toUpperCase(), def);
         }
+        if( o.defs.size() == 0 ) return null;
         return o;
     }
 
