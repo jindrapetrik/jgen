@@ -130,6 +130,13 @@ public class InsertTextCommand extends GenericCommand {
                 }
                 MediaCache.addMedia(url, text, text.length(), cache);
             }
+        } else {
+            String encoding = file.getEncoding()!=null?file.getEncoding():PropertyManager.defaultEncoding;
+            try {
+                text = encoding!=null? new String(text.getBytes(), encoding): text;
+            } catch( UnsupportedEncodingException e ) {
+                Log.log(e);
+            }
         }
 
         // ---------------------------------------------------------------

@@ -270,7 +270,7 @@ public final class Generator {
 
     public static void help() {
         System.err.println( "JGenerator Version "+Util.getVersion() );
-        System.err.println( "Copyright (c) Dmitry Skavish, 2000-2001. All rights reserved." );
+        System.err.println( "Copyright (c) Dmitry Skavish, 2000-2002. All rights reserved." );
         System.err.println( "" );
         System.err.println( "Usage: jgenerate [options] <filename.swt>" );
         System.err.println( "" );

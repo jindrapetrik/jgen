@@ -70,7 +70,7 @@ import java.lang.reflect.*;
  */
 public class Util {
 
-    public static String genVersion = "1.4-dev";
+    public static String genVersion = "2.0";
 
     public static double javaVersion = 1.2;
     public static char fileSeparator = '/';

@@ -227,6 +227,8 @@ public class GeneralListCommand extends GenericCommand {
                 width += listSize;
                 height += winHeight;
             }
+            width = ((width + 19)/20)*20;
+            height = ((height + 19)/20)*20;
             file.setFrameSize(GeomHelper.newRectangle(0, 0, width, height));
         }
 
