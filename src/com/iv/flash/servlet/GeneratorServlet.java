@@ -297,7 +297,7 @@ public class GeneratorServlet extends HttpServlet {
 
             } catch( FileNotFoundException e ) {
                 Log.logRB(Resource.FILENOTFOUND, new Object[]{fileName});
-                res.sendError(res.SC_NOT_FOUND);
+                res.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
             } catch( OutOfMemoryError e ) {
                 // the only known possible problem with memory may be in a caches, so clean them up
@@ -532,7 +532,7 @@ public class GeneratorServlet extends HttpServlet {
                 userName.length() == 0 || password.length() == 0 ||
                 !myUserName.equals(userName) ||
                 !myPassword.equals(password) ) {
-            res.sendError(res.SC_UNAUTHORIZED);
+            res.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 

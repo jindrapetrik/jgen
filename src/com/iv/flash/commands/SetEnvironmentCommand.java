@@ -57,6 +57,7 @@ import com.iv.flash.util.IVException;
 import com.iv.flash.util.Resource;
 
 import java.io.IOException;
+import java.util.StringTokenizer;
 
 /**
  * Set environment in the following format:<BR>
@@ -78,7 +79,16 @@ public class SetEnvironmentCommand extends GenericCommand {
             try {
                 if( context instanceof FakeContext ) {
 
-                    Context myContext = ContextFactory.createContext(context.getParent(), datasource, file, false);
+                    StringTokenizer st = new StringTokenizer(datasource, ";");
+                    StandardContext stdContext = null;
+                    Context myContext = null;
+                    while( st.hasMoreTokens() ) {
+                        String ds = st.nextToken();
+                        myContext = ContextFactory.createContext(context.getParent(), stdContext,
+                                                                 ds, file, false);
+                        if( !(myContext instanceof StandardContext) ) break;
+                        stdContext = (StandardContext) myContext;
+                    }
 
                     ((FakeContext) context).setContext(myContext);
 

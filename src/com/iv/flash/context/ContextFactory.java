@@ -228,6 +228,14 @@ public abstract class ContextFactory {
     public static Context createContext( Context parent,
                                          String surl,
                                          FlashFile flashFile,
+                                         boolean useRowStyle ) throws IVException, java.io.IOException
+    {
+        return createContext(parent, null, surl, flashFile, useRowStyle);
+    }
+
+    public static Context createContext( Context parent, StandardContext context,
+                                         String surl,
+                                         FlashFile flashFile,
                                          boolean useRowStyle ) throws IVException, java.io.IOException {
         // read context
         Object dsrc = readContext(surl, flashFile);
@@ -236,7 +244,7 @@ public abstract class ContextFactory {
             // Standard ( tabular text ) datasource
             DataSource ds = new DataSource((LineReader) dsrc);
 
-            StandardContext context = new StandardContext(parent);
+            if( context == null ) context = new StandardContext(parent);
 
             if( useRowStyle ) {
                 setStandardContextData(context, ds.getData(), 1);
@@ -309,7 +317,6 @@ public abstract class ContextFactory {
      * @param context specified standard context
      * @param data    specified data
      * @param row     specified row
-     * @exception IVException
      */
 
     public static void setStandardContextData( StandardContext context,
