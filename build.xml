@@ -47,7 +47,7 @@
     <!-- Build classpath -->
 
     <property name="build.classpath"
-              value="${classpath}:${lib.dir}/xalan.jar:${lib.dir}/xerces.jar:${addpath}"/>
+              value="${classpath}:${lib.dir}/xalan.jar:${lib.dir}/xerces.jar:${lib.dir}/fop.jar:${addpath}"/>
 
     <!-- Dist directory -->
     
@@ -194,6 +194,7 @@
         
         <copy file="${build.lib}/${jar}" tofile="${dist.dir}/lib/${jar}"/>
 
+        <copy file="${lib.dir}/fop.jar" tofile="${dist.dir}/lib/fop.jar" />
         <copy file="${lib.dir}/xalan.jar" tofile="${dist.dir}/lib/xalan.jar" />
         <copy file="${lib.dir}/xerces.jar" tofile="${dist.dir}/lib/xerces.jar" />
         
