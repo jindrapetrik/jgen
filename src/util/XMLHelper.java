@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -70,24 +70,39 @@ import com.iv.flash.url.*;
 import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
 
+import org.xml.sax.EntityResolver;
+import org.xml.sax.InputSource;
+
 public class XMLHelper {
 
     private static DocumentBuilder dbuilder;
     private static XMLPrefixResolver defaultResolver = new XMLPrefixResolver();
     private static Hashtable xpaths = new Hashtable();
 
+    public static class MyResolver implements EntityResolver {
+      public InputSource resolveEntity (String publicId, String systemId)
+      {
+        System.out.println( "'"+publicId+"', '"+systemId+"'" );
+        return null;
+      }
+    }
+
     static {
         try {
-            dbuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setExpandEntityReferences(false);
+            factory.setValidating(false);
+            dbuilder = factory.newDocumentBuilder();
+            dbuilder.setEntityResolver( new MyResolver() );
         } catch( javax.xml.parsers.ParserConfigurationException e ) {
             Log.log(e);
         }
     }
-    
+
     public static DocumentBuilder getDocumentBuilder() {
         return dbuilder;
     }
-    
+
     public static XMLPrefixResolver getPrefixResolver( Node node ) {
         return defaultResolver;
     }
@@ -99,19 +114,19 @@ public class XMLHelper {
         xpaths.put( expr, xpath );
         return xpath;
     }
-    
-    public static XObject evalXPath( XPathContext xpathContext, Node node, String expr ) 
-        throws TransformerException 
+
+    public static XObject evalXPath( XPathContext xpathContext, Node node, String expr )
+        throws TransformerException
     {
         return evalXPath( xpathContext, node, getXPath( expr ) );
     }
-    
-    public static XObject evalXPath( XPathContext xpathContext, Node node, XPath xpath ) 
-        throws TransformerException 
+
+    public static XObject evalXPath( XPathContext xpathContext, Node node, XPath xpath )
+        throws TransformerException
     {
         return xpath.execute(xpathContext, node, getPrefixResolver(node));
     }
-    
+
     public static NodeList selectNodeList( XPathContext xpathContext, Node node, String expr )
         throws TransformerException
     {
@@ -142,17 +157,17 @@ public class XMLHelper {
 
     public static NodeList getNodeList( XObject xo ) throws TransformerException {
         NodeSet nodeset = xo.mutableNodeset();
-//        if( !nodeset.getShouldCacheNodes() ) 
+//        if( !nodeset.getShouldCacheNodes() )
 //            nodeset.setShouldCacheNodes(true);
         return (NodeList) nodeset;
     }
-    
+
     public static String getNodeData( Node node ) {
         switch( node.getNodeType() ) {
             case Node.DOCUMENT_FRAGMENT_NODE:
             case Node.DOCUMENT_NODE:
             case Node.ELEMENT_NODE: {
-              /*for (Node child = node.getFirstChild(); null != child;  
+              /*for (Node child = node.getFirstChild(); null != child;
                     child = child.getNextSibling())*/
                 Node child = node.getFirstChild();
                 if( child != null ) return getNodeData( child );
@@ -170,7 +185,7 @@ public class XMLHelper {
         }
         return "";
     }
-    
+
     public static String getXObjectData( XObject xo ) {
         return xo.toString();
 /*        switch( xo.getType() ) {
@@ -184,7 +199,7 @@ public class XMLHelper {
             case XObject.CLASS_RTREEFRAG:
         }*/
     }
-    
+
     public static Document parse( InputStream is ) throws IOException, SAXException {
         return parse( new InputSource(is) );
     }
@@ -192,10 +207,10 @@ public class XMLHelper {
     public static Document parse( InputSource isrc ) throws IOException, SAXException {
         return getDocumentBuilder().parse( isrc );
     }
-    
+
     /**
      * Get document from cache, if it is not cached, retrieve, parse, cache and return
-     * 
+     *
      * !!! needs to be changed (provide some lock in document url to avoid
      * !!! multiple parsing by several threads)
      */
@@ -206,7 +221,7 @@ public class XMLHelper {
         XMLCache.addXMLDocument( url, doc );
         return doc;
     }
-    
+
     /**
      * Get node from given url
      *
@@ -225,7 +240,7 @@ public class XMLHelper {
         }
         return node;
     }
-    
+
 /*    public static NodeIterator selectNodeIterator( XPathContext xpathContext, Node node, String expr )
         throws TransformerException
     {
