@@ -90,6 +90,8 @@ public final class FlashFile {
 
     private boolean fullParsing;            // true - full parsing, lazy parsing is disabled
 
+    private boolean notCacheable;           // do not cache this file
+
     private IVMap defsByID = new IVMap();   // all definitions defined in the file
 
     private Hashtable defsByName = new Hashtable();     // all definitions defined and named in the file
@@ -201,6 +203,14 @@ public final class FlashFile {
 
     public boolean isFullParsing() {
         return fullParsing;
+    }
+
+    public boolean isNotCacheable() {
+        return notCacheable;
+    }
+
+    public void setNotCacheable( boolean notCacheable ) {
+        this.notCacheable = notCacheable;
     }
 
     /**

@@ -83,12 +83,10 @@ public abstract class GenericCache {
         return true;
     }
 
-    protected synchronized CacheItem getItem( Object key ) {
+    protected CacheItem getItem( Object key ) {
         CacheItem item = (CacheItem) cache.get(key);
         if( item == null ) return null;
-        if( !isModified(item) &&
-                System.currentTimeMillis()<=item.getExpireAfter()
-        )
+        if( !isModified(item) && System.currentTimeMillis()<=item.getExpireAfter() )
             return item;
 
         // modified or expired - remove from the cache

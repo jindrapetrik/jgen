@@ -79,6 +79,7 @@ public final class Generator {
 
         long startTime = -1;
         boolean logInit = false;
+        boolean mxoutput = false;
 
         CommandExecutor executor = new OfflineCommandExecutor();
         Context context = new CommandContext(executor);
@@ -140,8 +141,10 @@ public final class Generator {
             } else if( args[i].equals("-dump") ) {
                 if( i == l ) err("Dump file is not specified");
                 dumpFileName = args[++i];
-            } else if( args[i].equals("-time") ) {
+            } else if (args[i].equals("-time")) {
                 startTime = System.currentTimeMillis();
+            } else if (args[i].equals("-mx")) {
+                mxoutput = true;
             } else if( args[i].equals("-setenv1") ) {
                 if( i == l ) err("Datasource for -setenv1 is not specified");
                 if( setenv_cmd != null ) err("Datasource is already specified");
@@ -218,6 +221,8 @@ public final class Generator {
                                 file.getFullName(), "", "0", setenv_cmd.getCommandName()}, e));
                         }
                     }
+
+                    if( mxoutput ) file.setVersion(6);
 
                     file.processFile(context);
 

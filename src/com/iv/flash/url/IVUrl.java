@@ -144,7 +144,7 @@ public abstract class IVUrl {
      * Returns input stream for this url
      *
      * @return url input stream
-     * @exception Exception
+     * @exception IOException
      */
     public abstract InputStream getInputStream() throws IOException;
 

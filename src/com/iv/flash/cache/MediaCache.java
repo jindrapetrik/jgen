@@ -71,7 +71,7 @@ public class MediaCache extends GenericCache {
     /**
      * Get cached media
      *
-     * @param key cache key
+     * @param url cache key
      */
     public static Object getMedia( IVUrl url ) {
         return getMedia(url.getName());

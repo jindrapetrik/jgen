@@ -75,7 +75,7 @@ public class XMLCache extends GenericCache {
     /**
      * Get cached Document
      *
-     * @param key cache key
+     * @param url cache key
      */
     public static Document getXMLDocument( IVUrl url ) {
         return getXMLDocument(url.getName());

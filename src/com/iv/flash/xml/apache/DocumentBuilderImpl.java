@@ -161,7 +161,6 @@ public class DocumentBuilderImpl extends DocumentBuilder {
      * Create DOM parser
      *
      * @return created parser
-     * @exception ParserConfigurationException
      */
     private DOMParser createDOMParser() throws SAXException {
         DOMParser domParser = new DOMParser();

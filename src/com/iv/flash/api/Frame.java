@@ -360,7 +360,6 @@ public final class Frame extends IVVector {
      * @param context context to used for processing commands
      * @param parent  parent script
      * @param frame   this frame's number in the parent script's timelime
-     * @exception IVException thrown if there were some errors during command processing
      */
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) {
         for( int i = 0; i<top; i++ ) {
@@ -376,6 +375,8 @@ public final class Frame extends IVVector {
                     Log.logRB(Resource.ERRDOCMD, new Object[]{
                         file.getFullName(), parent.getName(),
                         String.valueOf(frame + 1), cmd.getCommandName()}, t);
+
+                    file.setNotCacheable(true);     // do not cache problem files
 
                     if( PropertyManager.showErrorsInline ) {
                         // create script with gray rectangle and text in place of the placeholder

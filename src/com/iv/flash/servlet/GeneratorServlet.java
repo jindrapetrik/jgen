@@ -135,7 +135,7 @@ public class GeneratorServlet extends HttpServlet {
      * Wrap given exception in our error.swt end send to the client
      */
     private void showError( Throwable t, String fileName, HttpServletResponse res )
-            throws ServletException, IOException {
+            throws IOException {
         StringWriter sw = new StringWriter(200);
         PrintWriter pw = new PrintWriter(sw, true);
         t.printStackTrace(pw);
@@ -150,7 +150,7 @@ public class GeneratorServlet extends HttpServlet {
                 StandardContext context = new StandardContext();
                 context.setValue("bulkErrMessage", fullMessage);
                 context.setValue("template_name", fileName);
-                FlashOutput fob = process(errorTemplateName, context, null);
+                FlashOutput fob = process(errorTemplateName, context, null).generate();
                 send(fob, res);
             } catch( Throwable tt ) {
                 Log.log(tt);
@@ -163,12 +163,14 @@ public class GeneratorServlet extends HttpServlet {
      * Create generator context from servlet parameters
      */
     private Context createServletContext( HttpServletRequest req ) {
+        //Log.debug("GeneratorServlet: parameters:");
         CommandExecutor executor = new OnlineCommandExecutor();
         CommandContext context = new CommandContext(executor);
         Enumeration e = req.getParameterNames();
         while( e.hasMoreElements() ) {
             String name = (String) e.nextElement();
             String value = Util.processEscapes(req.getParameter(name));
+            //Log.debug("name='"+name+"', value='"+value+"'");
             context.setValue(name, value);
         }
         return context;
@@ -251,21 +253,23 @@ public class GeneratorServlet extends HttpServlet {
         Log.debug("cache size="+cache_size);
         */
 
-        Log.logRB(Resource.REQUESTFROM, new Object[]{req.getRemoteHost()});
+        String requestURL = req.getRequestURL().append('?').append(req.getQueryString()).toString();
+        Log.logRB(Resource.REQUESTFROM, new Object[]{req.getRemoteHost(), requestURL});
 
         // check for request cache parameters
         long lifespan = -1L;
-        String key = null;
         boolean grc = Util.toBool(req.getParameter("grc"), false); // request cache
         grc = grc || RequestCache.getSettings().isForce();
         if( grc ) {
             lifespan = Util.toInt(req.getParameter("gre"), -1)*1000L;
             // try to retrieve file from cache
-            key = fileName + "?" + req.getQueryString();
-            fob = RequestCache.getRequest(key);
+            fob = RequestCache.getRequest(requestURL);
+            //Log.debug("GeneratorServlet.processTemplate: request cache returned fob size="+(fob==null?"null":new Integer(fob.getSize()).toString()));
         }
 
         boolean needToCache = grc && fob == null;
+
+        FlashFile file = null;
 
         // process template
         if( fob == null ) {
@@ -278,12 +282,16 @@ public class GeneratorServlet extends HttpServlet {
                         (fileName.endsWith(".jpg.swt") ||
                         fileName.endsWith(".png.swt") ||
                         fileName.endsWith(".gif.swt")) ) {
-                    fob = wrapImage(fileName.substring(0, fileName.length() - 4), context);
+                    file = wrapImage(fileName.substring(0, fileName.length() - 4), context);
                 } else if( wrapAssets && fileName.endsWith(".mp3.swt") ) {
-                    fob = wrapSound(fileName.substring(0, fileName.length() - 4), context);
+                    file = wrapSound(fileName.substring(0, fileName.length() - 4), context);
                 } else {
-                    fob = process(fileName, context, encoding);
+                    file = process(fileName, context, encoding);
                 }
+
+                fob = file.generate();
+
+                if( file.isNotCacheable() ) needToCache = false;
 
             } catch( FileNotFoundException e ) {
                 Log.logRB(Resource.FILENOTFOUND, new Object[]{fileName});
@@ -309,7 +317,7 @@ public class GeneratorServlet extends HttpServlet {
 
         // cache the result
         if( needToCache ) {
-            RequestCache.addRequest(key, fob, lifespan);
+            RequestCache.addRequest(requestURL, fob, lifespan);
         }
 
         // everything is ok, send movie to the client
@@ -343,13 +351,13 @@ public class GeneratorServlet extends HttpServlet {
      * @exception IVException
      * @exception IOException
      */
-    protected static FlashOutput process( String fileName, Context context, String encoding )
+    protected static FlashFile process( String fileName, Context context, String encoding )
             throws IVException, IOException {
         FlashFile file = FlashFile.parse(fileName, false, encoding);
 
         file.processFile(context);
 
-        return file.generate();
+        return file;
     }
 
     /**
@@ -368,7 +376,7 @@ public class GeneratorServlet extends HttpServlet {
      * @exception IVException
      * @exception IOException
      */
-    protected static FlashOutput wrapImage( String fileName, Context context )
+    protected static FlashFile wrapImage( String fileName, Context context )
             throws IVException, IOException {
         IVUrl url = IVUrl.newUrl(fileName);
 
@@ -395,7 +403,7 @@ public class GeneratorServlet extends HttpServlet {
         file.setFrameSize(inst.getBounds());
         file.setMainScript(script);
 
-        return file.generate();
+        return file;
     }
 
     /**
@@ -410,7 +418,7 @@ public class GeneratorServlet extends HttpServlet {
      * @exception IVException
      * @exception IOException
      */
-    protected static FlashOutput wrapSound( String fileName, Context context )
+    protected static FlashFile wrapSound( String fileName, Context context )
             throws IVException, IOException {
         Script script = new Script(1);
         script.setMain();
@@ -440,7 +448,7 @@ public class GeneratorServlet extends HttpServlet {
         file.setFrameSize(GeomHelper.newRectangle(0, 0, 0, 0));
         file.setMainScript(script);
 
-        return file.generate();
+        return file;
     }
 
     /**
@@ -448,7 +456,6 @@ public class GeneratorServlet extends HttpServlet {
      *
      * @param fob    flash data to send
      * @param res    response to send to
-     * @exception ServletException
      * @exception IOException
      */
     protected static void send( FlashOutput fob, HttpServletResponse res )
