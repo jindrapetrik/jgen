@@ -72,7 +72,9 @@ public class DataSource {
 
             String token;
             Tokenizer t = new Tokenizer(line);
-            while( (token=t.getToken()) != null ) curLine.addElement(token);
+            while( (token=t.getToken()) != null ) {
+                curLine.addElement( Util.processEscapes(token) );
+            }
 
             if( curLine.size() > 0 ) {
                 String[] sa = new String[curLine.size()];

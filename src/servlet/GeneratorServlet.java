@@ -150,7 +150,7 @@ public class GeneratorServlet extends HttpServlet {
         Enumeration e = req.getParameterNames();
         while( e.hasMoreElements() ) {
             String name = (String) e.nextElement();
-            String value = req.getParameter(name);
+            String value = Util.processEscapes( req.getParameter(name) );
             context.setValue(name, value);
         }
         return context;

@@ -132,6 +132,7 @@ public class Util {
 
     public static String processEscapes( String line ) {
         
+        if( line == null ) return null;
         int cur = line.indexOf('\\');
         if( cur < 0 ) return line;
         
@@ -158,29 +159,29 @@ public class Util {
                             for( int l=++cur; cur<length && cur-l<4; cur++ ) {
                                 char c = line.charAt(cur);
                                 if( c >= '0' && c <= '9' ) {
-                                    code = code<<4 + (c-'0');
+                                    code = (code<<4) + (c-'0');
                                 } else if( c >= 'a' && c <= 'f' ) {
-                                    code = code<<4 + (c-'a'+10);
+                                    code = (code<<4) + (c-'a'+10);
                                 } else if( c >= 'A' && c <= 'F' ) {
-                                    code = code<<4 + (c-'A'+10);
+                                    code = (code<<4) + (c-'A'+10);
                                 } else {
-                                    cur--;
                                     break;
                                 }
                             }
+                            cur--;
                             sb.append( (char) code );
                         } else {
                             // oct
                             int code = 0;;
-                            for( int l=++cur; cur<length && cur-l<6; cur++ ) {
+                            for( int l=cur; cur<length && cur-l<6; cur++ ) {
                                 char c = line.charAt(cur);
                                 if( c >= '0' && c <= '7' ) {
-                                    code = code<<3 + (c-'0');
+                                    code = (code<<3) + (c-'0');
                                 } else {
-                                    cur--;
                                     break;
                                 }
                             }
+                            cur--;
                             sb.append( (char) code );
                         }
                     }

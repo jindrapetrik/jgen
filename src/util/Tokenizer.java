@@ -51,25 +51,21 @@ public final class Tokenizer {
     private String line;
     private int cur;
     private int length;
-    private StringBuffer sb;
 
     public Tokenizer( String line ) {
         this.line = line;
         cur = 0;
         length = line.length();
-        sb = new StringBuffer();
     }
 
     private boolean skipBlanks() {
         while( cur < length && line.charAt(cur) == ' ' ) cur++;
-        return cur>=length;
+        return cur >= length;
     }
 
     public String getToken() {
         if( skipBlanks() ) return null;
 
-        sb.setLength(0);
-        boolean copy = false;
         boolean quotes;
         int start;
 
@@ -77,7 +73,7 @@ public final class Tokenizer {
         if( ch == '\"' ) {
             quotes = true;
             start = ++cur;
-            if( cur>=length ) return null;
+            if( cur >= length ) return null;
             ch = line.charAt(cur);
         } else {
             quotes = false;
@@ -85,57 +81,14 @@ public final class Tokenizer {
         }
         int end = cur;
 
-mainLoop:
+    mainLoop:
         for(;;) {
             switch( ch ) {
                 case '\\':
-                    if( !copy ) {
-                        sb.append( line.substring(start,cur) );
-                        copy = true;
-                    }
                     cur++;
-                    if( cur >= length ) break mainLoop;
-                    ch = line.charAt(cur);
-                    if( ch == 'n' ) sb.append('\n');
-                    else if( ch == 'r' ) sb.append('\r');
-                    else if( ch == '0' ) {
-                        cur++;
-                        if( cur >= length ) sb.append( 0 );
-                        else {
-                            if( line.charAt(cur) == 'x' || line.charAt(cur) == 'X' ) {
-                                // hex
-                                int code = 0;;
-                                for( int l=++cur; cur<length && cur-l<4; cur++ ) {
-                                    char c = line.charAt(cur);
-                                    if( c >= '0' && c <= '9' ) {
-                                        code = code<<4 + (c-'0');
-                                    } else if( c >= 'a' && c <= 'f' ) {
-                                        code = code<<4 + (c-'a'+10);
-                                    } else if( c >= 'A' && c <= 'F' ) {
-                                        code = code<<4 + (c-'A'+10);
-                                    } else {
-                                        cur--;
-                                        break;
-                                    }
-                                }
-                                sb.append( (char) code );
-                            } else {
-                                // oct
-                                int code = 0;;
-                                for( int l=++cur; cur<length && cur-l<6; cur++ ) {
-                                    char c = line.charAt(cur);
-                                    if( c >= '0' && c <= '7' ) {
-                                        code = code<<3 + (c-'0');
-                                    } else {
-                                        cur--;
-                                        break;
-                                    }
-                                }
-                                sb.append( (char) code );
-                            }
-                        }
-                    } else {
-                        sb.append(ch);
+                    if( cur >= length ) {
+                        end = cur;
+                        break mainLoop;
                     }
                     break;
                 case '\"':
@@ -145,32 +98,29 @@ mainLoop:
                         if( line.charAt(cur) == ',' ) cur++;
                         break mainLoop;
                     }
-                    if( !copy ) sb.append(ch);
                     break;
                 case ',':
                     if( !quotes ) {
                         end = cur++;
                         break mainLoop;
                     }
-                    if( copy ) sb.append(ch);
                     break;
                 default:
-                    if( copy ) sb.append(ch);
                     break;
             }
-            end = ++cur;
-            if( cur>=length ) break;
+            cur++;
+            if( cur >= length ) {
+                end = cur;
+                break;
+            }
             ch = line.charAt(cur);
         }
 
-        String res;
-        if( copy ) {
-            res = new String(sb);
-        } else {
-            res = line.substring(start, end);
-        }
-
-        return res.trim();
+        // trimming
+        while( start < end && line.charAt(start) == ' ' ) start++;
+        while( start < end && line.charAt(end) == ' ' ) end--;
+        
+        return line.substring(start, end);
     }
 
 }
