@@ -71,7 +71,7 @@ public interface XPathProcessor {
      * @return result of xpath execution - iterator on nodes
      * @exception Exception
      */
-    public Iterator selectNodeList( String expr, Node node ) throws Exception;
+    public Iterator selectNodeList( String expr, Node node ) throws TransformerException;
 
     /**
      * Evaluates XPath to one node.
@@ -81,7 +81,7 @@ public interface XPathProcessor {
      * @return xml node
      * @exception Exception
      */
-    public Node selectSingleNode( String expr, Node node ) throws Exception;
+    public Node selectSingleNode( String expr, Node node ) throws TransformerException;
 }
 
 

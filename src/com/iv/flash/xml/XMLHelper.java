@@ -184,7 +184,7 @@ public class XMLHelper {
         Node node;
         try {
             node = getXMLFactory().getXPathProcessor().selectSingleNode(ref, doc);
-        } catch( Exception e ) {
+        } catch( TransformerException e ) {
             throw new SAXException(e);
         }
         return node;

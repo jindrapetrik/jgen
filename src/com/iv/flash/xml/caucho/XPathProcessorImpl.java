@@ -75,8 +75,12 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return result of xpath execution - iterator on nodes
      * @exception Exception
      */
-    public Iterator selectNodeList(String expr, Node node) throws Exception {
-        return XPath.select(expr, node);
+    public Iterator selectNodeList(String expr, Node node) throws TransformerException {
+        try {
+            return XPath.select(expr, node);
+        } catch (XPathException e) {
+            throw new TransformerException(e);
+        }
     }
 
     /**
@@ -87,10 +91,14 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return xml node
      * @exception Exception
      */
-    public Node selectSingleNode(String expr, Node node) throws Exception {
-        Iterator it = XPath.select(expr, node);
-        if( it.hasNext() ) return (Node) it.next();
-        return null;
+    public Node selectSingleNode(String expr, Node node) throws TransformerException {
+        try {
+            Iterator it = XPath.select(expr, node);
+            if( it.hasNext() ) return (Node) it.next();
+            return null;
+        } catch (XPathException e) {
+            throw new TransformerException(e);
+        }
     }
 }
 
