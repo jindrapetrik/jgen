@@ -3,6 +3,7 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.sound.*;
+import com.iv.flash.api.shape.*;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
@@ -53,14 +54,30 @@ public class MP3SoundCommand extends GenericCommand
 
                 SoundStreamHead head = ssb.getSoundStreamHead();
 
-                script.newFrame().addFlashObject( head );
+                // Add the SoundStreamHead to the current frame in the parent script
 
+                parent.getFrameAt( frame ).addFlashObject( head );
+
+                int frameCount = parent.getFrameCount();
+                int f = frame;
+                
                 SoundStreamBlock block;
 
                 while ( ( block = ssb.getNextSoundStreamBlock() ) != null )
                 {
-                    script.newFrame().addFlashObject( block );
+                    if ( f >= frameCount )
+                    {
+                        parent.newFrame().addFlashObject( block );
+                    }
+                    else
+                    {
+                        parent.getFrameAt( f ).addFlashObject( block );
+                    }
+
+                    f++;
                 }
+
+                getInstance().def = Shape.getEmptyShape();
             }
             catch( IOException e ) 
             {
