@@ -1,0 +1,106 @@
+package com.iv.flash.api.sound;
+
+import java.io.PrintStream;
+import com.iv.flash.parser.*;
+import com.iv.flash.util.*;
+import com.iv.flash.api.*;
+
+public class SoundStreamHead extends FlashObject 
+{
+                                       // 4 bits ( reserved, always 0 )
+    public int playbackRate;           // 2 bits
+    public boolean isPlayback16bit;    // 1 bit
+    public boolean isPlaybackStereo;   // 1 bit
+    
+    public int streamCompression;      // 4 bits
+    public int streamRate;             // 2 bits
+    public boolean isStream16bit;      // 1 bit
+    public boolean isStreamStereo;     // 1 bit
+
+    public int streamSampleCount;      // 1 word
+
+                                       // Total: 4 bytes
+
+    public int getTag() 
+    {
+        if ( streamCompression == Sound.COMPRESS_ADPCM 
+             && streamRate     == Sound.RATE_5_5 
+             && isStream16bit  == true )
+        {
+            return Tag.SOUNDSTREAMHEAD;
+        }
+        else
+        {
+            return Tag.SOUNDSTREAMHEAD2;
+        }
+    }
+
+    public static SoundStreamHead parse( Parser p ) 
+    {
+        SoundStreamHead o = new SoundStreamHead();
+
+        o.playbackRate = p.getBits( 2 );
+        o.isPlayback16bit = p.getBool();
+        o.isPlaybackStereo = p.getBool();
+
+        o.streamCompression = p.getBits( 4 );
+        o.streamRate = p.getBits( 2 );
+        o.isStream16bit = p.getBool();
+        o.isStreamStereo = p.getBool();
+
+        o.streamSampleCount = p.getUWord();
+
+        return o;
+    }
+
+    public void write( FlashOutput fob ) 
+    {
+        fob.writeTag( getTag(), 4 );
+
+        fob.initBits(); // Prepare to write to bit buffer
+
+        fob.writeBits( 0, 4 ); // Reserved
+
+        fob.writeBits( playbackRate, 2 );
+        fob.writeBool( isPlayback16bit );
+        fob.writeBool( isPlaybackStereo );
+
+        fob.flushBits(); // End of first byte
+
+        fob.writeBits( streamCompression, 4 );
+        fob.writeBits( streamRate, 2 );
+        fob.writeBool( isStream16bit );
+        fob.writeBool( isStreamStereo );
+
+        fob.flushBits(); // End of second byte
+
+        fob.writeWord( streamSampleCount );
+    }
+
+    public boolean isConstant() 
+    {
+        return true;
+    }
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) 
+    {
+        super.copyInto( item, copier );
+        
+        ( (SoundStreamHead) item ).playbackRate = playbackRate;
+        ( (SoundStreamHead) item ).isPlayback16bit = isPlayback16bit;
+        ( (SoundStreamHead) item ).isPlaybackStereo = isPlaybackStereo;
+
+        ( (SoundStreamHead) item ).streamCompression = streamCompression;
+        ( (SoundStreamHead) item ).streamRate = streamRate;
+        ( (SoundStreamHead) item ).isStream16bit = isStream16bit;
+        ( (SoundStreamHead) item ).isStreamStereo = isStreamStereo;
+
+        ( (SoundStreamHead) item ).streamSampleCount = streamSampleCount;
+
+        return item;
+    }
+    public FlashItem getCopy( ScriptCopier copier ) 
+    {
+        return copyInto( new SoundStreamHead(), copier );
+    }
+}
