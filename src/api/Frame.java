@@ -332,6 +332,7 @@ public final class Frame extends IVVector {
      * @exception IVException
      */
     public void process( FlashFile file, Context context ) throws IVException {
+        name = context.apply( name );
         for( int i=0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
             if( !(fo instanceof Instance) ) continue;
@@ -440,6 +441,7 @@ public final class Frame extends IVVector {
      * @return true - if this frame is constant
      */
     public boolean isConstant() {
+        if( Util.hasVar(name) ) return false;
         for( int i=0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
             if( !fo.isConstant() ) return false;
@@ -472,11 +474,11 @@ public final class Frame extends IVVector {
 
      public void addStopAction() {
         DoAction action = new DoAction();
-            
+
         action.program = new Program();
         action.program.stop();
         action.program.none();
-            
+
         addFlashObject( action );
      }
 }
