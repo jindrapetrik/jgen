@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -56,30 +60,30 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.text.*;
 
 /**
- * Class represents a Flash file (either template or final movie)
+ * Class represents a Flash file (either .swt or .swf)
+ *
+ * @author Dmitry Skavish
  */
 public final class FlashFile {
 
-    private String fileName;
-    private String fileDir;
+    private String fileName;                // file name
+    private String fileDir;                 // file directory
 
-    private int version;
-    private Rect frameSize;
-    private int frameRate;
-    private int fileSize;
-    private Script main;
+    private int version;                    // version of flash file format
+    private Rect frameSize;                 // size of the movie in twixels
+    private int frameRate;                  // frame rate (number of frames/second left shifted by 8)
+    private int fileSize;                   // file size in bytes
+    private Script main;                    // main timeline
+
     private int processCount = 0;
-    private boolean isTemplate = false;
-    private FlashFile defaultSymbolFile;
+    private boolean isTemplate = false;     // true - swt, false - swf
+    private FlashFile defaultSymbolFile;    // file of default flash symbols
 
-    // all definitions defined in the file
-    private IVMap defsByID = new IVMap();
+    private IVMap defsByID = new IVMap();   // all definitions defined in the file
 
-    // all definitions defined and named in the file
-    private Hashtable defsByName = new Hashtable();
+    private Hashtable defsByName = new Hashtable();     // all definitions defined and named in the file
 
-    // all external media loaded from within the file
-    private Hashtable externalFiles = new Hashtable();
+    private Hashtable externalFiles = new Hashtable();  // all external media loaded from within the file
 
     public FlashFile() {}
 
@@ -97,6 +101,11 @@ public final class FlashFile {
         this.fileDir = Util.translatePath(fileDir);
     }
 
+    /**
+     * Returns absolute file name
+     *
+     * @return absolute file name
+     */
     public String getFullName() {
         return new File( fileDir, fileName ).getAbsolutePath();
     }
@@ -147,7 +156,8 @@ public final class FlashFile {
 
     /**
      * Returns true if the file is Flash template, otherwise returns false
-     * The criteria is not the file extention (.swt), but rather MM Generator special 'template' tag
+     * <p>
+     * The criteria is not the file extention (.swt), but MM Generator special 'template' tag
      */
     public boolean isTemplate() {
         return isTemplate;
@@ -155,20 +165,28 @@ public final class FlashFile {
 
     /**
      * Returns definition by ID
+     *
+     * @param id     definition ID
+     * @return definition or null
      */
     public FlashDef getDef( int id ) {
         return defsByID.get(id);
     }
 
     /**
-     * Add definition by ID
+     * Adds definition by ID
+     *
+     * @param def    definition to be added
      */
     public void addDef( FlashDef def ) {
         defsByID.add(def);
     }
 
     /**
-     * Add definition by name
+     * Adds definition by name
+     *
+     * @param name   name of the definition
+     * @param def    definition
      */
     public void addDefToLibrary( String name, FlashDef def ) {
         if( !PropertyManager.symCaseSensitive ) name = name.toUpperCase();
@@ -176,7 +194,10 @@ public final class FlashFile {
     }
 
     /**
-     * Finds definition by name in the file and all external files (if any)
+     * Finds definition by name in this file and all its external files (if any)
+     *
+     * @param name   name of the definition
+     * @return found definition or null
      */
     public FlashDef getDefFromLibrary( String name ) {
         if( !PropertyManager.symCaseSensitive ) name = name.toUpperCase();
@@ -194,7 +215,12 @@ public final class FlashFile {
     }
 
     /**
-     * Adds external file to the file (if it is not here yet)
+     * Reads, parses, and adds external file to this file (if it is not here yet)
+     *
+     * @param fileName name of the file to be added
+     * @param cache    if true then cache the file in the MediaCache
+     * @return added flash file
+     * @exception IVException
      */
     public synchronized FlashFile addExternalFile( String fileName, boolean cache ) throws IVException {
         try {
@@ -216,14 +242,31 @@ public final class FlashFile {
         }
     }
 
+    /**
+     * Finds external file by file name
+     *
+     * @param filename name of the file to be searched
+     * @return found file or null
+     */
     public FlashFile getExternalFile( String filename ) {
         return (FlashFile) externalFiles.get( filename );
     }
 
+    /**
+     * Adds external file to this file (if it is not here yet)
+     *
+     * @param filename name of the file to be added
+     * @param file     flash file to be added
+     */
     public void addExternalFile( String filename, FlashFile file ) {
         externalFiles.put( filename, file );
     }
 
+    /**
+     * Returns default symbol file
+     *
+     * @return default symbol file
+     */
     public synchronized FlashFile getDefaultSymbolFile() {
         if( defaultSymbolFile != null ) return defaultSymbolFile;
         String fileName = PropertyManager.getProperty("com.iv.flash.defaultSymbolFile","bin/DefaultSymbolFile.swt");
@@ -237,6 +280,12 @@ public final class FlashFile {
         }
     }
 
+    /**
+     * Searches font by its name in this file and all its external files
+     *
+     * @param name   font name
+     * @return font or null
+     */
     public Font getFont( String name ) {
         for( Enumeration e = defsByID.values(); e.hasMoreElements(); ) {
             FlashDef def = (FlashDef) e.nextElement();
@@ -257,7 +306,9 @@ public final class FlashFile {
     }
 
     /**
-     * Returns all fonts defined within the file
+     * Returns all fonts defined within this file (fonts from external files are not included)
+     *
+     * @return vector of FontDef objects
      */
     public IVVector getLocalFonts() {
         IVVector v = new IVVector();
@@ -270,7 +321,10 @@ public final class FlashFile {
     }
 
     /**
-     * Finds script defined within the file or any external media files
+     * Finds script by name defined within this file or any external files
+     *
+     * @param name   script name
+     * @return found script or null
      */
     public Script getScript( String name ) {
         FlashDef def = getDefFromLibrary( name );
@@ -279,7 +333,9 @@ public final class FlashFile {
     }
 
     /**
-     * Returns Enumeration of all definitions defined within the file
+     * Returns Enumeration of all definitions (FlashDef) defined within this file
+     *
+     * @return Enumeration of FlashDef
      */
     public Enumeration definitions() {
         return new Enumeration() {
@@ -307,7 +363,11 @@ public final class FlashFile {
     }
 
     /**
-     * Process file with the given context
+     * Processes this file in the specified context
+     *
+     * @param context context to process in
+     * @return this file
+     * @exception IVException
      */
     public FlashFile processFile( Context context ) throws IVException {
         if( !isTemplate() ) return this;
@@ -316,7 +376,12 @@ public final class FlashFile {
     }
 
     /**
-     * Processes the given script with given context as a script from the file
+     * Processes the specified script in the specified context
+     *
+     * @param script  specified script
+     * @param context specified context
+     * @return processed script
+     * @exception IVException
      */
     public Script processScript( Script script, Context context ) throws IVException {
         processCount++;
@@ -332,7 +397,10 @@ public final class FlashFile {
     }
 
     /**
-     * Generates file into FlashOutput structure
+     * Generates file into FlashOutput buffer
+     *
+     * @return output buffer
+     * @exception IVException
      */
     public FlashOutput generate() throws IVException {
         FlashOutput fob = new FlashOutput( getFileSize() );
@@ -360,7 +428,12 @@ public final class FlashFile {
     }
 
     /**
-     * Parses Flash file
+     * Parses Flash file from input stream
+     *
+     * @param fileName file name, used only for establishing the file's current directory
+     * @param is       input stream used to read the file's content
+     * @return created flash file
+     * @exception IVException
      */
     public static FlashFile parse( String fileName, InputStream is ) throws IVException {
         FlashFile file = newFlashFileForParse( fileName );
@@ -379,7 +452,12 @@ public final class FlashFile {
     }
 
     /**
-     * Parses Flash file
+     * Parses Flash file from buffer
+     *
+     * @param fileName file name, used only for establishing the file's current directory
+     * @param fb       flash buffer to read the file from
+     * @return created flash file
+     * @exception IVException
      */
     public static FlashFile parse( String fileName, FlashBuffer fb ) throws IVException {
         FlashFile file = newFlashFileForParse( fileName );
@@ -388,6 +466,14 @@ public final class FlashFile {
         return file;
     }
 
+    /**
+     * Parses Flash file from file
+     *
+     * @param fileName file name of the flash file
+     * @return created flash file
+     * @exception IVException
+     * @exception FileNotFoundException
+     */
     public static FlashFile parse( String fileName ) throws IVException, FileNotFoundException {
         File file = new File(fileName);
         String path = file.getAbsolutePath();
@@ -403,6 +489,11 @@ public final class FlashFile {
         }
     }
 
+    /**
+     * Creates empty flash file with default settings
+     *
+     * @return default flash file
+     */
     public static FlashFile newFlashFile() {
         FlashFile file = new FlashFile();
         file.setVersion( 4 );
@@ -413,26 +504,10 @@ public final class FlashFile {
         return file;
     }
 
-    private static FlashFile newFlashFileForParse( String fileName ) {
-        fileName = Util.translatePath(fileName);
-        int index = fileName.lastIndexOf( Util.fileSeparator );
-        String dir, name;
-        if( index >= 0 ) {
-            dir = fileName.substring(0, index);
-            name = fileName.substring(index+1);
-        } else {
-            dir = "";
-            name = fileName;
-        }
-        FlashFile flashFile = new FlashFile();
-        flashFile.setFileName( name );
-        flashFile.setFileDir( dir );
-        return flashFile;
-    }
-
     /**
-     * Copy file
+     * Creates a copy of this flash file
      *
+     * @return copy of this flash file
      */
     public synchronized FlashFile copyFile() {
         FlashFile file = new FlashFile();
@@ -478,5 +553,23 @@ public final class FlashFile {
         out.println( "  frameRate="+(frameRate>>8) );
         main.printContent( out, "" );
     }
+
+    private static FlashFile newFlashFileForParse( String fileName ) {
+        fileName = Util.translatePath(fileName);
+        int index = fileName.lastIndexOf( Util.fileSeparator );
+        String dir, name;
+        if( index >= 0 ) {
+            dir = fileName.substring(0, index);
+            name = fileName.substring(index+1);
+        } else {
+            dir = "";
+            name = fileName;
+        }
+        FlashFile flashFile = new FlashFile();
+        flashFile.setFileName( name );
+        flashFile.setFileDir( dir );
+        return flashFile;
+    }
+
 }
 

@@ -126,6 +126,7 @@ public class XMLContext extends Context {
             return XMLHelper.getXObjectData(xo);
         } catch( TransformerException e ) {
             // ignore this exception, it usually means that it is not an xpath, but just a variable
+            return null;
         } catch( Exception e ) {
             Log.log(e);
             return null;

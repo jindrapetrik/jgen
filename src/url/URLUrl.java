@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -53,6 +57,11 @@ import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.log.*;
 
+/**
+ * Implementation of regular url
+ *
+ * @author Dmitry Skavish
+ */
 public class URLUrl extends IVUrl {
 
     private URL url;
@@ -61,6 +70,12 @@ public class URLUrl extends IVUrl {
     private long lastConnect = 0;
     private Hashtable parms;
 
+    /**
+     * Creates URLUrl from URL
+     *
+     * @param url    specified URL
+     * @exception IVException
+     */
     public URLUrl( URL url ) throws IVException {
         this.url = url;
     }

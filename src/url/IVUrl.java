@@ -151,7 +151,8 @@ public abstract class IVUrl {
 
     /**
      * Returns true if this url can provide data in name,value format right away
-     * without parsing input stream. If returns true must implement getData() too.
+     * without parsing input stream. If returns true must implement {@link #getData} too.
+     * @see #getData
      */
     public boolean hasDataReady() {
         return false;
@@ -159,6 +160,7 @@ public abstract class IVUrl {
 
     /**
      * Returns data in name,value format ready to be used.
+     * @see #hasDataReady
      */
     public String[][] getData() throws IOException {
         return null;
@@ -168,14 +170,33 @@ public abstract class IVUrl {
         return getName();
     }
 
+    /**
+     * Returns url reference (the part of url after #)
+     *
+     * @return reference
+     */
     public String getRef() {
         return null;
     }
 
+    /**
+     * Decodes specified url and parses its parameters
+     *
+     * @param s      url
+     * @return hashtable of parameters
+     */
     protected Hashtable parseQueryString( String s ) {
         return parse( decode( s ) );
     }
 
+    /**
+     * Parses parameters of url-string
+     * <p>
+     * Parameters are pairs: name=value, separated by ampersand
+     *
+     * @param s      url
+     * @return hashtable of parameters
+     */
     protected Hashtable parse( String s ) {
         int idx = s.indexOf('?');
         if( idx == -1 ) return null;
@@ -191,6 +212,12 @@ public abstract class IVUrl {
         return table;
     }
 
+    /**
+     * Decodes url-encoded string
+     *
+     * @param s      url-encoded string
+     * @return decoded string
+     */
     protected String decode( String s ) {
         StringBuffer sb = new StringBuffer(s.length());
         for( int i=0; i<s.length(); i++ ) {

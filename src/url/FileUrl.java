@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -51,11 +55,22 @@ import java.net.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 
+/**
+ * This class is implementation of IVUrl for local files
+ *
+ * @author Dmitry Skavish
+ */
 public class FileUrl extends IVUrl {
 
     private File file;
     private String ref;
 
+    /**
+     * Creates FileUrl from absolute file name
+     *
+     * @param absolutePath absolute file name
+     * @exception IVException
+     */
     public FileUrl( String absolutePath ) throws IVException {
         int idx = absolutePath.indexOf('#');
         if( idx >= 0 ) {
@@ -67,11 +82,25 @@ public class FileUrl extends IVUrl {
         check();
     }
 
+    /**
+     * Creates FileUrl from file name and path
+     *
+     * @param name file name
+     * @param path file path
+     * @exception IVException
+     */
     public FileUrl( String name, String path ) throws IVException {
         file = new File(Util.translatePath(path), Util.translatePath(name));
         check();
     }
 
+    /**
+     * Creates FileUrl from relative file name and FlashFile
+     *
+     * @param surl relative file name
+     * @param flashFile flash file
+     * @exception IVException
+     */
     public FileUrl( String surl, FlashFile flashFile ) throws IVException {
         int idx = surl.indexOf('#');
         if( idx >= 0 ) {

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -54,64 +58,70 @@ import com.iv.flash.util.*;
 
 /**
  * Buffered url
+ * <P>
+ * This class reads data from url and caches them in a buffer
+ *
+ * @author Dmitry Skavish
  */
 public class BufferedUrl extends IVUrl {
 
     private FlashBuffer fb;
     private IVUrl url;
-    
+
+    /**
+     * Creates buffered url from specified IVUrl
+     *
+     * @param url    specified url
+     * @exception IOException
+     */
     public BufferedUrl( IVUrl url ) throws IOException {
         this.url = url;
         this.fb = Util.readUrl( url );
     }
-    
+
+    /**
+     * Creates buffered url from specified url and flash file
+     *
+     * @param file    flash file in which context to create url
+     * @param surl    specified url
+     * @exception IOException
+     */
     public BufferedUrl( String surl, FlashFile file ) throws IOException, IVException {
         this.url = IVUrl.newUrl(surl, file);
         this.fb = Util.readUrl( url );
     }
-    
+
+    /**
+     * Creates buffered url from buffer
+     *
+     * @param fb     buffer of data
+     */
     public BufferedUrl( FlashBuffer fb ) {
         this.fb = fb;
     }
-    
+
     public FlashBuffer getFlashBuffer() {
         return fb;
     }
-    
-    /**
-     * Return name of the url. Used mostly for logging.
-     */
+
     public String getName() {
         return "BufferedUrl: "+hashCode();
     }
 
-    /**
-     * Return input stream for the url
-     */
     public InputStream getInputStream() throws IOException {
         return fb.getInputStream();
     }
-    
-    /**
-     * Return parameter of the url by name (if any)<br>
-     * Parameters are standard url parameters like 'parm' in: http://server/getdata.cgi?parm=text
-     */
+
     public String getParameter( String name ) {
         if( url == null ) return super.getParameter( name );
         return url.getParameter( name );
     }
 
-    /**
-     * Return timestamp of last time this url was modified
-     */
     public long lastModified() {
         if( url == null ) return super.lastModified();
         return url.lastModified();
     }
-    
-    /**
-     * Refresh this url. Update last modified.
-     */
+
     public void refresh() {
         if( url == null ) {
             super.refresh();
@@ -124,5 +134,5 @@ public class BufferedUrl extends IVUrl {
         if( url == null ) return super.getRef();
         return url.getRef();
     }
-    
+
 }

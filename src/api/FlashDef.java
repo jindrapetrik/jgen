@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -50,7 +54,8 @@ import java.io.PrintStream;
 import com.iv.flash.util.*;
 
 /**
- * Abstract base class for all Flash definitions (characters in macromedia definition)<BR>
+ * Abstract base class for all Flash definitions (characters in macromedia definition)
+ * <p>
  * Definition has an ID and an optional name<BR>
  * ID is unique in the whole flash movie<BR>
  * Set of Flash definitions defines a <B>library</B> in flash movie.

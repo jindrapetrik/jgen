@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -82,7 +86,7 @@ public final class Frame extends IVVector {
 
     /**
      * Add instance to the frame (PlaceObject)
-     * 
+     *
      * @param def flash definition instance of which has to be added
      * @param depth layer depth where to place instance
      * @param matrix transformation matrix for instance (optional)
@@ -101,7 +105,7 @@ public final class Frame extends IVVector {
 
     /**
      * Add instance to the frame (PlaceObject)
-     * 
+     *
      * @param def flash definition instance of which has to be added
      * @param depth layer depth where to place instance
      * @param matrix transformation matrix for instance (optional)
@@ -122,7 +126,7 @@ public final class Frame extends IVVector {
 
     /**
      * Move instance in the given depth layer
-     * 
+     *
      * @param depth layer depth of the existing instance
      * @param matrix transformation matrix for instance (optional)
      * @return added instance
@@ -138,7 +142,7 @@ public final class Frame extends IVVector {
 
     /**
      * Add instance into given layer
-     * 
+     *
      * @param depth layer depth
      * @return added instance
      */
@@ -150,7 +154,7 @@ public final class Frame extends IVVector {
 
     /**
      * Add remove instance to the frame
-     * 
+     *
      * @param depth layer depth of the existing instance
      * @return RemoveObject tag
      */
@@ -244,14 +248,14 @@ public final class Frame extends IVVector {
                 try {
                     cmd.doCommand( file, context, parent, frame );
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, "errDoCmd", new Object[] { 
-                             file.getFullName(), parent.getName(), 
+                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                             file.getFullName(), parent.getName(),
                              String.valueOf(frame+1), cmd.getCommandName() } ));
-                    
+
                     // if command failed remove the instance
                     // removeFlashObjectAt( i );
                     // i--;
-                    
+
                     if( PropertyManager.showErrorsInline ) {
                         // create script with gray rectangle and text in place of the placeholder
                         Script script = new Script(1);
@@ -263,7 +267,7 @@ public final class Frame extends IVVector {
                         shape.rectangle(r);
                         shape.setBounds(r);
                         fr.addInstance(shape, 1, new Matrix(), null);
-                        
+
                         FlashFile defFile = file.getDefaultSymbolFile();
                         if( defFile != null ) {
                             Font font = defFile.getFont( "Arial" );

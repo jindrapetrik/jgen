@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -59,7 +63,7 @@ public final class Matrix extends FlashItem {
     private int    translateX;
     private int    translateY;
 
-    public Matrix()	{
+    public Matrix() {
         scaleX      = 1.0;
         scaleY      = 1.0;
         rotateSkew0 = 0.0;
@@ -100,11 +104,11 @@ public final class Matrix extends FlashItem {
         return rotateSkew1;
     }
 
-    public void setTranslateX( int translateX )	{
+    public void setTranslateX( int translateX ) {
         this.translateX = translateX;
     }
 
-    public void setTranslateX( double translateX )	{
+    public void setTranslateX( double translateX )  {
         this.translateX = (int) translateX;
     }
 
