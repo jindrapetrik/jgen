@@ -178,40 +178,51 @@ public final class Generator {
             Log.setLogToConsole();
         }
 
-        FlashFile file;
+        FlashFile file = null;
+        if( encoding != null && encoding.equalsIgnoreCase( "Default" ) ) {
+            encoding = null;
+        }
+
         try {
-            if( encoding != null && encoding.equalsIgnoreCase( "Default" ) ) {
-                encoding = null;
+
+            try {
+                file = FlashFile.parse(inFileName, imageType!=-1, encoding);
+            } catch( FileNotFoundException e ) {
+                Log.logRB(Resource.FILENOTFOUND, new Object[] {inFileName}, e);
             }
 
-            file = FlashFile.parse(inFileName, imageType!=-1, encoding);
+            if( file != null ) {
+                // set parsed file to command executor
+                executor.setFlashFile(file);
 
-            // set parsed file to command executor
-            executor.setFlashFile(file);
-
-            // load environment
-            if( setenv_cmd != null ) {
-                try {
-                    FakeContext fakeContext = new FakeContext(context);
-                    setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
-                    Context myContext = fakeContext.getContext();
-                    myContext.setParent(context);   // it's supposedly already done
-                    context = myContext;
-                } catch( Exception e ) {
-                    Log.logRB( new IVException(Resource.ERRDOCMD, new Object[] {
-                                file.getFullName(), "", "0", setenv_cmd.getCommandName() }, e));
+                // load environment
+                if( setenv_cmd != null ) {
+                    try {
+                        FakeContext fakeContext = new FakeContext(context);
+                        setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
+                        Context myContext = fakeContext.getContext();
+                        myContext.setParent(context);   // it's supposedly already done
+                        context = myContext;
+                    } catch( Exception e ) {
+                        Log.logRB( new IVException(Resource.ERRDOCMD, new Object[] {
+                                    file.getFullName(), "", "0", setenv_cmd.getCommandName() }, e));
+                    }
                 }
-            }
 
-            if( dumpFileName != null ) dump( file, dumpFileName );
+                if( dumpFileName != null ) dump( file, dumpFileName );
 
-            file.processFile(context);
+                file.processFile(context);
 
-            if( outFileName != null ) {
-                FlashOutput fob = file.generate();
-                BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
-                bos.write( fob.getBuf(), 0, fob.getSize() );
-                bos.close();
+                if( outFileName != null ) {
+                    try {
+                        FlashOutput fob = file.generate();
+                        BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
+                        bos.write( fob.getBuf(), 0, fob.getSize() );
+                        bos.close();
+                    } catch( IOException e ) {
+                        Log.logRB(Resource.ERRWRITINGFILE, new Object[] {outFileName}, e);
+                    }
+                }
             }
 
             /*
@@ -220,13 +231,9 @@ public final class Generator {
                 player.play(outImageName);
             }*/
 
-        } catch( FileNotFoundException e ) {
-            Log.logRB( Resource.FILENOTFOUND, new Object[] {inFileName} );
-        } catch( IVException e ) {
+        } catch( Exception e ) {
             Log.log(e);
-        } catch( IOException e ) {
-            Log.logRB(Resource.ERRWRITINGFILE, new Object[] {outFileName}, e);
-        } catch( RuntimeException e ) {
+        } catch( Throwable e ) {
             Log.logRB(Resource.UNKNOWNERROR, e);
         }
 
