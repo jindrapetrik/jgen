@@ -146,7 +146,7 @@ public class FOPCommand extends GenericCommand
             
             if ( scale ) 
             {
-                Rect rect = script.getBounds();
+                Rect rect = fopHelper.getMaxPageBounds();
                 Matrix m = inst.matrix;
             
                 int width = rect.getXMax() - rect.getXMin();
