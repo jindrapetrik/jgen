@@ -64,6 +64,7 @@ public final class Script extends FlashDef {
     private boolean isProcessed = false;
     private IVVector gl_commands;
     private IVVector zero_frame;
+    private SetBackgroundColor bkgColor;
 
     public Script() {}
 
@@ -103,6 +104,9 @@ public final class Script extends FlashDef {
         FontsCollector fc = new FontsCollector();
         collectFonts( fc );
 
+        // write background color first
+        if( bkgColor != null ) bkgColor.write( fob );
+        
         // generate timeline in right order (definitions first)
         timeline.generate( fob, new DepsCollector( fc ) );
 
@@ -118,8 +122,17 @@ public final class Script extends FlashDef {
         fob.writeDefID( this );
         int frameCount = timeline.getFrameCount();
         fob.writeWord( frameCount );
+
+        // write background color first
+        if( bkgColor != null ) bkgColor.write( fob );
+        
+        // write "zero frame" 
         if( zero_frame != null ) zero_frame.write( fob );
+        
+        // write timeline
         timeline.write( fob );
+        
+        // write end tag
         Tag.END_TAG.write( fob );
 
         int size = fob.getPos()-start-6;  // 6 - long tag
@@ -196,7 +209,7 @@ public final class Script extends FlashDef {
                     tFrame.addElement( RemoveObject.parse2( p ) );
                     break;
                 case Tag.SETBKGCOLOR:
-                    tFrame.addElement( SetBackgroundColor.parse(p) );
+                    sc.setBackgroundColor( SetBackgroundColor.parse(p) );
                     break;
                 case Tag.STARTSOUND:
                     tFrame.addElement( StartSound.parse(p) );
@@ -328,6 +341,14 @@ public final class Script extends FlashDef {
         }
     }
 
+    public SetBackgroundColor getBackgroundColor() {
+        return bkgColor;
+    }
+    
+    public void setBackgroundColor( SetBackgroundColor bkgColor ) {
+        this.bkgColor = bkgColor;
+    }
+    
     protected void addGlobalCommand( GenericCommand cmd ) {
         if( gl_commands == null ) gl_commands = new IVVector();
         gl_commands.addElement( cmd );

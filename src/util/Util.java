@@ -48,6 +48,9 @@ package com.iv.flash.util;
 
 import com.iv.flash.api.*;
 import com.iv.flash.log.*;
+import com.iv.flash.cache.*;
+import com.iv.flash.url.*;
+
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -57,7 +60,7 @@ import java.util.*;
  */
 public class Util {
 
-    public static String genVersion = "1.2.2";
+    public static String genVersion = "1.2.3";
 
     public static String javaVersion = "1.2";
     public static String installDir;
@@ -442,6 +445,38 @@ public class Util {
             path = path+'/';
         }
         return new URL("file", "", path);
+    }
+
+    /**
+     * Read data from given url into FlashOutputBuffer and cache it in the MediaCache
+     * 
+     * @param url IVUrl from which to read
+     * @param cache if true check first in MediaCache 
+     * @return FlashOutputBuffer with data read
+     */
+    public static FlashOutputBuffer readUrl( IVUrl url, boolean cache ) throws IOException {
+        FlashOutputBuffer fob = null;
+        InputStream is = null;
+        try {
+            if( cache ) 
+                fob = (FlashOutputBuffer) MediaCache.getMedia( url );
+            if( fob == null ) {
+                is = url.getInputStream();
+                fob = new FlashOutputBuffer(2000);
+                int size;
+                byte[] buffer = new byte[4096];
+                while( (size=is.read(buffer, 0, buffer.length))>0 ) fob.writeArray(buffer, 0, size);
+                // cache media
+                if( cache ) 
+                    MediaCache.addMedia( url, fob, fob.getSize(), cache );
+            }
+        } finally {
+            try {
+                if( is != null ) is.close();
+            } catch( Exception ee ) {}
+        }
+        
+        return fob;
     }
 
     public static String getVersion() {

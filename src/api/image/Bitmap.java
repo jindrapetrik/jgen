@@ -73,15 +73,39 @@ public abstract class Bitmap extends FlashDef {
         return true;
     }
 
+    /**
+     * Return width of the bitmap in pixels (not twixels)
+     */
+    public int getWidth() { return getBounds().getWidth(); }
+    
+    /**
+     * Return height of the bitmap in pixels (not twixels)
+     */
+    public int getHeight() { return getBounds().getHeight(); }
+    
+    /**
+     * Create instance of this bitmap<br>
+     * No scaling, no translating
+     *
+     * @return newly created instance (can be added to a frame)
+     */
     public Instance newInstance() {
         return newInstance( 0, 0, false, false );
     }
-    
+
+    /**
+     * Create instance of this bitmap
+     * 
+     * @param width if scale is true it's width of target image (there is no resampling, just transformation)
+     * @param height if scale is true it's height of target image (there is no resampling, just transformation)
+     * @param scale if true then transform (scale) image to fit width and height (there is no resampling, just transformation)
+     * @param center if true then transform (translate) image so that its origin in the center
+     * @return newly created instance (can be added to a frame)
+     */
     public Instance newInstance( int width, int height, boolean scale, boolean center ) {
 
-        Rect r = getBounds();
-        int bmWidth = r.getXMax()*20;
-        int bmHeight = r.getYMax()*20;
+        int bmWidth = getWidth()*20;
+        int bmHeight = getHeight()*20;
 
         Shape shape = new Shape();
         shape.setFillStyle0( 0 );
@@ -104,31 +128,6 @@ public abstract class Bitmap extends FlashDef {
         return inst;
     }
     
-    protected static FlashOutputBuffer readUrl( IVUrl url, boolean cache ) throws IOException {
-        FlashOutputBuffer fob = null;
-        InputStream is = null;
-        try {
-            if( cache ) 
-                fob = (FlashOutputBuffer) MediaCache.getMedia( url );
-            if( fob == null ) {
-                is = url.getInputStream();
-                fob = new FlashOutputBuffer(10000);
-                int size;
-                byte[] buffer = new byte[4096];
-                while( (size=is.read(buffer, 0, buffer.length))>0 ) fob.writeArray(buffer, 0, size);
-                // cache media
-                if( cache ) 
-                    MediaCache.addMedia( url, fob, fob.getSize(), cache );
-            }
-        } finally {
-            try {
-                if( is != null ) is.close();
-            } catch( Exception ee ) {}
-        }
-        
-        return fob;
-    }
-
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((Bitmap)item).tagCode = tagCode;

@@ -61,22 +61,33 @@ public class MovieSetCommand extends GenericCommand {
         String height = getParameter( context, "height", "default" );
         String color = getParameter( context, "color", "default" );
 
-        float f;
+        double f;
         if( !rate.equalsIgnoreCase("default") ) {
-            try {
-                f = Float.valueOf(rate).floatValue();
-                if( f <= 0.0F || f > 120.0 ) {
-                    Log.log( "invalRateValue", rate );
-                    f = 12.0f;
-                }
-            } catch( NumberFormatException e ) {
+            f = Util.toDouble(rate, -1);
+            if( f <= 0.0 || f > 120.0 ) {
                 Log.log( "invalRateValue", rate );
-                f = 12.0f;
+                f = 12.0;
             }
         } else {
-            f = 12.0f;
+            f = 12.0;
         }
         file.setFrameRate( ((int)f) << 8 );
+        
+/*        double w;
+        if( !width.equalsIgnoreCase("default") ) {
+            w = Util.toDouble(width, -1);
+        } else {
+            w = 12.0;
+        }
+        file.setFrameRate( ((int)f) << 8 );*/
+
+        Color c;
+        if( !color.equalsIgnoreCase("default") ) {
+            c = Util.toColor( color, AlphaColor.white );
+        } else {
+            c = AlphaColor.white;
+        }
+        parent.setBackgroundColor( new SetBackgroundColor(c) );
     }
 
 }

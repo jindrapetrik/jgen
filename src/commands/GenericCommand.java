@@ -155,11 +155,6 @@ public class GenericCommand {
         return Util.toInt( v, def );
     }
 
-    protected String getDefaultSymbolFileName() {
-        String fileName = PropertyManager.getProperty("com.iv.flash.defaultSymbolFile","bin/DefaultSymbolFile.swt");
-        return Util.getSysFile(fileName).getAbsolutePath();
-    }
-
     protected Context makeContext( Context context, String[][] data, int row ) throws IVException {
         Context myContext = new StandardContext( context );
         try {

@@ -50,6 +50,7 @@ import java.io.*;
 import java.util.*;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
+import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.text.*;
@@ -97,7 +98,6 @@ public final class FlashFile {
 
     public String getFullName() {
         return new File( fileDir, fileName ).getAbsolutePath();
-        //    return fileDir+Util.fileSeparator+fileName;
     }
 
     public void setVersion( int version ) {
@@ -210,6 +210,17 @@ public final class FlashFile {
             return file;
         } catch( IOException e ) {
             throw new IVException( e, "errReadingFile", fileName );
+        }
+    }
+
+    public FlashFile loadDefaultSymbolFile() {
+        String fileName = PropertyManager.getProperty("com.iv.flash.defaultSymbolFile","bin/DefaultSymbolFile.swt");
+        fileName = Util.getSysFile(fileName).getAbsolutePath();
+        try {
+            return addExternalFile( fileName, true );
+        } catch( IVException e ) {
+            Log.log(e);
+            return null;
         }
     }
 

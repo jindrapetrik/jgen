@@ -107,7 +107,7 @@ public class GeneratorServlet extends HttpServlet {
     /**
      * Wrap given exception in our error.swt end send to the client
      */
-    private void showError( Exception e, HttpServletResponse res ) 
+    private void showError( Exception e, String fileName, HttpServletResponse res ) 
         throws ServletException, IOException 
     {
         String fullMessage = Log.log(e);
@@ -118,6 +118,8 @@ public class GeneratorServlet extends HttpServlet {
             try {
                 StandardContext context = new StandardContext();
                 context.setValue( "bulkErrMessage", fullMessage );
+                context.setValue( "template_name", fileName );
+                
                 /*        if( e instanceof IVException ) {
                           context.setValue("detailed", "yes");
                           IVException ive = (IVException) e;
@@ -250,7 +252,7 @@ public class GeneratorServlet extends HttpServlet {
                 res.sendError( res.SC_NOT_FOUND );
                 return;
             } catch( Exception e ) {
-                showError( e, res );
+                showError( e, fileName, res );
                 return;
             }
         }
@@ -289,11 +291,15 @@ public class GeneratorServlet extends HttpServlet {
 
     /**
      * Wrap image into .swf file
-     *
+     * <p>
+     * possible parameters in request:<br>
+     *   http://host/image.jpg.swt?width=100&height=200&center=true<br><br>
+     * if there is no width and height then there is no scaling<br>
+     * if there is no center then there is no translating
      */
-     protected FlashOutput wrapImage( String fileName, Context context ) 
+    protected FlashOutput wrapImage( String fileName, Context context ) 
         throws ServletException, IVException, IOException 
-     {
+    {
         Bitmap bitmap;
         
         if( fileName.endsWith( ".gif" ) ) {
@@ -302,7 +308,12 @@ public class GeneratorServlet extends HttpServlet {
             bitmap = JPEGBitmap.newJPEGBitmap(fileName, true);
         }
         
-        Instance inst = bitmap.newInstance();
+        int width = Util.toInt(context.getValue("width"), -1) * 20;
+        int height = Util.toInt(context.getValue("height"), -1) * 20;
+        boolean center = Util.toBool(context.getValue("center"), false);
+        boolean scale = width >= 0 && height >= 0;
+        
+        Instance inst = bitmap.newInstance( width, height, scale, center );
         
         Script script = new Script(1);
         script.setMain();
@@ -311,11 +322,11 @@ public class GeneratorServlet extends HttpServlet {
         
         FlashFile file = FlashFile.newFlashFile();
         
-        file.setFrameSize( inst.def.getBounds() );
+        file.setFrameSize( inst.getBounds() );
         file.setMainScript( script );
         
         return file.generate();
-     }
+    }
       
     /** 
      * Send generator output buffer to the client

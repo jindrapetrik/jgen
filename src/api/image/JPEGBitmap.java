@@ -121,7 +121,7 @@ public class JPEGBitmap extends Bitmap {
     public static JPEGBitmap newJPEGBitmap( IVUrl url, boolean cache ) 
         throws IVException, IOException 
     {
-        return newJPEGBitmap( readUrl(url, cache) );
+        return newJPEGBitmap( Util.readUrl(url, cache) );
     }
     
     public static JPEGBitmap newJPEGBitmap( String fileName ) 
@@ -133,7 +133,7 @@ public class JPEGBitmap extends Bitmap {
     public static JPEGBitmap newJPEGBitmap( String fileName, boolean cache ) 
         throws IVException, IOException 
     {
-        return newJPEGBitmap( readUrl( IVUrl.newUrl(fileName), cache) );
+        return newJPEGBitmap( Util.readUrl( IVUrl.newUrl(fileName), cache) );
     }
     
     public static JPEGBitmap newJPEGBitmap( FlashOutputBuffer fob ) throws IVException {
@@ -148,8 +148,12 @@ public class JPEGBitmap extends Bitmap {
     private void parseData() throws IVException {
         bounds = new Rect();
         int id = JPEGHelper.getBounds(data.buffer, data.start, data.end, bounds);
+        
+        // check if it's not progressive jpeg
         if( id == JPEGHelper.M_SOF0 ) return;
+        
         throw new IVException( "jpegProgrNotSup" );
+        
 /*      try {
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( new ByteArrayInputStream(data.buffer, data.start, data.end-data.start) );
             decoder.decodeAsRaster();

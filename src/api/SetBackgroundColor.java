@@ -57,6 +57,10 @@ public class SetBackgroundColor extends FlashObject {
 
     public SetBackgroundColor() {}
 
+    public SetBackgroundColor( Color color ) {
+        this.color = color;
+    }
+
     public int getTag() {
         return Tag.SETBKGCOLOR;
     }
@@ -77,7 +81,7 @@ public class SetBackgroundColor extends FlashObject {
 
     public void write( FlashOutput fob ) {
         fob.writeTag( getTag(), 3 );
-        color.write(fob);
+        color.writeRGB(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {

@@ -81,6 +81,18 @@ public final class Font {
 
     public Font()	{}
 
+    public static Font createDummyFont( String fontName ) {
+        Font f = new Font();
+        f.flags = HAS_LAYOUT | ANSI;
+        f.fontName = fontName;
+        f.codeTable = new int[] { ' ' };
+        f.advanceTable = new int[] { 0 };
+        f.kernRightCodes = f.kernAdjustment = f.kernLeftCodes = new int[] { 0 };
+        f.fileBuffer = new byte[0];
+        f.glyphOffsets = new int[] { 0, 0 };
+        return f;
+    }
+    
     public int getNGlyph() {
         return glyphOffsets.length;
     }

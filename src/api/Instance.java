@@ -207,6 +207,12 @@ public class Instance extends FlashObject {
         def = ((Script)def).copyScript();
         return (Script) def;
     }
+    
+    public Rect getBounds() {
+        if( def == null ) return null;
+        if( matrix == null ) return def.getBounds();
+        return matrix.transform( def.getBounds() );
+    }
 
     public boolean isCommand() {
         return command != null;

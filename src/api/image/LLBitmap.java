@@ -119,9 +119,6 @@ public class LLBitmap extends Bitmap {
         bounds.setYMax( height ); 
     }
     
-    public int getWidth() { return bounds.getWidth(); }
-    public int getHeight() { return bounds.getHeight(); }
-    
     public int getFormat() { return format; }
     public void setFormat( int format ) { this.format = format; }
     
@@ -148,7 +145,7 @@ public class LLBitmap extends Bitmap {
     public static LLBitmap newGIFBitmap( IVUrl url, boolean cache ) 
         throws IVException, IOException 
     {
-        return newGIFBitmap( readUrl(url, cache) );
+        return newGIFBitmap( Util.readUrl(url, cache) );
     }
     
     public static LLBitmap newGIFBitmap( String fileName ) 
@@ -160,7 +157,7 @@ public class LLBitmap extends Bitmap {
     public static LLBitmap newGIFBitmap( String fileName, boolean cache ) 
         throws IVException, IOException 
     {
-        return newGIFBitmap( readUrl( IVUrl.newUrl(fileName), cache) );
+        return newGIFBitmap( Util.readUrl( IVUrl.newUrl(fileName), cache) );
     }
     
     public static LLBitmap newGIFBitmap( FlashOutputBuffer fob ) throws IVException {

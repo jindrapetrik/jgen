@@ -116,7 +116,7 @@ public final class FontDef extends FlashDef {
                           ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
                           ((flags&0x01)!=0?Font.WIDE_CODES:0);
             // get code table
-            int nGlyph = font.getNGlyph();
+            int nGlyph = font.getNGlyph()-1;
             int[] codeTable = new int[nGlyph];
             if( (font.flags&Font.WIDE_CODES) != 0 ) {
                 for( int i=0; i<nGlyph; i++ ) codeTable[i] = p.getUWord();
@@ -139,18 +139,25 @@ public final class FontDef extends FlashDef {
     public static FontDef parse3( Parser p ) {
         int id = p.getUWord();
         String fontFileName = p.getString();
+        FlashFile fontFile;
         try {
-            FlashFile fontFile = p.getFile().addExternalFile( fontFileName, true );
+            fontFile = p.getFile().addExternalFile( fontFileName, true );
+        } catch( IVException e ) {
+            Log.log(e);
+            // load default symbol file and pick first font from it
+            fontFile = p.getFile().loadDefaultSymbolFile();
+        }
+        if( fontFile != null ) {
             IVVector v = fontFile.getLocalFonts();
             if( v.size() == 0 ) {
                 Log.log( "invlExternalFonts", fontFileName );
+                return null;
             }
             FontDef fontDef = (FontDef) v.elementAt(0);
             return new FontDef( fontDef.font, id );
-        } catch( IVException e ) {
-            Log.log(e);
-            return null;
         }
+        return null;
+//      return new FontDef( Font.createDummyFont( fontFileName ), id );
     }
 
     /**

@@ -139,7 +139,7 @@ public class StatManager {
     
     public static void init() {
         sinceStartup = new StatUnit( System.currentTimeMillis() );
-        statFileName = PropertyManager.getProperty("com.iv.flash.statFileName","log/stat");
+        statFileName = PropertyManager.getProperty("com.iv.flash.statFileName","logs/stat");
         if( statFileName != null ) {
             File statFile = Util.getSysFile( statFileName );
             statFileName = statFile.getAbsolutePath();

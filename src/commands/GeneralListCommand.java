@@ -138,8 +138,8 @@ public class GeneralListCommand extends GenericCommand {
                 }
 
                 Rect bounds = myScript.getBounds();
-                int width = bounds.getXMax()-bounds.getXMin();
-                int height = bounds.getYMax()-bounds.getYMin();
+                int width = bounds.getWidth();
+                int height = bounds.getHeight();
                 if( isVertical ) {
                     if( !isFixed ) {
                         delta += height;

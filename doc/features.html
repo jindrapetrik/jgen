@@ -6,7 +6,7 @@
     <meta name="keywords" content="flash generator design webdesign free animation server java macromedia shockwave">
     <meta name="description" content="Pure-Java Generator of Dynamic Flash Content">
     <meta name="copyright" content="Copyright © 2000 Dmitry Skavish">
-	<meta name="revisit" content="30 days">
+    <meta name="revisit" content="30 days">
     <link rel="stylesheet" href="iv.css">
 
 <script language="JavaScript" src="myscript.js"></script>
@@ -18,10 +18,10 @@ header();
 <!-- Content -->
 <table border=0 cellpadding=1 cols=1 width=605>
 <tr>
-	<td class="heading">Features</td>
+    <td class="heading">Features</td>
 </tr>
 <tr>
-	<td class="content">
+    <td class="content">
 <li>You don't have to learn it if you know the Macromedia Generator.
    The JGenerator emulates most of Macromedia Generator commands and its behavior
    and adds some additional useful features. You can even use the Macromedia 
@@ -50,16 +50,19 @@ You can fine tune the JGenerator for your exact needs !<br><br>
 
 <li>Supports the following Macromedia Generator commands: <br>
    <b>Replace, Replicate, Set Alpha, Set Brightness, Set Custom Color, Set Tint, Transform
-   Insert JPEG, Insert Symbol, Insert Flash Movie, List, Scrolling List, Ticker, 
+   Insert JPEG, Insert Gif, Insert Symbol, Insert Flash Movie, List, Scrolling List, Ticker, 
    Table, Set Environment, Add External Media.</b><br><br>
 
-<li>Supports all the Macromedia Generator's datasources formats.<br><br>
+<li>Supports all the Macromedia Generator's datasources formats (XML datasources are coming!).<br><br>
 
 <li>Supports the following datasources urls: <b>file://, http://, fgjdbc://, fgjava://</b><br>
    <b>fgjava://</b> - means Java datasource, so you can provide data for your Flash movie
      in your Java class.<br>
    <b>fgjdbc://</b> - means JDBC datasource, so you can directly query your favorite SQL
      database and insert the data into your Flash movie.<br><br>
+     
+<li>Wrap images feature. You can invoke LoadMovie( "myImage.jpg.swt, ...) from your Flash movie, JGenerator
+will wrap the image into Flash movie and will return it to you.<br><br>
 
 <li>Tested to work with Tomcat, JRun and ServletExec servlet engine. Should work with the others as well.<br><br>
 
@@ -72,12 +75,12 @@ So you can easily embed the JGenerator into your Java application and dynamicall
 Flash content.<br><br>
 
 <li>Well, it's absolutely free and comes with the sources !<br><br>
-	
-	</td>
+    
+    </td>
 </tr>
-</table>	
+</table>    
 
-<!-- End-of-Content -->	
+<!-- End-of-Content --> 
 <script language="JavaScript"> 
 footer();
 </script>

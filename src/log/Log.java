@@ -76,7 +76,7 @@ public class Log {
     }
 
     public static void setLogToFile( boolean commit ) {
-        String fileName = PropertyManager.getProperty( "com.iv.flash.logFile", "log/generator.log" );
+        String fileName = PropertyManager.getProperty( "com.iv.flash.logFile", "logs/generator.log" );
         logger = new FileLogger(fileName, commit);
     }
 

@@ -202,11 +202,7 @@ public class TableCommand extends GenericCommand {
                 }
             }
             // load default symbol file
-            try {
-                file.addExternalFile( getDefaultSymbolFileName(), true );
-            } catch( IVException e ) {
-                Log.log( e );
-            }
+            file.loadDefaultSymbolFile();
         }
 
 

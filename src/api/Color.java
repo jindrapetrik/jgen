@@ -102,9 +102,20 @@ public class Color extends FlashItem {
     }
 
     public void write( FlashOutput fob ) {
+        writeRGB( fob );
+    }
+
+    public void writeRGB( FlashOutput fob ) {
         fob.writeByte( r );
         fob.writeByte( g );
         fob.writeByte( b );
+    }
+
+    public void writeRGBA( FlashOutput fob ) {
+        fob.writeByte( r );
+        fob.writeByte( g );
+        fob.writeByte( b );
+        fob.writeByte( 255 );
     }
 
     public void printContent( PrintStream out, String indent ) {
