@@ -386,7 +386,8 @@ public final class Program extends FlashObject {
                                 l-=ss.length()+1;
                                 break;
                             case 1:
-                                out.println( indent+"          float="+Util.d2h(getUDWord()) );
+                                float flt = Float.intBitsToFloat(getUDWord());
+                                out.println( indent+"          float="+flt );
                                 l-=4;
                                 break;
                             case 2:
@@ -404,11 +405,14 @@ public final class Program extends FlashObject {
                                 l--;
                                 break;
                             case 6:
-                                out.println( indent+"          double="+Util.d2h(getUDWord())+Util.d2h(getUDWord()) );
+                                long dbits = ( ((long)getUDWord())<<32 ) | (((long)getUDWord())&0xffffffffL);
+                                double dbl = Double.longBitsToDouble(dbits);
+                                out.println( indent+"          double="+dbl );
                                 l-=8;
                                 break;
                             case 7:
-                                out.println( indent+"          int="+getUDWord() );
+                                int ival = getUDWord();
+                                out.println( indent+"          int="+ival+" (hex: "+Util.d2h(ival)+")" );
                                 l-=4;
                                 break;
                             case 8:
