@@ -1,0 +1,86 @@
+[Begin_Command]
+    Name                    MultiPage Lists
+    Type                    1
+    Token                   com.iv.flash.commands.MultiPageListsCommand
+    Resource                Generator.Rsrc
+
+    [Value]
+        Name                Data Source
+        Type                Browse
+        Token               data_source
+        DValue
+        HelpString          The data file for the lists. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
+
+    [Value]
+        Name                Font File
+        Type                Browse
+        Token               font_file
+        DValue
+        HelpString          The font file to be used for the navigation buttons on the lists. This should be a Flash Font File, .fft. Most standard fonts are shipped with JGenerator in .fft format. The path needs to be an absolute path on the server not the client. 
+
+    [Value]
+        Name                Font Size
+        Type                Browse
+        Token               font_size
+        DValue              12
+        HelpString          The navigation buttons font size. 
+
+    [Value]
+        Name                Font Color
+        Type                ColorList
+        Token               font_color
+        DValue              #0000FF
+        HelpString          The navigation buttons font color. 
+
+    [Value]
+        Name                Previous Symbol
+        Type                String
+        Token               prev_symbol_name
+        DValue              
+        HelpString          Symbol to use or blank for the default previous page button.
+
+    [Value]
+        Name                Next Symbol
+        Type                String
+        Token               next_symbol_name
+        DValue              
+        HelpString          Symbol to use or blank for the default next page button.
+
+    [Value]
+        Name                Instance name
+        Type                String
+        Token               instance_name
+        DValue
+        HelpString          Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+    [Value]
+        Name                Items Per Page
+        Type                Number
+        Token               items_per_page
+        DValue              0
+        HelpString          The number of items per page. If 0 the number will be determined automatically, fitting as many on a page as possible.
+
+    [Value]
+        Name                Num of Nums
+        Type                Number
+        Token               num_of_nums
+        DValue              10
+        HelpString          The number of navigation page numbers on the lists. The number may be less than the one specified if the list returns less pages, but will be no more than the number specified.
+
+    [Value]
+        Name                Align Top
+        Type                
+        Token               top
+	DValue		    false
+	ValueList	    false
+	ValueList	    true
+        HelpString          Should the navigation sybmols/buttons be on top.
+
+    [Value]
+        Name                Window
+        Type                String
+        Token               window
+        DValue
+        HelpString          The window that the rest of the lists will open up in. Can be a html window, _parent, _blank, or a flash _level.
+
+[End_Command]
