@@ -370,10 +370,16 @@ public class FlashBuffer {
      * @param s      string to write
      */
     public final void writeStringZ( String s ) {
-        ensureCapacity( pos+s.length()+1 );
-        for( int i=0; i<s.length(); i++ ) {
-            char ch = s.charAt(i);
-            buf[pos++] = (byte) ch;
+        byte chars[];
+        try {
+            // Macromedia claims to use ISO8859-1, but appears to use Cp1252
+            chars = s.getBytes("Cp1252");
+        } catch (UnsupportedEncodingException e) {
+            chars = s.getBytes();
+        }
+        ensureCapacity( pos+chars.length+1 );
+        for( int i=0; i<chars.length; i++ ) {
+            buf[pos++] = chars[i];
         }
         buf[pos] = 0;
         incPos();
@@ -385,11 +391,17 @@ public class FlashBuffer {
      * @param s      string to write
      */
     public final void writeStringL( String s ) {
-        ensureCapacity( pos+s.length()+1 );
-        buf[pos++] = (byte) s.length();
-        for( int i=0; i<s.length(); i++ ) {
-            char ch = s.charAt(i);
-            buf[pos++] = (byte) ch;
+        byte chars[];
+        try {
+            // Macromedia claims to use ISO8859-1, but appears to use Cp1252
+            chars = s.getBytes("Cp1252");
+        } catch (UnsupportedEncodingException e) {
+            chars = s.getBytes();
+        }
+        ensureCapacity( pos+chars.length+1 );
+        buf[pos++] = (byte) chars.length;
+        for( int i=0; i<chars.length; i++ ) {
+            buf[pos++] = chars[i];
         }
         setPos( pos );  // to update size
     }
