@@ -1,0 +1,73 @@
+package com.iv.flash.commands;
+
+import com.iv.flash.parser.*;
+import com.iv.flash.api.*;
+import com.iv.flash.api.sound.*;
+import com.iv.flash.util.*;
+import com.iv.flash.cache.*;
+import com.iv.flash.url.*;
+import com.iv.flash.log.*;
+import java.io.*;
+
+/**
+ * Class to support the Insert MP3 generator template.
+ *
+ */
+
+public class MP3SoundCommand extends GenericCommand 
+{
+    public MP3SoundCommand() { }
+
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException 
+    {
+        // Get object parameters
+    
+        String filename = getParameter( context, "filename", "" );
+        
+        boolean cache = getBoolParameter( context, "cache", false );
+
+        // FIXME: The value of the stream parameter is currently ignored, 
+        //        all sounds are event sounds until stream support exists.
+        
+        boolean stream = getBoolParameter( context, "stream", false );
+
+        int delay = getIntParameter( context, "delay", 0 );        
+        
+        String instancename = getParameter( context, "instancename" );
+
+        // Load the MP3 
+
+        MP3Sound sound;
+
+        try
+        {
+            sound = MP3Sound.newMP3Sound( filename );
+        }
+        catch( IOException e ) 
+        {
+            throw new IVException( e, "errCmdFileRead", filename, "MP3Sound" );
+        }
+
+        // Set the delay if provided
+
+        if ( delay != 0 )
+        {
+            sound.setDelaySeek( delay );
+        }
+
+        // Fill in the template
+        
+        Script script = getInstance().copyScript();
+
+        SoundInfo soundInfo = SoundInfo.newSoundInfo( 0 );
+       				
+        StartSound startSound = StartSound.newStartSound( sound, soundInfo );
+
+        script.newFrame().addFlashObject( startSound );
+
+        if( instancename != null ) 
+        {
+            getInstance().name = instancename;
+        }
+    }
+}

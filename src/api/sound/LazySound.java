@@ -51,29 +51,11 @@ import com.iv.flash.util.*;
 import java.io.PrintStream;
 import com.iv.flash.api.*;
 
-public class LazySound extends FlashDef {
-
-    public static final int COMPRESS_NONE  = 0;
-    public static final int COMPRESS_ADPCM = 1;
-    public static final int COMPRESS_MP3   = 2;
-
-    public static final int RATE_5_5 = 0;
-    public static final int RATE_11  = 1;
-    public static final int RATE_22  = 2;
-    public static final int RATE_44  = 3;
+public class LazySound extends Sound {
 
     protected DataMarker data;
-    protected int compressFormat;
-    protected int rate;
-    protected boolean isSample16bit;
-    protected boolean isStereo;
-    protected int sampleCount;
 
     public LazySound()	{}
-
-    public int getTag() {
-        return Tag.DEFINESOUND;
-    }
 
     public static LazySound parse( Parser p ) {
         LazySound sound = new LazySound();
@@ -102,22 +84,12 @@ public class LazySound extends FlashDef {
         data.write(fob);
     }
 
-    public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"LazySound: id="+getID()+", name='"+getName()+"'" );
-    }
-
-    public boolean isConstant() {
-        return true;
-    }
-
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+    
         super.copyInto( item, copier );
+        
         ((LazySound)item).data = (DataMarker) data.getCopy();
-        ((LazySound)item).compressFormat = compressFormat;
-        ((LazySound)item).rate = rate;
-        ((LazySound)item).isSample16bit = isSample16bit;
-        ((LazySound)item).isStereo = isStereo;
-        ((LazySound)item).sampleCount = sampleCount;
+        
         return item;
     }
 

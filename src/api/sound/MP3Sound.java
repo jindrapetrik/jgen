@@ -14,22 +14,22 @@ import java.io.*;
  *
  */
 
-public class MP3Sound extends Sound {
-
+public class MP3Sound extends Sound 
+{
     int delaySeek;
+    DataMarker data;
 
     /** Create MP3Sound from file */
 
-    public static MP3Sound newMP3Sound( String filename ) throws IVException, IOException {
-
+    public static MP3Sound newMP3Sound( String filename ) throws IVException, IOException 
+    {
         return newMP3Sound( IVUrl.newUrl( filename ) );
-
     }
 
     /** Create MP3Sound from URL */
 
-    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException {
-
+    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException 
+    {
         byte [] buffer;
 
         // MP3Helper will load the MP3 from the url -- FIXME: need to consider the media cache here
@@ -80,13 +80,12 @@ public class MP3Sound extends Sound {
         sound.data = new DataMarker( out.toByteArray(), 0, out.size() );
 
         return sound;
-
     }
 
     /** Write MP3Sound to output buffer */
 
-    public void write( FlashOutput fob ) {
-
+    public void write( FlashOutput fob ) 
+    {
         fob.writeTag( getTag(), 2 + 1 + 4 + 2 + data.length() );
         fob.writeDefID( this );
         fob.initBits();
@@ -98,6 +97,32 @@ public class MP3Sound extends Sound {
         fob.writeDWord( sampleCount );
         fob.writeWord( delaySeek ); 		// Only addition for MP3SOUNDDATA
         data.write(fob);
-
     }
+
+    /** Copies this sound into the provided item ( must be an MP3Sound ) */
+    
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) 
+    {
+        super.copyInto( item, copier );
+        
+        ( ( MP3Sound ) item ).delaySeek = delaySeek;
+        ( ( MP3Sound ) item ).data = ( DataMarker ) data.getCopy();
+        
+        return item;
+    }
+
+    /** Duplicates this sound */
+
+    public FlashItem getCopy( ScriptCopier copier ) 
+    {
+        return copyInto( new MP3Sound(), copier );
+    }
+    
+    /** DelaySeek accessor */
+
+    public int getDelaySeek() { return delaySeek; }
+
+    /** DelaySeek mutator */
+
+    public void setDelaySeek( int val ) { delaySeek = val; }
 }
