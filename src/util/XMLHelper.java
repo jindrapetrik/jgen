@@ -79,21 +79,13 @@ public class XMLHelper {
     private static XMLPrefixResolver defaultResolver = new XMLPrefixResolver();
     private static Hashtable xpaths = new Hashtable();
 
-    public static class MyResolver implements EntityResolver {
-      public InputSource resolveEntity (String publicId, String systemId)
-      {
-        System.out.println( "'"+publicId+"', '"+systemId+"'" );
-        return null;
-      }
-    }
-
     static {
         try {
+            System.setProperty( "javax.xml.parsers.DocumentBuilderFactory", DocumentBuilderFactoryImpl.class.getName() );
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setExpandEntityReferences(false);
             factory.setValidating(false);
             dbuilder = factory.newDocumentBuilder();
-            dbuilder.setEntityResolver( new MyResolver() );
         } catch( javax.xml.parsers.ParserConfigurationException e ) {
             Log.log(e);
         }

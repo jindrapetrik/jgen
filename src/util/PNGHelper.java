@@ -569,6 +569,7 @@ public class PNGHelper
      */
     public void setInputBuffer(FlashBuffer fob)
     {
+        //source = new CRCInputStream(new ByteArrayInputStream(fob.getBuf(),0,fob.getSize()));
         source = new CRCInputStream(fob.getInputStream());
     }
 

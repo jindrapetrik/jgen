@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -61,21 +61,19 @@ public class SetEnvironmentCommand extends GenericCommand {
         String datasource = getParameter( context, "datasource" );
         if( datasource != null ) {
             Object data;
-            
+
             // read datasource into either String[][] or xml Node
             try {
                 data = DataSourceHelper.getContextData(datasource, file);
             } catch( IOException e ) {
                 throw new IVException( e, "errDataRead", datasource, getCommandName() );
             }
-            
+
             // create datasource
-            if( data instanceof Node ) {
-                if( context instanceof FakeContext ) {
-                    Context myContext = new XMLContext( context.getParent(), (Node) data );
-                    ((FakeContext)context).setContext( myContext );
-                }
-            } else {
+            // data is either Node or String[][]
+            // we don't want to check for Node because if user does not use xml stuff it will be loaded and may cause
+            // some problems, so we check for String[][]
+            if( data instanceof String[][] ) {
                 String[][] sdata = (String[][]) data;
                 if( sdata.length == 0 ) {
                     throw new IVException( "invalDataSource", datasource, getCommandName() );
@@ -88,7 +86,7 @@ public class SetEnvironmentCommand extends GenericCommand {
                 } else {
                     myContext = context;
                 }
-                
+
                 int j, k;
                 for( j=0; j<sdata[0].length && !sdata[0][j].equalsIgnoreCase("NAME"); j++ ) ;
                 if( j == sdata[0].length ) {
@@ -106,8 +104,13 @@ public class SetEnvironmentCommand extends GenericCommand {
                 } catch( ArrayIndexOutOfBoundsException e ) {
                     throw new IVException( "invalDataSource", datasource, getCommandName() );
                 }
+            } else {
+                if( context instanceof FakeContext ) {
+                    Context myContext = new XMLContext( context.getParent(), (Node) data );
+                    ((FakeContext)context).setContext( myContext );
+                }
             }
         }
     }
-    
+
 }

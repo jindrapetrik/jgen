@@ -614,7 +614,7 @@ public class FlashBuffer {
 
         public int read() throws IOException {
             if( curPos >= size ) return -1;
-            return buf[curPos++];
+            return buf[curPos++] & 0xff;
         }
 
         public int read( byte b[], int off, int len ) throws IOException {
