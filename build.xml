@@ -65,28 +65,10 @@
     
         <mkdir dir="${build.src}"/>
         
-        <copy todir="${build.src}/com/iv/flash">
+        <copy todir="${build.src}">
             <fileset refid="source"/>
         </copy>
         
-    </target>
-
-    <!-- Special targets to make developing with and IDE easier -->
-
-    <target name="prepare.ide.src" depends="prepare">
-    
-        <copy todir="ide-src/com/iv/flash">
-            <fileset dir="${src.dir}" includes="**/*.java"/>
-        </copy>
-        
-    </target>
-    
-    <target name="restore.ide.src" depends="prepare">
-    
-        <copy todir="${src.dir}">
-            <fileset dir="ide-src/com/iv/flash" includes="**/*.java"/>
-        </copy>
-
     </target>
 
     <!-- =================================================================== -->
