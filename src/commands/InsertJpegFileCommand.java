@@ -122,7 +122,7 @@ public class InsertJpegFileCommand extends GenericCommand {
         Instance myInst = myFrame.addInstance(shape, 1, myMatrix, null);
 
         if( instancename != null ) {
-            myInst.name = instancename;
+            inst.name = instancename;
         }
     }
 

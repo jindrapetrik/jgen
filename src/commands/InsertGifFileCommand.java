@@ -131,7 +131,7 @@ public class InsertGifFileCommand extends GenericCommand {
         script.newFrame().addInstance(1, null);
 
         if( instancename != null ) {
-            myInst.name = instancename;
+            inst.name = instancename;
         }
     }
 
