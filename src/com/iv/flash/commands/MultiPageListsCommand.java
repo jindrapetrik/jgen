@@ -225,9 +225,9 @@ public class MultiPageListsCommand extends GenericCommand {
         }
         Script nav_script = new Script(1);
         Frame nav_frame = nav_script.getFrameAt(0);
-        int num_of_pages = ghetto_rounder((float)data_length/(float)items_per_page);
+        int num_of_pages = Math.round((float)data_length/(float)items_per_page);
         if(num_of_pages<num_of_nums) num_of_nums = num_of_pages;                                                // limit the amount of page numbers due to lack of pages
-        int page = ghetto_rounder((float)stop/(float)items_per_page);
+        int page = Math.round((float)stop/(float)items_per_page);
         frame.addInstance(createText(page+" of "+num_of_pages+" page(s)",AlphaColor.black),1,AffineTransform.getTranslateInstance(x,nav_y),null);
         Text t = createText(data_length+" item(s)",AlphaColor.black);
         frame.addInstance(t,1,AffineTransform.getTranslateInstance(((width/2)-t.getBounds().getWidth()),nav_y),null);
@@ -260,14 +260,6 @@ public class MultiPageListsCommand extends GenericCommand {
         x += padding;
         if(page<num_of_pages) nav_frame.addInstance(next_button,1,AffineTransform.getTranslateInstance(x,0),null);
         frame.addInstance(nav_script,1,AffineTransform.getTranslateInstance((width-nav_script.getBounds().getWidth())/2,nav_y),null);
-    }
-    protected int ghetto_rounder(float f) {
-        String s = ""+f;
-        int d = s.indexOf(".");
-        int wn = Integer.parseInt(s.substring(0,d));
-        int n = Integer.parseInt(s.substring(d+1));
-        if(n>0) return(wn+1);
-        else return(wn);
     }
     protected Button2 createButton(FlashDef flash_def) {
         Button2 button2 = new Button2();
@@ -335,8 +327,11 @@ public class MultiPageListsCommand extends GenericCommand {
     }
     protected ActionCondition onRelease(HttpServletRequest request,int start,int stop) {
         Program program = new Program();
-        if(vars.length()>0) program.push(request.getRequestURI()+"?"+vars.toString()+"st="+start+"&sp="+stop+"&");
-        else program.push(request.getRequestURI()+"?st="+start+"&sp="+stop+"&");
+	StringBuffer sb = new StringBuffer();
+	sb.append(request.getRequestURI()).append("?");
+        if(vars.length()>0) sb.append(vars.toString());
+        sb.append("st=").append(start).append("&sp=").append(stop).append("&");
+	program.push(sb.toString());
         program.push(window);
         program.getURL(0);
         return(ActionCondition.onRelease(program));
