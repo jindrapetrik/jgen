@@ -90,9 +90,9 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
         Font font = getFont( );
         int realAscent;
 
-        realAscent = font.ascent - ( font.descent + font.leading );
+        realAscent = font.ascent - font.descent;
 
-        return size * realAscent;
+        return convertUnits( size * realAscent );
     }
 
     public int getCapHeight( int size )
@@ -104,7 +104,7 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
     {
         Font font = getFont( );
 
-        return ( -1 * size * font.descent );
+        return convertUnits( -1 * size * font.descent );
     }
 
     public int getFirstChar( )
@@ -128,7 +128,7 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
             for ( int i = 0; i < this.widths.length; i++ )
             {
                 int code = font.getIndex( ( char ) i );
-                this.widths[ i ] = size * ( font.getAdvanceValue( code ) * 2 );
+                this.widths[ i ] = convertUnits( size * ( font.getAdvanceValue( code ) * 2 ) );
             }
         }
 
@@ -139,9 +139,9 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
     {
         Font font = getFont( );
 
-        return ( size
+        return convertUnits( ( size
                  + ( font.ascent * 1000 )
-                 + ( font.descent * 1000 ) ) * 1000;
+                 + ( font.descent * 1000 ) ) * 1000 );
     }
 
     public int width( int i, int size )
@@ -152,14 +152,14 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
         code = font.getIndex( ( char ) i );
         width = font.getAdvanceValue( code );
 
-        // * * If space divide?
+        // If space divide?
 
         if ( i <= 32 )
         {
             width = ( int ) ( width / 1.4f );
         }
 
-        return width * size;
+        return convertUnits( width * size );
     }
 
     /**
@@ -174,5 +174,15 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
         }
 
         return flashFont;
+    }
+
+    /**
+     * SWF uses a 1024 x 1024 EM square, while fop uses 1000x1000, thus all
+     * metric values must be converted.
+     */
+
+    private int convertUnits( int n )
+    {
+        return Math.round( n * ( 1000f / 1024f ) );
     }
 }

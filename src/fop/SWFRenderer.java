@@ -112,6 +112,8 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
     public void setupFontInfo( org.apache.fop.layout.FontInfo fontInfo )
     {
+        org.apache.fop.render.pdf.FontSetup.setup( fontInfo );
+
         ConfigurationReader reader =
             new ConfigurationReader (
                 new InputSource( com.iv.flash.util.Util.installDir
@@ -169,8 +171,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      * @param options options passed from FOP framework
      */
 
-    public void setOptions( java.util.Hashtable options )
-    { }
+    public void setOptions( java.util.Hashtable options ) { }
 
     /**
      * Set the producer of the rendering -- Empty
@@ -178,8 +179,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      * @param producer producer passed from FOP framework
      */
 
-    public void setProducer( String producer )
-    { }
+    public void setProducer( String producer ) { }
 
     /**
      * render the given area tree to the given stream.
@@ -190,7 +190,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      */
 
     public void render( AreaTree areaTree, OutputStream stream )
-    throws IOException, FOPException
+        throws IOException, FOPException
     {
         Enumeration e = areaTree.getPages().elements();
 
