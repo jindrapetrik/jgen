@@ -60,8 +60,7 @@ import com.iv.flash.parser.DataMarker;
 
 /**
  * Helper class to decode PNG images.
- * Does not support interlaced images (yet :-)
- * Nor gAMA chunk (soon :-)
+ * Does read but not support gAMA chunk (yet :-)
  * @author Patrick Talbot
  */
 public class PNGHelper
@@ -161,6 +160,9 @@ public class PNGHelper
 	/** pixels bit depth can be 1,2,4,8,16 */
 	private int		bitDepth			= -1;
 
+	/** gamma value of image, set to default value */
+	private long gamma					= 45455;
+
 	/** color type can be
 	* 0 = gray
 	* 2 = RGB
@@ -185,6 +187,9 @@ public class PNGHelper
 
 	/** main IDAT buffer */
 	private byte[] 	buffer;
+
+	/** main filters per row buffer */
+	//private int[] filters;
 
 	/** Stream to read data from */
 	private CRCInputStream source;
@@ -732,13 +737,16 @@ public class PNGHelper
 					else
 						pixel = rgb[y][x].getPacked(RGB.FORMAT_RGB8);
 
-					if (mult == 4)
-						tempData[idx++] = (byte) ((pixel[3]));
-					tempData[idx++] = (byte) ((pixel[0]));
-					if (mult > 1)
-						tempData[idx++] = (byte) ((pixel[1]));
-					if (mult == 4)
-						tempData[idx++] = (byte) ((pixel[2]));
+					if (pixel != null)
+					{
+						if (mult == 4)
+							tempData[idx++] = (byte) ((pixel[3]));
+						tempData[idx++] = (byte) ((pixel[0]));
+						if (mult > 1)
+							tempData[idx++] = (byte) ((pixel[1]));
+						if (mult == 4)
+							tempData[idx++] = (byte) ((pixel[2]));
+					}
 				}
 			}
 			if (added > 0) // 32 bits padding for 8 bits image
@@ -756,7 +764,7 @@ public class PNGHelper
 		int defsize = deflater.deflate(data);
 		byte[] buff = new byte[defsize];
 		System.arraycopy(data,0,buff,0,defsize);
-		DataMarker zlibDatas = new DataMarker(buff,0,buff.length);
+		DataMarker zlibDatas = new DataMarker(buff,0,defsize);
 		return zlibDatas;
 	}
 
@@ -802,23 +810,23 @@ public class PNGHelper
 						return decode(buffer);
 
 					// known, ignored chunks
+					case CHUNK_gAMA: readChunk_gAMA(length); break; // read only for now
 					case CHUNK_bKGD:
-					case CHUNK_cHRM:
+					case CHUNK_cHRM: // we might need this one later for advanced color handling
 					case CHUNK_fRAc:
-					case CHUNK_gAMA: // todo
 					case CHUNK_gIFg:
 					case CHUNK_gIFt:
 					case CHUNK_gIFx:
 					case CHUNK_hIST:
-					case CHUNK_iCCP:
+					case CHUNK_iCCP: // we might need this one later for advanced color handling
 					case CHUNK_iTXt:
 					case CHUNK_oFFs:
 					case CHUNK_pCAL:
 					case CHUNK_pHYs:
 					case CHUNK_sBIT:
 					case CHUNK_sCAL:
-					case CHUNK_sPLT:
-					case CHUNK_sRGB:
+					case CHUNK_sPLT: // we might need this one later for advanced color handling
+					case CHUNK_sRGB: // we might need this one later for advanced color handling
 					case CHUNK_tEXt:
 					case CHUNK_tIME:
 					case CHUNK_zTXt:
@@ -844,6 +852,26 @@ public class PNGHelper
 		{
 			throw new IOException("Error while reading file");
 		}
+	}
+
+	/**
+	* Deal with the gamma chunk
+	* @param length int the length of the chunk to read
+	* @exception java.io.IOException
+	*/
+	private void readChunk_gAMA(int length) throws IOException
+	{
+		if (flagIDAT || flagPLTE)
+			throw new IOException("gAMA chunk must precede IDAT and PLTE chunks");
+
+		if (length != 4)
+			throw new IOException("Invalid length " + length + " for gAMA chunk");
+
+		gamma = source.read4n(); // the float value will be : (val / 100000)
+
+		long okCRC = source.getCRC();
+		if (source.read4n() != okCRC)
+			throw new IOException("Invalid CRC for gAMA chunk " + length);
 	}
 
 	/**
@@ -964,7 +992,7 @@ public class PNGHelper
 	* @param length int the length of the chunk to read
 	* @exception java.io.IOException
 	*/
-	private void readChunk_IHDR(int length) throws IOException,IVException
+	private void readChunk_IHDR(int length) throws IOException
 	{
 		if (flagIHDR)
 			throw new IOException("Duplicate header chunks");
@@ -1038,9 +1066,6 @@ public class PNGHelper
 			throw new IOException("Unsupported filter method: "+ compressionMethod);
 		if ( (interlaceMethod != 0) && (interlaceMethod != 1) )
 			throw new IOException("Unsupported interlace method: "+ interlaceMethod);
-		if (interlaceMethod != 0)
-			throw new IVException( "pngInterNotSup" );
-			//throw new IOException("Interlace method not yet implemented");
 
 		long okCRC = source.getCRC();
 		if (source.read4n() != okCRC)
@@ -1091,6 +1116,8 @@ public class PNGHelper
 		int bytesPerScanline = (int)( (float)width *
 									(float)bitDepth *
 									(float)colorType_components / 8.0f );
+
+		// add 1 byte of padding for paletted colors of less than 8 bit depth
 		if (colorType==3)
 		{
 			// width/bitdepth
@@ -1110,468 +1137,942 @@ public class PNGHelper
 					break;
 			}
 		}
-		int[][] scanlines = new int[height][bytesPerScanline];
-		int[]	filters	= new int[height];
 
-		// decompressing
-		if (interlaceMethod == 0)
+		RGB[][] rgb = new RGB[height][width];
+
+		// decompressing // deinterlacing (if needed) and process color (if needed)
+		if (interlaceMethod == 1 && bitDepth < 8)
 		{
-			for (int y = 0; y < height; y++)
-			{
-				filters[y] = inflater.read();
-				for (int x = 0; x < bytesPerScanline; x++)
-					scanlines[y][x] = inflater.read();
-			}
+			// special case with padding involved, colors will already be decoded
+			rgb = deCompressSpecial(rgb, inflater);
 		}
 		else
 		{
-			// deinterlacing and decompressing should occur at the same time
-			// because we are reading a filter int per scanline
-			// for now, since we don't allow interlaced png...
-			// we are doing the same
-			for (int y = 0; y < height; y++)
+			int bytesPerPixel = bitDepth * colorType_components / 8;
+			bytesPerPixel = (bytesPerPixel == 0) ? 1 : bytesPerPixel;
+
+			int[][] scanlines = new int[height][bytesPerScanline];
+			scanlines = deCompress(scanlines, inflater, bytesPerPixel);
+
+			// decoding byte values to pixel values
+			int b, bb; // temp
+			int cr, cg, cb, ca;
+			switch(colorType)
 			{
-				filters[y] = inflater.read();
-				for (int x = 0; x < bytesPerScanline; x++)
-					scanlines[y][x] = inflater.read();
-			}
-		}
 
-		// filtering
-		int bytesPerPixel = bitDepth * colorType_components / 8;
-		bytesPerPixel = bytesPerPixel == 0 ? 1 : bytesPerPixel;
-
-		int a, b, c, pa, pb, pc, p; // for paeth filter
-		for (int y = 0; y < height; y++)
-		{
-			switch(filters[y])
-			{
-				case 0:
-					// no filtering
-					break;
-				case 1: // sub
-
-					for (int x = bytesPerPixel; x < bytesPerScanline; x++)
-						scanlines[y][x] = (scanlines[y][x] + scanlines[y][x - bytesPerPixel])
-											& 0xff;
-					break;
-				case 2: // up
-					if (y == 0)
-						break;
-					for (int x = 0; x < bytesPerScanline; x++)
-						scanlines[y][x] = (scanlines[y][x] + scanlines[y - 1][x]) & 0xff;
-					break;
-				case 3: // average
-					if (y != 0)
-						for (int x = 0; x < bytesPerPixel; x++)
-							scanlines[y][x] = (scanlines[y][x] + (scanlines[y - 1][x] / 2) )
-							& 0xff;
-					for (int x = bytesPerPixel; x < bytesPerScanline; x++)
-						scanlines[y][x] = (scanlines[y][x] +
-							(scanlines[y][x - bytesPerPixel] + (y == 0 ? 0 : scanlines[y - 1][x]) )
-							/ 2) & 0xff;
-					break;
-				case 4: // paeth
-					int x = 0;
-					if (y == 0)
+				case 0: // grayscale: 1, 2, 4, 8, 16
+					switch(bitDepth)
 					{
-						for (; x < bytesPerPixel; x++)
-					 		scanlines[y][x] = 0xff & scanlines[y][x];
-					 	for (; x < bytesPerScanline; x++)
-						{
-							p = scanlines[y][x - bytesPerPixel];
-							scanlines[y][x] = 0xff & (p + scanlines[y][x]);
-				 		}
-					}
-					else
-					{
-						for (; x < bytesPerPixel; x++)
-							scanlines[y][x] = 0xff & (scanlines[y - 1][x] + scanlines[y][x]);
-
-						for (; x < bytesPerScanline; x++)
-						{
-							a = scanlines[y][x - bytesPerPixel]; 		// left
-							b = scanlines[y - 1][x];					// above
-							c = scanlines[y - 1][x - bytesPerPixel];	// upper left
-
-							// Paeth tests
-							p = (a + b) - c; // initial estimate
-							pa = p > a ? p - a : a - p; // nearest distance to a
-							pb = p > b ? p - b : b - p; // nearest distance to b
-							pc = p > c ? p - c : c - p; // nearest distance to c
-
-							if ((pa <= pb) && (pa <= pc))
-								p = a;
-							else if (pb <= pc)
-								p = b;
-							else
-								p = c;
-							scanlines[y][x] = 0xff & (p + scanlines[y][x]);
-						}
-					}
-					break;
-				default:
-					// nothing
-					break;
-			}
-		}
-
-		// decoding byte values to pixel values
-		RGB[][] rgb		= new RGB[height][width];
-		int bb; // temp
-		int cr, cg, cb, ca;
-		switch(colorType)
-		{
-
-			case 0: // grayscale: 1, 2, 4, 8, 16
-				switch(bitDepth)
-				{
-					case 1:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width;)
+						case 1:
+							for (int y = 0; y < height; y++)
 							{
-								b = scanlines[y][scanX++];
-								for (int z = 7; ((x < width) && (z > -1)) ; z--)
-								{
-									bb = ((b >> z) & 0x01) * 256;
-									RGB color = new RGB(bb, bb, bb);
-									if (tRNSPassRequired) // Apply transparency
-									{
-										if (color.compareTo(tRNSKeyColor,false)) // on the right color
-										{
-											color = new RGB(0);
-											color.setAlpha(0.0f);
-										}
-									}
-									rgb[y][x++] = color;
-								}
-							}
-						}
-						break;
-					case 2:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width;)
-							{
-								b = scanlines[y][scanX++];
-								for (int z = 6; ((x < width) && (z > -1)) ; z -= 2)
-								{
-									bb = ((((b >> z) & 0x03) + 1) * 64) - 1;
-									bb = (bb < 0) ? 0 : bb;
-									RGB color = new RGB(bb, bb, bb);
-									if (tRNSPassRequired) // Apply transparency
-									{
-										if (color.compareTo(tRNSKeyColor,false)) // on the right color
-										{
-											color = new RGB(0);
-											color.setAlpha(0.0f);
-										}
-									}
-									rgb[y][x++] = color;
-								}
-							}
-						}
-						break;
-					case 4:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width;)
-							{
-								b = scanlines[y][scanX++];
-								bb = ((((b >> 4) & 0x0f) + 1) * 16) - 1;
-								bb = (bb < 0) ? 0 : bb;
-								RGB color = new RGB(bb, bb, bb);
-								if (tRNSPassRequired) // Apply transparency
-								{
-									if (color.compareTo(tRNSKeyColor,false)) // on the right color
-									{
-										color = new RGB(0);
-										color.setAlpha(0.0f);
-									}
-								}
-								rgb[y][x++] = color;
-								if (x < width)
-								{
-									bb = ((( b       & 0x0f) + 1) * 16) -1;
-									bb = (bb < 0) ? 0 : bb;
-									color = new RGB(bb, bb, bb);
-									if (tRNSPassRequired) // Apply transparency
-									{
-										if (color.compareTo(tRNSKeyColor,false)) // on the right color
-										{
-											color = new RGB(0);
-											color.setAlpha(0.0f);
-										}
-									}
-									rgb[y][x++] = color;
-								}
-							}
-						}
-						break;
-					case 8:
-						for (int y = 0; y < height; y++)
-						{
-							for (int x = 0; x < width; x++)
-							{
-								RGB color = new RGB(scanlines[y][x]);
-								if (tRNSPassRequired) // Apply transparency
-								{
-									if (color.compareTo(tRNSKeyColor,false)) // on the right color
-									{
-										color = new RGB(0);
-										color.setAlpha(0.0f);
-									}
-								}
-								rgb[y][x] = color;
-							}
-						}
-						break;
-					case 16:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width; x++)
-							{
-								RGB color = new RGB ((float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f);
-								if (tRNSPassRequired) // Apply transparency
-								{
-									if (color.compareTo(tRNSKeyColor,false)) // on the right color
-									{
-										color = new RGB(0);
-										color.setAlpha(0.0f);
-									}
-								}
-								rgb[y][x] = color;
-							}
-						}
-						break;
-				}
-				break;
-
-			case 2: // RGB: 8, 16
-				switch(bitDepth)
-				{
-					case 8:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width; x++)
-							{
-								RGB color = new RGB(scanlines[y][scanX++],
-													scanlines[y][scanX++],
-													scanlines[y][scanX++]);
-								if (tRNSPassRequired) // Apply transparency
-								{
-									if (color.compareTo(tRNSKeyColor,false)) // on the right color
-									{
-										color = new RGB(0);
-										color.setAlpha(0.0f);
-									}
-								}
-								rgb[y][x] = color;
-							}
-						}
-						break;
-					case 16:
-						// this one is really weird, further tests will be required
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width; x++)
-							{
-								float aa = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-								float ab = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-								float ac = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-								RGB color = new RGB(aa, ab, ac);
-
-								if (tRNSPassRequired) // Apply transparency
-								{
-									if (color.compareTo(tRNSKeyColor,false)) // on the right color
-									{
-										color = new RGB(0);
-										color.setAlpha(0.0f);
-									}
-								}
-								rgb[x][y] = color;
-							}
-						}
-						break;
-				}
-				break;
-			case 3: // paletted: 1, 2, 4, 8
-				switch(bitDepth)
-				{
-					case 1:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width;)
-							{
-								if (scanX < bytesPerScanline)
+								int scanX = 0;
+								for (int x = 0; x < width;)
 								{
 									b = scanlines[y][scanX++];
 									for (int z = 7; ((x < width) && (z > -1)) ; z--)
 									{
-										bb = (b >> z) & 0x01;
-										rgb[y][x++] = palette[bb];
+										bb = ((b >> z) & 0x01) * 256;
+										RGB color = new RGB(bb, bb, bb);
+										if (tRNSPassRequired) // Apply transparency
+										{
+											if (color.compareTo(tRNSKeyColor,false)) // on the right color
+											{
+												color = new RGB(0);
+												color.setAlpha(0.0f);
+											}
+										}
+										rgb[y][x++] = color;
 									}
 								}
-								else
-									break;
 							}
-						}
-						break;
-					case 2:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width;)
+							break;
+						case 2:
+							for (int y = 0; y < height; y++)
 							{
-								if (scanX < bytesPerScanline)
+								int scanX = 0;
+								for (int x = 0; x < width;)
 								{
 									b = scanlines[y][scanX++];
 									for (int z = 6; ((x < width) && (z > -1)) ; z -= 2)
 									{
-										bb = (b >> z) & 0x03;
-										rgb[y][x++] = palette[bb];
+										bb = ((((b >> z) & 0x03) + 1) * 64) - 1;
+										bb = (bb < 0) ? 0 : bb;
+										RGB color = new RGB(bb, bb, bb);
+										if (tRNSPassRequired) // Apply transparency
+										{
+											if (color.compareTo(tRNSKeyColor,false)) // on the right color
+											{
+												color = new RGB(0);
+												color.setAlpha(0.0f);
+											}
+										}
+										rgb[y][x++] = color;
 									}
 								}
-								else
-									break;
 							}
-						}
-						break;
-					case 4:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width;)
+							break;
+						case 4:
+							for (int y = 0; y < height; y++)
 							{
-								if (scanX <= bytesPerScanline)
+								int scanX = 0;
+								for (int x = 0; x < width;)
 								{
 									b = scanlines[y][scanX++];
-									bb = (b >> 4) & 0x0f; rgb[y][x++] = palette[bb];
+									bb = ((((b >> 4) & 0x0f) + 1) * 16) - 1;
+									bb = (bb < 0) ? 0 : bb;
+									RGB color = new RGB(bb, bb, bb);
+									if (tRNSPassRequired) // Apply transparency
+									{
+										if (color.compareTo(tRNSKeyColor,false)) // on the right color
+										{
+											color = new RGB(0);
+											color.setAlpha(0.0f);
+										}
+									}
+									rgb[y][x++] = color;
 									if (x < width)
 									{
-										bb =  b       & 0x0f;
-										rgb[y][x++] = palette[bb];
+										bb = ((( b       & 0x0f) + 1) * 16) -1;
+										bb = (bb < 0) ? 0 : bb;
+										color = new RGB(bb, bb, bb);
+										if (tRNSPassRequired) // Apply transparency
+										{
+											if (color.compareTo(tRNSKeyColor,false)) // on the right color
+											{
+												color = new RGB(0);
+												color.setAlpha(0.0f);
+											}
+										}
+										rgb[y][x++] = color;
 									}
 								}
-								else
+							}
+							break;
+						case 8:
+							for (int y = 0; y < height; y++)
+							{
+								for (int x = 0; x < width; x++)
+								{
+									RGB color = new RGB(scanlines[y][x]);
+									if (tRNSPassRequired) // Apply transparency
+									{
+										if (color.compareTo(tRNSKeyColor,false)) // on the right color
+										{
+											color = new RGB(0);
+											color.setAlpha(0.0f);
+										}
+									}
+									rgb[y][x] = color;
+								}
+							}
+							break;
+						case 16:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width; x++)
+								{
+									RGB color = new RGB ((float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f);
+									if (tRNSPassRequired) // Apply transparency
+									{
+										if (color.compareTo(tRNSKeyColor,false)) // on the right color
+										{
+											color = new RGB(0);
+											color.setAlpha(0.0f);
+										}
+									}
+									rgb[y][x] = color;
+								}
+							}
+							break;
+					}
+					break;
+
+				case 2: // RGB: 8, 16
+					switch(bitDepth)
+					{
+						case 8:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width; x++)
+								{
+									RGB color = new RGB(scanlines[y][scanX++],
+														scanlines[y][scanX++],
+														scanlines[y][scanX++]);
+									if (tRNSPassRequired) // Apply transparency
+									{
+										if (color.compareTo(tRNSKeyColor,false)) // on the right color
+										{
+											color = new RGB(0);
+											color.setAlpha(0.0f);
+										}
+									}
+									rgb[y][x] = color;
+								}
+							}
+							break;
+						case 16:
+							// this one is really weird, further tests will be required
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width; x++)
+								{
+									float aa = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+									float ab = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+									float ac = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+									RGB color = new RGB(aa, ab, ac);
+
+									if (tRNSPassRequired) // Apply transparency
+									{
+										if (color.compareTo(tRNSKeyColor,false)) // on the right color
+										{
+											color = new RGB(0);
+											color.setAlpha(0.0f);
+										}
+									}
+									rgb[x][y] = color;
+								}
+							}
+							break;
+					}
+					break;
+				case 3: // paletted: 1, 2, 4, 8
+					switch(bitDepth)
+					{
+						case 1:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width;)
+								{
+									if (scanX < bytesPerScanline)
+									{
+										b = scanlines[y][scanX++];
+										for (int z = 7; ((x < width) && (z > -1)) ; z--)
+										{
+											bb = (b >> z) & 0x01;
+											rgb[y][x++] = palette[bb];
+										}
+									}
+									else
+										break;
+								}
+							}
+							break;
+						case 2:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width;)
+								{
+									if (scanX < bytesPerScanline)
+									{
+										b = scanlines[y][scanX++];
+										for (int z = 6; ((x < width) && (z > -1)) ; z -= 2)
+										{
+											bb = (b >> z) & 0x03;
+											rgb[y][x++] = palette[bb];
+										}
+									}
+									else
+										break;
+								}
+							}
+							break;
+						case 4:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width;)
+								{
+									if (scanX <= bytesPerScanline)
+									{
+										b = scanlines[y][scanX++];
+										bb = (b >> 4) & 0x0f;
+										rgb[y][x++] = palette[bb];
+										if (x < width)
+										{
+											bb =  b       & 0x0f;
+											rgb[y][x++] = palette[bb];
+										}
+									}
+									else
+										break;
+								}
+							}
+							break;
+						case 8:
+							for (int y = 0; y < height; y++)
+							{
+								for (int x = 0; x < width; x++)
+								{
+									b = scanlines[y][x];
+									// to be on the safe side
+									b = (b < palette.length) ? b : 0;
+									rgb[y][x] = palette[b];
+								}
+							}
+							break;
+					}
+					break;
+				case 4: // gray + alpha: 8, 16
+					switch(bitDepth)
+					{
+						case 8:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width; x++)
+								{
+									// cr used as 'gray'
+									cr = scanlines[y][scanX++];
+									ca = scanlines[y][scanX++];
+
+									// apply alpha
+									cr -= (255 - ca);
+
+									rgb[y][x] = new RGB(cr, ca);
+								}
+							}
+							break;
+						case 16:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width; x++)
+								{
+									// aa used as 'gray'
+									float aa = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+									float ab = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+
+									// apply alpha
+									aa -= (1.0f - ab);
+
+									rgb[y][x] = new RGB(aa, ab);
+								}
+							}
+							break;
+					}
+					break;
+				case 6: // RGB + alpha: 8, 16
+					switch(bitDepth)
+					{
+						case 8:
+							int idx = 0;
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width; x++)
+								{
+									cr = scanlines[y][scanX++];
+									cg = scanlines[y][scanX++];
+									cb = scanlines[y][scanX++];
+									ca = scanlines[y][scanX++];
+
+									// apply alpha
+									cr -= (255 - ca);
+									cg -= (255 - ca);
+									cb -= (255 - ca);
+
+									rgb[y][x] = new RGB(cr, cg, cb, ca);
+								}
+							}
+							break;
+						case 16:
+							for (int y = 0; y < height; y++)
+							{
+								int scanX = 0;
+								for (int x = 0; x < width; x++)
+								{
+									float aa = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+									float ab = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+									float ac = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+									float ad = (float)(scanlines[y][scanX++] << 8 |
+														scanlines[y][scanX++]) / 65535.0f;
+
+									// apply alpha
+									aa -= (1.0f - ad);
+									ab -= (1.0f - ad);
+									ac -= (1.0f - ad);
+
+									rgb[y][x] = new RGB(aa, ab, ac, ad);
+								}
+							}
+							break;
+					}
+			}
+		}
+		return rgb;
+	}
+
+	/**
+	* get the previous row value of the pass
+	* @param row int the current row
+	* @param pass int the current pass
+	* @return int
+	*/
+	private int getPreviousRow(int row, int pass)
+	{
+		if (interlaceMethod == 1)
+		{
+			int[] starting_Row =  { 0, 0, 4, 0, 2, 0, 1 };
+			int[] row_Increment = { 8, 8, 8, 4, 4, 2, 2 };
+			int currentPassMin = starting_Row[pass];
+			if (row == currentPassMin)
+				return 0;
+			else
+				return ((row > (row - row_Increment[pass])) ? (row - row_Increment[pass]) : 0);
+		}
+		else
+		{
+			return ((row > 0) ? (row - 1) : 0);
+		}
+	}
+
+	/**
+	* get the previous column value of the pass
+	* @param col int the current column
+	* @param pass int the current pass
+	* @return int
+	*/
+	private int getPreviousCol(int col, int pass)
+	{
+		if (interlaceMethod == 1)
+		{
+			int[] starting_Col =  { 0, 4, 0, 2, 0, 1, 0 };
+			int[] col_Increment = { 8, 8, 4, 4, 2, 2, 1 };
+			int currentPassMin = starting_Col[pass];
+			if (col == currentPassMin)
+				return 0;
+			else
+				return ((col > (col - col_Increment[pass])) ? (col - col_Increment[pass]) : 0);
+		}
+		else
+		{
+			return ((col > 0) ? (col - 1) : 0);
+		}
+	}
+
+	/**
+	* Decompress, deinterlace, unfilter and set the pixels colors
+	* Used for special interlaced images of less than 8 bit depth (padding involved)
+	* @param rgb RGB[][] the RGB colors of pixels
+	* @param inflater InputStream the inflater InputStream to read the zlib data from
+	* @return RGB[][] the RGB colors of pixels set
+	* @Exception java.io.IOException
+	*/
+	private RGB[][] deCompressSpecial(RGB[][] rgb, InputStream inflater) throws IOException
+	{
+		int[] starting_Row =  { 0, 0, 4, 0, 2, 0, 1 };
+		int[] starting_Col =  { 0, 4, 0, 2, 0, 1, 0 };
+		int[] row_Increment = { 8, 8, 8, 4, 4, 2, 2 };
+		int[] col_Increment = { 8, 8, 4, 4, 2, 2, 1 };
+		int[] block_Height =  { 8, 8, 4, 4, 2, 2, 1 };
+		int[] block_Width =   { 8, 4, 4, 2, 2, 1, 1 };
+
+		int row, col, filter;
+
+		int [][] pixels = new int[height][width];
+
+		int a, b, c, pa, pb, pc, p; // for paeth filter
+
+		for (int pass = 0; pass < 7; pass++)
+		{
+			row = starting_Row[pass];
+			while (row < height)
+			{
+				int minHeight = (block_Height[pass] < (height - row)) ? block_Height[pass] : (height - row);
+				b = inflater.read();
+				if (b > -1)
+				{
+					filter = (b >> 4) & 0x03;
+
+					col = starting_Col[pass];
+					while (col < width)
+					{
+						int minWidth = (block_Width[pass] < (width - col)) ? block_Width[pass] : (width - col);
+						b = inflater.read();
+						if (b > -1)
+						{
+							switch (bitDepth)
+							{
+								case 1:
+									for (int i = 7; i > -1; i--)
+									{
+										if (col < width)
+										{
+											a = (b >> i) & 0x01;
+											for (int x = 0; x < minHeight; x++)
+											{
+												int rowx = row + x;
+												if (rowx < height)
+												{
+													for (int y = 0; y < minWidth; y++)
+													{
+														int coly = col + y;
+														if (coly < width)
+															pixels[rowx][coly] = a;
+														else
+															break;
+													}
+												}
+												else
+													break;
+											}
+										}
+										else
+											break;
+										col += col_Increment[pass];
+									}
+									break;
+								case 2:
+									for (int i = 6; i > -1; i -= 2)
+									{
+										if (col < width)
+										{
+											a = (b >> i) & 0x03;
+											for (int x = 0; x < minHeight; x++)
+											{
+												int rowx = row + x;
+												if (rowx < height)
+												{
+													for (int y = 0; y < minWidth; y++)
+													{
+														int coly = col + y;
+														if (coly < width)
+															pixels[rowx][coly] = a;
+														else
+															break;
+													}
+												}
+												else
+													break;
+											}
+										}
+										else
+											break;
+										col += col_Increment[pass];
+									}
+									break;
+								case 4:
+									for (int i = 4; i > -1; i -= 4)
+									{
+										if (col < width)
+										{
+											a = (b >> i) & 0x0f;
+											for (int x = 0; x < minHeight; x++)
+											{
+												int rowx = row + x;
+												if (rowx < height)
+												{
+													for (int y = 0; y < minWidth; y++)
+													{
+														int coly = col + y;
+														if (coly < width)
+															pixels[rowx][coly] = a;
+														else
+															break;
+													}
+												}
+												else
+													break;
+											}
+										}
+										else
+											break;
+										col += col_Increment[pass];
+									}
 									break;
 							}
 						}
-						break;
-					case 8:
-						for (int y = 0; y < height; y++)
-						{
-							for (int x = 0; x < width; x++)
-								rgb[y][x] = palette[scanlines[y][x]];
-						}
-						break;
+						else
+							break;
+					}
+
+					int nbboucle = 8/bitDepth;
+					switch(filter)
+					{
+						case 0:
+							// no filtering
+							break;
+						case 1: // sub
+							col = starting_Col[pass] + col_Increment[pass];
+							while (col < width)
+							{
+								for (int i = 0; i < nbboucle; i++)
+								{
+									if (col < width)
+									{
+										pixels[row][col] = (pixels[row][col] +
+														pixels[row][getPreviousCol(col,pass)])
+														& 0xff;
+									}
+									col += col_Increment[pass];
+								}
+							}
+							break;
+						case 2: // up
+							if (row == 0)
+								break;
+							col = starting_Col[pass];
+							while (col < width)
+							{
+								for (int i = 0; i < nbboucle; i++)
+								{
+									if (col < width)
+									{
+										pixels[row][col] = (pixels[row][col] +
+														pixels[getPreviousRow(row,pass)][col])
+														& 0xff;
+									}
+									col += col_Increment[pass];
+								}
+							}
+							break;
+						case 3: // average
+							col = starting_Col[pass];
+							pixels[row][col] = (pixels[row][col] + (((row == 0) ? 0 : pixels[getPreviousRow(row,pass)][col]) / 2) );
+							col += col_Increment[pass];
+							while (col < width)
+							{
+								pixels[row][col] = (pixels[row][col] +
+												(pixels[row][getPreviousCol(col,pass)] +
+												((row == 0) ? 0 : pixels[getPreviousRow(row,pass)][col])) / 2) & 0xff;
+
+								col += col_Increment[pass];
+							}
+							break;
+						case 4: // paeth
+							if (row == 0)
+							{
+								col = starting_Col[pass];
+								pixels[row][col] = 0xff & pixels[row][col];
+								col += col_Increment[pass];
+
+								while (col < width)
+								{
+									p = pixels[row][getPreviousCol(col,pass)];
+									pixels[row][col] = 0xff & (p + pixels[row][col]);
+									col += col_Increment[pass];
+								}
+							}
+							else
+							{
+								col = starting_Col[pass];
+								pixels[row][col] = 0xff & (pixels[getPreviousRow(row,pass)][col] + pixels[row][col]);
+								col += col_Increment[pass];
+
+								while (col < width)
+								{
+									a = pixels[row][getPreviousCol(col,pass)]; 						// left
+									b = pixels[getPreviousRow(row,pass)][col];							// above
+									c = pixels[getPreviousRow(row,pass)][getPreviousCol(col,pass)];	// upper left
+
+									// Paeth tests
+									p = (a + b) - c; // initial estimate
+									pa = p > a ? p - a : a - p; // nearest distance to a
+									pb = p > b ? p - b : b - p; // nearest distance to b
+									pc = p > c ? p - c : c - p; // nearest distance to c
+
+									if ((pa <= pb) && (pa <= pc))
+										p = a;
+									else if (pb <= pc)
+										p = b;
+									else
+										p = c;
+
+									pixels[row][col] = 0xff & (p + pixels[row][col]);
+
+									col += col_Increment[pass];
+								}
+							}
+							break;
+					}
 				}
-				break;
-			case 4: // gray + alpha: 8, 16
-				switch(bitDepth)
+				row += row_Increment[pass];
+			}
+		}
+
+		p = 256/(bitDepth*bitDepth); // gray multiplier
+		row = 0;
+		while (row < height)
+		{
+			col = 0;
+			while (col < width)
+			{
+				if (colorType == 0) // gray
 				{
-					case 8:
-						for (int y = 0; y < height; y++)
+					RGB color;
+					if (bitDepth == 1)
+						color = new RGB(pixels[row][col] * p);
+					else
+						color = new RGB(((pixels[row][col] + 1) * p) -1);
+					if (tRNSPassRequired) // Apply transparency
+					{
+						if (color.compareTo(tRNSKeyColor,false)) // on the right color
 						{
-							int scanX = 0;
-							for (int x = 0; x < width; x++)
-							{
-								// cr used as 'gray'
-								cr = scanlines[y][scanX++];
-								ca = scanlines[y][scanX++];
-
-								// apply alpha
-								cr -= (255 - ca);
-
-								rgb[y][x] = new RGB(cr, ca);
-							}
+							color = new RGB(0);
+							color.setAlpha(0.0f);
 						}
-						break;
-					case 16:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width; x++)
-							{
-								// aa used as 'gray'
-								float aa = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-								float ab = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-
-								// apply alpha
-								aa -= (1.0f - ab);
-
-								rgb[y][x] = new RGB(aa, ab);
-							}
-						}
-						break;
+					}
+					rgb[row][col] = color;
 				}
-				break;
-			case 6: // RGB + alpha: 8, 16
-				switch(bitDepth)
-				{
-					case 8:
-						int idx = 0;
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width; x++)
-							{
-								cr = scanlines[y][scanX++];
-								cg = scanlines[y][scanX++];
-								cb = scanlines[y][scanX++];
-								ca = scanlines[y][scanX++];
-
-								// apply alpha
-								cr -= (255 - ca);
-								cg -= (255 - ca);
-								cb -= (255 - ca);
-
-								rgb[y][x] = new RGB(cr, cg, cb, ca);
-							}
-						}
-						break;
-					case 16:
-						for (int y = 0; y < height; y++)
-						{
-							int scanX = 0;
-							for (int x = 0; x < width; x++)
-							{
-								float aa = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-								float ab = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-								float ac = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-								float ad = (float)(scanlines[y][scanX++] << 8 |
-													scanlines[y][scanX++]) / 65535.0f;
-
-								// apply alpha
-								aa -= (1.0f - ad);
-								ab -= (1.0f - ad);
-								ac -= (1.0f - ad);
-
-								rgb[y][x] = new RGB(aa, ab, ac, ad);
-							}
-						}
-						break;
-				}
+				else 				// paletted
+					// transparency is already integrated in the palette
+					rgb[row][col] = palette[pixels[row][col]];
+				col++;
+			}
+			row++;
 		}
 
 		return rgb;
 	}
 
+	/**
+	* Decompress, deinterlace, and unfilter the scanlines
+	* Used for special interlaced images of less than 8 bit depth (padding involved)
+	* @param scanlines int[][] the scanlines to decode into
+	* @param inflater InputStream the inflater InputStream to read the zlib data from
+	* @param bytesPerPixel int the number of bytes per pixel of scanlines
+	* @return int[][] the scanlines decoded
+	* @Exception java.io.IOException
+	*/
+	private int[][] deCompress(int[][] scanlines, InputStream inflater, int bytesPerPixel) throws IOException
+	{
+		int[] starting_Row =  { 0, 0, 4, 0, 2, 0, 1 };
+		int[] starting_Col =  { 0, 4, 0, 2, 0, 1, 0 };
+		int[] row_Increment = { 8, 8, 8, 4, 4, 2, 2 };
+		int[] col_Increment = { 8, 8, 4, 4, 2, 2, 1 };
+
+		int a, b, c, pa, pb, pc, p; // for paeth filter
+		int maxPass = 7;
+		if (interlaceMethod==0)
+			maxPass = 1;
+
+		int row, col;
+		for (int pass = 0; pass < maxPass; pass++)
+		{
+			if (interlaceMethod == 1)
+				row = starting_Row[pass];
+			else
+				row = 0;
+
+			while (row < height)
+			{
+				int filter = inflater.read();
+				if (interlaceMethod == 1)
+					col = starting_Col[pass];
+				else
+					col = 0;
+				while (col < width)
+				{
+					for (int i = 0; i < bytesPerPixel; i++)
+					{
+						int bitcol = (col*bytesPerPixel)+i;
+						if (bitcol < scanlines[row].length)
+							scanlines[row][bitcol] = inflater.read();
+					}
+					if (interlaceMethod == 1)
+						col += col_Increment[pass];
+					else
+						col++;
+				}
+				switch(filter)
+				{
+					case 0:
+						// no filtering
+						break;
+					case 1: // sub
+						if (interlaceMethod == 1)
+							col = starting_Col[pass] + col_Increment[pass];
+						else
+							col = 1;
+						while (col < width)
+						{
+							for (int i = 0; i < bytesPerPixel; i++)
+							{
+								int bitcol = (col*bytesPerPixel)+i;
+								if (bitcol < scanlines[row].length)
+								{
+									scanlines[row][bitcol] = (scanlines[row][bitcol] +
+														scanlines[row][(getPreviousCol(col,pass)*bytesPerPixel)+i])
+															& 0xff;
+								}
+							}
+							if (interlaceMethod == 1)
+								col += col_Increment[pass];
+							else
+								col++;
+						}
+						break;
+					case 2: // up
+						if (row == 0)
+							break;
+						if (interlaceMethod == 1)
+							col = starting_Col[pass];
+						else
+							col = 0;
+						while (col < width)
+						{
+							for (int i = 0; i < bytesPerPixel; i++)
+							{
+								int bitcol = (col*bytesPerPixel)+i;
+								if (bitcol < scanlines[row].length)
+								{
+									scanlines[row][bitcol] = (scanlines[row][bitcol] +
+													scanlines[getPreviousRow(row,pass)][bitcol])
+														& 0xff;
+								}
+							}
+							if (interlaceMethod == 1)
+								col += col_Increment[pass];
+							else
+								col++;
+						}
+						break;
+					case 3: // average
+						if (interlaceMethod == 1)
+							col = starting_Col[pass];
+						else
+							col = 0;
+						if (row > 0)
+						{
+							for (int i = 0; i < bytesPerPixel; i++)
+							{
+								int bitcol = (col*bytesPerPixel)+i;
+								if (bitcol < scanlines[row].length)
+								{
+									scanlines[row][bitcol] = (scanlines[row][bitcol] + (scanlines[getPreviousRow(row,pass)][bitcol] / 2) );
+								}
+							}
+						}
+						if (interlaceMethod == 1)
+							col += col_Increment[pass];
+						else
+							col++;
+						while (col < width)
+						{
+							for (int i = 0; i < bytesPerPixel; i++)
+							{
+								int bitcol = (col*bytesPerPixel)+i;
+								if (bitcol < scanlines[row].length)
+								{
+									scanlines[row][bitcol] = (scanlines[row][bitcol] +
+										(scanlines[row][(getPreviousCol(col,pass)*bytesPerPixel)+i] +
+											((row == 0) ? 0 : scanlines[getPreviousRow(row,pass)][bitcol])) / 2) & 0xff;
+								}
+							}
+							if (interlaceMethod == 1)
+								col += col_Increment[pass];
+							else
+								col++;
+						}
+						break;
+					case 4: // paeth
+						if (row == 0)
+						{
+							if (interlaceMethod == 1)
+								col = starting_Col[pass];
+							else
+								col = 0;
+							for (int i = 0; i < bytesPerPixel; i++)
+							{
+								int bitcol = (col*bytesPerPixel)+i;
+								if (bitcol < scanlines[row].length)
+									scanlines[row][bitcol] = 0xff & scanlines[row][bitcol];
+							}
+							if (interlaceMethod == 1)
+								col += col_Increment[pass];
+							else
+								col++;
+
+							while (col < width)
+							{
+								for (int i = 0; i < bytesPerPixel; i++)
+								{
+									int bitcol = (col*bytesPerPixel)+i;
+									if (bitcol < scanlines[row].length)
+									{
+										p = scanlines[row][(getPreviousCol(col,pass)*bytesPerPixel)+i];
+										scanlines[row][bitcol] = 0xff & (p + scanlines[row][bitcol]);
+									}
+								}
+								if (interlaceMethod == 1)
+									col += col_Increment[pass];
+								else
+									col++;
+							}
+						}
+						else
+						{
+							if (interlaceMethod == 1)
+								col = starting_Col[pass];
+							else
+								col = 0;
+							for (int i = 0; i < bytesPerPixel; i++)
+							{
+								int bitcol = (col*bytesPerPixel)+i;
+								if (bitcol < scanlines[row].length)
+									scanlines[row][bitcol] = 0xff & (scanlines[getPreviousRow(row,pass)][bitcol] + scanlines[row][bitcol]);
+							}
+							if (interlaceMethod == 1)
+								col += col_Increment[pass];
+							else
+								col++;
+
+							while (col < width)
+							{
+								for (int i = 0; i < bytesPerPixel; i++)
+								{
+									int bitcol = (col*bytesPerPixel)+i;
+									if (bitcol < scanlines[row].length)
+									{
+										a = scanlines[row][(getPreviousCol(col,pass)*bytesPerPixel)+i]; 						// left
+										b = scanlines[getPreviousRow(row,pass)][bitcol];										// above
+										c = scanlines[getPreviousRow(row,pass)][(getPreviousCol(col,pass)*bytesPerPixel)+i];	// upper left
+
+										// Paeth tests
+										p = (a + b) - c; // initial estimate
+										pa = p > a ? p - a : a - p; // nearest distance to a
+										pb = p > b ? p - b : b - p; // nearest distance to b
+										pc = p > c ? p - c : c - p; // nearest distance to c
+
+										if ((pa <= pb) && (pa <= pc))
+											p = a;
+										else if (pb <= pc)
+											p = b;
+										else
+											p = c;
+
+										scanlines[row][bitcol] = 0xff & (p + scanlines[row][bitcol]);
+									}
+								}
+								if (interlaceMethod == 1)
+									col += col_Increment[pass];
+								else
+									col++;
+							}
+						}
+						break;
+				}
+				if (interlaceMethod == 1)
+					row += row_Increment[pass];
+				else
+					row++;
+			}
+		}
+		return scanlines;
+	}
 }
