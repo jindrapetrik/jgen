@@ -123,6 +123,8 @@ public class Resource_fr extends Resource {
         {SENDERROR           , "Erreur d'\u00E9criture du flux de sortie pendant le traitement du mod\u00E9le ''{0}''"},
         {REQUESTFROM         , "Traitement de la requ\u00EAte depuis ''{0}''"},
         {JSERROR             , "JavaScript: {0}"},
+        {INLINECMDNOTFOUND   , "Commande interne {0} non trouv\u00E9e"},
+        {INLINECMDERROR      , "Erreur lors de l'ex\u00E9cution de la commande interne {0}"},
     };
 
     public Object[][] getContents() {
