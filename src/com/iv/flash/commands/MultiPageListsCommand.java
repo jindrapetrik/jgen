@@ -1,5 +1,5 @@
 /*
- *
+ * $Id$
  *
  * ===========================================================================
  *
@@ -83,7 +83,7 @@ import javax.servlet.http.HttpServletRequest;
 /** MultiPage Lists JGenerator Object
  * @author  William L. Thomson Jr.
  * @company Obsidian-Studios Inc.
- * @version 1.0
+ * @version 1.2
  * @date December 16, 2002
  */
 
@@ -91,7 +91,7 @@ public class MultiPageListsCommand extends GenericCommand {
 
     protected AlphaColor                            font_color;
     protected boolean                               top;
-    protected int                                   clip_column,url_column,window_column,font_size,items_per_page,num_of_nums = -1;
+    protected int                                   clip_column,url_column,window_column,font_size,items_per_page,num_of_nums,padding = -1;
     protected Script                                prev_symbol,next_symbol = null;
     protected String                                data_source,prev_symbol_name,next_symbol_name,instance_name,font_file,window;
     protected StringBuffer                          vars;
@@ -113,6 +113,7 @@ public class MultiPageListsCommand extends GenericCommand {
         next_symbol_name = getParameter(context,"next_symbol","");
         num_of_nums = getIntParameter(context,"num_of_nums",10);
         prev_symbol_name = getParameter(context,"prev_symbol","");
+        padding = getIntParameter(context,"padding",40);
         top = getBoolParameter(context,"top",false);
         window = getParameter(context,"window","_blank");
         if(data_source.equals("")) Log.error("MultiPageListsCommand Error\nA data source was not specified in authoring environment.");
@@ -226,7 +227,7 @@ public class MultiPageListsCommand extends GenericCommand {
         if(page>1) {
             prev_button.addActionCondition(onRelease(request,start-items_per_page,stop-items_per_page));
             nav_frame.addInstance(prev_button,1,AffineTransform.getTranslateInstance(x,0),null);
-            x += prev_button.getBounds().getWidth()+40;
+            x += prev_button.getBounds().getWidth()+(padding*2);
         }
         if(stop<data.length) next_button.addActionCondition(onRelease(request,start+items_per_page,stop+items_per_page));
         int nav_page = 1;
@@ -237,17 +238,18 @@ public class MultiPageListsCommand extends GenericCommand {
             if(page==nav_page) {
                 Text text = createText(""+nav_page);
                 nav_frame.addInstance(text,1,AffineTransform.getTranslateInstance(x,0),null);
-                x += text.getBounds().getWidth()+40;
+                x += text.getBounds().getWidth()+padding;
             } else {
                 Button2 button2 = createButton(createNav(""+nav_page));
                 button2.addActionCondition(onRelease(request,start,stop));
                 nav_frame.addInstance(button2,1,AffineTransform.getTranslateInstance(x,0),null);
-                x += button2.getBounds().getWidth()+40;
+                x += button2.getBounds().getWidth()+padding;
             }
             start += items_per_page;
             stop += items_per_page;
             nav_page++;
         }
+        x += padding;
         if(page<num_of_pages) nav_frame.addInstance(next_button,1,AffineTransform.getTranslateInstance(x,0),null);
         frame.addInstance(nav_script,1,AffineTransform.getTranslateInstance((width-nav_script.getBounds().getWidth())/2,nav_y),null);
     }
