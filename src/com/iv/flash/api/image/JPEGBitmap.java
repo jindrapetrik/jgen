@@ -166,6 +166,7 @@ public class JPEGBitmap extends Bitmap {
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( is );
             BufferedImage image = decoder.decodeAsBufferedImage();
 
+            info = JPEGHelper.getInfo(data.buffer, data.start, data.end);
             // Need to color convert from greyscale to RGB
             if (info.num_comps != 3) {
                 ColorConvertOp op = new ColorConvertOp(image.getColorModel().getColorSpace(),
