@@ -454,7 +454,7 @@ public class GeomHelper {
         double dist = quad_mid_point.distance(cubic_mid_point);
 
         // if distance less than one twixel, then we are done
-        if( dist<20 ) {
+        if( dist<20 || Double.isNaN(dist) ) {
             result.addElement(q0);
             result.addElement(q1);
             result.addElement(q2);
