@@ -122,6 +122,10 @@ public class GeneratorServlet extends HttpServlet {
                 errorTemplateName = errFile.getAbsolutePath();
             }
         }
+
+        Log.info("");
+        Log.logRB(Resource.SERVERSTARTED);
+        Log.info("");
     }
 
     /**
