@@ -55,10 +55,10 @@ import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 
 /**
- * Draws text
+ * Draws a text
  *
  * Steps:
- *  - file and main script
+ *  - create file and main script
  *  - add first frame to the script
  *  - load font
  *  - create text block

@@ -55,7 +55,6 @@ public class FlashOutputBuffer {
     private int bitBufSize;
     private byte buf[];
     private int count;
-    private static final int INCREMENT = 5000;
 
     public FlashOutputBuffer( int size ) {
         this( new byte[size] );
@@ -73,7 +72,10 @@ public class FlashOutputBuffer {
 
     public final void ensureCapacity( int cap ) {
         if( cap >= buf.length ) {
-            byte[] newBuf = new byte[cap+INCREMENT];
+            int max = buf.length*2;
+            if( cap > max ) max = cap+10;
+            if( max < 5000 ) max = 5000;
+            byte[] newBuf = new byte[max];
             System.arraycopy(buf, 0, newBuf, 0, buf.length);
             buf = newBuf;
         }

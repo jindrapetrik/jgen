@@ -54,10 +54,10 @@ import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 
 /**
- * Draws rectangle with stroke
+ * Draws a rectangle with a stroke
  *
  * Steps:
- *  - file and main script
+ *  - create file and main script
  *  - add first frame to the script
  *  - create shape
  *  - add fill and line styles to the shape

@@ -55,10 +55,10 @@ import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 
 /**
- * Draws bitmap in the center of a movie
+ * Draws a bitmap in the center of a movie
  *
  * Steps:
- *  - file and main script
+ *  - create file and main script
  *  - add first frame to the script
  *  - create bitmap from file
  *  - add instance (placeobject) of the bitmap to the frame
