@@ -142,6 +142,45 @@ public final class FontDef extends FlashDef {
     }
 
     /**
+     * Load font from file (FFT)
+     */
+    public static Font load( String fontName ) {
+        FlashFile fontFile;
+
+        // Find the font
+        
+        fontName = Util.translatePath( fontName );
+        File f = new File( fontName );
+        if( !f.exists() ) {
+            fontName = Util.concatFileNames( PropertyManager.fontPath, fontName );
+            f = new File( Util.installDir, fontName );
+            if ( !f.exists() ) {
+                Log.log( "fileNotFound", fontName ); 
+                return null;
+            }
+        }
+        fontName = f.getAbsolutePath();
+       
+        // Load the font
+       
+        try {
+            fontFile = FlashFile.parse( fontName );
+            IVVector v = fontFile.getLocalFonts();
+            if ( v.size() == 0 ) {
+                Log.log( "invlExternalFonts", fontName );
+                return null;
+            }
+            return (Font) v.elementAt(0);
+        } catch( FileNotFoundException e ) {
+            Log.log( e, "fileNotFound", fontName ); 
+            return null;
+        } catch( IVException e ) {
+            Log.log(e);
+            return null;
+        }
+    }
+
+    /**
      * Parse  DefineFont tag
      */
     public static FontDef parse( Parser p ) {
