@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XML Spy v3.0.7 NT (http://www.xmlspy.com) by Jose Manuel Dasilva Capitao (PTC) -->
+<!ELEMENT jgenerator-server (statistics, server-info, properties)>
+<!ELEMENT statistics (stat-block+)>
+<!ELEMENT server-info (threads-num, uptime, description)>
+<!ELEMENT threads-num (#PCDATA)>
+<!ELEMENT uptime (#PCDATA)>
+<!ELEMENT description (#PCDATA)>
+<!ELEMENT stat-block (start-time, end-time, requests-num, total-size, total-time, max-size, max-file, min-size, min-file, average-time, average-size)>
+<!ATTLIST stat-block
+	current (true | false) #IMPLIED
+>
+<!ELEMENT start-time (#PCDATA)>
+<!ELEMENT end-time (#PCDATA)>
+<!ELEMENT requests-num (#PCDATA)>
+<!ELEMENT total-size (#PCDATA)>
+<!ELEMENT total-time (#PCDATA)>
+<!ELEMENT max-size (#PCDATA)>
+<!ELEMENT max-file (#PCDATA)>
+<!ELEMENT min-size (#PCDATA)>
+<!ELEMENT min-file (#PCDATA)>
+<!ELEMENT average-time (#PCDATA)>
+<!ELEMENT average-size (#PCDATA)>
+<!ELEMENT properties (property*)>
+<!ELEMENT property (#PCDATA)>
+<!ATTLIST property
+	name CDATA #REQUIRED
+	value CDATA #REQUIRED
+>
