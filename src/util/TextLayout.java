@@ -137,6 +137,40 @@ public final class TextLayout {
             }
         }
 
+        public int trimEnd() {
+            int w = 0;
+            while( lastRecord != null ) {
+                w += lastRecord.trimEnd();
+                if( lastRecord.getSize() > 0 ) break;
+                if( records.size() == 0 ) {
+                    lastRecord = null;
+                } else {
+                    lastRecord = (TextRecord) records.removeElementAt(records.size()-1);
+                }
+            }
+            return w;
+        }
+
+        public int trimStart() {
+            int w = 0;
+            for(;;) {
+                if( records.size() == 0 ) break;
+                TextRecord r = (TextRecord) records.elementAt(0);
+                w += r.trimStart();
+                if( r.getSize() == 0 ) {
+                    records.removeElementAt(0);
+                } else {
+                    break;
+                }
+            }
+
+            if( lastRecord != null ) {
+                w += lastRecord.trimStart();
+            }
+
+            return w;
+        }
+
         /**
          * Mark current position in current text record.
          * <P>
@@ -248,6 +282,7 @@ public final class TextLayout {
 
     private TextItem curItem;
     private TextLine curLine;
+    private boolean line_continued;
     private int line_width;
     private int line_window;
     private int x;
@@ -282,10 +317,16 @@ public final class TextLayout {
         }
     }
 
-    private void newLine() {
+    /**
+     *
+     * @param cont   true if this new line is continued from previous, this affects
+     *               alignment of this line
+     */
+    private void newLine( boolean cont ) {
         endLine();
         reCalcHeights();
         curLine = new TextLine();
+        line_continued = cont;
         lines.addElement( curLine );
         curLine.newRecord();
         line_width = 0;
@@ -294,7 +335,7 @@ public final class TextLayout {
     }
 
     private void newParagraph() {
-        newLine();
+        newLine( false );
         line_window -= curItem.indent;
         x += curItem.indent;
     }
@@ -335,14 +376,26 @@ public final class TextLayout {
         return trs;
     }
 
+    /**
+     * Aligns current line
+     */
     private void alignLine() {
         switch( curItem.align ) {
             case 0: // left
+                if( curLine != null && line_continued ) {
+                    line_width -= curLine.trimStart();
+                }
                 break;
             case 1: // right
+                if( curLine != null ) {
+                    line_width -= curLine.trimEnd();
+                }
                 x += line_window-line_width;
                 break;
             case 2: // center
+                if( curLine != null ) {
+                    line_width -= curLine.trimEnd() + curLine.trimStart();
+                }
                 x += (line_window-line_width)/2;
                 break;
             case 3: // justify
@@ -392,8 +445,9 @@ public final class TextLayout {
                     word_width = 0;
                     start_word = k;
                     isNowWord = true;
+                } else {
+                    isNowWord = isWord;
                 }
-                isNowWord = isWord;
                 if( ch == '\r' || ch == '\n' ) {
                     alignLine();
                     if( k == text_len-1 ) endLine();
@@ -417,20 +471,34 @@ public final class TextLayout {
                         if( isNowWord ) {
                             if( word_width > line_window ) {
                                 // split anyway, because the word does not fit the window at all
-                                line_width -= adv;
-                                k--;
-                                newLine();
+                                // first check may be even one character does not fit the window
+                                if( start_word == k ) {
+                                    // if even one character does not fit the window, then expand the window
+                                    line_window = line_width;
+                                    curLine.add(ch,idx,adv);
+                                    alignLine();
+                                    newLine( true );
+                                    isNowWord = false;
+                                } else {
+                                    line_width -= adv;
+                                    k--;
+                                    alignLine();
+                                    newLine( true );
+                                }
                             } else {
+                                // rollback the word and send it to the next line
                                 line_width -= word_width;
                                 curLine.rollBack();
                                 k = start_word-1;
-                                newLine();
+                                alignLine();
+                                newLine( true );
                                 isNowWord = false;
                             }
                         } else {
                             line_width -= adv;
                             k--;
-                            newLine();
+                            alignLine();
+                            newLine( true );
                         }
                     }
                 }

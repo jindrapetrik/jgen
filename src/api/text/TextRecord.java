@@ -228,6 +228,33 @@ public final class TextRecord extends FlashItem {
         add( index, advance );
     }
 
+    public int trimEnd() {
+        int i;
+        int w = 0;
+        for( i=size; --i>=0; ) {
+            if( text[i] != ' ' ) break;
+            w += advances[i];
+        }
+        size = i+1;
+        return w;
+    }
+
+    public int trimStart() {
+        int i;
+        int w = 0;
+        for( i=0; i<=size; i++ ) {
+            if( text[i] != ' ' ) break;
+            w += advances[i];
+        }
+        if( i != 0 ) {
+            size -= i;
+            System.arraycopy( text,     i, text,     0, size );
+            System.arraycopy( advances, i, advances, 0, size );
+            System.arraycopy( indexes,  i, indexes,  0, size );
+        }
+        return w;
+    }
+
     /**
      * Returns maximum index
      *
