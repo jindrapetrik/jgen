@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -48,13 +52,21 @@ package com.iv.flash.util;
 
 import com.iv.flash.api.*;
 import java.util.*;
+import java.text.*;
 import java.lang.reflect.*;
 
 
 /**
- * Standard executor of context commands
+ * Standard executor of context commands<P>
+ * To add new command you have to add new method to this class
+ * or to one of its subclasses. Name of the command will be name of the method.
+ * If command was invoked without parameters then method without parameters will be
+ * called, if command was invoked with several parameters then method with corresponding
+ * number of parameters will be called. If none of these was succeded then method with
+ * parameter Vector will be called.
  *
  * @author Dmitry Skavish
+ * @see CommandContext
  */
 public class CommandExecutor {
 
@@ -80,6 +92,13 @@ public class CommandExecutor {
         return file;
     }
 
+    /**
+     * Execute command
+     *
+     * @param name   name fo the command
+     * @param parms  parameters or null
+     * @return result of the command execution
+     */
     public String execute( String name, Vector parms ) {
         /*System.out.println( "executor: name='"+name+"'" );
         System.out.println( "executor: parms="+(parms!=null?String.valueOf(parms.size()):"null") );
@@ -91,14 +110,25 @@ public class CommandExecutor {
         try {
             Class c = getClass();
             Method m;
-            Object res;
-            if( parms == null ) {
-                m = c.getMethod( name, null );
-                res = m.invoke( this, null);
-            } else {
-                m = c.getMethod( name, new Class[] { Vector.class } );
-                res = m.invoke( this, new Object[] { parms } );
+            Object[] mp;
+            try {
+                if( parms == null ) {
+                    m = c.getMethod( name, null );
+                    mp = null;
+                } else {
+                    Class[] cmp = new Class[parms.size()];
+                    for( int i=0; i<cmp.length; i++ )
+                        cmp[i] = String.class;
+                    m = c.getMethod( name, cmp );
+                    mp = new String[cmp.length];
+                    for( int i=0; i<cmp.length; i++ )
+                        mp[i] = (String) parms.elementAt(i);
+                }
+            } catch( NoSuchMethodException e ) {
+                m = c.getMethod( name, new Class[] {Vector.class} );
+                mp = new Object[] {parms};
             }
+            Object res = m.invoke( this, mp );
             if( res == null ) return "";
             return res.toString();
         } catch( Exception e ) {
@@ -106,12 +136,27 @@ public class CommandExecutor {
         }
     }
 
-    public Date date() {
-        return new Date();
+    public String date() {
+        return new Date().toLocaleString();
+    }
+
+    /**
+     * Return current time and date formatted according to given template<p>
+     * Examples:
+     * <UL>
+     * <LI>MM/dd/yyyy hh:mm:ss z
+     * </UL>
+     *
+     * @param format date format
+     * @return current formatted date
+     */
+    public String date( String format ) {
+        SimpleDateFormat formatter = new SimpleDateFormat(format);
+        return formatter.format( new Date() );
     }
 
     public String version() {
-        return "JGenerator Version "+Util.getVersion();
+        return Util.getVersion();
     }
 
 }

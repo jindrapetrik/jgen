@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -179,6 +183,14 @@ public class GeneratorServlet extends HttpServlet {
     public void doGen( HttpServletRequest req, HttpServletResponse res )
         throws ServletException, IOException
     {
+        /*Log.log( "str", "request("+req.getMethod()+") -> "+getRequestedFileName(req) );
+        Enumeration headers = req.getHeaderNames();
+        while( headers.hasMoreElements() ) {
+            String name = (String) headers.nextElement();
+            String value = req.getHeader(name);
+            Log.log( "str", "Header: name='"+name+"', value='"+value+"'" );
+        }*/
+
         if( maxThreads > 0 && currentThreadNum >= maxThreads ) {
             res.sendError( res.SC_SERVICE_UNAVAILABLE );
             return;
@@ -288,13 +300,21 @@ public class GeneratorServlet extends HttpServlet {
     }
 
     /**
-     * Process template
-     *  - parse template
-     *  - process (perform substitutions and generator commands)
-     *  - generate movie
+     * Process template<BR>
+     * <UL>
+     * <LI>parse template
+     * <LI>process (perform substitutions and generator commands)
+     * <LI>generate movie
+     * </UL>
+     *
+     * @param fileName template file name
+     * @param context  generator context
+     * @return generated flash content
+     * @exception IVException
+     * @exception IOException
      */
     protected FlashOutput process( String fileName, Context context )
-        throws ServletException, IVException, IOException
+        throws IVException, IOException
     {
         FlashFile file = FlashFile.parse( fileName );
 
@@ -307,12 +327,20 @@ public class GeneratorServlet extends HttpServlet {
      * Wrap image into .swf file
      * <p>
      * possible parameters in request:<br>
-     *   http://host/image.jpg.swt?width=100&height=200&center=true<br><br>
+     * <CODE>
+     *   http://host/image.jpg.swt?width=100&height=200&center=true
+     * </CODE><br><br>
      * if there is no width and height then there is no scaling<br>
      * if there is no center then there is no translating
+     *
+     * @param fileName file name to wrap
+     * @param context  generator context
+     * @return wrapped resource
+     * @exception IVException
+     * @exception IOException
      */
     protected FlashOutput wrapImage( String fileName, Context context )
-        throws ServletException, IVException, IOException
+        throws IVException, IOException
     {
         IVUrl url = IVUrl.newUrl(fileName);
 
@@ -346,10 +374,16 @@ public class GeneratorServlet extends HttpServlet {
      * Wrap sound into .swf file
      * <p>
      * possible parameters in request:<br>
-     *   http://host/image.mp3.swt?delay=100<br><br>
+     *   <code>http://host/image.mp3.swt?delay=100</code>
+     *
+     * @param fileName file name to wrap
+     * @param context  generator context
+     * @return wrapped resource
+     * @exception IVException
+     * @exception IOException
      */
     protected FlashOutput wrapSound( String fileName, Context context )
-        throws ServletException, IVException, IOException
+        throws IVException, IOException
     {
         Script script = new Script(1);
         script.setMain();
@@ -384,6 +418,11 @@ public class GeneratorServlet extends HttpServlet {
 
     /**
      * Send generator output buffer to the client
+     *
+     * @param fob    flash data to send
+     * @param res    response to send to
+     * @exception ServletException
+     * @exception IOException
      */
     protected void send( FlashOutput fob, HttpServletResponse res )
         throws ServletException, IOException
@@ -428,9 +467,18 @@ public class GeneratorServlet extends HttpServlet {
 
     /**
      * Admin request
-     * admin requests come in form of: http://host/__admin__.swt?parm=value&parm=value...
-     * possible parameters:
-     *   showHTMLStat
+     * <P>
+     * Admin requests come in form of: http://host/__admin__.swt?parm=value&parm=value...
+     * <P>
+     * possible parameters:<BR>
+     * <UL>
+     * <LI>showHTMLStat
+     * </UL>
+     *
+     * @param req
+     * @param res
+     * @exception ServletException
+     * @exception IOException
      */
     public void adminRequest( HttpServletRequest req, HttpServletResponse res )
         throws ServletException, IOException

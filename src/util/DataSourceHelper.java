@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -52,12 +56,28 @@ import com.iv.flash.api.*;
 import com.iv.flash.url.*;
 import org.w3c.dom.*;
 
+/**
+ * Helper class for reading any kind of datasources
+ *
+ * @author Dmitry Skavish
+ * @see XMLDataSource
+ * @see DataSource
+ */
 public class DataSourceHelper {
 
     /**
-     * Return context data<br>
+     * Return context data<p>
+     * Reads datasource from given url, detects it's type: xml or text
+     * and creates either xml Node or array of strings.<P>
+     * Datasources can be specified by url or inline. If url starts
+     * with '#' then this is inline datasource which is completely given
+     * in the utl string.
      *
+     * @param surl      url or inline datasource
+     * @param flashFile current flash file from which this datasource is requested
      * @return either Node or String[][]
+     * @exception IVException
+     * @exception IOException
      */
     public static Object getContextData( String surl, FlashFile flashFile )
         throws IVException, IOException

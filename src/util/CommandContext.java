@@ -54,20 +54,32 @@ import com.iv.flash.api.*;
 import java.util.*;
 
 /**
- * Context which can execute command along with substitution of variables
+ * Context which can execute commands as well as substitution of variables
  *
  * @author Dmitry Skavish
+ * @see CommandExecutor
  */
 public class CommandContext extends StandardContext {
 
     private CommandExecutor executor;
 
+    /**
+     * Creates command context without parent
+     *
+     * @param executor command executor used to execute commands
+     */
     public CommandContext( CommandExecutor executor ) {
         this( null, executor );
     }
 
-    public CommandContext( Context context, CommandExecutor executor ) {
-        setParent( context );
+    /**
+     * Creates command context with parent
+     *
+     * @param parent   parent context
+     * @param executor command executor used to execute commands
+     */
+    public CommandContext( Context parent, CommandExecutor executor ) {
+        setParent( parent );
         this.executor = executor;
     }
 
@@ -79,15 +91,25 @@ public class CommandContext extends StandardContext {
         return super._getValue(cmd);
     }
 
+    /**
+     * Execute command<P>
+     * Supported the following syntax:<BR>
+     *  <CODE>$command_name[([param1[,param2...]])]</CODE><br>
+     * parameters can be commands as well, for example:<br>
+     * <code>$command1($command2(p1,p2),p3)</code>
+     *
+     * @param cmd    command with possible parameters
+     * @return result of command execution, never null
+     */
     public String executeCommand( String cmd ) {
         //System.out.println( "execute command: '"+cmd+"'" );
         int idx = cmd.indexOf('(');
         String name;
         Vector parms = null;
         if( idx == -1 ) {
-            name = cmd.substring(1);
+            name = cmd.substring(1).trim();
         } else {
-            name = cmd.substring(1,idx);
+            name = cmd.substring(1,idx).trim();
             int i = idx+1;
             parms = new Vector();
             int l = cmd.length();

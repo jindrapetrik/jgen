@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -50,6 +54,13 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
 
+/**
+ * This class serves as storage for collecting fonts used in
+ * {@link com.iv.flash.api.FlashFile} during generation process<p>
+ *
+ * @author Dmitry Skavish
+ * @see DepsCollector
+ */
 public final class FontsCollector {
 
     protected IVVector fonts = new IVVector();

@@ -1,3 +1,10 @@
+/*
+ * $Id$
+ *
+ * ===========================================================================
+ *
+ */
+
 package com.iv.flash.util;
 
 import com.iv.flash.parser.*;
@@ -11,7 +18,7 @@ import java.io.*;
  * Class for parsing MP3 files, but only accepts those which the flash player
  * understands.
  *
- * @author James Taylor 
+ * @author James Taylor
  *
  */
 
@@ -45,7 +52,7 @@ public class MP3Helper
 
 
     /* Flash only supports mpeg audio layer 3, so only the bitrates for layer 3
-     * are included here. Row 1 is for version 1, row 2 is for version 2 and 2.5 
+     * are included here. Row 1 is for version 1, row 2 is for version 2 and 2.5
      */
 
     private static int bitrates[][] =
@@ -81,7 +88,7 @@ public class MP3Helper
     /**
      * Reads the header of the next MP3 frame, synchronzing the stream first
      * if that has not yet been done.
-     * 
+     *
      * @return the 4 byte header, or null if there are no more frames.
      *
      */
@@ -161,7 +168,7 @@ public class MP3Helper
 
     /**
      * Reads from the input stream until it finds an MP3 header.
-     * 
+     *
      * @return the 4 byte header.
      *
      */

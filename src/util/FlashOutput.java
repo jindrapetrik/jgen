@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,6 +55,16 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
 
+/**
+ * This class is basically a {@link FlashBuffer} which
+ * tracks flash definitions written into the buffer and
+ * provides unique IDs for them
+ * <P>
+ * The class also supports hierarchy of flash buffers
+ *
+ * @author Dmitry Skavish
+ * @see FlashBuffer
+ */
 public class FlashOutput extends FlashBuffer {
 
     // definitions caches
@@ -69,10 +83,16 @@ public class FlashOutput extends FlashBuffer {
         this.main = main;
     }
 
+    /**
+     * Gets ID of flash definition
+     *
+     * @param def    flash definition ID of which is requisted
+     * @return unique ID
+     */
     public int getDefID( FlashDef def ) {
         return getObjID( def );
     }
-    
+
     private synchronized int getObjID( Object key ) {
         if( main != null ) return main.getObjID( key );
         Integer id = (Integer) hashTable.get( key );
@@ -80,16 +100,25 @@ public class FlashOutput extends FlashBuffer {
         hashTable.put( key, new Integer(currentID) );
         return currentID++;
     }
-    
+
+    /**
+     * Writes ID of flash definiton into the buffer
+     *
+     * @param def    flash definiton, ID of which will be written
+     */
     public void writeDefID( FlashDef def ) {
         writeWord( getObjID( def ) );
     }
 
+    /**
+     * Writes ID of font into the buffer
+     *
+     * @param font    font, ID of which will be written
+     */
     public void writeFontID( Font font ) {
         writeWord( getObjID( font ) );
     }
 
-    //
     public void writeJPegTables( FlashItem jt ) {
         if( main != null ) {
             main.writeJPegTables( jt );
@@ -99,11 +128,11 @@ public class FlashOutput extends FlashBuffer {
             jt.write( this );
         }
     }
-    
+
     public void setUserData( Object data ) {
         userData = data;
     }
-    
+
     public Object getUserData() {
         return userData;
     }

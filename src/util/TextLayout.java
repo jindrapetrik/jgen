@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -53,7 +57,7 @@ import java.io.*;
 public final class TextLayout {
 
     /**
-     * Representation of one line of text. 
+     * Representation of one line of text.
      * Can contain several style runs (text of different font and style)
      */
     public final class TextLine extends FlashItem {
@@ -73,11 +77,11 @@ public final class TextLayout {
             lastItem = curItem;
             lastRecord = new TextRecord( 128 );
         }
-        
+
         private TextStyleChangeRecord getStyleChange( TextItem item ) {
             // create text style change record
             TextStyleChangeRecord ts = new TextStyleChangeRecord();
-            
+
             if( item.font != lastFont || item.height != lastHeight ) {
                 ts.setFont( item.font );
                 ts.setHeight( item.height );
@@ -85,14 +89,14 @@ public final class TextLayout {
             if( !item.color.equals(lastColor) ) {
                 ts.setColor( item.color );
             }
-            
+
             lastFont = item.font;
             lastColor = item.color;
             lastHeight = item.height;
 
             return ts;
         }
-        
+
         public void add( char ch, int index, int adv ) {
             lastRecord.add( ch, index, adv );
             if( lastRecord.getSize() >= 127 ) {
@@ -100,11 +104,11 @@ public final class TextLayout {
                 lastItem = null;
             }
         }
-        
+
         public void markPosition() {
             markedPosition = lastRecord.getSize();
         }
-        
+
         public void rollBack() {
             lastRecord.setSize( markedPosition );
         }
@@ -117,7 +121,7 @@ public final class TextLayout {
                 ts.setY(y);
             }
         }
-        
+
         public int getMaxAdvance() {
             int max = Integer.MIN_VALUE;
             for( int i=0; i<records.size(); i++ ) {
@@ -130,7 +134,7 @@ public final class TextLayout {
             }
             return max;
         }
-        
+
         public int getMaxIndex() {
             int max = Integer.MIN_VALUE;
             for( int i=0; i<records.size(); i++ ) {
@@ -143,7 +147,7 @@ public final class TextLayout {
             }
             return max;
         }
-        
+
         public int getWidth() {
             if( records.size() == 0 ) return 0;
             TextStyleChangeRecord ts = (TextStyleChangeRecord) records.elementAt(0);
@@ -156,7 +160,7 @@ public final class TextLayout {
             }
             return width;
         }
-        
+
         public void printContent( PrintStream out, String indent ) {
             out.println( indent+"TextLine: size="+records.size()+" x="+x+" y="+y );
             records.printContent(out, indent+"   ");
@@ -178,7 +182,7 @@ public final class TextLayout {
     }
 
     private int markedPosition = 0; // used only by TextLine
-    
+
     private TextItem curItem;
     private TextLine curLine;
     private int line_width;
@@ -270,7 +274,7 @@ public final class TextLayout {
                 break;
         }
     }
-    
+
     public void layout() {
         IVVector items = myText.getTextItems();
 //        System.out.println( "layout of '"+((TextItem)items.elementAt(0)).text+"'" );
@@ -332,7 +336,7 @@ public final class TextLayout {
                         curLine.add(ch,idx,adv);
                     } else {
                         if( isNowWord ) {
-                            if( word_width > line_window ) {    
+                            if( word_width > line_window ) {
                                 // split anyway, because the word does not fit the window at all
                                 line_width -= adv;
                                 k--;
@@ -361,7 +365,7 @@ public final class TextLayout {
         }
         alignLine();
         endLine();
-        
+
         y -= max_linesp;
 
         // calculate bounds
@@ -372,7 +376,7 @@ public final class TextLayout {
             if( max > maxX ) maxX = max;
         }
 
-        // check what kind of behavior is expected: MMGen or JGen and 
+        // check what kind of behavior is expected: MMGen or JGen and
         //        create appropriate bounds
         if( PropertyManager.textMMStyle ) {
             // set bounds to be exactly equal to the text (MMGen style)
@@ -380,9 +384,9 @@ public final class TextLayout {
             bounds.setYMax( bounds.getYMin()+y );
         } else {
             // set bounds to be equal whatever came from the template (JGen style)
-            if( maxX > bounds.getWidth() ) 
+            if( maxX > bounds.getWidth() )
                 bounds.setXMax( bounds.getXMin()+maxX );
-            if( y > bounds.getHeight() ) 
+            if( y > bounds.getHeight() )
                 bounds.setYMax( bounds.getYMin()+y );
         }
 
@@ -430,7 +434,7 @@ public final class TextLayout {
         tl.lines = lines.getCopy(copier);
         return tl;
     }
-    
+
     private static boolean isWord( char ch ) {
         return Character.isLetterOrDigit(ch);
     }
