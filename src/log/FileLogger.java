@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -65,20 +65,24 @@ public class FileLogger extends Logger {
 
         public void run() {
             for(;;) {
-                IVVector entries;
-                while( (entries=takeEntries()) == null ) {
-                    try {
-                        Thread.sleep(1000); // sleep for 1 sec
-                    } catch( InterruptedException e ) {
-                        continue;
+                try {
+                    IVVector entries;
+                    while( (entries=takeEntries()) == null ) {
+                        try {
+                            Thread.sleep(5000); // sleep for 5 sec
+                        } catch( InterruptedException e ) {
+                            continue;
+                        }
                     }
+                    RandomAccessFile file = open();
+                    for( int i=0; i<entries.size(); i++ ) {
+                        LogEntry entry = (LogEntry) entries.elementAt(i);
+                        writeToLog( file, entry.getMessage(), entry.getDate() );
+                    }
+                    close( file );
+                } catch( Throwable e ) {
+                    Log.err( e.getLocalizedMessage() );
                 }
-                RandomAccessFile file = open();
-                for( int i=0; i<entries.size(); i++ ) {
-                    LogEntry entry = (LogEntry) entries.elementAt(i);
-                    writeToLog( file, entry.getMessage(), entry.getDate() );
-                }
-                close( file );
             }
         }
     }
@@ -110,13 +114,18 @@ public class FileLogger extends Logger {
 
     protected void writeToLog( String msg, Date date ) {
         RandomAccessFile file = open();
-        writeToLog( file, msg, date );
-        close( file );
+        if( file != null ) {
+            writeToLog( file, msg, date );
+            close( file );
+        } else {
+            Log.err( msg );
+        }
     }
 
     protected void writeToLog( RandomAccessFile file, String msg, Date date ) {
         if( msg == null || msg.length() == 0 ) return;
-        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
+        //SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss z");
+        DateFormat formatter = SimpleDateFormat.getDateTimeInstance();
         String dateStr = formatter.format( date );
         StringTokenizer st = new StringTokenizer(msg, "\r\n", false);
         while( st.hasMoreTokens() ) {
@@ -141,8 +150,7 @@ public class FileLogger extends Logger {
                 return null;
             }
             return open();
-        }
-        catch( IOException e ) {
+        } catch( IOException e ) {
             Log.err( e );
             return null;
         }
