@@ -56,38 +56,54 @@ public class MovieSetCommand extends GenericCommand {
     public MovieSetCommand() {}
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        String rate = getParameter( context, "rate", "default" );
-        String width = getParameter( context, "width", "default" );
-        String height = getParameter( context, "height", "default" );
-        String color = getParameter( context, "color", "default" );
+        String rate = getParameter( context, "rate" );
+        String width = getParameter( context, "width" );
+        String height = getParameter( context, "height" );
+        String color = getParameter( context, "color" );
 
-        double f;
-        if( !rate.equalsIgnoreCase("default") ) {
-            f = Util.toDouble(rate, -1);
-            if( f <= 0.0 || f > 120.0 ) {
-                Log.log( "invalRateValue", rate );
+        if( rate != null ) {
+            double f;
+            if( rate.equalsIgnoreCase("default") ) {
                 f = 12.0;
+            } else {
+                f = Util.toDouble(rate, -1);
+                if( f <= 0.0 || f > 120.0 ) {
+                    Log.log( "invalRateValue", rate );
+                    f = 12.0;
+                }
             }
-        } else {
-            f = 12.0;
+            file.setFrameRate( ((int)f) << 8 );
         }
-        file.setFrameRate( ((int)f) << 8 );
         
-/*        double w;
-        if( !width.equalsIgnoreCase("default") ) {
-            w = Util.toDouble(width, -1);
-        } else {
-            w = 12.0;
+        if( width != null ) {
+            int v;
+            if( width.equalsIgnoreCase("default") ) {
+                v = 550;
+            } else {
+                v = Util.toInt(width, 550);
+            }
+            file.getFrameSize().setXMax( v*20 );
         }
-        file.setFrameRate( ((int)f) << 8 );*/
 
-        Color c;
-        if( !color.equalsIgnoreCase("default") ) {
-            c = Util.toColor( color, AlphaColor.white );
-        } else {
-            c = AlphaColor.white;
+        if( height != null ) {
+            int v;
+            if( height.equalsIgnoreCase("default") ) {
+                v = 400;
+            } else {
+                v = Util.toInt(height, 400);
+            }
+            file.getFrameSize().setYMax( v*20 );
         }
-        parent.setBackgroundColor( new SetBackgroundColor(c) );
+
+        if( color != null ) {
+            Color c;
+            if( color.equalsIgnoreCase("default") ) {
+                c = AlphaColor.white;
+            } else {
+                c = Util.toColor( color, AlphaColor.white );
+            }
+            parent.setBackgroundColor( new SetBackgroundColor(c) );
+        }
     }
 
 }
