@@ -102,8 +102,8 @@ public final class FontDef extends FlashDef {
         FontDef fontDef = (FontDef) p.getDef(fontId);
         String fontName = p.getString( p.getUByte() );
         int flags = p.getUByte();
-        String ext = ((flags&0x04)!=0?"i":"") + ((flags&0x02)!=0?"b":"");
-        String key = fontName+'%'+ext;
+        String ext = ((flags&0x04)!=0?"%i":"") + ((flags&0x02)!=0?"%b":"");
+        String key = fontName+ext;
 
         Font font1 = FontCache.getFont( key );
         if( font1 != null ) {
@@ -208,8 +208,8 @@ public final class FontDef extends FlashDef {
         String fontName = p.getString( p.getUByte() );
 
         // check if this font is in cache
-        String ext = ((flags&Font.ITALIC)!=0?"i":"")+((flags&Font.BOLD)!=0?"b":"");
-        String key = fontName+'%'+ext;
+        String ext = ((flags&Font.ITALIC)!=0?"%i":"")+((flags&Font.BOLD)!=0?"%b":"");
+        String key = fontName+ext;
         Font font = FontCache.getFont( key );
         if( font != null ) return new FontDef( font, id );
 
