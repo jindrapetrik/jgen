@@ -595,6 +595,7 @@ public class GenericCommand extends FlashObject {
             GenericCommand o = (GenericCommand) c.newInstance( new Object[] {} );
             return copyInto( o, copier );
         } catch( Exception e ) {
+            Log.log(e);
             return null;
         }
 
