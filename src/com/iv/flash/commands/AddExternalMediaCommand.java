@@ -65,4 +65,7 @@ public class AddExternalMediaCommand extends GenericCommand {
         file.addExternalFile( mediafile, cache );
     }
 
+    public boolean isGlobal() {
+        return true;
+    }
 }

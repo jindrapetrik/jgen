@@ -90,6 +90,8 @@ public final class FlashFile {
 
     private Hashtable defsByName = new Hashtable();     // all definitions defined and named in the file
 
+    private Hashtable exportTable = new Hashtable();    // table of all exported assets (definitions exported by ExportAssets)
+
     private Hashtable externalFiles = new Hashtable();  // all external media loaded from within the file
 
     private boolean isCompressed = false;   // true if the file is compressed (flash 6)
@@ -201,6 +203,26 @@ public final class FlashFile {
      */
     public boolean isTemplate() {
         return isTemplate;
+    }
+
+    /**
+     * Adds specified FlashDef into export table
+     *
+     * @param name   linkage name
+     * @param def    specified definition
+     */
+    public void addDefInAssets( String name, FlashDef def ) {
+        exportTable.put(name, def);
+    }
+
+    /**
+     * Returns FlashDef from export table by its linkage name
+     *
+     * @param name   linkage name of asset
+     * @return found asset or null
+     */
+    public FlashDef getDefInAssets( String name ) {
+        return (FlashDef) exportTable.get(name);
     }
 
     /**
@@ -381,29 +403,7 @@ public final class FlashFile {
      * @return found script or null
      */
     public Script getScriptInAssets( String name ) {
-        FlashDef def = null;
-        IVVector zero_frame = main.getZero_frame();
-        if ( zero_frame != null ) {
-            for (int i = 0; i < zero_frame.size(); i++) {
-                Object obj = zero_frame.elementAt(i);
-                if (obj instanceof ExportAssets) {
-                    ExportAssets ea = (ExportAssets) obj;
-                    IVVector names = ea.getNames();
-                    int whichOne = -1;
-                    for (int j = 0; j < names.size(); j++) {
-                        String assetName = (String) names.elementAt(j);
-                        if (assetName.equalsIgnoreCase(name)) {
-                            whichOne = j;
-                            break;
-                        }
-                    }
-                    if (whichOne > -1) {
-                        IVVector defs = ea.getDefs();
-                        def = (FlashDef) defs.elementAt(whichOne);
-                    }
-                }
-            }
-        }
+        FlashDef def = getDefInAssets(name.toUpperCase());
         if( def != null && def instanceof Script ) return (Script) def;
         if( externalFiles.size() > 0 ) {
             Enumeration files = externalFiles.elements();
@@ -454,7 +454,7 @@ public final class FlashFile {
      * @exception IVException
      */
     public FlashFile processFile( Context context ) throws IVException {
-        // if( !isTemplate() ) return this; // the following should now be done even if the source is swf
+        if( !isTemplate() && version < 6 ) return this;
         processScript( main, new StandardContext( context ) );
         return this;
     }
@@ -665,6 +665,14 @@ public final class FlashFile {
             FlashDef def = (FlashDef) defsByName.get( key );
             FlashDef myDef = copier.get( def );
             if( myDef != null ) file.defsByName.put( key, myDef );
+        }
+
+        // copy exportTable
+        for( Enumeration e = exportTable.keys(); e.hasMoreElements(); ) {
+            Object key = e.nextElement();
+            FlashDef def = (FlashDef) exportTable.get(key);
+            FlashDef myDef = copier.get( def );
+            if( myDef != null ) file.exportTable.put( key, myDef );
         }
 
         // it's enough just to clone external files

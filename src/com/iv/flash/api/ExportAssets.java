@@ -115,6 +115,9 @@ public class ExportAssets extends FlashObject {
             String name = p.getString();
             o.defs.addElement( def );
             o.names.addElement( name );
+            // add definition to file export table
+            // !!! possible problem with apply(), it does not update export table
+            p.getFile().addDefInAssets(name.toUpperCase(), def);
         }
         return o;
     }

@@ -56,6 +56,7 @@ import java.lang.reflect.*;
 
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.iv.flash.api.action.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
@@ -88,6 +89,7 @@ public class GenericCommand extends FlashObject {
     private boolean isComponent = false;
 
     private static final String MACROMEDIACLASS = "com.macromedia.generator.commands.";
+    private static final String MXCOMPONENT_CMDNAME = "JGeneratorCommand";
 
     public GenericCommand() {}
 
@@ -112,6 +114,10 @@ public class GenericCommand extends FlashObject {
      */
     public boolean getIsComponent() {
         return isComponent;
+    }
+
+    public boolean isGlobal() {
+        return (type&TYPE_GLOBAL) != 0;
     }
 
     /**
@@ -601,6 +607,175 @@ public class GenericCommand extends FlashObject {
         return cmd;
     }
 
+    /**
+     * Check the ClipActions to retrieve variable of Commands<br>
+     * if JGeneratorCommand variable exists in the clipEvent action
+     *
+     * @param actions ClipActions the ClipActions of the instance to test
+     * @return java.util.Hashtable the variables
+     */
+    public static GenericCommand checkAndParseMX( Instance instance ) {
+        if( instance.actions == null ) return null;
+
+        IVVector acts = instance.actions.getActions();
+
+        GenericCommand cmd = null;
+
+        // collect variables
+        for( int i = 0; i < acts.size(); i++ ) {
+            ClipAction action = (ClipAction) acts.elementAt(i);
+
+            if( action.getFlags() == ClipAction.MXCOMPONENT ) {
+
+                Program prog = action.getProgram();
+
+                FlashBuffer body = prog.body();
+                body.setPos(0);
+                boolean firstAction = true;
+                String[] strings = null;
+
+                String name = null;
+                String value = null;
+
+                // loop to retrieve all the variables
+                mainLoop:
+                for (;;) {
+                    int offset = body.getPos();
+                    int code = body.getUByte();
+                    boolean hasLength = (code&0x80) != 0;
+                    int length = hasLength? body.getUWord(): 0;
+                    int nextPos = body.getPos()+length;
+
+                    switch( code ) {
+                        case Actions.None:
+                            body.setPos(nextPos);
+                            break mainLoop;
+                        case Actions.PushData: {
+                            for( int l=length; l>0; ) {
+                                int type = body.getUByte();
+                                l--;
+                                switch( type ) {
+                                    case 0:
+                                        String ss = body.getString();
+                                        if (name == null)
+                                            name = ss;
+                                        else
+                                            value = ss;
+                                        l-=ss.length()+1;
+                                        break;
+                                    case 1:
+                                        value = new Float(Float.intBitsToFloat(body.getUDWord())).toString();
+                                        l-=4;
+                                        break;
+                                    case 2:
+                                    case 3:
+                                        break;
+                                    case 4:
+                                        l--;
+                                        break;
+                                    case 5:
+                                        value = new Boolean( body.getUByte()!=0 ).toString();
+                                        l--;
+                                        break;
+                                    case 6:
+                                        long dbits = ( ((long)body.getUDWord())<<32 ) | (((long)body.getUDWord())&0xffffffffL);
+                                        value = new Double(Double.longBitsToDouble(dbits)).toString();
+                                        l-=8;
+                                        break;
+                                    case 7:
+                                        value = new Integer(body.getUDWord()).toString();
+                                        l-=4;
+                                        break;
+                                    case 8:
+                                        int index = body.getUByte();
+                                        if ( strings != null && index < strings.length ) {
+                                            if (name == null)
+                                                name = strings[index];
+                                            else
+                                                value = strings[index];
+                                        }
+                                        l--;
+                                        break;
+                                }
+                            }
+                            // if this is first action it has to be: push "JGeneratorCommand", otherwise
+                            // this is not our component
+                            if( firstAction && !MXCOMPONENT_CMDNAME.equals(name) )
+                                break mainLoop;
+                            break;
+                        }
+                        case Actions.ConstantPool: {
+                            int num = body.getUWord();
+                            strings = new String[num];
+                            for( int j=0; j<num; j++ ) {
+                                strings[j] = body.getString();
+                            }
+                            // if this is first action it has to have "JGeneratorCommand" in first element,
+                            // otherwise this is not our component
+                            if( firstAction && !MXCOMPONENT_CMDNAME.equals(strings[0]) )
+                                break mainLoop;
+                            break;
+                        }
+                        case Actions.SetVariable:
+                            if( MXCOMPONENT_CMDNAME.equals(name) ) {
+                                // create jgenerator command from its name
+                                String className = "com.iv.flash.commands." + value + "Command";
+
+                                Class cmdClazz = CommandCache.getCommandClass(className);
+                                if( cmdClazz == null ) {
+                                    Log.logRB( Resource.CMDNOTFOUND, new Object[] {className} );
+                                    return null;
+                                }
+
+                                // instanciate it
+                                try {
+                                    cmd = (GenericCommand) cmdClazz.newInstance();
+                                } catch( Exception e ) {
+                                    Log.logRB(Resource.CMDNOTCREATED, new Object[] {className}, e);
+                                    return null;
+                                }
+
+                                cmd.setDepth(instance.depth);
+                                cmd.setType(cmd.isGlobal()?TYPE_GLOBAL:TYPE_MOVIE);
+                                // indicate we created it from a MX component
+                                cmd.setIsComponent(true);
+
+                                // Embed it inside a MovieClip
+                                Script script = new Script(1);
+                                instance.def = script;
+                                // we must translate the instance matrix because it is 2048x2048 centered
+                                instance.matrix.translate(1024,1024);
+
+                                // set the command
+                                instance.setCommand(cmd);
+                                cmd.setInstance(instance);
+
+                            } else {
+                                if( cmd != null )
+                                    cmd.setParameter(name, value);
+                                else
+                                    break mainLoop;
+                            }
+                            name = null;
+                            break;
+                        default:
+                            // all other actions mean this is not our component
+                            break mainLoop;
+                    }
+                    firstAction = false;
+                }
+            }
+
+            if( cmd != null ) {
+                // this actions represented jgenerator mx component, remove it from list of clipactions
+                acts.removeElementAt(i);
+                break;  // no need for further processing
+            }
+        }
+
+        return cmd;
+    }
+
     public int getTag() {
         return Tag.TEMPLATECOMMAND;
     }
@@ -612,6 +787,7 @@ public class GenericCommand extends FlashObject {
         ((GenericCommand)item).flags = flags;
         ((GenericCommand)item).frameNum = frameNum;
         ((GenericCommand)item).instance = instance;
+        ((GenericCommand)item).isComponent = isComponent;
         ((GenericCommand)item).names = new IVVector(names);
         ((GenericCommand)item).values = new IVVector(values);
         return item;

@@ -100,4 +100,9 @@ public class SetEnvironment2Command extends GenericCommand {
             }
         }
     }
+
+    public boolean isGlobal() {
+        return true;
+    }
+
 }

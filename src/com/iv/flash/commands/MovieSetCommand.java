@@ -130,4 +130,7 @@ public class MovieSetCommand extends GenericCommand {
 
     }
 
+    public boolean isGlobal() {
+        return true;
+    }
 }

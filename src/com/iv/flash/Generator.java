@@ -169,7 +169,7 @@ public final class Generator {
         }
 
         if( inFileName == null ) err( "Input file is not specified" );
-        if( outFileName == null && imageType == -1 ) {
+        if( outFileName == null && imageType == -1 && dumpFileName == null ) {
             if( inFileName.endsWith(".swt") ) {
                 outFileName = inFileName.substring(0, inFileName.length()-3)+"swf";
             } else {
@@ -198,6 +198,8 @@ public final class Generator {
                 // set parsed file to command executor
                 executor.setFlashFile(file);
 
+                if( dumpFileName != null ) dump( file, dumpFileName );
+
                 // load environment
                 if( setenv_cmd != null ) {
                     try {
@@ -211,8 +213,6 @@ public final class Generator {
                                     file.getFullName(), "", "0", setenv_cmd.getCommandName() }, e));
                     }
                 }
-
-                if( dumpFileName != null ) dump( file, dumpFileName );
 
                 file.processFile(context);
 

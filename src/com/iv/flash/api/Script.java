@@ -256,7 +256,7 @@ public final class Script extends FlashDef {
 
         Timeline tl = sc.getTimeline();
         IVVector tFrame = new IVVector();
-        sc.zero_frame = new IVVector();
+        sc.zero_frame = tFrame;
         String frameName = null;
 
         for(;;) {
@@ -278,9 +278,16 @@ public final class Script extends FlashDef {
                 case Tag.PLACEOBJECT:
                     tFrame.addElement( Instance.parse( p ) );
                     break;
-                case Tag.PLACEOBJECT2:
-                    tFrame.addElement( Instance.parse2( p ) );
+                case Tag.PLACEOBJECT2: {
+                    Instance instance = Instance.parse2(p);
+                    GenericCommand cmd = GenericCommand.checkAndParseMX(instance);
+                    if( cmd != null && cmd.isGlobal() ) {
+                        sc.addGlobalCommand(cmd);
+                    } else {
+                        tFrame.addElement(instance);
+                    }
                     break;
+                }
                 case Tag.REMOVEOBJECT:
                     tFrame.addElement( RemoveObject.parse( p ) );
                     break;
@@ -299,7 +306,7 @@ public final class Script extends FlashDef {
                 case Tag.TEMPLATECOMMAND: {
                     GenericCommand cmd = GenericCommand.parse(p);
                     if( cmd == null ) break;
-                    if( (cmd.getType()&GenericCommand.TYPE_GLOBAL) == 0 ) {
+                    if( !cmd.isGlobal() ) {
                         // this is not a global command, search backward for corresponding instance
                         int j=tl.getFrameCount();
                         IVVector myFrame = tFrame;
@@ -433,10 +440,10 @@ public final class Script extends FlashDef {
                     tFrame.addElement( p.newUnknownTag() );
                     break;
                 case Tag.EXPORTASSETS:
-                    sc.zero_frame.addElement( ExportAssets.parse(p) );
+                    tFrame.addElement( ExportAssets.parse(p) );
                     break;
                 case Tag.IMPORTASSETS:
-                    sc.zero_frame.addElement( ImportAssets.parse(p) );
+                    tFrame.addElement( ImportAssets.parse(p) );
                     break;
                     /* Unknown tags parsed here   */
                 //case 0x3b:
