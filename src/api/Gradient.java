@@ -52,6 +52,7 @@ package com.iv.flash.api;
 
 import com.iv.flash.util.*;
 import com.iv.flash.api.shape.Shape;
+import com.iv.flash.parser.Parser;
 import java.io.PrintStream;
 
 /**
@@ -101,6 +102,17 @@ public final class Gradient extends FlashItem {
         ratios[nGrads] = ratio;
         colors[nGrads] = color;
         nGrads++;
+    }
+
+    public static Gradient parse( Parser p, boolean withAlpha ) {
+        Gradient g = new Gradient();
+        int nGrads = p.getUByte();
+        for( int i=0; i<nGrads; i++ ) {
+            int ratio = p.getUByte();
+            Color color = Color.parse(p, withAlpha);
+            g.addTransition(ratio, color);
+        }
+        return g;
     }
 
     public void write( FlashOutput fob ) {

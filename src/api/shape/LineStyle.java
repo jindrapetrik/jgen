@@ -52,6 +52,7 @@ package com.iv.flash.api.shape;
 
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.*;
 import java.io.PrintStream;
 
 /**
@@ -120,6 +121,12 @@ public final class LineStyle extends FlashItem {
      */
     public void setColor( Color color ) {
         this.color = color;
+    }
+
+    public static LineStyle parse( Parser p, boolean withAlpha ) {
+        int width = p.getUWord();
+        Color color = Color.parse(p, withAlpha);
+        return new LineStyle(width, color);
     }
 
     public void write( FlashOutput fob ) {

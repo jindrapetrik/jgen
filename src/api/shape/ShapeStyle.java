@@ -76,6 +76,11 @@ public final class ShapeStyle extends FlashItem {
      */
     public ShapeStyle() {}
 
+    ShapeStyle( IVVector fillStyles, IVVector lineStyles ) {
+        this.fillStyles = fillStyles;
+        this.lineStyles = lineStyles;
+    }
+
     /**
      * Adds new fillstyle to this array.
      *

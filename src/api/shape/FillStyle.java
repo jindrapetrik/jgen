@@ -54,6 +54,7 @@ import java.awt.geom.*;
 import java.io.PrintStream;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.*;
 import com.iv.flash.api.image.*;
 
 /**
@@ -226,6 +227,31 @@ public final class FillStyle extends FlashItem {
         return newClippedBitmap( bitmap, matrix );
     }
 
+    public static FillStyle parse( Parser p, boolean withAlpha ) {
+        FillStyle fs = new FillStyle();
+        int type = fs.type = p.getUByte();
+
+        if( (type&0x10) != 0 ) { // gradient
+
+            // Get the gradient matrix.
+            fs.matrix = p.getMatrix();
+            // get gradient itself
+            fs.gradient = Gradient.parse(p, withAlpha);
+
+        } else if( (type&0x40) != 0 ) { // bitmap
+
+            int id = p.getUWord();  // id may be equal to 0xffff, I don't know what it means
+            fs.bitmap = (Bitmap) p.getDef(id);
+            fs.matrix = p.getMatrix();
+
+        } else { // A solid color
+
+            fs.color = Color.parse(p, withAlpha);
+        }
+
+        return fs;
+    }
+
     public void write( FlashOutput fob ) {
         fob.writeByte(type);
         switch( type ) {
@@ -239,13 +265,17 @@ public final class FillStyle extends FlashItem {
                 break;
             case LINEAR_GRADIENT:
             case RADIAL_GRADIENT:
-                fob.write( matrix );
+                fob.write(matrix);
                 gradient.write(fob);
                 break;
             case TILED_BITMAP:
             case CLIPPED_BITMAP:
-                fob.writeDefID( bitmap );
-                fob.write( matrix );
+                if( bitmap == null ) {
+                    fob.writeWord(0xffff);
+                } else {
+                    fob.writeDefID(bitmap);
+                }
+                fob.write(matrix);
                 break;
         }
     }

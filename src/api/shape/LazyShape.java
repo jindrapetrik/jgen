@@ -73,7 +73,7 @@ public class LazyShape extends FlashDef {
     protected Rectangle2D bounds;
     protected int tagCode;
 
-    public LazyShape()  {}
+    public LazyShape() {}
 
     public int getTag() {
         return tagCode;
@@ -82,8 +82,7 @@ public class LazyShape extends FlashDef {
     public static FlashDef parse( Parser p ) {
         FlashFile file = p.getFile();
         if( file.isFullParsing() ) {
-            Shape shape = new Shape();
-            // .....
+            Shape shape = Shape.parse(p);
             return shape;
         } else {
             LazyShape shape = new LazyShape();
