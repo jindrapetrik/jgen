@@ -1,3 +1,4 @@
+// $Id$
 /*
  * The JGenerator Software License, Version 1.0
  *
@@ -52,9 +53,7 @@ import java.util.*;
 /**
  * Context which can execute command along with substitution of variables
  *
- * $Author$
  * @author Dmitry Skavish
- * @version $Revision$
  */
 public class CommandContext extends StandardContext {
 
