@@ -244,12 +244,12 @@ public class FOPScriptBuilder
             
         button.addButtonRecord( hitState );
 
-        // Up state
+        // Up state -- good for debug
         
-        ButtonRecord upState = 
-             new ButtonRecord( ButtonRecord.Up, shape, 1, shapeMatrix, CXForm.newDefault(true) );
+        // ButtonRecord upState = 
+        //     new ButtonRecord( ButtonRecord.Up, shape, 1, shapeMatrix, CXForm.newDefault(true) );
              
-        button.addButtonRecord( upState );
+        // button.addButtonRecord( upState );
 
         // Action
 
