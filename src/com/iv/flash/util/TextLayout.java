@@ -513,108 +513,110 @@ public final class TextLayout {
 
         y = 0;
 
-        curItem = (TextItem) items.elementAt(0);
+        if( items.size() > 0 ) {
+            curItem = (TextItem) items.elementAt(0);
 
-        newParagraph();
+            newParagraph();
 
-        int i=0;
-        for(;;) {
-            Font font = curItem.font;
-            int height = curItem.height;
-            int ascent = (font.ascent * height) / 1024;
-            int descent = (font.descent * height) / 1024 + curItem.linesp;
-            if( ascent > max_ascent ) max_ascent = ascent;
-            if( descent > max_descent ) {
-                max_descent = descent;
-                max_linesp = curItem.linesp;
-            }
-
-            String text = curItem.text;
-            boolean isNowWord = false;
-            int word_width = 0;
-            int start_word = 0;
-
-            int text_len = text.length();
-            for( int k=0; k<text_len; k++ ) {
-                char ch = text.charAt(k);
-                boolean isWord = isWord(ch);
-                if( !isNowWord && isWord  ) { // start new word
-                    curLine.markPosition();
-                    word_width = 0;
-                    start_word = k;
-                    isNowWord = true;
-                } else {
-                    isNowWord = isWord;
+            int i=0;
+            for(;;) {
+                Font font = curItem.font;
+                int height = curItem.height;
+                int ascent = (font.ascent * height) / 1024;
+                int descent = (font.descent * height) / 1024 + curItem.linesp;
+                if( ascent > max_ascent ) max_ascent = ascent;
+                if( descent > max_descent ) {
+                    max_descent = descent;
+                    max_linesp = curItem.linesp;
                 }
-                if( ch == '\r' || ch == '\n' ) {
-                    alignLine();
-                    if( k == text_len-1 ) endLine();
-                    else {
-                        char ch1 = text.charAt(k+1);
-                        if( ch != ch1 && (ch1 == '\r' || ch1 == '\n') ) k++;
-                        if( k == text_len-1 ) endLine();
-                        else newParagraph();
-                    }
-                } else {
-                    int idx = font.getIndex(ch);
-                    int ch_adv = font.getAdvanceValue(idx);
-                    if( k != text_len-1 ) ch_adv += font.getKerning(ch, text.charAt(k+1));
-                    int adv = (ch_adv * height) / 1024;
-                    adv += curItem.kerning;
-                    line_width += adv;
-                    word_width += adv;
-                    if( line_width <= line_window ) {
-                        curLine.add(ch,idx,adv);
+
+                String text = curItem.text;
+                boolean isNowWord = false;
+                int word_width = 0;
+                int start_word = 0;
+
+                int text_len = text.length();
+                for( int k=0; k<text_len; k++ ) {
+                    char ch = text.charAt(k);
+                    boolean isWord = isWord(ch);
+                    if( !isNowWord && isWord  ) { // start new word
+                        curLine.markPosition();
+                        word_width = 0;
+                        start_word = k;
+                        isNowWord = true;
                     } else {
-                        if( curLine.getSize() == 0 ) { // even one character does not fit
-                            // if even one character does not fit the window, then expand the window
-                            line_window = line_width;
+                        isNowWord = isWord;
+                    }
+                    if( ch == '\r' || ch == '\n' ) {
+                        alignLine();
+                        if( k == text_len-1 ) endLine();
+                        else {
+                            char ch1 = text.charAt(k+1);
+                            if( ch != ch1 && (ch1 == '\r' || ch1 == '\n') ) k++;
+                            if( k == text_len-1 ) endLine();
+                            else newParagraph();
+                        }
+                    } else {
+                        int idx = font.getIndex(ch);
+                        int ch_adv = font.getAdvanceValue(idx);
+                        if( k != text_len-1 ) ch_adv += font.getKerning(ch, text.charAt(k+1));
+                        int adv = (ch_adv * height) / 1024;
+                        adv += curItem.kerning;
+                        line_width += adv;
+                        word_width += adv;
+                        if( line_width <= line_window ) {
                             curLine.add(ch,idx,adv);
-                            alignLine();
-                            newLine( true );
-                            isNowWord = false;
-                        } else if( isNowWord ) {
-                            if( word_width > line_window ) {
-                                // split anyway, because the word does not fit the window at all
+                        } else {
+                            if( curLine.getSize() == 0 ) { // even one character does not fit
+                                // if even one character does not fit the window, then expand the window
+                                line_window = line_width;
+                                curLine.add(ch,idx,adv);
+                                alignLine();
+                                newLine( true );
+                                isNowWord = false;
+                            } else if( isNowWord ) {
+                                if( word_width > line_window ) {
+                                    // split anyway, because the word does not fit the window at all
+                                    line_width -= adv;
+                                    k--;
+                                    alignLine();
+                                    newLine( true );
+                                } else {
+                                    // rollback the word and send it to the next line
+                                    line_width -= word_width;
+                                    curLine.rollBack();
+                                    k = start_word-1;
+                                    alignLine();
+                                    newLine( true );
+                                    isNowWord = false;
+                                }
+                            } else {
                                 line_width -= adv;
                                 k--;
                                 alignLine();
                                 newLine( true );
-                            } else {
-                                // rollback the word and send it to the next line
-                                line_width -= word_width;
-                                curLine.rollBack();
-                                k = start_word-1;
-                                alignLine();
-                                newLine( true );
-                                isNowWord = false;
                             }
-                        } else {
-                            line_width -= adv;
-                            k--;
-                            alignLine();
-                            newLine( true );
                         }
                     }
                 }
+
+                i++;
+                if( i >= items.size() ) break;
+                curItem = (TextItem) items.elementAt(i);
+                if( curLine == null ) newParagraph();
+                else curLine.newRecord();
             }
+            alignLine();
+            endLine();
 
-            i++;
-            if( i >= items.size() ) break;
-            curItem = (TextItem) items.elementAt(i);
-            if( curLine == null ) newParagraph();
-            else curLine.newRecord();
+            y -= max_linesp;
         }
-        alignLine();
-        endLine();
-
-        y -= max_linesp;
 
         // optimize text
         optimize();
 
         // calculate bounds
-        int maxX = Integer.MIN_VALUE;
+        int maxX = 0;
         for( int l=0; l<lines.size(); l++ ) {
             TextLine line = (TextLine) lines.elementAt(l);
             int max = line.getWidth();
@@ -654,10 +656,10 @@ public final class TextLayout {
     }
 
     protected int getNAdvanceBits() {
-        int maxAdv = Integer.MIN_VALUE;
+        int maxAdv = 0;
         for( int l=0; l<lines.size(); l++ ) {
             TextLine line = (TextLine) lines.elementAt(l);
-            int max = line.getMaxAdvance();
+            int max = Math.abs(line.getMaxAdvance());
             if( max > maxAdv ) maxAdv = max;
         }
 
