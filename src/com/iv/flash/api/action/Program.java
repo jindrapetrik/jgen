@@ -109,7 +109,7 @@ public final class Program extends FlashObject {
      *
      * @param body   flashbuffer containing actionscript bytecode
      */
-    protected Program( FlashBuffer body ) {
+    public Program( FlashBuffer body ) {
         this.body = body;
     }
 

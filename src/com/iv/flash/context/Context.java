@@ -137,7 +137,8 @@ public abstract class Context {
         int pos = 0;
         int from = 0;
         int slen = s.length();
-        char[] sa = new char[slen+10];
+        int extra = 10;
+        char[] sa = new char[slen + extra];
 
         for(;;) {
             int start1 = start+1;
@@ -188,10 +189,17 @@ public abstract class Context {
 
                 if( value != null ) {
                     int vlen = value.length();
-                    if( vlen > (varName.length()+10) ) {
-                        char[] t = new char[sa.length+vlen];
-                        System.arraycopy(sa, 0, t, 0, sa.length);
-                        sa = t;
+                    int vnlen = varName.length() + 2; // including braces
+
+                    //  bug fixed - by yoonforh 2002-05-28 13:39:34
+                    if( vlen > vnlen ) {
+                        extra -= (vlen - vnlen);
+                        if( extra < 0 ) {
+                            extra = -extra;
+                            char[] t = new char[sa.length + extra * 2];
+                            System.arraycopy(sa, 0, t, 0, sa.length);
+                            sa = t;
+                        }
                     }
                     value.getChars(0, vlen, sa, pos);
                     pos += vlen;
