@@ -176,7 +176,7 @@ public class Button extends FlashDef {
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             // uncomment this if only UP and Hit shapes should be considered
-            //if( (t.getStates()&(ButtonRecord.Up|ButtonRecord.HitTest)) == 0 ) continue;
+            if( (t.getStates()&(ButtonRecord.Up|ButtonRecord.HitTest)) == 0 ) continue;
             GeomHelper.calcBounds(t.getMatrix(), t.getDef().getBounds(), bounds);
             rect = GeomHelper.add( rect, bounds );
         }
