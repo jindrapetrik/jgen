@@ -63,7 +63,7 @@ public class InsertMovieFileCommand extends GenericCommand {
 
     public InsertMovieFileCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         String filename = getParameter( context, "filename", "" );
         boolean scale = getBoolParameter( context, "scale", false );
         boolean expand = getBoolParameter( context, "expand", true );
@@ -72,14 +72,24 @@ public class InsertMovieFileCommand extends GenericCommand {
 
         Instance inst = getInstance();
 
-        FlashFile flashFile = file.addExternalFile( filename, cache );
-        Script script = flashFile.getMainScript();
-        script.resetMain();
-        if( flashFile.isTemplate() ) {
-            script.removeFileDepGlobalCommands();
-            script = script.copyScript();
-            file.processScript(script, context);
+        FlashFile flashFile = null;
+        try {
+            flashFile = (FlashFile) file.addExternalMedia(filename, cache);
+        } catch( IOException e ) {
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
         }
+
+        Script script;
+        synchronized(flashFile) {
+            script = flashFile.getMainScript();
+            script.resetMain();
+            if( flashFile.isTemplate() ) {
+                script.removeFileDepGlobalCommands();
+                script = script.copyScript();
+            }
+        }
+        if( flashFile.isTemplate() ) file.processScript(script, context);
+
         inst.setScript( script );
 
         Rectangle2D r = flashFile.getFrameSize();  // script.getBounds();
@@ -104,13 +114,11 @@ public class InsertMovieFileCommand extends GenericCommand {
             inst.name = instancename;
         }
 
+        // expand frames
         if( expand ) {
-            int total = parent.getFrameCount();
+            // create new frames if needed
             int myTotal = script.getFrameCount();
-            if( total-frame < myTotal ) {
-                int numberToAdd = (frame+myTotal) - total;
-                for( int i=0; i<numberToAdd; i++ ) parent.newFrame();
-            }
+            parent.getFrameAt(frameNum+myTotal-1);
         }
     }
 

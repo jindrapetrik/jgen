@@ -73,22 +73,11 @@ public class InsertJpegFileCommand extends GenericCommand {
         boolean cache = getBoolParameter( context, "cache", false );
         String instancename = getParameter( context, "instancename" );
 
-        Instance inst = getInstance();
-        IVUrl url = IVUrl.newUrl(filename, file);
-
         JPEGBitmap bitmap = null;
         try {
-            if( cache ) {
-                bitmap = (JPEGBitmap) MediaCache.getMedia(url);
-            }
-            if( bitmap == null ) {
-                bitmap = JPEGBitmap.newJPEGBitmap(url);
-            }
-            if( cache ) {
-                MediaCache.addMedia(url, bitmap, bitmap.getSize(), cache);
-            }
+            bitmap = (JPEGBitmap) file.addExternalMedia(filename, cache);
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
         }
 
         if( quality < 100 ) {
@@ -97,6 +86,7 @@ public class InsertJpegFileCommand extends GenericCommand {
 
         Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );
 
+        Instance inst = getInstance();
         Script script = inst.copyScript();
         Frame myFrame = script.newFrame();
         myFrame.addInstance( myInst, 1 );

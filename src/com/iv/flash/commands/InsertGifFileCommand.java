@@ -74,26 +74,16 @@ public class InsertGifFileCommand extends GenericCommand {
         String insertAllFrames = getParameter( context, "frames");
         String instancename = getParameter( context, "instancename" );
 
-        Instance inst = getInstance();
-        IVUrl url = IVUrl.newUrl(filename, file);
-
         Bitmap bitmap = null;
         try {
-            if( cache ) {
-                bitmap = (Bitmap) MediaCache.getMedia(url);
-            }
-            if( bitmap == null ) {
-                bitmap = LLBitmap.newGIFBitmap(url);
-            }
-            if( cache ) {
-                MediaCache.addMedia(url, bitmap, bitmap.getSize(), cache);
-            }
+            bitmap = (Bitmap) file.addExternalMedia(filename, cache);
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
         }
 
         Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );
 
+        Instance inst = getInstance();
         Script script = inst.copyScript();
         Frame myFrame = script.newFrame();
         myFrame.addInstance( myInst, 1 );

@@ -60,6 +60,7 @@ import com.iv.flash.url.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.text.*;
+import com.iv.flash.api.image.*;
 import com.iv.flash.context.*;
 
 /**
@@ -268,10 +269,13 @@ public final class FlashFile {
         if( externalFiles.size() > 0 ) {
             Enumeration files = externalFiles.elements();
             while( files.hasMoreElements() ) {
-                FlashFile file = (FlashFile) files.nextElement();
+                Object o = files.nextElement();
+                if( o instanceof FlashFile ) {
+                    FlashFile file = (FlashFile) o;
                 def = file.getDefFromLibrary( name );
                 if( def != null ) return def;
             }
+        }
         }
         return null;
     }
@@ -286,23 +290,94 @@ public final class FlashFile {
      */
     public synchronized FlashFile addExternalFile( String fileName, boolean cache ) throws IVException {
         try {
-            IVUrl url = IVUrl.newUrl(fileName, this);
-            fileName = url.getName();
-            FlashFile file = getExternalFile( fileName );
-            if( file != null ) return file;
-            // try to retrive from media cache
-            file = (FlashFile) MediaCache.getMedia( fileName );
-            if( file == null ) {
-                InputStream is = url.getInputStream();
-                String myEncoding = url.getEncoding();
-                file = FlashFile.parse(fileName, is, isFullParsing(), myEncoding!=null?myEncoding:encoding);
-                MediaCache.addMedia( url, file, file.getFileSize(), cache );
-            }
-            addExternalFile( fileName, file );
-            return file;
+            Object o = addExternalMedia(fileName, cache);
+            if( o instanceof FlashFile) return (FlashFile) o;
+            return null;
         } catch( IOException e ) {
             throw new IVException(Resource.ERRREADINGFILE, new Object[] {fileName}, e);
         }
+    }
+
+    /**
+     * Reads an external media and adds it to this file (if it is not here yet) and to media cache
+     *
+     * @param fileName name of the file to be added
+     * @param cache    if true then cache the file in the MediaCache
+     * @return FlashFile or Bitmap
+     * @exception IVException
+     */
+    public synchronized Object addExternalMedia( IVUrl url, boolean cache ) throws IVException, IOException {
+        String fileName = url.getName();
+
+        // try to retrieve from this file's cache
+        Object media = getExternalMedia( fileName );
+        if( media != null ) return media;
+
+            // try to retrive from media cache
+        media = MediaCache.getMedia( fileName );
+
+        if( media == null ) {
+            // read the media
+                InputStream is = url.getInputStream();
+            FlashBuffer fb = new FlashBuffer(is);
+
+            // detect media type
+            int firstByte = fb.getUByte();
+            if( firstByte == 'F' || firstByte == 'C' ) {    // check for swf format
+                if( fb.getUByte() == 'W' && fb.getUByte() == 'S' ) {
+                String myEncoding = url.getEncoding();
+                    media = parse(fileName, fb, isFullParsing(), myEncoding!=null?myEncoding:getEncoding());
+                } else {
+                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {fileName} );
+                }
+            } else {
+                media = Bitmap.newBitmap(fb);
+                if( media == null ) {
+                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {fileName} );
+                }
+            }
+
+            // add to media cache depending on url parameters and 'cache' variable
+            // 1.5 multiplier is because parsed data are bigger than the original ones (a little bit)
+            MediaCache.addMedia( url, media, (fb.getSize()*3)/2, cache );
+        }
+
+        // add to this file's cache
+        addExternalMedia(fileName, media);
+
+        return media;
+    }
+
+    /**
+     * Reads an external media and adds it to this file (if it is not here yet) and to media cache
+     *
+     * @param fileName name of the file to be added
+     * @param cache    if true then cache the file in the MediaCache
+     * @return FlashFile or Bitmap
+     * @exception IVException
+     */
+    public synchronized Object addExternalMedia( String fileName, boolean cache ) throws IVException, IOException {
+        return addExternalMedia(IVUrl.newUrl(fileName, this), cache);
+    }
+
+    /**
+     * Finds external media by its file name
+     *
+     * @param filename name of the file to be searched
+     * @return found media or null
+     */
+    public Object getExternalMedia( String filename ) {
+        return externalFiles.get( filename );
+    }
+
+    /**
+     * Adds external media to this file (if it is not here yet)
+     *
+     * @param filename name of the file to be added
+     * @param object media to be added
+     */
+    public void addExternalMedia( String filename, Object object ) {
+        externalFiles.put( filename, object );
     }
 
     /**
@@ -312,7 +387,11 @@ public final class FlashFile {
      * @return found file or null
      */
     public FlashFile getExternalFile( String filename ) {
-        return (FlashFile) externalFiles.get( filename );
+        Object o = getExternalMedia(filename);
+        if( o instanceof FlashFile ) {
+            return (FlashFile) o;
+        }
+        return null;
     }
 
     /**
@@ -322,7 +401,7 @@ public final class FlashFile {
      * @param file     flash file to be added
      */
     public void addExternalFile( String filename, FlashFile file ) {
-        externalFiles.put( filename, file );
+        addExternalMedia(filename, file);
     }
 
     /**
@@ -360,10 +439,13 @@ public final class FlashFile {
         if( externalFiles.size() > 0 ) {
             Enumeration files = externalFiles.elements();
             while( files.hasMoreElements() ) {
-                FlashFile file = (FlashFile) files.nextElement();
+                Object o = files.nextElement();
+                if( o instanceof FlashFile ) {
+                    FlashFile file = (FlashFile) o;
                 Font font = file.getFont( name );
                 if( font != null ) return font;
             }
+        }
         }
         return null;
     }
@@ -408,10 +490,13 @@ public final class FlashFile {
         if( externalFiles.size() > 0 ) {
             Enumeration files = externalFiles.elements();
             while( files.hasMoreElements() ) {
-                FlashFile file = (FlashFile) files.nextElement();
+                Object o = files.nextElement();
+                if( o instanceof FlashFile ) {
+                    FlashFile file = (FlashFile) o;
                 def = file.getScriptInAssets( name );
                 if( def != null ) return (Script) def;
             }
+        }
         }
         return null;
     }

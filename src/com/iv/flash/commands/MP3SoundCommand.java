@@ -26,9 +26,10 @@ import java.io.*;
  * @author Andrew Wason
  */
 
-public class MP3SoundCommand extends GenericCommand
-{
-    public MP3SoundCommand() { }
+public class MP3SoundCommand extends GenericCommand {
+
+    public MP3SoundCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
     {
@@ -45,43 +46,34 @@ public class MP3SoundCommand extends GenericCommand
 
         Script script = getInstance().copyScript();
 
+        FlashBuffer fob = (FlashBuffer) MediaCache.getMedia(url);
+        if( fob == null ) {
+            try {
+                fob = new FlashBuffer(url.getInputStream());
+                MediaCache.addMedia(url, fob, fob.getSize(), cache);
+            } catch( IOException e ) {
+                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
+            }
+        }
+
         Frame stopFrame = null;
 
-        if ( stream )
-        {
-            SoundStreamBuilder ssb = null;
-
-            try
-            {
-                if ( cache ) ssb = ( SoundStreamBuilder ) MediaCache.getMedia( url );
-
-                if ( ssb == null )
-                {
-                    ssb = SoundStreamBuilder.newSoundStreamBuilder( url, file.getFrameRate() );
-                }
-
-                if ( cache ) MediaCache.addMedia( url, ssb, ssb.getSize(), cache );
-
+        try {
+            if( stream ) {
+                SoundStreamBuilder ssb = SoundStreamBuilder.newSoundStreamBuilder(fob, file.getFrameRate());
                 SoundStreamHead head = ssb.getSoundStreamHead();
 
                 // Add the SoundStreamHead to the current frame in the parent script
-
                 parent.getFrameAt( frame ).addFlashObject( head );
 
                 int frameCount = parent.getFrameCount();
-
                 int f = frame;
-
                 SoundStreamBlock block;
 
-                while ( ( block = ssb.getNextSoundStreamBlock() ) != null )
-                {
-                    if ( f >= frameCount )
-                    {
+                while( ( block = ssb.getNextSoundStreamBlock() ) != null ) {
+                    if( f >= frameCount ) {
                         parent.newFrame().addFlashObject( block );
-                    }
-                    else
-                    {
+                    } else {
                         parent.getFrameAt( f ).addFlashObject( block );
                     }
 
@@ -91,57 +83,30 @@ public class MP3SoundCommand extends GenericCommand
                 getInstance().def = Shape.newEmptyShape1();
 
                 stopFrame = parent.getFrameAt( f - 1 );
-            }
-            catch( IOException e )
-            {
-                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
-            }
-        }
-        else
-        {
-            MP3Sound sound = null;
-
-            try
-            {
-                if ( cache ) sound = ( MP3Sound ) MediaCache.getMedia( url );
-
-                if ( sound == null )
-                {
-                    sound = MP3Sound.newMP3Sound( url );
+            } else {
+                MP3Sound sound = MP3Sound.newMP3Sound(fob);
+                // Set the delay if provided
+                if( delay != 0 ) {
+                    sound.setDelaySeek( delay );
                 }
 
-                if ( cache ) MediaCache.addMedia( url, sound, sound.getSize(), cache );
+                SoundInfo soundInfo = SoundInfo.newSoundInfo( 0 );
+                StartSound startSound = StartSound.newStartSound( sound, soundInfo );
 
+                Frame newFrame = script.newFrame();
+                newFrame.addFlashObject( startSound );
+
+                stopFrame = newFrame;
             }
-            catch( IOException e )
-            {
-                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e );
-            }
-
-            // Set the delay if provided
-
-            if ( delay != 0 )
-            {
-                sound.setDelaySeek( delay );
-            }
-
-            SoundInfo soundInfo = SoundInfo.newSoundInfo( 0 );
-
-            StartSound startSound = StartSound.newStartSound( sound, soundInfo );
-
-            Frame newFrame = script.newFrame();
-            newFrame.addFlashObject( startSound );
-
-            stopFrame = newFrame;
+        } catch( IOException e ) {
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
         }
 
-        if( instancename != null )
-        {
+        if( instancename != null ) {
             getInstance().name = instancename;
         }
 
-        if( stopAction )
-        {
+        if( stopAction ) {
             stopFrame.addStopAction();
         }
     }

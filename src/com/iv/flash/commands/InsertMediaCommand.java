@@ -106,55 +106,13 @@ public class InsertMediaCommand extends GenericCommand {
         Instance inst = getInstance();
 
         IVUrl url = IVUrl.newUrl(filename, file);
-        filename = url.getName();
 
         Object media = null;
 
-        // check in cache first
-        if( cache ) {
-            media = MediaCache.getMedia( filename );
-        }
-
-        boolean inExternals = false;
-        // check may be it's in external files
-        if( media == null ) {
-            media = file.getExternalFile( filename );
-            inExternals = media != null;
-        }
-
-        // read from url
-        if( media == null ) {
-            InputStream is = null;
-            FlashBuffer fb = null;
-            try {
-                is = url.getInputStream();
-                fb = new FlashBuffer(is);
-            } catch( IOException e ) {
-                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
-            } finally {
-                try {
-                    if( is != null ) is.close();
-                } catch( IOException e ) {}
-            }
-
-            // detect media type
-            int firstByte = fb.getUByte();
-            if( firstByte == 'F' || firstByte == 'C' ) {    // check for swf format
-                if( fb.getUByte() == 'W' && fb.getUByte() == 'S' ) {
-                    String myEncoding = url.getEncoding();
-                    media = FlashFile.parse(filename, fb, file.isFullParsing(), myEncoding!=null?myEncoding:file.getEncoding());
-                    file.addExternalFile(filename, (FlashFile) media);
-                    inExternals = true;
-                } else {
-                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {filename} );
-                }
-            } else {
-                media = Bitmap.newBitmap(fb);
-                if( media == null ) {
-                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {filename} );
-                }
-            }
-            MediaCache.addMedia(url, media, fb.getSize(), cache);
+        try {
+            media = file.addExternalMedia(url, cache);
+        } catch( IOException e ) {
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
         }
 
         Script script;
@@ -163,14 +121,15 @@ public class InsertMediaCommand extends GenericCommand {
         if( media instanceof FlashFile ) {
             // insert flash movie
             FlashFile flashFile = (FlashFile) media;
-            if( !inExternals ) file.addExternalFile(filename, flashFile);
-            script = flashFile.getMainScript();
-            script.resetMain();
-            if( flashFile.isTemplate() ) {
-                script.removeFileDepGlobalCommands();
-                script = script.copyScript();
-                file.processScript(script, context);
+            synchronized(flashFile) {
+                script = flashFile.getMainScript();
+                script.resetMain();
+                if( flashFile.isTemplate() ) {
+                    script.removeFileDepGlobalCommands();
+                    script = script.copyScript();
+                }
             }
+            if( flashFile.isTemplate() ) file.processScript(script, context);
 
             Rectangle2D r = flashFile.getFrameSize();  // script.getBounds();
             width = r.getWidth();   // in twixels
