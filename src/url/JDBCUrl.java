@@ -155,6 +155,7 @@ public class JDBCUrl extends IVUrl {
         String[][] data = null;
 
         try {
+            Log.log( "sqlQuery", new Object[] {driver, url, userid, password, query} );
             Connection con;
             if( userid == null ) {
                 con = DriverManager.getConnection(url);

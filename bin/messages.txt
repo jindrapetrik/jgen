@@ -34,8 +34,8 @@ clipOrDefsym,      1, Table object has to have either Clip column or DefaultSymb
 rowsOrCols,        1, Invalid number of rows or columns in command &0
 borderTooThick,    1, Border is too thick in Table command
 processRequest,    2, Processed file '&0', output size &1 bytes, processing time &2ms, total time &3ms
-errReadingGif,     1, Error reading GIF stream 
-errReadingJpg,     1, Error reading JPEG stream 
+errReadingGif,     1, Error reading GIF stream
+errReadingJpg,     1, Error reading JPEG stream
 errDoCmd,          1, Error occured in file '&0', movie clip '&1', frame '&2', command '&3':
 errReadingPng,     1, Error reading PNG stream
 unsupMedia,        1, Unsupported media file '&0'
@@ -46,3 +46,4 @@ retrievingContent, 1, Retrieving content of &0 ...
 invlMP3Layer,      1, Invalid MP3 - only MPEG Audio Layer 3 supported
 invlMP3,           1, Invalid MP3 header
 invlMP3frequency,  1, Invalid MP3 frequency - must be 11025Hz, 22050Hz or 44100Hz
+sqlQuery,          2, SQL Query driver: &0, url: &1, user/password: &2/&3, query: &4
