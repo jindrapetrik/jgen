@@ -218,6 +218,16 @@ public class Button extends FlashDef {
         return true;
     }
 
+    public void process( FlashFile file, Context context ) throws IVException {
+        for( int i=0; i<buttonRecords.size(); i++ ) {
+            ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
+            FlashDef def = t.getDef();
+            if( def instanceof Script && !((Script)def).isProcessed() ) {
+                file.processScript((Script)def, context);
+            }
+        }
+    }
+
     public void apply( Context context ) {
         super.apply( context );
         for( int i=0; i<buttonRecords.size(); i++ ) {

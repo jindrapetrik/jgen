@@ -364,6 +364,12 @@ public class Instance extends FlashObject {
         return true;
     }
 
+    public void process( FlashFile file, Context context ) throws IVException {
+        if( def != null && !isCommand() ) {
+            def.process(file,context);
+        }
+    }
+
     public void apply( Context context ) {
         if( isCommand() ) return;
         super.apply(context);

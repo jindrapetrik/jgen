@@ -478,6 +478,7 @@ public final class Script extends FlashDef {
      * @exception IVException
      */
     public void process( FlashFile file, Context context ) throws IVException {
+        if( isProcessed() ) return;
 
         FakeContext fakeContext = null;
         Context localContext = null;

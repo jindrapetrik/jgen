@@ -132,6 +132,15 @@ public abstract class FlashObject extends FlashItem {
     }
 
     /**
+     * Processes this flash object in specified context and flash file
+     *
+     * @param file    flash file
+     * @param context generator context
+     * @exception IVException
+     */
+    public void process( FlashFile file, Context context ) throws IVException {}
+
+    /**
      * Applies given context to this object<BR>
      * If this object is not constant ({@link #isConstant})
      * then it may be altered by generator context if it has generator variables
