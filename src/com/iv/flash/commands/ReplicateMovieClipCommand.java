@@ -66,7 +66,9 @@ public class ReplicateMovieClipCommand extends GenericCommand {
         boolean expand = getBoolParameter( context, "expand", true );
 
         Instance inst = getCommandInstance(file, context, parent, frameNum);
+        //inst.printContent(System.out, "!");
         Script template = inst.getScript();
+        //template.printContent(System.out, "!");
 
         String[][] data;
         try {

@@ -232,6 +232,8 @@ public class GenericCommand extends FlashObject {
 
         if( inst == null ) {
             throw new IVException(Resource.CMDINSTNOTFOUND, new Object[] {getCommandName()});
+        } else {
+            inst.setCommand(this);
         }
 
         return inst;

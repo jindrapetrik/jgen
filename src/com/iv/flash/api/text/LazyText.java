@@ -417,6 +417,7 @@ public final class LazyText extends FlashDef implements TextBlock {
                 color = tsr.getColor();
                 if( !(color instanceof AlphaColor) ) {
                     color = new AlphaColor(color.getRGB());
+                    ((AlphaColor)color).setAlpha(255);
                 }
                 newItem = true;
             }
