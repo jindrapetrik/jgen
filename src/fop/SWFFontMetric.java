@@ -109,7 +109,7 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
 
     public int getFirstChar( )
     {
-        return 0;
+        return 32;
     }
 
     public int getLastChar( )
@@ -147,17 +147,9 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
     public int width( int i, int size )
     {
         Font font = getFont( );
-        int width, code;
 
-        code = font.getIndex( ( char ) i );
-        width = font.getAdvanceValue( code );
-
-        // If space divide?
-
-        if ( i <= 32 )
-        {
-            width = ( int ) ( width / 1.4f );
-        }
+        int code = font.getIndex( ( char ) i );
+        int width = font.getAdvanceValue( code );
 
         return convertUnits( width * size );
     }
