@@ -54,6 +54,7 @@ import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.api.*;
+import com.iv.flash.api.shape.*;
 import java.io.*;
 
 /**
@@ -213,6 +214,7 @@ public final class Font {
     public String fontKey;          // font key in cache
     public byte[] fileBuffer;       // glyph buffer
     public int[] glyphOffsets;      // offsets of glyphs in glyph buffer
+    private BareShape[] glyphs;     // shapes of all glyphs
     public int[] codeTable;         // array of all characters of the font
     public int blankPos = 0;        // index of 'space'
     public int[] advanceTable;      // advance values for coresponding characters
@@ -329,6 +331,25 @@ public final class Font {
     }
 
     /**
+     * Returns array of shapes of all glyphs of this font
+     * <P>
+     * Shapes parsing can be delayed until they are requested by this call
+     *
+     * @return array of font glyphs
+     */
+    public BareShape[] getGlyphs() {
+        if( glyphs == null ) {
+            Parser p = new Parser();
+            glyphs = new BareShape[ getNGlyph()-1 ];
+            for( int i=0; i<glyphs.length; i++ ) {
+                p.init(fileBuffer, glyphOffsets[i], fileBuffer.length);
+                glyphs[i] = BareShape.parse(p);
+            }
+        }
+        return glyphs;
+    }
+
+    /**
      * Returns approximate size in bytes occupied by this font
      * <p>
      * Used mainly in caching algorithm.
@@ -348,6 +369,14 @@ public final class Font {
 
     public void printContent( PrintStream out, String indent, int id ) {
         out.println( indent+"Font: id="+id+", fontName="+fontName+", flags="+Util.w2h(flags)+", nGlyph="+(glyphOffsets.length-1) );
+
+/*        out.println( indent+"  Glyphs:" );
+        BareShape[] shapes = getGlyphs();
+        for( int i=0; i<shapes.length; i++ ) {
+            out.println( indent+"    i="+i+", code="+codeTable[i]);
+            shapes[i].printContent(out, indent+"      ");
+        }
+*/
         out.print( indent+"  CodeTable:" );
         for( int i=0; i<codeTable.length; i++ ) {
             if( (i%10) == 0 ) {

@@ -154,7 +154,7 @@ public class FlashBuffer {
         bitPos = 0;
     }
 
-    protected void init( byte[] buf, int pos, int size ) {
+    public void init( byte[] buf, int pos, int size ) {
         this.buf = buf;
         this.pos = pos;
         this.size = size;

@@ -105,10 +105,6 @@ public final class Shape extends FlashDef {
     private Rectangle2D bounds;                         // bounding box of this shape
     private int tagcode;                                // tag of this shape
 
-    // temp variables used to track pen movement
-    private int lastX = Integer.MAX_VALUE;
-    private int lastY = Integer.MAX_VALUE;
-
     /**
      * Creates new empty shape (Shape3 - all colors with alpha)
      */
@@ -118,21 +114,21 @@ public final class Shape extends FlashDef {
     }
 
     /**
-     * Returns vector of shape records.
-     *
-     * @return vector of shape records
-     */
-    public IVVector getShapeRecords() {
-        return style_block.shapeRecords;
-    }
-
-    /**
-     * Returns array of shape styles
+     * Returns shape styles
      *
      * @return object representing array of shape styles
      */
-    public ShapeStyle getShapeStyle() {
+    public ShapeStyles getShapeStyles() {
         return style_block.shapeStyles;
+    }
+
+    /**
+     * Returns shape records
+     *
+     * @return object representing array of shape records
+     */
+    public ShapeRecords getShapeRecords() {
+        return style_block.shapeRecords;
     }
 
     /**
@@ -144,7 +140,7 @@ public final class Shape extends FlashDef {
      * @return index of added fill style in the array
      */
     public int addFillStyle( FillStyle fillStyle ) {
-        return getShapeStyle().addFillStyle( fillStyle );
+        return getShapeStyles().addFillStyle( fillStyle );
     }
 
     /**
@@ -156,301 +152,7 @@ public final class Shape extends FlashDef {
      * @return index of added line style in the array
      */
     public int addLineStyle( LineStyle lineStyle ) {
-        return getShapeStyle().addLineStyle( lineStyle );
-    }
-
-    /**
-     * Draws curve record.<p>
-     * All coordinates are in twixels.
-     *
-     * @param cx     X control point
-     * @param cy     Y control point
-     * @param ax     X anchor point
-     * @param ay     Y anchor point
-     */
-    public void drawCurveTo( int cx, int cy, int ax, int ay ) {
-        getShapeRecords().addElement( new CurvedEdgeRecord(cx-lastX,cy-lastY,ax-cx,ay-cy) );
-        lastX = ax;
-        lastY = ay;
-    }
-
-    /**
-     * Draws curve record.<p>
-     * All coordinates are in twixels.
-     *
-     * @param ax1    X anchor point 1
-     * @param ay1    Y anchor point 1
-     * @param cx     X control point
-     * @param cy     Y control point
-     * @param ax2    X anchor point 2
-     * @param ay2    Y anchor point 2
-     */
-    public void drawCurve( int ax1, int ay1, int cx, int cy, int ax2, int ay2 ) {
-        movePenTo( ax1, ay1 );
-        getShapeRecords().addElement( new CurvedEdgeRecord(cx-lastX,cy-lastY,ax2-cx,ay2-cy) );
-        lastX = ax2;
-        lastY = ay2;
-    }
-
-    /**
-     * Draws a straight line from current position to the specified one.<p>
-     * All coordinates are in twixels.
-     *
-     * @param x      X coordinate draw the line to
-     * @param y      Y coordinate draw the line to
-     */
-    public void drawLineTo( int x, int y ) {
-        int dx = x-lastX;
-        int dy = y-lastY;
-        if( dx == 0 ) {
-            if( dy == 0 ) return;
-            getShapeRecords().addElement( StrightEdgeRecord.newVLine(dy) );
-        } else if( dy == 0 ) {
-            if( dx == 0 ) return;
-            getShapeRecords().addElement( StrightEdgeRecord.newHLine(dx) );
-        } else {
-            getShapeRecords().addElement( StrightEdgeRecord.newLine(dx,dy) );
-        }
-        lastX = x;
-        lastY = y;
-    }
-
-    /**
-     * Draws a straight line from current position to the specified one.<p>
-     * All coordinates are in twixels!
-     *
-     * @param p     end point
-     */
-    public void drawLineTo( Point2D p ) {
-        drawLineTo( (int) p.getX(), (int) p.getY() );
-    }
-
-    /**
-     * Draws a straight line specified by its both ends.
-     * <P>
-     * Moves pen to start of the line (if needed) and draws
-     * the line to its end.
-     * All coordinates are in twixels.
-     *
-     * @param x1     X of the beginning of the line
-     * @param y1     Y of the beginning of the line
-     * @param x2     X of the end of the line
-     * @param y2     Y of the end of the line
-     */
-    public void drawLine( int x1, int y1, int x2, int y2 ) {
-        movePenTo( x1, y1 );
-        drawLineTo( x2, y2 );
-    }
-
-    /**
-     * Draws a rectangle specified by its top-left corner and width and height
-     * <p>
-     * All coordinates are in twixels.
-     *
-     * @param x      x coordinates of top-left corner of the rectangle
-     * @param y      y coordinates of top-left corner of the rectangle
-     * @param width  width of the rectangle
-     * @param height height of the rectangle
-     */
-    public void drawRectangle( int x, int y, int width, int height ) {
-        movePenTo( x, y );
-        drawLineTo( x+width, y );
-        drawLineTo( x+width, y+height );
-        drawLineTo( x, y+height );
-        drawLineTo( x, y );
-    }
-
-    /**
-     * Draws a rectangle specified by {@link java.awt.geom.Rectangle2D}
-     * <p>
-     * All coordinates are in twixels.
-     *
-     * @param r      specified rectangle
-     */
-    public void drawRectangle( Rectangle2D r ) {
-        drawRectangle( (int)r.getX(), (int)r.getY(), (int)r.getWidth(), (int)r.getHeight() );
-    }
-
-    /**
-     * Moves pen to the specified position.<p>
-     * All coordinates are in twixels.
-     *
-     * @param x      new current X
-     * @param y      new current Y
-     */
-    public void movePenTo( int x, int y ) {
-        if( lastX != x || lastY != y ) {
-            StyleChangeRecord sc = getStyleChange();
-            sc.addFlags( StyleChangeRecord.MOVETO );
-            sc.setDeltaX(x);
-            sc.setDeltaY(y);
-            lastX = x;
-            lastY = y;
-        }
-    }
-
-    /**
-     * Moves pen to the specified point.<p>
-     * All coordinates are in twixels!
-     *
-     * @param p     new pen position
-     */
-    public void movePenTo( Point2D p ) {
-        movePenTo( (int) p.getX(), (int) p.getY() );
-    }
-
-    /**
-     * Draw AWT Shape
-     * <P>
-     * All shape coordinates are in twixels!
-     *
-     * @param shape  AWT shape
-     */
-    public void drawAWTShape( java.awt.Shape shape ) {
-        PathIterator pi = shape.getPathIterator(null);
-        drawAWTPathIterator(pi);
-    }
-
-    /**
-     * Draw AWT Shape
-     * <P>
-     * All shape coordinates are in twixels!
-     *
-     * @param shape  AWT shape
-     */
-    public void drawAWTShape( java.awt.Shape shape, AffineTransform matrix ) {
-        PathIterator pi = shape.getPathIterator(matrix);
-        drawAWTPathIterator(pi);
-    }
-
-    /**
-     * Draw AWT PathIterator
-     * <P>
-     * All coordinates are in twixels!
-     *
-     * @param pi   AWT PathIterator
-     */
-    public void drawAWTPathIterator( java.awt.geom.PathIterator pi ) {
-        double[] coords = new double[6];
-
-        int last_move_x = 0;
-        int last_move_y = 0;
-
-        Enumeration colors = null;
-        if( GeomHelper.debug ) {
-            colors = AlphaColor.getAllColors();
-        }
-
-        while( !pi.isDone() ) {
-            int type = pi.currentSegment( coords );
-            switch( type ) {
-                case PathIterator.SEG_MOVETO: {
-                    last_move_x = (int) coords[0];
-                    last_move_y = (int) coords[1];
-                    movePenTo( last_move_x, last_move_y );
-                    if( GeomHelper.debug ) {
-                        System.out.println( "SEG_MOVETO: ("+last_move_x+","+last_move_y+")" );
-                    }
-                    break;
-                }
-                case PathIterator.SEG_CLOSE: {
-                    drawLineTo( last_move_x, last_move_y );
-                    if( GeomHelper.debug ) {
-                        System.out.println( "SEG_CLOSE: ("+last_move_x+","+last_move_y+")" );
-                    }
-                    break;
-                }
-                case PathIterator.SEG_LINETO: {
-                    int x = (int) coords[0];
-                    int y = (int) coords[1];
-                    drawLineTo( x, y );
-                    if( GeomHelper.debug ) {
-                        System.out.println( "SEG_LINETO: ("+x+","+y+")" );
-                    }
-                    break;
-                }
-                case PathIterator.SEG_QUADTO: {
-                    int cx = (int) coords[0];
-                    int cy = (int) coords[1];
-                    int ax = (int) coords[2];
-                    int ay = (int) coords[3];
-                    drawCurveTo( cx, cy, ax, ay );
-                    if( GeomHelper.debug ) {
-                        System.out.println( "SEG_QUADTO: ("+cx+","+cy+"), ("+ax+","+ay+")" );
-                    }
-                    break;
-                }
-                case PathIterator.SEG_CUBICTO: {
-                    double c1x = coords[0];
-                    double c1y = coords[1];
-                    double c2x = coords[2];
-                    double c2y = coords[3];
-                    double ax  = coords[4];
-                    double ay  = coords[5];
-                    if( GeomHelper.debug ) {
-                        System.out.println( "SEG_CUBICTO: ("+c1x+","+c1y+"), ("+c2x+","+c2y+"), ("+
-                                            ax+","+ay+")" );
-                    }
-
-                    // construct coefficients of qubic curve
-                    Point2D p0 = new Point2D.Double(lastX, lastY);
-                    Point2D p1 = new Point2D.Double(c1x, c1y);
-                    Point2D p2 = new Point2D.Double(c2x, c2y);
-                    Point2D p3 = new Point2D.Double(ax, ay);
-
-                    // break cubic curve into qudratic one
-                    Point2D[] quad_curves = GeomHelper.CubicToQudratricBezier(p0, p1, p2, p3);
-
-                    // draw resulting quadratic curves
-                    for( int i=0; i<quad_curves.length; i+=3 ) {
-                        int ax1 = (int) quad_curves[i].getX();
-                        int ay1 = (int) quad_curves[i].getY();
-                        int cx  = (int) quad_curves[i+1].getX();
-                        int cy  = (int) quad_curves[i+1].getY();
-                        int ax2 = (int) quad_curves[i+2].getX();
-                        int ay2 = (int) quad_curves[i+2].getY();
-                        drawCurve(ax1, ay1, cx, cy, ax2, ay2);
-                    }
-
-                    if( GeomHelper.debug ) {
-                        int save_line_style = getLineStyleIndex();
-                        IVVector debugData = GeomHelper.debugData;
-                        for( int i=0; i<debugData.size(); ) {
-                            Point2D q0 = (Point2D) debugData.elementAt(i++);
-                            Point2D q1 = (Point2D) debugData.elementAt(i++);
-                            Point2D q2 = (Point2D) debugData.elementAt(i++);
-                            Point2D cmp = (Point2D) debugData.elementAt(i++);
-                            Point2D qmp = (Point2D) debugData.elementAt(i++);
-
-                            if( !colors.hasMoreElements() ) {
-                                colors = AlphaColor.getAllColors();
-                            }
-                            AlphaColor color = (AlphaColor) colors.nextElement();
-                            setLineStyle( new LineStyle(20,color) );
-                            movePenTo( q0 );
-                            drawLineTo( q1 );
-                            drawLineTo( q2 );
-                            Point2D cmp0 = new Point2D.Double( cmp.getX()-20, cmp.getY() );
-                            Point2D cmp1 = new Point2D.Double( cmp.getX()+20, cmp.getY() );
-                            movePenTo( cmp0 );
-                            drawLineTo( cmp1 );
-                            Point2D qmp0 = new Point2D.Double( qmp.getX(), qmp.getY()-20 );
-                            Point2D qmp1 = new Point2D.Double( qmp.getX(), qmp.getY()+20 );
-                            movePenTo( qmp0 );
-                            drawLineTo( qmp1 );
-                            if( i>=debugData.size() ) break;
-                            Point2D dl = (Point2D) debugData.elementAt(i++);
-                            if( dl == null ) continue;
-                            movePenTo( dl );
-                            drawLineTo( cmp );
-                        }
-                        setLineStyle(save_line_style);
-                    }
-                    break;
-                }
-            }
-            pi.next();
-        }
+        return getShapeStyles().addLineStyle( lineStyle );
     }
 
     /**
@@ -465,7 +167,7 @@ public final class Shape extends FlashDef {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle0( FillStyle fillStyle ) {
-        int fs = getShapeStyle().getFillStyleIndex( fillStyle );
+        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
         if( fs == -1 ) fs = addFillStyle( fillStyle );
         setFillStyle0( fs );
         return fs;
@@ -483,7 +185,7 @@ public final class Shape extends FlashDef {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle1( FillStyle fillStyle ) {
-        int fs = getShapeStyle().getFillStyleIndex( fillStyle );
+        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
         if( fs == -1 ) fs = addFillStyle( fillStyle );
         setFillStyle1( fs );
         return fs;
@@ -501,7 +203,7 @@ public final class Shape extends FlashDef {
      * @return index of specified linestyle in the shapestyle array
      */
     public int setLineStyle( LineStyle lineStyle ) {
-        int ls = getShapeStyle().getLineStyleIndex( lineStyle );
+        int ls = getShapeStyles().getLineStyleIndex( lineStyle );
         if( ls == -1 ) ls = addLineStyle( lineStyle );
         setLineStyle( ls );
         return ls;
@@ -557,7 +259,7 @@ public final class Shape extends FlashDef {
      */
     public LineStyle getLineStyle() {
         int idx = getLineStyleIndex();
-        return getShapeStyle().getLineStyle(idx);
+        return getShapeStyles().getLineStyle(idx);
     }
 
     /**
@@ -577,7 +279,7 @@ public final class Shape extends FlashDef {
      */
     public FillStyle getFillStyle0() {
         int idx = getFillStyle0Index();
-        return getShapeStyle().getFillStyle(idx);
+        return getShapeStyles().getFillStyle(idx);
     }
 
     /**
@@ -597,7 +299,7 @@ public final class Shape extends FlashDef {
      */
     public FillStyle getFillStyle1() {
         int idx = getFillStyle1Index();
-        return getShapeStyle().getFillStyle(idx);
+        return getShapeStyles().getFillStyle(idx);
     }
 
     /**
@@ -660,17 +362,6 @@ public final class Shape extends FlashDef {
         return emptyShape;
     }
 
-    private StyleChangeRecord getStyleChange() {
-        IVVector shapeRecords = getShapeRecords();
-        if( shapeRecords.size() > 0 ) {
-            FlashItem item = (FlashItem) shapeRecords.elementAt( shapeRecords.size()-1 );
-            if( item instanceof StyleChangeRecord ) return (StyleChangeRecord) item;
-        }
-        StyleChangeRecord sc = new StyleChangeRecord();
-        shapeRecords.addElement(sc);
-        return sc;
-    }
-
     public int getTag() {
         return tagcode;
     }
@@ -683,6 +374,10 @@ public final class Shape extends FlashDef {
         }
     }
 
+    protected StyleChangeRecord getStyleChange() {
+        return getShapeRecords().getStyleChange();
+    }
+
     /**
      * Parses shape styles
      *
@@ -690,7 +385,7 @@ public final class Shape extends FlashDef {
      * @param withAlpha true if parse RGBA
      * @return shape styles
      */
-    private static ShapeStyle parseShapeStyles( Parser p, boolean withAlpha ) {
+    private static ShapeStyles parseShapeStyles( Parser p, boolean withAlpha ) {
 
         // Get the number of fills.
         int nFills = p.getUByte();
@@ -715,7 +410,7 @@ public final class Shape extends FlashDef {
             lineStyles.addElement( LineStyle.parse(p, withAlpha) );
         }
 
-        return new ShapeStyle(fillStyles, lineStyles);
+        return new ShapeStyles(fillStyles, lineStyles);
     }
 
     /**
@@ -734,7 +429,7 @@ public final class Shape extends FlashDef {
         boolean withAlpha = tagCode == Tag.DEFINESHAPE3;
 
         // parse first styles
-        ShapeStyle shape_styles = parseShapeStyles(p, withAlpha);
+        ShapeStyles shape_styles = parseShapeStyles(p, withAlpha);
 
         IVVector shape_records = new IVVector();
 
@@ -841,15 +536,19 @@ public final class Shape extends FlashDef {
     private static class StyleBlock {
 
         StyleBlock prev;
-        ShapeStyle shapeStyles;    // collection of fill and line styles
-        IVVector shapeRecords;     // collection of shape records
+        ShapeStyles shapeStyles;         // collection of fill and line styles
+        ShapeRecords shapeRecords;      // collection of shape records
 
         StyleBlock() {
-            this.shapeStyles = new ShapeStyle();
-            this.shapeRecords = new IVVector();
+            this.shapeStyles = new ShapeStyles();
+            this.shapeRecords = new ShapeRecords();
         }
 
-        StyleBlock( ShapeStyle styles, IVVector records ) {
+        StyleBlock( ShapeStyles styles, IVVector records ) {
+            this(styles, new ShapeRecords(records));
+        }
+
+        StyleBlock( ShapeStyles styles, ShapeRecords records ) {
             this.shapeStyles = styles;
             this.shapeRecords = records;
         }
@@ -859,8 +558,9 @@ public final class Shape extends FlashDef {
             int nLineBits = shapeStyles.calcNLineBits();
             fob.writeByte( (nFillBits<<4) | nLineBits );
             fob.initBits();
-            for( int i=idx; i<shapeRecords.size(); i++ ) {
-                FlashItem item = (FlashItem) shapeRecords.elementAt(i);
+            IVVector records = shapeRecords.getShapeRecords();
+            for( int i=idx; i<records.size(); i++ ) {
+                FlashItem item = (FlashItem) records.elementAt(i);
                 if( item instanceof StyleChangeRecord ) {
                     StyleChangeRecord scr = (StyleChangeRecord) item;
                     scr.write(fob, nFillBits, nLineBits);
@@ -875,10 +575,11 @@ public final class Shape extends FlashDef {
         void write( FlashOutput fob ) {
             if( prev != null ) {
                 prev.write(fob);
-                if( shapeRecords.size() > 0 ) {
+                IVVector records = shapeRecords.getShapeRecords();
+                if( records.size() > 0 ) {
                     int idx;
                     StyleChangeRecord scr;
-                    Object o = shapeRecords.elementAt(0);
+                    Object o = records.elementAt(0);
                     if( o instanceof StyleChangeRecord ) {
                         idx = 1;
                         scr = (StyleChangeRecord) o;
@@ -899,10 +600,7 @@ public final class Shape extends FlashDef {
 
         public void printContent( PrintStream out, String indent ) {
             shapeStyles.printContent(out, indent+"    " );
-            for( int i=0; i<shapeRecords.size(); i++ ) {
-                FlashItem item = (FlashItem) shapeRecords.elementAt(i);
-                item.printContent(out, indent+"   ");
-            }
+            shapeRecords.printContent(out, indent+"    " );
         }
 
         public StyleBlock getCopy( ScriptCopier copier ) {
@@ -911,8 +609,8 @@ public final class Shape extends FlashDef {
                 my_prev = prev.getCopy(copier);
             }
             StyleBlock my_block = new StyleBlock(
-                (ShapeStyle) shapeStyles.getCopy(copier),
-                (IVVector) shapeRecords.getCopy(copier)
+                (ShapeStyles) shapeStyles.getCopy(copier),
+                (ShapeRecords) shapeRecords.getCopy(copier)
             );
             my_block.prev = my_prev;
             return my_block;
@@ -972,8 +670,6 @@ public final class Shape extends FlashDef {
         super.copyInto( item, copier );
         ((Shape)item).bounds = (Rectangle2D) bounds.clone();
         ((Shape)item).style_block = (StyleBlock) style_block.getCopy(copier);
-        ((Shape)item).lastX = lastX;
-        ((Shape)item).lastY = lastY;
         ((Shape)item).tagcode = tagcode;
         return item;
     }
@@ -984,6 +680,176 @@ public final class Shape extends FlashDef {
 
     private Shape( int tagcode ) {
         this.tagcode = tagcode;
+    }
+
+    /* ----------------------------------------------------------------------------------- */
+    /*                                   D R A W I N G                                     */
+    /* ----------------------------------------------------------------------------------- */
+
+    /**
+     * Draws curve record.<p>
+     * All coordinates are in twixels.
+     *
+     * @param cx     X control point
+     * @param cy     Y control point
+     * @param ax     X anchor point
+     * @param ay     Y anchor point
+     */
+    public void drawCurveTo( int cx, int cy, int ax, int ay ) {
+        getShapeRecords().drawCurveTo(cx, cy, ax, ay);
+    }
+
+    /**
+     * Draws curve record.<p>
+     * All coordinates are in twixels.
+     *
+     * @param ax1    X anchor point 1
+     * @param ay1    Y anchor point 1
+     * @param cx     X control point
+     * @param cy     Y control point
+     * @param ax2    X anchor point 2
+     * @param ay2    Y anchor point 2
+     */
+    public void drawCurve( int ax1, int ay1, int cx, int cy, int ax2, int ay2 ) {
+        getShapeRecords().drawCurve(ax1, ay1, cx, cy, ax2, ay2);
+    }
+
+    /**
+     * Draws curve record.<p>
+     * All coordinates are in twixels.
+     *
+     * @param anchor0 first anchor point
+     * @param control control point
+     * @param anchor1 second anchor point
+     */
+    public void drawCurve( Point2D anchor1, Point2D control, Point2D anchor2 ) {
+        getShapeRecords().drawCurve(anchor1, control, anchor2);
+    }
+
+    /**
+     * Draws a straight line from current position to the specified one.<p>
+     * All coordinates are in twixels.
+     *
+     * @param x      X of end of line
+     * @param y      Y of end of line
+     */
+    public void drawLineTo( int x, int y ) {
+        getShapeRecords().drawLineTo(x, y);
+    }
+
+    /**
+     * Draws a straight line from current position to the specified one.<p>
+     * All coordinates are in twixels.
+     *
+     * @param p1     end of line
+     */
+    public void drawLineTo( Point2D p1 ) {
+        getShapeRecords().drawLineTo(p1);
+    }
+
+    /**
+     * Draws a straight line specified by two points.
+     * <P>
+     * All coordinates are in twixels.
+     *
+     * @param x1     X of the beginning of the line
+     * @param y1     Y of the beginning of the line
+     * @param x2     X of the end of the line
+     * @param y2     Y of the end of the line
+     */
+    public void drawLine( int x1, int y1, int x2, int y2 ) {
+        getShapeRecords().drawLine(x1, y1, x2, y2);
+    }
+
+    /**
+     * Draws a straight line specified by two points.
+     * <P>
+     * All coordinates are in twixels.
+     *
+     * @param p0     first point
+     * @param p1     second point
+     */
+    public void drawLine( Point2D p0, Point2D p1 ) {
+        getShapeRecords().drawLine(p0, p1);
+    }
+
+    /**
+     * Draws a rectangle specified by its top-left corner and width and height
+     * <p>
+     * All coordinates are in twixels.
+     *
+     * @param x      x coordinates of top-left corner of the rectangle
+     * @param y      y coordinates of top-left corner of the rectangle
+     * @param width  width of the rectangle
+     * @param height height of the rectangle
+     */
+    public void drawRectangle( int x, int y, int width, int height ) {
+        getShapeRecords().drawRectangle(x, y, width, height);
+    }
+
+    /**
+     * Draws a rectangle specified by {@link java.awt.geom.Rectangle2D}
+     * <p>
+     * All coordinates are in twixels.
+     *
+     * @param r      specified rectangle
+     */
+    public void drawRectangle( Rectangle2D r ) {
+        getShapeRecords().drawRectangle(r);
+    }
+
+    /**
+     * Moves pen to the specified position.<p>
+     * All coordinates are ABSOLUTE and are in twixels.
+     *
+     * @param x      new current X
+     * @param y      new current Y
+     */
+    public void movePenTo( int x, int y ) {
+        getShapeRecords().movePenTo(x, y);
+    }
+
+    /**
+     * Moves pen to the specified point.<p>
+     * All coordinates are ABSOLUTE and are in twixels!
+     *
+     * @param p     new pen position
+     */
+    public void movePenTo( Point2D p ) {
+        getShapeRecords().movePenTo(p);
+    }
+
+    /**
+     * Draw AWT Shape
+     * <P>
+     * All shape coordinates are in twixels!
+     *
+     * @param shape  AWT shape
+     */
+    public void drawAWTShape( java.awt.Shape shape ) {
+        getShapeRecords().drawAWTShape(shape);
+    }
+
+    /**
+     * Draw AWT Shape
+     * <P>
+     * All shape coordinates are in twixels!
+     *
+     * @param shape  AWT shape
+     */
+    public void drawAWTShape( java.awt.Shape shape, AffineTransform matrix ) {
+        getShapeRecords().drawAWTShape(shape, matrix);
+    }
+
+    /**
+     * Draw AWT PathIterator
+     * <P>
+     * All coordinates are in twixels!
+     *
+     * @param pi   AWT PathIterator
+     */
+    public void drawAWTPathIterator( java.awt.geom.PathIterator pi ) {
+        getShapeRecords().drawAWTPathIterator(pi);
     }
 
 }

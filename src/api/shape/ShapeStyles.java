@@ -59,7 +59,7 @@ import java.io.PrintStream;
  *
  * @author Dmitry Skavish
  */
-public final class ShapeStyle extends FlashItem {
+public final class ShapeStyles extends FlashItem {
 
     /**
      * Vector of {@link FillStyle}s records
@@ -74,9 +74,9 @@ public final class ShapeStyle extends FlashItem {
     /**
      * Creates empty shapestyle
      */
-    public ShapeStyle() {}
+    public ShapeStyles() {}
 
-    ShapeStyle( IVVector fillStyles, IVVector lineStyles ) {
+    public ShapeStyles( IVVector fillStyles, IVVector lineStyles ) {
         this.fillStyles = fillStyles;
         this.lineStyles = lineStyles;
     }
@@ -197,18 +197,18 @@ public final class ShapeStyle extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ShapeStyle:" );
+        out.println( indent+"ShapeStyles:" );
         fillStyles.printContent(out, indent+"    ");
         lineStyles.printContent(out, indent+"    ");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((ShapeStyle)item).fillStyles = fillStyles.getCopy(copier);
-        ((ShapeStyle)item).lineStyles = lineStyles.getCopy(copier);
+        ((ShapeStyles)item).fillStyles = fillStyles.getCopy(copier);
+        ((ShapeStyles)item).lineStyles = lineStyles.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ShapeStyle(), copier );
+        return copyInto( new ShapeStyles(), copier );
     }
 }

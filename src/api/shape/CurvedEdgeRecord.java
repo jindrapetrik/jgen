@@ -134,9 +134,7 @@ public final class CurvedEdgeRecord extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"CurvedEdgeRecord:" );
-        out.println( indent+"    control point = ("+controlDeltaX+","+controlDeltaY+")" );
-        out.println( indent+"    anchor  point = ("+anchorDeltaX+","+anchorDeltaY+")" );
+        out.println( indent+"    curve ("+controlDeltaX+","+controlDeltaY+","+anchorDeltaX+","+anchorDeltaY+")" );
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {

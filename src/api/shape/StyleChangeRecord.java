@@ -142,7 +142,7 @@ public final class StyleChangeRecord extends FlashItem {
     }
 
     public void write( FlashOutput fob ) {
-        throw new NullPointerException();
+        write(fob, 0, 0);
     }
 
     public void write( FlashOutput fob, int nFillBits, int nLineBits ) {
@@ -165,9 +165,8 @@ public final class StyleChangeRecord extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"StyleChangeRecord: flags="+Util.w2h(flags) );
         if( (flags&MOVETO) != 0 ) {
-            out.println( indent+"    moveTo ("+deltaX+","+deltaY+")" );
+            out.println( indent+"    moveto ("+deltaX+","+deltaY+")" );
         }
         if( (flags&FILLSTYLE0) != 0 ) {
             out.println( indent+"    fillStyle0 "+fillStyle0 );
@@ -177,6 +176,9 @@ public final class StyleChangeRecord extends FlashItem {
         }
         if( (flags&LINESTYLE) != 0 ) {
             out.println( indent+"    lineStyle "+lineStyle );
+        }
+        if( (flags&NEW_STYLES) != 0 ) {
+            out.println( indent+"    newstyles" );
         }
     }
 

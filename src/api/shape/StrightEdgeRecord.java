@@ -184,16 +184,15 @@ public final class StrightEdgeRecord extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"StrightEdgeRecord:" );
         switch( type ) {
             case GENERAL_LINE:
-                out.println( indent+"   LineTo ("+deltaX+","+deltaY+")" );
+                out.println( indent+"    line ("+deltaX+","+deltaY+")" );
                 break;
             case VERT_LINE:
-                out.println( indent+"   VLine ("+deltaY+")" );
+                out.println( indent+"    vline ("+deltaY+")" );
                 break;
             case HORIZ_LINE:
-                out.println( indent+"   HLine ("+deltaX+")" );
+                out.println( indent+"    hline ("+deltaX+")" );
                 break;
         }
     }
