@@ -1,0 +1,45 @@
+/* This is the defintion for the set scale template command */
+[Begin_Command]
+	Name						Transform
+	Token						com.macromedia.generator.commands.SetScaleCommand
+	Type						3
+	InfoURL						html/Transform.htm
+	Resource					Generator.Rsrc
+	ResID						305
+	
+	[Value]
+		Name					X Scale
+		Type					String
+		Token					xscale
+		DValue					1.0
+		HelpString				Specifies the factor by which to scale the instance horizontally.
+
+	[Value]
+		Name					Y Scale
+		Type					String
+		Token					yscale
+		DValue					1.0
+		HelpString				Specifies the factor by which to scale the instance vertically.
+
+	[Value]
+		Name					X Offset
+		Type					String
+		Token					xoffset
+		DValue					0
+		HelpString				Specifies the number of pixels by which to reposition the instance horizontally.
+
+	[Value]
+		Name					Y Offset
+		Type					String
+		Token					yoffset
+		DValue					0
+		HelpString				Specifies the number of pixels by which to reposition the instance vertically.
+
+	[Value]
+		Name					Rotation
+		Type					String
+		Token					rotate
+		DValue					0
+		HelpString				Specifies the number of degrees by which to rotate the instance. Positive numbers rotate it to the right. Negative numbers rotate it to the left.
+
+[End_Command]

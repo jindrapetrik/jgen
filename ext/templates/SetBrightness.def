@@ -1,0 +1,17 @@
+/* This is the defintion for the set brightness template command */
+[Begin_Command]
+	Name						Set Brightness
+	Token						com.macromedia.generator.commands.SetBrightnessCommand
+	Type						3
+	InfoURL						html/ColorEffects.htm
+	Resource					Generator.Rsrc
+	ResID						304
+
+	[Value]
+		Name					Percent
+		Type					String
+		Token					percent
+		DValue				0.0
+		HelpString				Specifies the brightness for movie clips and graphic symbols. 
+
+[End_Command]

@@ -1,0 +1,17 @@
+/* This is the defintion for the set alpha template command */
+[Begin_Command]
+	Name						Set Alpha
+	Token						com.macromedia.generator.commands.SetAlphaCommand
+	Type						3
+	InfoURL						html/ColorEffects.htm
+	Resource					Generator.Rsrc
+	ResID						304
+	
+	[Value]
+		Name					Percent
+		Type					String
+		Token					percent
+		DValue					100.0
+		HelpString				Specifies the alpha channel value for movie clips and graphic symbols. Values can range from 0% to 100%.
+
+[End_Command]

@@ -1,0 +1,141 @@
+/* This is the definition for the Table template command */
+[Begin_Command]
+	Name						Table
+	Type						1
+	Token						com.macromedia.generator.commands.TableCommand
+	InfoURL						html/Table.htm
+	Resource					Generator.Rsrc
+	ResID						306
+
+	[Value]
+		Name					Data Source
+		Type					Browse
+		Token					datasource
+		DValue
+		HelpString				The data file for the table. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Field can also hold data formatted in the # style.
+
+	[Value]
+		Name					Rows
+		Type					Number
+		Token					rows
+		DValue					2
+		HelpString				Specifies the number of rows in the table.
+
+	[Value]
+		Name					Columns
+		Type					Number
+		Token					cols
+		DValue					2
+		HelpString				Specifies the number of columns in the table.
+
+	[Value]
+		Name					Horizontal Alignment
+		Type					List
+		Token					halign
+		DValue					center
+		ValueList				center
+		ValueList				left
+		ValueList				right
+		HelpString				Specifies horizontal alignment for the center points of symbols displayed in table.
+
+	[Value]
+		Name					Vertical Alignment
+		Type					List
+		Token					valign
+		DValue					center
+		ValueList				center
+		ValueList				top
+		ValueList				bottom
+		HelpString				Specifies vertical alignment for the center points of symbols displayed in table.
+
+	[Value]
+		Name					Sizing
+		Type					List
+		Token					sizing
+		DValue					auto
+		ValueList				auto
+		ValueList				fixed
+		ValueList				half
+		ValueList				double
+		HelpString				Specifies how to scale symbols inside table cells.
+
+	[Value]
+		Name					Default Symbol
+		Type					String
+		Token					defsym
+		DValue
+		HelpString				Specifies the name of the symbol to use for all table cells.
+
+	[Value]
+		Name					Row Labels
+		Type					String
+		Token					rlabels
+		DValue					
+		HelpString				Specifies a string of comma-delimited headings to use as row labels.
+
+	[Value]
+		Name					Column Labels
+		Type					String
+		Token					clabels
+		DValue					
+		HelpString				Specifies a string of comma-delimited headings to use as column labels.
+
+	[Value]
+		Name					Label Format
+		Type					List
+		Token					labelformat
+		DValue					Arial
+		ValueList				Arial
+		ValueList				Times
+		ValueList				Courier
+		HelpString				Specifies the font to use for labels.
+
+	[Value]
+		Name					Label Sizing
+		Type					List
+		Token					labelsizing
+		DValue					auto
+		ValueList				auto
+		ValueList				fixed
+		ValueList				half
+		ValueList				double
+		HelpString				Specifies how to scale labels to fit table cells.
+	
+	[Value]
+		Name					Symbol File
+		Type					Browse
+		Token					mediafile
+		DValue
+		HelpString				Specifies the path to an external Generator template file that contains the symbols to use for table Labels and row/column headings.
+
+	[Value]
+		Name					Border
+		Type					List
+		Token					borders
+		DValue					on
+		ValueList				on
+		ValueList				off
+		HelpString				Specifies whether a border is drawn around table cells.
+
+	[Value]
+		Name					Border Color
+		Type					ColorList
+		Token					bordercolor
+		DValue					black
+		HelpString				Specifies the color of the border around table cells.
+
+	[Value]
+		Name					Border Thickness
+		Type					Number
+		Token					borderthickness
+		DValue					20
+		HelpString				Specifies the width of the borders around table cells. Units are 1/20th of a pixel.
+	
+	[Value]
+		Name					Instance name
+		Type					String
+		Token					instancename
+		DValue					
+		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]

@@ -177,7 +177,7 @@ public final class CXForm extends FlashItem {
     }
 
     private boolean hasMul() {
-        return rMul != 0 || gMul != 0 || bMul != 0 || aMul != 0;
+        return rMul != 256 || gMul != 256 || bMul != 256 || aMul != 256;
     }
 
     /**
@@ -340,9 +340,12 @@ public final class CXForm extends FlashItem {
         } else if( hasAdd ) {
             nBits = Util.getMinBitsS( Util.getMax(rAdd, gAdd, bAdd, aAdd) );
             fob.writeBits(0x2, 2);
-        } else {
+        } else if( hasMul ) {
             nBits = Util.getMinBitsS( Util.getMax(rMul, gMul, bMul, aMul) );
             fob.writeBits(0x1, 2);
+        } else {
+            nBits = 0;
+            fob.writeBits(0x0, 2);
         }
         fob.writeBits(nBits, 4);
         if( hasMul ) {
@@ -371,9 +374,12 @@ public final class CXForm extends FlashItem {
         } else if( hasAdd ) {
             nBits = Util.getMinBitsS( Util.getMax(rAdd, gAdd, bAdd) );
             fob.writeBits(0x2, 2);
-        } else {
+        } else if( hasMul ) {
             nBits = Util.getMinBitsS( Util.getMax(rMul, gMul, bMul) );
             fob.writeBits(0x1, 2);
+        } else {
+            nBits = 0;
+            fob.writeBits(0x0, 2);
         }
         fob.writeBits(nBits, 4);
         if( hasMul ) {

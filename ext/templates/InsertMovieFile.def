@@ -1,0 +1,51 @@
+/* This is the definition for the Insert Movie File template command */
+[Begin_Command]
+	Name						Insert Flash Movie
+	Type						1
+	Token						com.macromedia.generator.commands.InsertMovieFileCommand
+	InfoURL						html/InsertFlashMovie.htm
+	Resource					Generator.Rsrc
+	ResID						310
+	
+	[Value]
+		Name					File Name
+		Type					Browse
+		Token					filename
+		DValue
+		HelpString				File name of the movie to insert. An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external Flash movie file are valid.
+
+	[Value]
+		Name					Cache
+		Type					List
+		Token					cache
+		DValue					false
+		ValueList				false
+		ValueList				true
+		HelpString				Specifies whether media file is cached on server.
+
+	[Value]
+		Name					Scale To Fit
+		Type					List
+		Token					scale
+		DValue					true
+		ValueList				true
+		ValueList				false
+		HelpString				Specifies whether to scale the movie to fit the object's bounding box.
+
+	[Value]
+		Name					Expand Frames
+		Type					List
+		Token					expand
+		DValue					true
+		ValueList				true
+		ValueList				false
+		HelpString				Specifies whether to expand the parent timeline to accomodate all frames or to play back in one frame.
+
+	[Value]
+		Name					Instance name
+		Type					String
+		Token					instancename
+		DValue					
+		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]

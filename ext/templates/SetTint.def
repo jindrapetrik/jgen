@@ -1,0 +1,38 @@
+/* This is the defintion for the set tint template command */
+[Begin_Command]
+	Name						Set Tint
+	Token						com.macromedia.generator.commands.SetTintCommand
+	Type						3
+	InfoURL						html/ColorEffects.htm
+	Resource					Generator.Rsrc
+	ResID						304
+	
+	[Value]
+		Name					Percent
+		Type					String
+		Token					percent
+		DValue					0.0
+		HelpString				Sets the percent of the color specified by the Red, Green, and Blue parameters to apply as a tint for the movie clip or graphic symbol.
+
+	[Value]
+		Name					Red
+		Type					String
+		Token					red
+		DValue					0
+		HelpString				Specifies the red value to use for the tint applied to the movie clip or graphic symbol.
+
+	[Value]
+		Name					Green
+		Type					String
+		Token					green
+		DValue					0
+		HelpString				Specifies the green value to use for the tint applied to the movie clip or graphic symbol.
+
+	[Value]
+		Name					Blue
+		Type					String
+		Token					blue
+		DValue					0
+		HelpString				Specifies the blue value to use for the tint applied to the movie clip or graphic symbol.
+
+[End_Command]

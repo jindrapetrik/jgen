@@ -1,0 +1,33 @@
+/* This is the definition for the Insert Clip template command */
+[Begin_Command]
+	Name						Insert Symbol
+	Type						1
+	Token						com.macromedia.generator.commands.InsertMovieClipCommand
+	InfoURL						html/InsertSymbol.htm
+	Resource					Generator.Rsrc
+	ResID						304
+	
+	[Value]
+		Name					Symbol Name
+		Type					String
+		Token					name
+		DValue
+		HelpString				Specifies the name of the symbol to insert.
+
+	[Value]
+		Name					Scale To Fit
+		Type					List
+		Token					scale
+		DValue					true
+		ValueList				true
+		ValueList				false
+		HelpString				Specifies whether to scale the symbol to fit the object's bounding box.
+
+	[Value]
+		Name					Instance name
+		Type					String
+		Token					instancename
+		DValue					
+		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]

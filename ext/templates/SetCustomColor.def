@@ -1,0 +1,66 @@
+/* This is the defintion for the set custom color template command */
+[Begin_Command]
+	Name						Set Custom Color
+	Token						com.macromedia.generator.commands.SetCustomColorCommand
+	Type						3
+	InfoURL						html/ColorEffects.htm
+	Resource					Generator.Rsrc
+	ResID						304
+	
+	[Value]
+		Name					Percent Red
+		Type					String
+		Token					percentred
+		DValue					100.0
+		HelpString				Specifies the percent of the symbol's current red value to use for the new custom color. 
+
+	[Value]
+		Name					Offset Red
+		Type					String
+		Token					offsetred
+		DValue					0
+		HelpString				Specifies how much to offset the symbol's new calculated percent red value to use for the new custom color. 
+
+	[Value]
+		Name					Percent Green
+		Type					String
+		Token					percentgreen
+		DValue					100.0
+		HelpString				Specifies the percent of the symbol's current green value to use for the new custom color. 
+
+	[Value]
+		Name					Offset Green
+		Type					String
+		Token					offsetgreen
+		DValue					0
+		HelpString				Specifies how much to offset the symbol's new calculated percent green value to use for the new custom color. 
+
+	[Value]
+		Name					Percent Blue
+		Type					String
+		Token					percentblue
+		DValue					100.0
+		HelpString				Specifies the percent of the symbol's current blue value to use for the new custom color. 
+
+	[Value]
+		Name					Offset Blue
+		Type					String
+		Token					offsetblue
+		DValue					0
+		HelpString				Specifies how much to offset the symbol's new calculated percent blue value to use for the new custom color. 
+
+	[Value]
+		Name					Percent Alpha
+		Type					String
+		Token					percentalpha
+		DValue					100.0
+		HelpString				Specifies the percent of the symbol's current alpha value to use for the new custom color. 
+
+	[Value]
+		Name					Offset Alpha
+		Type					String
+		Token					offsetalpha
+		DValue					0
+		HelpString				Specifies how much to offset the symbol's new calculated percent alpha value to use for the new custom color.
+
+[End_Command]

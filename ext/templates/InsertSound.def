@@ -1,0 +1,31 @@
+/* This is the definition for the Insert Sound template command */
+[Begin_Command]
+	Name						Insert Sound
+	Token						com.macromedia.generator.commands.InsertSoundCommand
+	Type						1
+	InfoURL						html/InsertSound.htm
+	Resource					Generator.Rsrc
+	ResID						308
+	
+	[Value]
+		Name					Sound Symbol
+		Type					String
+		Token					name
+		DValue
+		HelpString				The name of the sound symbol to insert.
+
+	[Value]
+		Name					Loop Count
+		Type					String
+		Token					loop
+		DValue					1
+		HelpString				Number of times the sound loops.
+
+	[Value]
+		Name					Instance name
+		Type					String
+		Token					instancename
+		DValue					
+		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]

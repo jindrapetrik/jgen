@@ -1,0 +1,25 @@
+[Begin_Command]
+    Name                        Replicate
+    Token                       com.iv.flash.commands.ReplicateMovieClipCommand
+    Type                        3
+    InfoURL                     html/Replicate.htm
+    Resource                    Generator.Rsrc
+    ResID                       304
+    
+    [Value]
+        Name                    Data Source
+        Type                    Browse
+        Token                   datasource
+        DValue
+        HelpString              The data file for the replicate object. Can be an absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL.
+
+    [Value]
+        Name                    Expand Frames
+        Type                    List
+        Token                   expand
+        DValue                  true
+        ValueList               true
+        ValueList               false
+        HelpString              Specifies whether to expand the parent timeline to accomodate all frames or to play back in one frame.
+
+[End_Command]

@@ -1,0 +1,26 @@
+/* This is the definition for the Replace template command */
+[Begin_Command]
+	Name						Replace
+	Type						3
+	Token						com.macromedia.generator.commands.ReplaceSymbolCommand
+	InfoURL						html/Replace.htm
+	Resource					Generator.Rsrc
+	ResID						304
+	
+	[Value]
+		Name					Replace Symbol
+		Type					List
+		Token					replace
+		DValue					true
+		ValueList				true
+		ValueList				false
+		HelpString				Specifies whether to replace the current symbol with the symbol specified in Symbol Name.  Values are true or false.	
+
+	[Value]
+		Name					Symbol Name
+		Type					String
+		Token					name
+		DValue
+		HelpString				Specifies the name of the symbol to replace the current instance.
+
+[End_Command]
