@@ -52,6 +52,7 @@ package com.iv.flash.api;
 
 import java.io.*;
 import java.util.*;
+import java.lang.Math;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 
@@ -79,7 +80,8 @@ public class Color extends FlashItem {
     }
 
     /**
-     * Creates Color from three components
+     * Creates Color from three integer 
+     * components each on range 0, 255
      *
      * @param r      red
      * @param g      green
@@ -89,6 +91,20 @@ public class Color extends FlashItem {
         this.r = r;
         this.g = g;
         this.b = b;
+    }
+
+    /**
+     * Creates Color from three float 
+     * components each on range 0.0, 1.0
+     *
+     * @param r      red
+     * @param g      green
+     * @param b      blue
+     */
+    public Color( float r, float g, float b ) {
+        this.r = Math.round( r * 255 );
+        this.g = Math.round( g * 255 );
+        this.b = Math.round( b * 255 );
     }
 
     public int getRed() {

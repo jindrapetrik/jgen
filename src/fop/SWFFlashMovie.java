@@ -133,7 +133,7 @@ public class SWFFlashMovie {
 		y2 = movieHeight - y2;
 
 		Shape shape = new Shape( );
-		shape.setLineStyle( new LineStyle( th, rgbToFlashColor( r, g, b ) ) );
+		shape.setLineStyle( new LineStyle( th, new AlphaColor( r, g, b ) ) );
         shape.line( x1, y2, x2, y2 );
 		Rect movieRect = new Rect( x1, y1, x2, y2 );
 		shape.setBounds( movieRect );
@@ -172,8 +172,7 @@ public class SWFFlashMovie {
 		y = movieHeight - y;
 
 		Shape shape = new Shape( );
-		shape.setLineStyle( new LineStyle( 1*20, rgbToFlashColor( r, g, b ) ) );
-		shape.setFillStyle0( FillStyle.newSolid( rgbToFlashColor( r, g, b ) ) );
+		shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( r, g, b ) ) );
 		Rect movieRect = new Rect( x, y, x + w, y + h );
         shape.rectangle( movieRect );
         shape.setBounds( movieRect );
@@ -205,19 +204,41 @@ public class SWFFlashMovie {
 	 * @param size font size in FOP points
 	 * @param underlined underlined text element
 	 */
-	public void addText( String string, int pos_x, int pos_y, float r, float g, float b, String name, int size, boolean underlined ) {
+	public void addText( String string, 
+                         int pos_x, int pos_y, 
+                         float r, float g, float b, 
+                         String name, int size, boolean underlined ) {
 		pos_x = (int) (pos_x / 1000f) * 20;
 		pos_y = (int) (pos_y / 1000f) * 20;
 		pos_y = movieHeight - pos_y;
 
+        int height = ( size / 1000 ) * 20; 
+
+        // FIXME: Does this need to be smarter about determining whether the
+        //        font is already loaded? It seems that the file doesn't have
+        //        a bunch of extra fontdefs in it, so probably not. Should
+        //        investigate.
+
+        loadFont( name );
+
 		Text text = Text.newText( );
-		TextItem item = new TextItem( string, currentFont, (size / 1000) * 20, AlphaColor.black );
-		item.align = 0;     // align left
-		item.color = rgbToFlashColor( r, g, b );
+        
+		TextItem item = new TextItem( string, currentFont, height, new AlphaColor( r, g, b ) );
+        
+        if ( underlined ) 
+        {
+            // FIXME: Do we need to draw a line here or is there a way to
+            //        set the text to be underlined?
+        }
+        
 		text.addTextItem( item );
-		text.setBounds( new Rect( 0, 0, (100*20), ((size/1000)*20) ) );
+
+        // FIXME: The width bound is completely arbitrary!
+        
+		text.setBounds( new Rect( 0, 0, ( 10000 ), height ) );
+
         Matrix position = new Matrix();
-        position.translate( pos_x, pos_y - ((20*size) / 1000) );
+        position.translate( pos_x, pos_y - height );
 		currentFrame.addInstance( text, layerCount++, position, null );
 
 		if( this.debugMode ) {
@@ -248,11 +269,11 @@ public class SWFFlashMovie {
 		bos.close( );
 
 		if( this.debugMode ) {
-			System.out.println( "<moive>" );
+			System.out.println( "<movie>" );
 			System.out.println( "  width=" + (movieWidth / 20) + "px" );
 			System.out.println( "  height=" + (movieHeight / 20) + "px" );
 			System.out.println( "  layers=" + layerCount );
-			System.out.println( "</moive>\n" );
+			System.out.println( "</movie>\n" );
 		}
     }
 
@@ -264,20 +285,6 @@ public class SWFFlashMovie {
 	 */
 	public void setDebug( boolean debug_mode ) {
 		this.debugMode = debug_mode;
-	}
-
-	/**
-	 * Convertes r,g,b color values to Flash AlphaColor instance.
-	 *
-	 * @param r red color channel
-	 * @param g green color channel
-	 * @param b blue color channel
-	 * @return Flash AlphaColor instance
-	 */
-	private AlphaColor rgbToFlashColor( float r, float g, float b ) {
-		java.awt.Color color = new java.awt.Color( r, g, b );
-
-		return new AlphaColor( color.getRed( ), color.getGreen( ), color.getBlue( ) );
 	}
 
 	/**
@@ -303,7 +310,7 @@ public class SWFFlashMovie {
 	/**
 	 * Returns the JGen installation directory.
 	 *
-	 * @return  Flash AlphaColor instance
+	 * @return JGen home 
 	 */
 	private String getInstallDir( ) {
 		if( this.installDir == null ) {

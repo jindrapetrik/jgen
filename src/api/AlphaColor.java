@@ -52,6 +52,7 @@ package com.iv.flash.api;
 
 import java.io.*;
 import java.util.*;
+import java.lang.Math;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 
@@ -96,6 +97,17 @@ public final class AlphaColor extends Color {
     }
 
     /**
+     * Creates opaque AlphaColor from three float components
+     *
+     * @param r      red
+     * @param g      green
+     * @param b      blue
+     */
+    public AlphaColor( float r, float g, float b ) {
+        this( r, g, b, 1.0f );
+    }
+
+    /**
      * Creates AlphaColor from four components
      *
      * @param r      red
@@ -106,6 +118,20 @@ public final class AlphaColor extends Color {
     public AlphaColor( int r, int g, int b, int a ) {
         super( r, g, b );
         this.a = a;
+    }
+
+    /**
+     * Creates AlphaColor from four components
+     *
+     * @param r      red
+     * @param g      green
+     * @param b      blue
+     * @param a      alpha
+     */
+
+    public AlphaColor( float r, float g, float b, float a ) {
+        super( r, g, b );
+        this.a = Math.round( a * 255 );
     }
 
     public int getAlpha() {

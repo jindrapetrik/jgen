@@ -96,84 +96,95 @@ public class SWFRenderer implements org.apache.fop.render.Renderer {
 		FontSetup.setup( font_info );
   
 		// * * Setup matrics for all default fonts
-		font_info.addMetrics( "F1", new SWFFontMetric( "Arial.fft" ) );  // (SansSerif - normal)
-		font_info.addMetrics( "F2", new SWFFontMetric( "Arial.fft" ) );  // (SansSerif - italic)
-		font_info.addMetrics( "F3", new SWFFontMetric( "Arial.fft" ) );  // (SansSerif - bold)
-		font_info.addMetrics( "F4", new SWFFontMetric( "Arial.fft" ) );  // (SansSerif - bolditalic)
-		font_info.addMetrics( "F5", new SWFFontMetric( "Arial.fft" ) );  // (Serif - normal)
-		font_info.addMetrics( "F6", new SWFFontMetric( "Arial.fft" ) );  // (Serif - italic)
-		font_info.addMetrics( "F7", new SWFFontMetric( "Arial.fft" ) );  // (Serif - bold)
-		font_info.addMetrics( "F8", new SWFFontMetric( "Arial.fft" ) );  // (Serif - bolditalic)
-		font_info.addMetrics( "F5", new SWFFontMetric( "Arial.fft" ) );  // (Serif - normal)
-		font_info.addMetrics( "F6", new SWFFontMetric( "Arial.fft" ) );  // (Serif - italic)
-		font_info.addMetrics( "F7", new SWFFontMetric( "Arial.fft" ) );  // (Serif - bold)
-		font_info.addMetrics( "F8", new SWFFontMetric( "Arial.fft" ) );  // (Serif - bolditalic)
-		font_info.addMetrics( "F9", new SWFFontMetric( "Arial.fft" ) );  // (MonoSpaced - normal)
-		font_info.addMetrics( "F10", new SWFFontMetric( "Arial.fft" ) ); // (MonoSpaced - italic)
-		font_info.addMetrics( "F11", new SWFFontMetric( "Arial.fft" ) ); // (MonoSpaced - bold)
-		font_info.addMetrics( "F12", new SWFFontMetric( "Arial.fft" ) ); // (MonoSpaced - bolditalic)
-		font_info.addMetrics( "F13", new SWFFontMetric( "Arial.fft" ) ); // (Symbol - bolditalic)
-		font_info.addMetrics( "F14", new SWFFontMetric( "Arial.fft" ) ); // (Symbol - bolditalic)
+
+		font_info.addMetrics( "Arial.fft", new SWFFontMetric( "Arial.fft" ) );  // (SansSerif - normal)
+		font_info.addMetrics( "IArial.fft", new SWFFontMetric( "IArial.fft" ) );  // (SansSerif - italic)
+		font_info.addMetrics( "BArial.fft", new SWFFontMetric( "BArial.fft" ) );  // (SansSerif - bold)
+		font_info.addMetrics( "BIArial.fft", new SWFFontMetric( "BIArial.fft" ) );  // (SansSerif - bolditalic)
+        
+		font_info.addMetrics( "TimesGNewGRoman.fft", new SWFFontMetric( "TimesGNewGRoman.fft" ) );  // (Serif - normal)
+		font_info.addMetrics( "ITimesGNewGRoman.fft", new SWFFontMetric( "ITimesGNewGRoman.fft" ) );  // (Serif - italic)
+		font_info.addMetrics( "BTimesGNewGRoman.fft", new SWFFontMetric( "BTimesGNewGRoman.fft" ) );  // (Serif - bold)
+		font_info.addMetrics( "BITimesGNewGRoman.fft", new SWFFontMetric( "BITimesGNewGRoman.fft" ) );  // (Serif - bolditalic)
+        
+		font_info.addMetrics( "CourierGNew.fft", new SWFFontMetric( "CourierGNew.fft" ) );  // (MonoSpaced - normal)
+		font_info.addMetrics( "ICourierGNew.fft", new SWFFontMetric( "ICourierGNew.fft" ) ); // (MonoSpaced - italic)
+		font_info.addMetrics( "BCourierGNew.fft", new SWFFontMetric( "BCourierGNew.fft" ) ); // (MonoSpaced - bold)
+		font_info.addMetrics( "BICourierGNew.fft", new SWFFontMetric( "BICourierGNew.fft" ) ); // (MonoSpaced - bolditalic)
+
+		// font_info.addMetrics( "F13", new SWFFontMetric( "Arial.fft" ) ); // (Symbol - bolditalic)
+		// font_info.addMetrics( "F14", new SWFFontMetric( "Arial.fft" ) ); // (Symbol - bolditalic)
 
 		// * * Add fonts properties, seems to be a lookup table for XSL-FO fonts
-        font_info.addFontProperties( "F5", "any", "normal", "normal" );
-        font_info.addFontProperties( "F6", "any", "italic", "normal" );
-        font_info.addFontProperties( "F6", "any", "oblique", "normal" );
-        font_info.addFontProperties( "F7", "any", "normal", "bold" );
-        font_info.addFontProperties( "F8", "any", "italic", "bold" );
-        font_info.addFontProperties( "F8", "any", "oblique", "bold" );
-        font_info.addFontProperties( "F1", "sans-serif", "normal", "normal" );
-        font_info.addFontProperties( "F2", "sans-serif", "oblique", "normal" );
-        font_info.addFontProperties( "F2", "sans-serif", "italic", "normal" );
-        font_info.addFontProperties( "F3", "sans-serif", "normal", "bold" );
-        font_info.addFontProperties( "F4", "sans-serif", "oblique", "bold" );
-        font_info.addFontProperties( "F4", "sans-serif", "italic", "bold" );
-        font_info.addFontProperties( "F5", "serif", "normal", "normal" );
-        font_info.addFontProperties( "F6", "serif", "oblique", "normal" );
-        font_info.addFontProperties( "F6", "serif", "italic", "normal" );
-        font_info.addFontProperties( "F7", "serif", "normal", "bold" );
-        font_info.addFontProperties( "F8", "serif", "oblique", "bold" );
-        font_info.addFontProperties( "F8", "serif", "italic", "bold" );
-        font_info.addFontProperties( "F9", "monospace", "normal", "normal" );
-        font_info.addFontProperties( "F10", "monospace", "oblique", "normal" );
-        font_info.addFontProperties( "F10", "monospace", "italic", "normal" );
-        font_info.addFontProperties( "F11", "monospace", "normal", "bold" );
-        font_info.addFontProperties( "F12", "monospace", "oblique", "bold" );
-        font_info.addFontProperties( "F12", "monospace", "italic", "bold" );
-        font_info.addFontProperties( "F1", "Helvetica", "normal", "normal" );
-        font_info.addFontProperties( "F2", "Helvetica", "oblique", "normal" );
-        font_info.addFontProperties( "F2", "Helvetica", "italic", "normal" );
-        font_info.addFontProperties( "F3", "Helvetica", "normal", "bold" );
-        font_info.addFontProperties( "F4", "Helvetica", "oblique", "bold" );
-        font_info.addFontProperties( "F4", "Helvetica", "italic", "bold" );
-        font_info.addFontProperties( "F5", "Times", "normal", "normal" );
-        font_info.addFontProperties( "F6", "Times", "oblique", "normal" );
-        font_info.addFontProperties( "F6", "Times", "italic", "normal" );
-        font_info.addFontProperties( "F7", "Times", "normal", "bold" );
-        font_info.addFontProperties( "F8", "Times", "oblique", "bold" );
-        font_info.addFontProperties( "F8", "Times", "italic", "bold" );
-        font_info.addFontProperties( "F9", "Courier", "normal", "normal" );
-        font_info.addFontProperties( "F10", "Courier", "oblique", "normal" );
-        font_info.addFontProperties( "F10", "Courier", "italic", "normal" );
-        font_info.addFontProperties( "F11", "Courier", "normal", "bold" );
-        font_info.addFontProperties( "F12", "Courier", "oblique", "bold" );
-        font_info.addFontProperties( "F12", "Courier", "italic", "bold" );
-        font_info.addFontProperties( "F13", "Symbol", "normal", "normal" );
-        font_info.addFontProperties( "F14", "ZapfDingbats", "normal", "normal" );
-        font_info.addFontProperties( "F5", "Times-Roman", "normal", "normal" );
-        font_info.addFontProperties( "F6", "Times-Roman", "oblique", "normal" );
-        font_info.addFontProperties( "F6", "Times-Roman", "italic", "normal" );
-        font_info.addFontProperties( "F7", "Times-Roman", "normal", "bold" );
-        font_info.addFontProperties( "F8", "Times-Roman", "oblique", "bold" );
-        font_info.addFontProperties( "F8", "Times-Roman", "italic", "bold" );
-        font_info.addFontProperties( "F5", "Times Roman", "normal", "normal" );
-        font_info.addFontProperties( "F6", "Times Roman", "oblique", "normal" );
-        font_info.addFontProperties( "F6", "Times Roman", "italic", "normal" );
-        font_info.addFontProperties( "F7", "Times Roman", "normal", "bold" );
-        font_info.addFontProperties( "F8", "Times Roman", "oblique", "bold" );
-        font_info.addFontProperties( "F8", "Times Roman", "italic", "bold" );
-        font_info.addFontProperties( "F9", "Computer-Modern-Typewriter", "normal", "normal" );
-	}
+
+        font_info.addFontProperties( "Arial.fft", "sans-serif", "normal", "normal" );
+        font_info.addFontProperties( "IArial.fft", "sans-serif", "oblique", "normal" );
+        font_info.addFontProperties( "IArial.fft", "sans-serif", "italic", "normal" );
+        font_info.addFontProperties( "BArial.fft", "sans-serif", "normal", "bold" );
+        font_info.addFontProperties( "BIArial.fft", "sans-serif", "oblique", "bold" );
+        font_info.addFontProperties( "BIArial.fft", "sans-serif", "italic", "bold" );
+        
+        font_info.addFontProperties( "TimesGNewGRoman.fft", "any", "normal", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "any", "italic", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "any", "oblique", "normal" );
+        font_info.addFontProperties( "BTimesGNewGRoman.fft", "any", "normal", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "any", "italic", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "any", "oblique", "bold" );
+
+        font_info.addFontProperties( "TimesGNewGRoman.fft", "serif", "normal", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "serif", "oblique", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "serif", "italic", "normal" );
+        font_info.addFontProperties( "BTimesGNewGRoman.fft", "serif", "normal", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "serif", "oblique", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "serif", "italic", "bold" );
+        
+        font_info.addFontProperties( "CourierGNew.fft", "monospace", "normal", "normal" );
+        font_info.addFontProperties( "ICourierGNew.fft", "monospace", "oblique", "normal" );
+        font_info.addFontProperties( "ICourierGNew.fft", "monospace", "italic", "normal" );
+        font_info.addFontProperties( "BCourierGNew.fft", "monospace", "normal", "bold" );
+        font_info.addFontProperties( "BICourierGNew.fft", "monospace", "oblique", "bold" );
+        font_info.addFontProperties( "BICourierGNew.fft", "monospace", "italic", "bold" );
+        
+        font_info.addFontProperties( "Arial.fft", "Helvetica", "normal", "normal" );
+        font_info.addFontProperties( "IArial.fft", "Helvetica", "oblique", "normal" );
+        font_info.addFontProperties( "IArial.fft", "Helvetica", "italic", "normal" );
+        font_info.addFontProperties( "BArial.fft", "Helvetica", "normal", "bold" );
+        font_info.addFontProperties( "BIArial.fft", "Helvetica", "oblique", "bold" );
+        font_info.addFontProperties( "BIArial.fft", "Helvetica", "italic", "bold" );
+        
+        font_info.addFontProperties( "TimesGNewGRoman.fft", "Times", "normal", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "Times", "oblique", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "Times", "italic", "normal" );
+        font_info.addFontProperties( "BTimesGNewGRoman.fft", "Times", "normal", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "Times", "oblique", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "Times", "italic", "bold" );
+        
+        font_info.addFontProperties( "CourierGNew.fft", "Courier", "normal", "normal" );
+        font_info.addFontProperties( "ICourierGNew.fft", "Courier", "oblique", "normal" );
+        font_info.addFontProperties( "ICourierGNew.fft", "Courier", "italic", "normal" );
+        font_info.addFontProperties( "BCourierGNew.fft", "Courier", "normal", "bold" );
+        font_info.addFontProperties( "BICourierGNew.fft", "Courier", "oblique", "bold" );
+        font_info.addFontProperties( "BICourierGNew.fft", "Courier", "italic", "bold" );
+        
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "Times-Roman", "oblique", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "Times-Roman", "italic", "normal" );
+        font_info.addFontProperties( "BTimesGNewGRoman.fft", "Times-Roman", "normal", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "Times-Roman", "oblique", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "Times-Roman", "italic", "bold" );
+        font_info.addFontProperties( "TimesGNewGRoman.fft", "Times Roman", "normal", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "Times Roman", "oblique", "normal" );
+        font_info.addFontProperties( "ITimesGNewGRoman.fft", "Times Roman", "italic", "normal" );
+        font_info.addFontProperties( "BTimesGNewGRoman.fft", "Times Roman", "normal", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "Times Roman", "oblique", "bold" );
+        font_info.addFontProperties( "BITimesGNewGRoman.fft", "Times Roman", "italic", "bold" );
+        
+        font_info.addFontProperties( "CourierGNew.fft", "Computer-Modern-Typewriter", "normal", "normal" );
+        
+        // No symbol fonts, link these to Arial for now.
+        
+        font_info.addFontProperties( "Arial.ttf", "Symbol", "normal", "normal" );
+        font_info.addFontProperties( "Arial.ttf", "ZapfDingbats", "normal", "normal" );
+    }
 
 	/**
 	 * set up renderer options
