@@ -258,6 +258,7 @@ public final class Script extends FlashDef {
         IVVector tFrame = new IVVector();
         sc.zero_frame = tFrame;
         String frameName = null;
+        boolean is_anchor = false;
 
         for(;;) {
             int code = p.getTag();
@@ -268,7 +269,9 @@ public final class Script extends FlashDef {
                 case Tag.SHOWFRAME: {
                     Frame f = new Frame( tFrame );
                     f.setName( frameName );
+                    f.setAnchor(is_anchor);
                     frameName = null;
+                    is_anchor = false;
                     tl.addFrame( f );
                     tFrame.reset();
                     break;
@@ -346,7 +349,11 @@ public final class Script extends FlashDef {
                 case Tag.SERIALNUMBER:
                     break;
                 case Tag.FRAMELABEL:
+                    //Util.dump(p.getBuf(), p.getTagDataPos(), p.getTagEndPos()-p.getTagDataPos(), System.out);
                     frameName = p.getString();
+                    if( p.getPos() < p.getTagEndPos() ) {
+                        is_anchor = p.getUByte()==1;
+                    }
                     break;
                 case Tag.GENERATORTEXT: {
                     int id = p.getUWord();

@@ -75,6 +75,7 @@ import java.util.*;
 public final class Frame extends IVVector {
 
     private String name;
+    private boolean is_anchor;     // flash mx
 
     /**
      * Creates empty frame
@@ -118,6 +119,28 @@ public final class Frame extends IVVector {
      */
     public void setName( String name ) {
         this.name = name;
+    }
+
+    /**
+     * Sets whether this frame is named anchor or not
+     * <P>
+     * Only for Flash MX
+     *
+     * @param is_anchor this frame is named anchor if its true
+     */
+    public void setAnchor( boolean is_anchor ) {
+        this.is_anchor = is_anchor;
+    }
+
+    /**
+     * Returns whether this frame is named anchor or not
+     * <P>
+     * Only for Flash MX
+     *
+     * @return whether this frame is named anchor or not
+     */
+    public boolean isAnchor() {
+        return is_anchor;
     }
 
     /**
@@ -282,11 +305,7 @@ public final class Frame extends IVVector {
      * @param fob    flash buffer to write to
      */
     public void write( FlashOutput fob ) {
-        // write label if it is here
-        if( name != null ) {
-            fob.writeTag( Tag.FRAMELABEL, name.length()+1 );
-            fob.writeStringZ( name );
-        }
+        if( name != null ) writeFrameLabel(fob);
         super.write( fob );
         Tag.SHOWFRAME_TAG.write( fob );
     }
@@ -300,11 +319,7 @@ public final class Frame extends IVVector {
      * @param dc     dependencies collector
      */
     public void generate( FlashOutput fob, DepsCollector dc ) {
-        // write label if it is here
-        if( name != null ) {
-            fob.writeTag( Tag.FRAMELABEL, name.length()+1 );
-            fob.writeStringZ( name );
-        }
+        if( name != null ) writeFrameLabel(fob);
         for( int i=0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
             fo.generate( fob, dc );
@@ -481,6 +496,12 @@ public final class Frame extends IVVector {
         action.program.stop();
 
         addFlashObject( action );
+     }
+
+     private void writeFrameLabel( FlashOutput fob ) {
+         fob.writeTag( Tag.FRAMELABEL, name.length()+(is_anchor?2:1) );
+         fob.writeStringZ( name );
+         if( is_anchor ) fob.writeByte(1);
      }
 
 }

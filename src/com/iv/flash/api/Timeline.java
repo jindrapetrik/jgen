@@ -270,7 +270,11 @@ public final class Timeline extends IVVector {
         for( int i=0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
             out.print( indent+"Frame #"+i );
-            if( fo.getName() != null ) out.println( " name='"+fo.getName()+"'" ); else out.println();
+            if( fo.getName() != null ) {
+                out.println( " name='"+fo.getName()+"' "+(fo.isAnchor()?"anchor":"") );
+            } else {
+                out.println();
+            }
             fo.printContent( out, indent );
         }
     }
