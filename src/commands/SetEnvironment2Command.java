@@ -59,8 +59,13 @@ public class SetEnvironment2Command extends GenericCommand {
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String datasource = getParameter( context, "datasource" );
-        if( datasource != null ) {
+        if( datasource != null && datasource.length() > 0 ) {
             Object data;
+
+/*            if( datasource.charAt(0) == '=' ) {
+                String xpath = datasource.substring(1);
+                XPath xpath = XMLHelper.getXPath();
+            }*/
 
             // read datasource into either String[][] or xml Node
             try {

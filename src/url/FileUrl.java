@@ -57,6 +57,11 @@ public class FileUrl extends IVUrl {
     private String ref;
 
     public FileUrl( String absolutePath ) throws IVException {
+        int idx = absolutePath.indexOf('#');
+        if( idx >= 0 ) {
+            ref = absolutePath.substring(idx+1);
+            absolutePath = absolutePath.substring(0, idx);
+        }
         absolutePath = Util.translatePath(absolutePath);
         file = new File(absolutePath);
         check();

@@ -68,7 +68,7 @@ public class DataSourceHelper {
 
         Object dsrc = null;
 
-        if( surl.charAt(0) == '#' || surl.charAt(0) == '=' ) {
+        if( surl.charAt(0) == '#' ) {
             if( surl.charAt(1) == '<' ) {
                 // xml datasource
                 dsrc = new BufferedUrl( new FlashBuffer(surl.substring(1).getBytes()) );
