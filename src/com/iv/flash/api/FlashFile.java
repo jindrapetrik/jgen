@@ -272,7 +272,8 @@ public final class FlashFile {
             file = (FlashFile) MediaCache.getMedia( fileName );
             if( file == null ) {
                 InputStream is = url.getInputStream();
-                file = FlashFile.parse(fileName, is, isFullParsing(), encoding);
+                String myEncoding = url.getEncoding();
+                file = FlashFile.parse(fileName, is, isFullParsing(), myEncoding!=null?myEncoding:encoding);
                 MediaCache.addMedia( url, file, file.getFileSize(), cache );
             }
             addExternalFile( fileName, file );
@@ -580,6 +581,7 @@ public final class FlashFile {
         file.setFrameSize( GeomHelper.newRectangle(0, 0, 540*20, 400*20) );
         file.setFrameRate( 12<<8 );
         file.setFileSize( 100 );    // does not have much sense
+        file.encoding = PropertyManager.defaultEncoding;
 
         return file;
     }
@@ -600,6 +602,7 @@ public final class FlashFile {
         file.processCount = processCount;
         file.isTemplate = isTemplate;
         file.isCompressed = isCompressed;
+        file.encoding = encoding;
 
         // copy main script
         ScriptCopier copier = new ScriptCopier();
@@ -649,7 +652,7 @@ public final class FlashFile {
         flashFile.setFileName( name );
         flashFile.setFileDir( dir );
         flashFile.setFullParsing(isFullParsing);
-        flashFile.setEncoding(encoding);
+        flashFile.setEncoding(encoding!=null?encoding:PropertyManager.defaultEncoding);
         return flashFile;
     }
 

@@ -152,7 +152,7 @@ public class GeneratorServlet extends HttpServlet {
                 StandardContext context = new StandardContext();
                 context.setValue( "bulkErrMessage", fullMessage );
                 context.setValue( "template_name", fileName );
-                FlashOutput fob = process( errorTemplateName, context );
+                FlashOutput fob = process(errorTemplateName, context, null);
                 send( fob, res );
             } catch( Throwable tt ) {
                 Log.log( tt );
@@ -263,12 +263,15 @@ public class GeneratorServlet extends HttpServlet {
             fob = RequestCache.getRequest( key );
         }
 
+
         boolean needToCache = grc && fob == null;
 
         // process template
         if( fob == null ) {
             try {
                 Context context = createServletContext( req );
+
+                String encoding = req.getParameter("genc");
 
                 if( wrapAssets &&
                     (fileName.endsWith( ".jpg.swt" ) ||
@@ -279,7 +282,7 @@ public class GeneratorServlet extends HttpServlet {
                 } else if( wrapAssets && fileName.endsWith( ".mp3.swt" ) ) {
                     fob = wrapSound( fileName.substring(0, fileName.length()-4), context );
                 } else {
-                    fob = process( fileName, context );
+                    fob = process( fileName, context, encoding );
                 }
 
             } catch( FileNotFoundException e ) {
@@ -335,14 +338,15 @@ public class GeneratorServlet extends HttpServlet {
      *
      * @param fileName template file name
      * @param context  generator context
+     * @param encoding file encoding
      * @return generated flash content
      * @exception IVException
      * @exception IOException
      */
-    protected FlashOutput process( String fileName, Context context )
+    protected FlashOutput process( String fileName, Context context, String encoding )
         throws IVException, IOException
     {
-        FlashFile file = FlashFile.parse( fileName );
+        FlashFile file = FlashFile.parse(fileName, false, encoding);
 
         file.processFile( context );
 

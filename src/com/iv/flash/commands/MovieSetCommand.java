@@ -118,8 +118,11 @@ public class MovieSetCommand extends GenericCommand {
         }
 
         if( isDefault(encoding) ) {
-            if( Locale.getDefault().getLanguage().equals(Locale.JAPANESE.getLanguage()) ) {
+            String lang = Locale.getDefault().getLanguage();
+            if( lang.equals(Locale.JAPANESE.getLanguage()) ) {
                 file.setEncoding("SJIS");
+            } else if( lang.equals(Locale.KOREAN.getLanguage()) ) {
+                file.setEncoding("EUC_KR");
             }
         } else {
             file.setEncoding(encoding);

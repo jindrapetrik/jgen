@@ -182,7 +182,7 @@ public final class Generator {
         }
 
         FlashFile file = null;
-        if( encoding != null && encoding.equalsIgnoreCase( "Default" ) ) {
+        if( encoding != null && Util.isDefault(encoding) ) {
             encoding = null;
         }
 

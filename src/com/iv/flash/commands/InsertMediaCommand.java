@@ -141,7 +141,8 @@ public class InsertMediaCommand extends GenericCommand {
             int firstByte = fb.getUByte();
             if( firstByte == 'F' || firstByte == 'C' ) {    // check for swf format
                 if( fb.getUByte() == 'W' && fb.getUByte() == 'S' ) {
-                    media = FlashFile.parse(filename, fb);
+                    String myEncoding = url.getEncoding();
+                    media = FlashFile.parse(filename, fb, file.isFullParsing(), myEncoding!=null?myEncoding:file.getEncoding());
                     file.addExternalFile(filename, (FlashFile) media);
                     inExternals = true;
                 } else {

@@ -72,7 +72,7 @@ import com.iv.flash.util.*;
 public abstract class IVUrl {
 
     public static final String ENCODING = "genc";
-    private static IVVector handlers = new IVVector();
+    //private static IVVector handlers = new IVVector();
 
     protected Hashtable parms;
 

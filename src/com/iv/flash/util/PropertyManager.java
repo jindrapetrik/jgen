@@ -87,6 +87,10 @@ public class PropertyManager {
      * Property com.iv.flash.fontPath
      */
     public static String fontPath          = "fonts/";
+    /**
+     * Property com.iv.flash.defaultEncoding
+     */
+    public static String defaultEncoding   = null;
 
     private static Properties myProperties;
 
@@ -118,6 +122,13 @@ public class PropertyManager {
         showErrorsInline = getBoolProperty( "com.iv.flash.showErrorsInline", true );
         textMMStyle      = getBoolProperty( "com.iv.flash.textBoundsMMStyle", false );
         fontPath         = getProperty( "com.iv.flash.fontPath", "fonts/" );
+        defaultEncoding  = getProperty( "com.iv.flash.defaultEncoding" );
+        if( defaultEncoding != null ) {
+            defaultEncoding = defaultEncoding.trim();
+            if( defaultEncoding.length() == 0 || Util.isDefault(defaultEncoding) ) {
+                defaultEncoding = null;
+            }
+        }
     }
 
     /**
@@ -156,6 +167,7 @@ public class PropertyManager {
         setProperty( "com.iv.flash.showErrorsInline", showErrorsInline );
         setProperty( "com.iv.flash.textBoundsMMStyle", textMMStyle );
         setProperty( "com.iv.flash.fontPath", fontPath );
+        if( defaultEncoding != null ) setProperty( "com.iv.flash.defaultEncoding", defaultEncoding );
         // has to be replaced with store
         myProperties.save( new FileOutputStream( Util.getSysFile( "iv.properties" ) ), "" );
     }
