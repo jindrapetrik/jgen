@@ -1718,6 +1718,7 @@ public class PNGHelper
                             break;
                     }
 
+                    // Cast to byte when filtering to use modulo 256 arithmetic
                     int nbboucle = 8/bitDepth;
                     switch(filter)
                     {
@@ -1732,7 +1733,7 @@ public class PNGHelper
                                 {
                                     if (col < width)
                                     {
-                                        pixels[row][col] = (pixels[row][col] +
+                                        pixels[row][col] = (byte)(pixels[row][col] +
                                                         pixels[row][getPreviousCol(col,pass)])
                                                         & 0xff;
                                     }
@@ -1750,7 +1751,7 @@ public class PNGHelper
                                 {
                                     if (col < width)
                                     {
-                                        pixels[row][col] = (pixels[row][col] +
+                                        pixels[row][col] = (byte)(pixels[row][col] +
                                                         pixels[getPreviousRow(row,pass)][col])
                                                         & 0xff;
                                     }
@@ -1760,11 +1761,11 @@ public class PNGHelper
                             break;
                         case 3: // average
                             col = starting_Col[pass];
-                            pixels[row][col] = (pixels[row][col] + (((row == 0) ? 0 : pixels[getPreviousRow(row,pass)][col]) / 2) );
+                            pixels[row][col] = (byte)(pixels[row][col] + (((row == 0) ? 0 : pixels[getPreviousRow(row,pass)][col]) / 2) ) & 0xff;
                             col += col_Increment[pass];
                             while (col < width)
                             {
-                                pixels[row][col] = (pixels[row][col] +
+                                pixels[row][col] = (byte)(pixels[row][col] +
                                                 (pixels[row][getPreviousCol(col,pass)] +
                                                 ((row == 0) ? 0 : pixels[getPreviousRow(row,pass)][col])) / 2) & 0xff;
 
@@ -1781,14 +1782,14 @@ public class PNGHelper
                                 while (col < width)
                                 {
                                     p = pixels[row][getPreviousCol(col,pass)];
-                                    pixels[row][col] = 0xff & (p + pixels[row][col]);
+                                    pixels[row][col] = 0xff & (byte)(p + pixels[row][col]);
                                     col += col_Increment[pass];
                                 }
                             }
                             else
                             {
                                 col = starting_Col[pass];
-                                pixels[row][col] = 0xff & (pixels[getPreviousRow(row,pass)][col] + pixels[row][col]);
+                                pixels[row][col] = 0xff & (byte)(pixels[getPreviousRow(row,pass)][col] + pixels[row][col]);
                                 col += col_Increment[pass];
 
                                 while (col < width)
@@ -1810,7 +1811,7 @@ public class PNGHelper
                                     else
                                         p = c;
 
-                                    pixels[row][col] = 0xff & (p + pixels[row][col]);
+                                    pixels[row][col] = 0xff & (byte)(p + pixels[row][col]);
 
                                     col += col_Increment[pass];
                                 }
@@ -1906,6 +1907,8 @@ public class PNGHelper
                     else
                         col++;
                 }
+
+                // Cast to byte when filtering to use modulo 256 arithmetic
                 switch(filter)
                 {
                     case 0:
@@ -1923,7 +1926,7 @@ public class PNGHelper
                                 int bitcol = (col*bytesPerPixel)+i;
                                 if (bitcol < scanlines[row].length)
                                 {
-                                    scanlines[row][bitcol] = (scanlines[row][bitcol] +
+                                    scanlines[row][bitcol] = (byte)(scanlines[row][bitcol] +
                                                         scanlines[row][(getPreviousCol(col,pass)*bytesPerPixel)+i])
                                                             & 0xff;
                                 }
@@ -1948,7 +1951,7 @@ public class PNGHelper
                                 int bitcol = (col*bytesPerPixel)+i;
                                 if (bitcol < scanlines[row].length)
                                 {
-                                    scanlines[row][bitcol] = (scanlines[row][bitcol] +
+                                    scanlines[row][bitcol] = (byte)(scanlines[row][bitcol] +
                                                     scanlines[getPreviousRow(row,pass)][bitcol])
                                                         & 0xff;
                                 }
@@ -1971,7 +1974,7 @@ public class PNGHelper
                                 int bitcol = (col*bytesPerPixel)+i;
                                 if (bitcol < scanlines[row].length)
                                 {
-                                    scanlines[row][bitcol] = (scanlines[row][bitcol] + (scanlines[getPreviousRow(row,pass)][bitcol] / 2) );
+                                    scanlines[row][bitcol] = (byte)(scanlines[row][bitcol] + (scanlines[getPreviousRow(row,pass)][bitcol] / 2) ) & 0xff;
                                 }
                             }
                         }
@@ -1986,7 +1989,7 @@ public class PNGHelper
                                 int bitcol = (col*bytesPerPixel)+i;
                                 if (bitcol < scanlines[row].length)
                                 {
-                                    scanlines[row][bitcol] = (scanlines[row][bitcol] +
+                                    scanlines[row][bitcol] = (byte)(scanlines[row][bitcol] +
                                         (scanlines[row][(getPreviousCol(col,pass)*bytesPerPixel)+i] +
                                             ((row == 0) ? 0 : scanlines[getPreviousRow(row,pass)][bitcol])) / 2) & 0xff;
                                 }
@@ -2023,7 +2026,7 @@ public class PNGHelper
                                     if (bitcol < scanlines[row].length)
                                     {
                                         p = scanlines[row][(getPreviousCol(col,pass)*bytesPerPixel)+i];
-                                        scanlines[row][bitcol] = 0xff & (p + scanlines[row][bitcol]);
+                                        scanlines[row][bitcol] = 0xff & (byte)(p + scanlines[row][bitcol]);
                                     }
                                 }
                                 if (interlaceMethod == 1)
@@ -2042,7 +2045,7 @@ public class PNGHelper
                             {
                                 int bitcol = (col*bytesPerPixel)+i;
                                 if (bitcol < scanlines[row].length)
-                                    scanlines[row][bitcol] = 0xff & (scanlines[getPreviousRow(row,pass)][bitcol] + scanlines[row][bitcol]);
+                                    scanlines[row][bitcol] = 0xff & (byte)(scanlines[getPreviousRow(row,pass)][bitcol] + scanlines[row][bitcol]);
                             }
                             if (interlaceMethod == 1)
                                 col += col_Increment[pass];
@@ -2073,7 +2076,7 @@ public class PNGHelper
                                         else
                                             p = c;
 
-                                        scanlines[row][bitcol] = 0xff & (p + scanlines[row][bitcol]);
+                                        scanlines[row][bitcol] = 0xff & (byte)(p + scanlines[row][bitcol]);
                                     }
                                 }
                                 if (interlaceMethod == 1)
