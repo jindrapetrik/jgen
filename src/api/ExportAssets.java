@@ -88,6 +88,15 @@ public class ExportAssets extends FlashObject {
         return Tag.EXPORTASSETS;
     }
 
+    public void addAsset( String name, FlashDef def ) {
+        if( defs == null ) {
+            names = new IVVector();
+            defs = new IVVector();
+        }
+        names.addElement(name);
+        defs.addElement(def);
+    }
+
     public static ExportAssets parse( Parser p ) {
         ExportAssets o = new ExportAssets();
         int num = p.getUWord();
