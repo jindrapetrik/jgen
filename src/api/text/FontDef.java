@@ -58,13 +58,17 @@ import com.iv.flash.api.*;
 import java.io.*;
 
 /**
- * Instance of Font in particular flash file
+ * Instance of Font in particular flash file.
+ * <p>
+ * There are may be several instances of one font in one file.
+ *
+ * @author Dmitry Skavish
  */
 public final class FontDef extends FlashDef {
 
-    private boolean isWriteLayout = false;
-    private Font font;
-    private IVVector textBlocks = new IVVector();
+    private boolean isWriteLayout = false;          // true if to write font outlines
+    private Font font;                              // font
+    private IVVector textBlocks = new IVVector();   // vector of TextBlock's
 
     public FontDef() {}
 
@@ -148,21 +152,21 @@ public final class FontDef extends FlashDef {
         FlashFile fontFile;
 
         // Find the font
-        
+
         fontName = Util.translatePath( fontName );
         File f = new File( fontName );
         if( !f.exists() ) {
             fontName = Util.concatFileNames( PropertyManager.fontPath, fontName );
             f = new File( Util.installDir, fontName );
             if ( !f.exists() ) {
-                Log.log( "fileNotFound", fontName ); 
+                Log.log( "fileNotFound", fontName );
                 return null;
             }
         }
         fontName = f.getAbsolutePath();
-       
+
         // Load the font
-       
+
         try {
             fontFile = FlashFile.parse( fontName );
             IVVector v = fontFile.getLocalFonts();
@@ -172,7 +176,7 @@ public final class FontDef extends FlashDef {
             }
             return (Font) v.elementAt(0);
         } catch( FileNotFoundException e ) {
-            Log.log( e, "fileNotFound", fontName ); 
+            Log.log( e, "fileNotFound", fontName );
             return null;
         } catch( IVException e ) {
             Log.log(e);

@@ -55,6 +55,11 @@ import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import java.io.*;
 
+/**
+ * Text field.
+ *
+ * @author Dmitry Skavish
+ */
 public final class TextField extends FlashDef {
 
     public static final int HASLAYOUT    = 0x2000;
@@ -71,19 +76,19 @@ public final class TextField extends FlashDef {
     public static final int HASMAXLENGTH = 0x0002;
     public static final int HASFONT      = 0x0001;
 
-    private Rect bounds;
-    private Font font;
-    private int height;
-    private AlphaColor color;
-    private int maxlength;
-    private int align;       // 0-left,1-right,2-center,3-justify
-    private int leftmargin;
-    private int rightmargin;
-    private int indent;
-    private int leading;
-    private String varName;
-    private String initText;
-    private int flags;
+    private Rect bounds;        // text field's bounds
+    private Font font;          // font
+    private int height;         // font's height
+    private AlphaColor color;   // text color
+    private int maxlength;      // maximum length of the text
+    private int align;          // 0-left,1-right,2-center,3-justify
+    private int leftmargin;     // left margin in twixels
+    private int rightmargin;    // right margin in twixels
+    private int indent;         // indentation in twixels
+    private int leading;        // leading in twixels
+    private String varName;     // variable name
+    private String initText;    // initial text
+    private int flags;          // text field's flags
 
     public TextField()  {}
 
@@ -407,7 +412,7 @@ public final class TextField extends FlashDef {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"TextField: id="+getID() );
+        out.println( indent+"TextField: id="+getID()+", flags="+Util.w2h(flags) );
         bounds.printContent(out, indent+"    ");
 
         if( (flags&HASFONT) != 0 ) {

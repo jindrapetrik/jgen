@@ -52,9 +52,25 @@ package com.iv.flash.api.text;
 
 import com.iv.flash.util.*;
 
+/**
+ * This interface has to be implemeted by classes
+ * which represent block of text.
+ *
+ * @author Dmitry Skavish
+ */
 public interface TextBlock {
 
+    /**
+     * Layout this block of text.
+     */
     public void layout();
 
+    /**
+     * Returns vector of {@link TextRecord}s from this textblock
+     * of specified font.
+     *
+     * @param font   font of text records to be returned
+     * @return text records of specified font
+     */
     public IVVector getTextRecords( Font font );
 }

@@ -55,8 +55,16 @@ import com.iv.flash.api.*;
 import java.io.*;
 
 /**
- * The <code>TextItem</code> class contains info for one style run
- * from MM Generator undocumented text tag
+ * This class contains info for one text style run
+ * from MM Generator undocumented text tag.
+ * <P>
+ * The objects of this class are not supposed to be written
+ * to flash buffer (i.e. generated). They are used by
+ * layout managers (for example {@link com.iv.flash.util.TextLayout})
+ * to lay out text. The layout managers produce {@link TextRecord}
+ * and {@link TextStyleChangeRecord}.
+ *
+ * @author Dmitry Skavish
  */
 public final class TextItem extends FlashItem {
 

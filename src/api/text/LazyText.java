@@ -56,6 +56,14 @@ import com.iv.flash.api.*;
 import java.io.*;
 import java.util.*;
 
+/**
+ * This class represents DefineText tag.
+ * <P>
+ * Basically it is alredy laid out text.
+ *
+ * @author Dmitry Skavish
+ * @see Text
+ */
 public final class LazyText extends FlashDef implements TextBlock {
 
     public static final int HAS_FONT    = 0x08;
@@ -63,16 +71,67 @@ public final class LazyText extends FlashDef implements TextBlock {
     public static final int HAS_YOFFSET = 0x02;
     public static final int HAS_XOFFSET = 0x01;
 
-    public boolean withAlpha;
-    public Rect bounds;
-    public Matrix matrix;
-    public int nGlyphBits, nAdvanceBits;
-    public IVVector records = new IVVector();
+    public boolean withAlpha;                   // true if color with alpha
+    public Rect bounds;                         // bounds of the text
+    public Matrix matrix;                       // matrix of the text
+    public IVVector records = new IVVector();   // vector of TextRecord's and TextStyleChangeRecord's
 
-    public LazyText()   {}
+    public LazyText() {}
 
     public LazyText( boolean withAlpha )    {
         this.withAlpha = withAlpha;
+    }
+
+    public Rect getBounds() {
+        return bounds;
+    }
+
+    public void setBounds( Rect bounds ) {
+        this.bounds = bounds;
+    }
+
+    /**
+     * Returns vector of all text records of this text.
+     *
+     * @return vector of {@link TextRecord} or/and {@link TextStyleChangeRecord}
+     */
+    public IVVector getTextRecords() {
+        return records;
+    }
+
+    /**
+     * Sets new vector of text records for this text.
+     *
+     * @param records  new vector of {@link TextItem} or/and {@link TextStyleChangeRecord}
+     */
+    public void setTextRecords( IVVector records ) {
+        this.records = records;
+    }
+
+    /**
+     * Adds new text record to this text
+     *
+     * @param record   new text record to be added
+     */
+    public void addTextRecord( TextRecord record ) {
+        records.addElement(record);
+    }
+
+    /**
+     * Adds new text style change record to this text
+     *
+     * @param record   new text style change record to be added
+     */
+    public void addTextStyleChangeRecord( TextStyleChangeRecord record ) {
+        records.addElement(record);
+    }
+
+    public void setMatrix( Matrix matrix ) {
+        this.matrix = matrix;
+    }
+
+    public Matrix getMatrix() {
+        return matrix;
     }
 
     public int getTag() {
@@ -94,8 +153,8 @@ public final class LazyText extends FlashDef implements TextBlock {
         matrix = Matrix.parse(p);
 
         // get nBits
-        nGlyphBits = p.getUByte();
-        nAdvanceBits = p.getUByte();
+        int nGlyphBits = p.getUByte();
+        int nAdvanceBits = p.getUByte();
 
         // get textrecords
         Font curFont = null;
@@ -151,10 +210,15 @@ public final class LazyText extends FlashDef implements TextBlock {
         // update indexes from font and calculate maximum index and advance value
         int maxIdx = Integer.MIN_VALUE;
         int maxAdv = Integer.MIN_VALUE;
+        Font lastFont = null;
         for( int i=0; i<records.size(); i++ ) {
             Object o = records.elementAt(i);
-            if( o instanceof TextRecord ) {
+            if( o instanceof TextStyleChangeRecord ) {
+                Font f = ((TextStyleChangeRecord)o).getFont();
+                if( f != null ) lastFont = f;
+            } else {
                 TextRecord tr = (TextRecord) o;
+                //tr.updateRecord(lastFont);        !!!!!!!!!!!!!!!!!!!!!!!! UNCOMMENT
                 int idx = tr.getMaxIndex();
                 int adv = tr.getMaxAdvance();
                 if( idx > maxIdx ) maxIdx = idx;
@@ -162,8 +226,8 @@ public final class LazyText extends FlashDef implements TextBlock {
             }
 
         }
-        nGlyphBits = Util.getMinBitsU(maxIdx);
-        nAdvanceBits = Util.getMinBitsS(maxAdv);
+        int nGlyphBits = Util.getMinBitsU(maxIdx);
+        int nAdvanceBits = Util.getMinBitsS(maxAdv);
 
         fob.writeByte(nGlyphBits);
         fob.writeByte(nAdvanceBits);
@@ -178,15 +242,29 @@ public final class LazyText extends FlashDef implements TextBlock {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"LazyText: id="+getID()+", nGlyphBits="+nGlyphBits+", nAdvanceBits="+nAdvanceBits );
+        out.println( indent+"LazyText: id="+getID() );
         bounds.printContent(out, indent+"    ");
         matrix.printContent(out, indent+"    ");
         records.printContent( out, indent+"    " );
     }
 
+    // ------------------------------------------------------- //
+    //                 TextBlock implementation                //
+    /**
+     * Layouts this text.
+     * <p>
+     * Does nothing, because the text is already laid out.
+     */
     public void layout() {
     }
 
+    /**
+     * Returns vector of {@link TextRecord}s from this text
+     * of specified font.
+     *
+     * @param font   font of text records to be returned
+     * @return text records of specified font
+     */
     public IVVector getTextRecords( Font font ) {
         IVVector trs = new IVVector();
         Font lastFont = null;
@@ -201,6 +279,7 @@ public final class LazyText extends FlashDef implements TextBlock {
         }
         return trs;
     }
+    // ------------------------------------------------------- //
 
     public void collectDeps( DepsCollector dc ) {
         for( int i=0; i<records.size(); i++ ) {
@@ -226,17 +305,11 @@ public final class LazyText extends FlashDef implements TextBlock {
         return true;
     }
 
-    public Rect getBounds() {
-        return bounds;
-    }
-
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((LazyText)item).withAlpha = withAlpha;
         ((LazyText)item).bounds = (Rect) bounds.getCopy(copier);
         ((LazyText)item).matrix = (Matrix) matrix.getCopy(copier);
-        ((LazyText)item).nGlyphBits = nGlyphBits;
-        ((LazyText)item).nAdvanceBits = nAdvanceBits;
         ((LazyText)item).records = records.getCopy(copier);
         return item;
     }

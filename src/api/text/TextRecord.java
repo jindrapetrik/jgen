@@ -57,17 +57,27 @@ import java.io.*;
 import java.util.*;
 
 /**
- * TextRecord
+ * TextRecord.
+ *
+ * Defines a text of the same style.
+ *
+ * @author Dmitry Skavish
+ * @see TextStyleChangeRecord
  */
 public final class TextRecord extends FlashItem {
 
-    private int size;
-    private char[] text;
-    private int[] indexes;
-    private int[] advances;
+    private int size;           // size of the text (number of characters)
+    private char[] text;        // the text itself ('size' characters)
+    private int[] indexes;      // indexes of the text in font's codetable
+    private int[] advances;     // advance values of the text
 
     public TextRecord() {}
 
+    /**
+     * Creates text record of zero size and of specified capacity
+     *
+     * @param maxSize capacity of created text record
+     */
     public TextRecord( int maxSize ) {
         text = new char[ maxSize ];
         indexes = new int[ maxSize ];
@@ -83,17 +93,89 @@ public final class TextRecord extends FlashItem {
     public int[] getIndexes() { return indexes; }
     public int[] getAdvances() { return advances; }
 
-    public char getChar( int i ) { return text[i]; }
-    public int getIndex( int i ) { return indexes[i]; }
-    public int getAdvance( int i ) { return advances[i]; }
+    /**
+     * Returns character at specified index
+     *
+     * @param i      index of the character to be returned
+     * @return character at specified index
+     */
+    public char getChar( int i ) {
+        return text[i];
+    }
 
-    public void setChar( int i, char ch ) { text[i] = ch; }
-    public void setIndex( int i, int index ) { indexes[i] = index; }
-    public void setAdvance( int i, int advance ) { advances[i] = advance; }
+    /**
+     * Returns character's index at specified index
+     *
+     * @param i      index of the character's index to be returned
+     * @return character's index at specified index
+     */
+    public int getIndex( int i ) {
+        return indexes[i];
+    }
 
-    public int getSize() { return size; }
-    public void setSize( int size ) { this.size = size; }
+    /**
+     * Returns advance value at specified index
+     *
+     * @param i      index of the advance value to be returned
+     * @return advance value at specified index
+     */
+    public int getAdvance( int i ) {
+        return advances[i];
+    }
 
+    /**
+     * Sets new character at specified index
+     *
+     * @param i      index of the character to be set
+     * @param ch     character to be set
+     */
+    public void setChar( int i, char ch ) {
+        text[i] = ch;
+    }
+
+    /**
+     * Sets new character's index at specified index
+     *
+     * @param i      index of the character's index to be set
+     * @param index  character's index to be set
+     */
+    public void setIndex( int i, int index ) {
+        indexes[i] = index;
+    }
+
+    /**
+     * Sets new advance value at specified index
+     *
+     * @param i      index of the advance value to be set
+     * @param ch     advance value to be set
+     */
+    public void setAdvance( int i, int advance ) {
+        advances[i] = advance;
+    }
+
+    /**
+     * Returns size of the text
+     *
+     * @return size of the text
+     */
+    public int getSize() {
+        return size;
+    }
+
+    /**
+     * Sets new size of the text
+     *
+     * @param size   new size of the text
+     */
+    public void setSize( int size ) {
+        this.size = size;
+    }
+
+    /**
+     * Returns width of the text in twixels
+     *
+     * @return width of the text in twixels
+     */
     public int getWidth() {
         int width = 0;
         for( int i=0; i<size; i++ ) {
@@ -102,25 +184,77 @@ public final class TextRecord extends FlashItem {
         return width;
     }
 
+    /**
+     * Updates indexes and advance values of this record from specified font
+     *
+     * @param font   font to update from
+     */
+    public void updateRecord( Font font ) {
+        for( int i=0; i<size; i++ ) {
+            char ch = text[i];
+            int idx = font.getIndex(ch);
+            if( idx != -1 ) {
+                indexes[i] = idx;
+                advances[i] = font.getAdvanceValue(idx);
+            }
+        }
+    }
+
+    /**
+     * Adds new index and advance value.
+     * <P>
+     * Does not check for overflow.
+     *
+     * @param index   new index to be added
+     * @param advance new advance value to be added
+     */
     public void add( int index, int advance ) {
         indexes[size] = index;
         advances[size] = advance;
         size++;
     }
 
+    /**
+     * Adds new character, index and advance value.
+     * <P>
+     * Does not check for overflow.
+     *
+     * @param ch      new character to be added
+     * @param index   new index to be added
+     * @param advance new advance value to be added
+     */
     public void add( char ch, int index, int advance ) {
         text[size] = ch;
         add( index, advance );
     }
 
+    /**
+     * Returns maximum index
+     *
+     * @return maximum index
+     */
     public int getMaxIndex() {
         return Util.getMax(indexes, size);
     }
 
+    /**
+     * Returns maximum advance value
+     *
+     * @return maximum advance value
+     */
     public int getMaxAdvance() {
         return Util.getMax(advances, size);
     }
 
+    /**
+     * Writes this text record to flash buffer.
+     * <P>
+     * Expects two-element integer array in userdata of flashbuffer.
+     * First element is number of glyph bits and second - number of
+     * advance value bits.
+     *
+     * @param fob    flashbuffer to write to
+     */
     public void write( FlashOutput fob ) {
         int[] nbits = (int[]) fob.getUserData();
         int nGlyphBits   = nbits[0];

@@ -58,14 +58,21 @@ import com.iv.flash.api.text.*;
 import java.io.*;
 import java.util.*;
 
+/**
+ * This class represent MM Generator undocumented text tag.
+ * <P>
+ * It contains vector of {@link TextItem}s.
+ *
+ * @author Dmitry Skavish
+ */
 public final class Text extends FlashDef implements TextBlock {
 
-    private boolean withAlpha;
-    private Rect bounds;        // original bounds
-    private Rect genBounds;     // bounds from generator tag
-    private Matrix matrix;
-    private IVVector items = new IVVector();
-    private TextLayout myLayout;
+    private boolean withAlpha;              // true if color of change record has alpha
+    private Rect bounds;                    // original bounds of the text
+    private Rect genBounds;                 // bounds from MM Generator tag
+    private Matrix matrix;                  // matrix of the text
+    private IVVector items = new IVVector();// vector of TextItems
+    private TextLayout myLayout;            // layout of this text
 
     public Text() {}
 
@@ -84,37 +91,34 @@ public final class Text extends FlashDef implements TextBlock {
         return Tag.DEFINETEXT;
     }
 
-    public static FlashDef parse( Parser p, boolean withAlpha ) {
-        if( !p.getFile().isTemplate() ) {
-            return LazyText.parse( p, withAlpha );
-        } else {
-            Text text = new Text( withAlpha );
-            // get id
-            text.setID( p.getUWord() );
-            // get bounds and matrix
-            text.bounds = Rect.parse(p);
-            text.matrix = Matrix.parse(p);
+    // ------------------------------------------------------- //
+    //                 TextBlock implementation                //
 
-            // do not parse futher, generator text tag will follow
-            p.skipLastTag();
-
-            return text;
-        }
-    }
-
+    /**
+     * Layout this text
+     */
     public void layout() {
         if( myLayout != null ) return;
         doLayout();
     }
 
-    protected void doLayout() {
-        myLayout = new TextLayout(this,genBounds!=null?genBounds:bounds);
-        myLayout.layout();
-    }
-
+    /**
+     * Returns vector of {@link TextRecord}s from this text
+     * of specified font.
+     *
+     * @param font   font of text records to be returned
+     * @return text records of specified font
+     */
     public IVVector getTextRecords( Font font ) {
         layout();
         return myLayout.getTextRecords( font );
+    }
+
+    // ------------------------------------------------------- //
+
+    protected void doLayout() {
+        myLayout = new TextLayout(this,genBounds!=null?genBounds:bounds);
+        myLayout.layout();
     }
 
     public void collectDeps( DepsCollector dc ) {
@@ -161,12 +165,30 @@ public final class Text extends FlashDef implements TextBlock {
         this.bounds = bounds;
     }
 
+    /**
+     * Returns vector of all text items ({@link TextItem}) of this text.
+     *
+     * @return vector of {@link TextItem}
+     */
     public IVVector getTextItems() {
         return items;
     }
+
+    /**
+     * Sets new vector of text items ({@link TextItem}) for this text.
+     *
+     * @param items  new vector of {@link TextItem}
+     */
     public void setTextItems( IVVector items ) {
         this.items = items;
     }
+
+    /**
+     * Adds new text item to this text
+     *
+     * @param item   new text item to be added
+     * @return added text item
+     */
     public TextItem addTextItem( TextItem item ) {
         items.addElement(item);
         return item;
@@ -175,12 +197,43 @@ public final class Text extends FlashDef implements TextBlock {
     public void setMatrix( Matrix matrix ) {
         this.matrix = matrix;
     }
+
     public Matrix getMatrix() {
         return matrix;
     }
 
     /**
-     * Parse macromedia generator define text tag: 0x2A
+     * Parses any DefineText tag.
+     * <P>
+     * If current parsed file is not generator template
+     * then parse text lazy ({@link LazyText}).
+     *
+     * @param p         parser to parse with
+     * @param withAlpha with alpha or not
+     * @return LazyText or Text
+     */
+    public static FlashDef parse( Parser p, boolean withAlpha ) {
+        if( !p.getFile().isTemplate() ) {
+            return LazyText.parse( p, withAlpha );
+        } else {
+            Text text = new Text( withAlpha );
+            // get id
+            text.setID( p.getUWord() );
+            // get bounds and matrix
+            text.bounds = Rect.parse(p);
+            text.matrix = Matrix.parse(p);
+
+            // do not parse futher, generator text tag will follow
+            p.skipLastTag();
+
+            return text;
+        }
+    }
+
+    /**
+     * Parses MM Generator define text tag: 0x2A.
+     * <P>
+     * Creates vector of TextItems
      */
     public void parseGenText( Parser p ) {
         genBounds = Rect.parse(p);

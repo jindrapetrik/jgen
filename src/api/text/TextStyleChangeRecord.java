@@ -57,17 +57,49 @@ import java.io.*;
 import java.util.*;
 
 /**
- * TextStyleChangeRecord
+ * TextStyleChangeRecord.
+ * <p>
+ * Changes the text style or/and position of the following text (TextRecord)
+ *
+ * @author Dmitry Skavish
+ * @see TextRecord
  */
 public final class TextStyleChangeRecord extends FlashItem {
 
-    private Font font = null;
-    private Color color = null;
-    private int xOffset = Integer.MAX_VALUE;
-    private int yOffset = Integer.MAX_VALUE;
-    private int height;
+    private Font font = null;                   // font of the following text
+    private Color color = null;                 // color of the following text
+    private int xOffset = Integer.MAX_VALUE;    // x of the following text
+    private int yOffset = Integer.MAX_VALUE;    // y of the following text
+    private int height;                         // font height
 
+    /**
+     * Creates empty change record
+     */
     public TextStyleChangeRecord() {}
+
+    /**
+     * Creates change record of font and color
+     *
+     * @param font   new font
+     * @param height height of the new font
+     * @param color  new color
+     */
+    public TextStyleChangeRecord( Font font, int height, Color color ) {
+        this.font = font;
+        this.height = height;
+        this.color = color;
+    }
+
+    /**
+     * Creates change record of X and Y
+     *
+     * @param x      new X (in twixels)
+     * @param y      new Y (in twixels)
+     */
+    public TextStyleChangeRecord( int x, int y ) {
+        this.xOffset = x;
+        this.yOffset = y;
+    }
 
     public void setFont( Font font ) { this.font = font; }
     public void setColor( Color color ) { this.color = color; }
