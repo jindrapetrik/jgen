@@ -320,6 +320,49 @@ public final class LazyText extends FlashDef implements TextBlock {
         }
     }
 
+    private static final int EPS = 10;
+
+
+    /**
+     * if x == 0 && prevX was at the end then append
+     * if x == 0 && prevX was NOT at the end then new item
+     * if x != 0 then check if rest of x != 0 then if they are equal it's 'center'
+     * @return
+     */
+/*    public Text createText() {
+        Font font = null;
+        Color color = null;
+        int x = 0, y = 0;
+        int height = 0;
+
+        boolean newItem = false;
+        IVVector items = new IVVector();
+        TextItem curItem = null;
+        for( int i=0; i<records.size(); ) {
+            Object o = records.elementAt(i++);
+            if( !(o instanceof TextStyleChangeRecord) ) return null;
+            TextStyleChangeRecord tsr = (TextStyleChangeRecord) o;
+            o = records.elementAt(i++);
+            if( !(o instanceof TextRecord) ) return null;
+            TextRecord tr = (TextRecord) o;
+
+            if( tsr.getFont() != null ) {
+                font = tsr.getFont();
+                height = tsr.getHeight();
+                newItem = true;
+            }
+
+            if( tsr.getX() != Integer.MAX_VALUE ) {
+                x = tsr.getX();
+            }
+            if( tsr.getY() != Integer.MAX_VALUE ) y = tsr.getY();
+
+            String str = new String(tr.getText(), 0, tr.getSize());
+            String str1 = context.apply(str);
+            if( str == str1 ) continue;
+        }
+    }
+*/
 /*    public void apply( Context context ) {
         super.apply( context );
         for( int i=0; i<records.size(); i++ ) {
@@ -332,22 +375,26 @@ public final class LazyText extends FlashDef implements TextBlock {
             }
         }
     }
-*/
-/*    protected boolean _isConstant() {
-        // the result of this method is cached in call to isConstant() (without underscore)
+
+    protected boolean _isConstant() {
+        // the result of this method is cached in call to isConstant()
         for( int i=0; i<records.size(); i++ ) {
             Object o = records.elementAt(i);
             if( o instanceof TextRecord ) {
                 TextRecord tr = (TextRecord) o;
                 int size = tr.getSize();
                 for( int j=0; j<size; j++ ) {
-                    if( tr.getChar(i) == '{' ) return false;
+                    if( tr.getChar(j) == '{' ) {
+                        int k = j+1;
+                        if( k < size && tr.getChar(k) != '{' ) return false;
+                    }
                 }
             }
         }
         return true;
     }
 */
+
     public boolean isConstant() {
         return true;
     }

@@ -168,7 +168,8 @@ public abstract class Context {
                 String varName = new String( sa, pos+1, end-start1 );
                 String value = null;
 
-                if( varName.length()>1 ) {
+                int varlen = varName.length();
+                if( varlen>0 ) {
                     char ch = varName.charAt(0);
                     if( ch == '$' ) {   // check for command
                         String cmdCall = apply(varName).trim();
@@ -178,7 +179,7 @@ public abstract class Context {
                         } else {
                             value = cmdexec.executeCommand(this, cmdCall);
                         }
-                    } else if( ch == '#' ) { // check for inline javascript, convinient way to use js
+                    } else if( ch == '#' && varlen > 1 ) { // check for inline javascript, convinient way to use js
                         String js_text = varName.substring(1);
                         value = Util.executeJSString(this, js_text, null);
                     } else {

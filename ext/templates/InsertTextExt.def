@@ -99,7 +99,7 @@
         Name                    Type
         Type                    List
         Token                   fontType
-        DValue          Arial
+        DValue                  Arial
         ValueList               Arial
         ValueList               Arial Black
         ValueList               Comic Sans MS
@@ -107,7 +107,12 @@
         ValueList               Impact
         ValueList               Times New Roman
         ValueList               Verdana
-        HelpString      Specifies the font type used. Note, you must use the Font File setting to specify a font type on a Macintosh.
+        ValueList               NimbusMonL
+        ValueList               NimbusRomNo9L
+        ValueList               NimbusSanL
+        ValueList               Dingbats
+        ValueList               StandardSymL
+        HelpString              Specifies the font type used. Note, you must use the Font File setting to specify a font type on a Macintosh.
 
     [Value]
         Name                    Font File

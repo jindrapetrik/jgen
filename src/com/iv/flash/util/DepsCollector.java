@@ -68,7 +68,8 @@ import com.iv.flash.api.text.*;
 public final class DepsCollector {
 
     protected Hashtable allGenerated = new Hashtable();
-    protected IVVector[] collected = new IVVector[20];
+    protected IVVector collected = new IVVector(20);
+    //protected IVVector[] collected = new IVVector[20];
     protected int current = -1;
     protected IVVector fonts;
 
@@ -79,7 +80,7 @@ public final class DepsCollector {
      */
     public DepsCollector( FontsCollector fc ) {
         fonts = fc.getFonts();
-        for( int i=0; i<collected.length; i++ ) collected[i] = new IVVector();
+        //for( int i=0; i<collected.length; i++ ) collected[i] = new IVVector();
     }
 
     /**
@@ -88,7 +89,7 @@ public final class DepsCollector {
      * @param item   item to collect
      */
     public void addDep( FlashItem item ) {
-        collected[current].addElement(item);
+        getLevel(current).addElement(item);
     }
 
     /**
@@ -131,7 +132,7 @@ public final class DepsCollector {
      * Starts next level of collection.
      */
     public void startCollect() {
-        collected[++current].reset();
+        getLevel(++current).reset();
         //for( int i=0; i<current; i++ ) System.out.print( "  " );
         //System.out.println( "start collect: current="+current );
     }
@@ -151,6 +152,22 @@ public final class DepsCollector {
      * @return vector of all objects collected on current level
      */
     public IVVector getCollected() {
-        return collected[current];
+        return getLevel(current);
     }
+
+    private IVVector getLevel( int num ) {
+        IVVector level;
+        if( num >= collected.size() ) {
+            level = new IVVector();
+            collected.setElementAt(level, num);
+        } else {
+            level = (IVVector) collected.elementAt(num);
+            if( level == null ) {
+                level = new IVVector();
+                collected.setElementAt(level, num);
+            }
+        }
+        return level;
+    }
+
 }
