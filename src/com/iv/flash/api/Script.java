@@ -472,7 +472,9 @@ public final class Script extends FlashDef {
                     tFrame.addElement(ImportAssets.parse(p));
                     break;
                 case Tag.DEFINEVIDEOSTREAM:
-                    tFrame.addElement(VideoStream.parse(p));
+                    VideoStream v = VideoStream.parse(p);
+                    tFrame.addElement(v);
+                    p.addDef(v);
                     break;
                 case Tag.VIDEOFRAME:
                     tFrame.addElement(VideoFrame.parse(p));

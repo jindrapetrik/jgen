@@ -121,6 +121,7 @@ public class VideoFrame extends FlashObject {
 
     public void printContent( PrintStream out, String indent ) {
         out.println(indent + "VideoFrame: sequenceNumber=" + sequenceNumber);
+        packet.printContent(out);
     }
 
     public boolean isConstant() {
