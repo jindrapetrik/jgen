@@ -148,7 +148,7 @@ public final class Text extends FlashDef implements TextBlock {
 
     public Rect getBounds() {
         // do I have to call layout here ? probably yes
-        // layout();
+        layout();
         return bounds;
     }
     public void setBounds( Rect bounds ) {

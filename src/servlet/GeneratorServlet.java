@@ -59,7 +59,9 @@ import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.log.*;
+import com.iv.flash.url.*;
 import com.iv.flash.api.image.*;
+import com.iv.flash.api.sound.*;
 
 /**
  * Generator servlet
@@ -72,7 +74,7 @@ public class GeneratorServlet extends HttpServlet {
     private int maxThreads = 0;
     private int gcAfterJobsCount = 0;
     private int jobsCountSinceLastGC = 0;
-    private boolean wrapImages = false;
+    private boolean wrapAssets = false;
 
     public void init( ServletConfig config ) throws ServletException {
         super.init( config );
@@ -81,7 +83,7 @@ public class GeneratorServlet extends HttpServlet {
         StatManager.init();
         maxThreads = PropertyManager.getIntProperty( "com.iv.flash.maxThreads", 0 );
         gcAfterJobsCount = PropertyManager.getIntProperty( "com.iv.flash.garbageCollectAfterJobCount", 0 );
-        wrapImages = PropertyManager.getBoolProperty( "com.iv.flash.wrapImages", false );
+        wrapAssets = PropertyManager.getBoolProperty( "com.iv.flash.wrapAssets", false );
         // get name of error template
         String fileName = PropertyManager.getProperty("com.iv.flash.errorTemplate","bin/error.swt");
         if( fileName != null ) {
@@ -237,11 +239,13 @@ public class GeneratorServlet extends HttpServlet {
             try {
                 Context context = createServletContext( req );
                 
-                if( wrapImages && 
+                if( wrapAssets && 
                     (fileName.endsWith( ".jpg.swt" ) ||
                      fileName.endsWith( ".gif.swt" )) )
                 {
                     fob = wrapImage( fileName.substring(0, fileName.length()-4), context );
+                } else if( wrapAssets && fileName.endsWith( ".mp3.swt" ) ) {
+                    fob = wrapSound( fileName.substring(0, fileName.length()-4), context );
                 } else {
                     fob = process( fileName, context );
                 }
@@ -323,6 +327,40 @@ public class GeneratorServlet extends HttpServlet {
         FlashFile file = FlashFile.newFlashFile();
         
         file.setFrameSize( inst.getBounds() );
+        file.setMainScript( script );
+        
+        return file.generate();
+    }
+      
+    /**
+     * Wrap sound into .swf file
+     * <p>
+     * possible parameters in request:<br>
+     *   http://host/image.mp3.swt?delay=100<br><br>
+     */
+    protected FlashOutput wrapSound( String fileName, Context context ) 
+        throws ServletException, IVException, IOException 
+    {
+        Script script = new Script(1);
+        script.setMain();
+        
+        MP3Sound sound = MP3Sound.newMP3Sound( IVUrl.newUrl(fileName), true );
+
+        // Set the delay if provided
+        int delay = Util.toInt(context.getValue("delay"), 0);
+
+        if( delay != 0 ) {
+            sound.setDelaySeek( delay );
+        }
+
+        SoundInfo soundInfo = SoundInfo.newSoundInfo( 0 );
+        StartSound startSound = StartSound.newStartSound( sound, soundInfo );
+
+        script.newFrame().addFlashObject( startSound );
+        
+        FlashFile file = FlashFile.newFlashFile();
+        
+        file.setFrameSize( new Rect(0,0,0,0) );
         file.setMainScript( script );
         
         return file.generate();

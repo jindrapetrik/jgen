@@ -254,9 +254,26 @@ public final class TextLayout {
         }
         return trs;
     }
+
+    private void alignLine() {
+        switch( curItem.align ) {
+            case 0: // left
+                break;
+            case 1: // right
+                x += line_window-line_width;
+                break;
+            case 2: // center
+                x += (line_window-line_width)/2;
+                break;
+            case 3: // justify
+                // ........
+                break;
+        }
+    }
     
     public void layout() {
         IVVector items = myText.getTextItems();
+//        System.out.println( "layout of '"+((TextItem)items.elementAt(0)).text+"'" );
 
         rect_width = bounds.getWidth();
 
@@ -295,19 +312,7 @@ public final class TextLayout {
                 }
                 isNowWord = isWord;
                 if( ch == '\r' || ch == '\n' ) {
-                    switch( curItem.align ) {
-                        case 0: // left
-                            break;
-                        case 1: // right
-                            x += line_window-line_width;
-                            break;
-                        case 2: // center
-                            x += (line_window-line_width)/2;
-                            break;
-                        case 3: // justify
-                            // ........
-                            break;
-                    }
+                    alignLine();
                     if( k == text_len-1 ) endLine();
                     else {
                         char ch1 = text.charAt(k+1);
@@ -353,7 +358,7 @@ public final class TextLayout {
             if( curLine == null ) newParagraph();
             else curLine.newRecord();
         }
-
+        alignLine();
         endLine();
         
         y -= max_linesp;

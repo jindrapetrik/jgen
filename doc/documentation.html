@@ -1,3 +1,4 @@
+<!-- saved from url=(0022)http://internet.e-mail -->
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
 <html>
 <head>
@@ -22,7 +23,95 @@ header();
 </tr>
 <tr>
 	<td class="content">
-	&lt;&lt;&lt;under construction&gt;&gt;&gt;
+	The documentation on JGenerator is not available yet, but since JGenerator emulates 
+	Macromedia Generator you can check numerous MM Generator resources on the web. 
+	They are equally good for JGenerator too. Here are just a couple of links:<br><br>
+	<a href="http://www.macromedia.com/software/generator/download/">Macromedia Generator resources</a><br>
+	<a href="http://www.markme.com">Mike Chambers's site (a lot of tips and tutorials)</a><br>
+	<a href="http://www.flashgen.com">FlashGen.com (tutorials)</a><br>
+	<a href="http://www.flashmove.com/gen">FlashMove.com</a><br>
+	<a href="http://www.flashkit.com">FlashKit.com</a><br>
+	<p>
+	However JGenerator has its own unique features and there are also some differences from
+	Macromedia Generator. Here is a list of most of them.
+	<p>
+	<ol>
+	<li><a href="#1">Wrap assets (images and sound)</a>
+	<li><a href="#2">Error handling</a>
+	<li><a href="#3">Text layout</a>
+	<li><a href="#4">Case sensitivity</a>
+	<li><a href="#10">Not implemented features</a>
+	</ol>
+	<p>
+	<img src="images/blackdot.gif" width=600 height=1>
+	<p>
+	<ol>
+	<li><a name="1"><b>Wrap assets (images and sound)</b></a>
+	  <ol>
+	  <p>What is this? Suppose you need to load an image into your movie dynamically, i.e. during
+	  execution of the movie. Flash player cannot load an image directly, but can load another flash movie (.swf)
+	  <p>So in order to load an image you have to go to Flash, then import desired image and eventually export
+	  the movie to .swf, so that flash player will be able to load it later. 
+	  <p>Another way is to create generator template with a single object "Insert Image", then export it to .swt 
+	  and load it from flash using something like <code>loadMovieNum( "myImageTemplate.swt?imageFileName=flowers.jpg", 2 );</code>
+	  <p>JGenerator offers you the third way (of course the second one is always available too), which is simpler and flexible.
+	  That is what is called "wrap assets". It works like this whenever you need to load some resource like image or sound you
+	  call <code>loadMovie()</code> and add ".swt" to the end of the resource name. You don't have to create .swf or .swt, you
+	  just need to have JGenerator installed on your server.
+	  <p>For example if you need to load flowers.jpg into _level1 of your movie you call <code>loadMovieNum( "flowers.jpg.swt", 1 );</code>
+	  <p>If you need to load mp3 into your movie you call <code>loadMovieNum( "beatles.mp3.swt", 100 );</code>
+	  <p>You can control images' wrapping with these parameters:<br>
+	   - <i>center=true</i>  put movie center into image's center<br>
+	   - <i>center=false</i>  put movie center into image's top left corner<br>
+	   - <i>width=&lt;pixels&gt;</i> set width of the generated movie (cause scaling)<br>
+	   - <i>height=&lt;pixels&gt;</i> set height of the generated movie (cause scaling)<br>
+	   if you want to scale an image you have to provide both 'width' and 'height'.
+	  <p>You can control sounds' wrapping with these parameters:<br>
+	   - <i>delay=&lt;ms&gt;</i>  sound will be delayed by specified value<br>
+	  <p>Wrap assets feature can be turned off by editing property 'com.iv.flash.wrapAssets' in iv.properties file
+	  </ol>
+	  <p>
+	<li><a name="2"><b>Error handling</b></a>
+	  <ol>
+	  <p>Beginning from version 1.2.4 JGenerator has advanced error handling capabilities.
+	  <p>It does not exit anymore when it encounters errors during processing of generator objects/commands. 
+	  Depending on the property com.iv.flash.showErrorsInline it will either display an error directly in generator object's placeholder
+	  or just ignore it. In both cases the error will be logged as usual.
+	  <p>For example if this is your template:<p><img src="images/error_handling2.jpg">
+	  <p>then this will be your generated movie with the property com.iv.flash.showErrorsInline set to true:<p><img src="images/error_handling1.jpg">
+	  <p>and then this will be your generated movie with the property com.iv.flash.showErrorsInline set to false:<p><img src="images/error_handling3.jpg">
+	  </ol>
+	  <p>
+	<li><a name="3"><b>Text layout</b></a>
+	  <ol>
+	  <p>There is some difference between how JGenerator and Macromedia Generator process text blocks.
+	  <p>Text bounds (rectangle around a text) in Macromedia Generator is calculated so that it's just enough
+	  to enclose its text. For example if you defined text like this: <img src="images/text1.gif"> then after being
+	  processed by Macromedia Generator the bounds of the text will be (in red): <img src="images/text2.gif">
+	  <p>But JGenerator when calculating bounds takes into account what an user specified for this. So in our example JGenerator
+	  would calculate bounds like this (in red): <img src="images/text3.gif">
+	  <p>What does it mean? Well as an example let's take a standard Macromedia Generator insert table example. 
+	  Let's change parameter "sizing" of Table object from 'fixed' to 'auto' to see how the table will be changed if we want
+	  to scale all the cells. 
+	  <p>This table was generated by Macromedia Generator:<p><img src="images/table1.jpg">
+	  <p>This table was generated by JGenerator:<p><img src="images/table2.jpg">
+	  <p>The difference should be very clear now. The text in JGenerator table looks much nicer than in MM Generator table.
+	  <p>You probably noticed that images in the table produced by JGenerator are shifted a little bit. That's because I used
+	  Macromedia'a examples for that. If you look into this insertTable example by yourself you will see that all movie clips
+	  which are used in this table are also shifted, although they have to be aligned so that their center will be in their
+	  top left corner. I don't have any explanation on that except that MM Generator just works this way, but that's another 
+	  difference which you probably would want to take into account.
+	  </ol>
+	  <p>
+	<li><a name="4"><b>Case sensitivity</b></a>
+	  <ol>
+	  <p>All variables and symbols' names in Macromedia Generator are case insensitive. In JGenerator you can control it.
+	  <p>By default JGenerator behaves as MM Generator, but if for some reasons you want to have variables and symbols'
+	  names to be case sensitive, just change com.iv.flash.varCaseSensitive property to true.
+	  </ol>
+	  <p>
+	<li><a name="10"><b>Not implemented features</b></a>
+	</ol>
 	</td>
 </tr>
 </table>	

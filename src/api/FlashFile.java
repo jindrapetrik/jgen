@@ -171,6 +171,7 @@ public final class FlashFile {
      * Add definition by name
      */
     public void addDefToLibrary( String name, FlashDef def ) {
+        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
         defsByName.put(name, def);
     }
 
@@ -178,6 +179,7 @@ public final class FlashFile {
      * Finds definition by name in the file and all external files (if any)
      */
     public FlashDef getDefFromLibrary( String name ) {
+        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
         FlashDef def = (FlashDef) defsByName.get(name);
         if( def != null ) return def;
         if( externalFiles.size() > 0 ) {

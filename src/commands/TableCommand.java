@@ -49,12 +49,21 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
+import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import java.io.*;
 import java.text.*;
 import java.util.*;
 
+/*
+ * 03/23/2001 fixed some problems with help from Patrick Talbot
+ */
+ 
+/**
+ * Insert Table command
+ *
+ */
 public class TableCommand extends GenericCommand {
 
     public static final int FIXED  = 0;
@@ -72,6 +81,7 @@ public class TableCommand extends GenericCommand {
     protected String  defsym;           // default symbol name
     protected String  labelformat;      // Arial, Times, Courier, name of the font
     protected int     labelsizing;      // auto, fixed, half, double
+    protected int     labelsize;        // size of label text
     protected boolean borders;          // true, false
     protected AlphaColor bordercolor;   // border color
     protected int     borderthickness;  // thickness of border in twips
@@ -88,7 +98,7 @@ public class TableCommand extends GenericCommand {
 
     protected String[] parseLabels( String s ) {
         if( s == null || s.length() == 0 ) return null;
-        StringTokenizer st = new StringTokenizer(s, ",\t\n\r");
+        StringTokenizer st = new StringTokenizer(s, ",\t\n \r");
         IVVector v = new IVVector();
         while( st.hasMoreTokens() ) {
             v.addElement( st.nextToken() );
@@ -98,6 +108,16 @@ public class TableCommand extends GenericCommand {
         return rs;
     }
 
+    protected int parseLabelSizing( String s ) {
+        try {
+            labelsize = Integer.parseInt(s) * 20;
+            return FIXED;
+        } catch( NumberFormatException e ) {
+            labelsize = 18 * 20;
+            return parseSizing( s );
+        }
+    }
+    
     protected int parseSizing( String s ) {
         if( s.equalsIgnoreCase("fixed")  ) return FIXED;
         if( s.equalsIgnoreCase("auto")   ) return AUTO;
@@ -106,7 +126,7 @@ public class TableCommand extends GenericCommand {
         return AUTO;
     }
 
-    protected void putSymbolInCell( Frame frame, Script sym, Rect rect, int layer, int sizing, boolean prop ) {
+    protected Instance putSymbolInCell( Frame frame, FlashDef sym, Rect rect, int layer, int sizing, boolean prop ) {
         Matrix m = new Matrix();
         m.translate(rect.getXMin()+GRIDWIDTH, rect.getYMin()+GRIDWIDTH);
         switch( sizing ) {
@@ -131,7 +151,7 @@ public class TableCommand extends GenericCommand {
                 m.scale( 2.0 );
                 break;
         }
-        frame.addInstance(sym, layer, m, null);
+        return frame.addInstance(sym, layer, m, null);
     }
 
     protected void initParms( Context context ) throws IVException {
@@ -143,7 +163,7 @@ public class TableCommand extends GenericCommand {
         sizing          = parseSizing( getParameter( context, "sizing" ) );
         defsym          = getParameter( context, "defsym" );
         labelformat     = getParameter( context, "labelformat" );
-        labelsizing     = parseSizing( getParameter( context, "labelsizing" ) );
+        labelsizing     = parseLabelSizing( getParameter( context, "labelsizing" ) );
         rlabels         = parseLabels( getParameter( context, "rlabels" ) );
         clabels         = parseLabels( getParameter( context, "clabels" ) );
         mediafile       = getParameter( context, "mediafile" );
@@ -225,13 +245,13 @@ public class TableCommand extends GenericCommand {
         }
 
         Rect[][] cellRects = new Rect[totalCols][totalRows];
-        // create grid
+        // create grid (borders)
         if( borders ) {
             Shape shape = new Shape();
             int fullColor = shape.addLineStyle( new LineStyle(GRIDWIDTH, bordercolor) );
             int reducedColor = shape.addLineStyle( new LineStyle(GRIDWIDTH, bordercolor.getReducedColor()) );
-            shape.setLineStyle(fullColor);
             // draw cells with full color
+            shape.setLineStyle(fullColor);
             for( int c=0; c<totalCols; c++ ) {
                 for( int r=0; r<totalRows; r++ ) {
                     Rect rect = cellRects[c][r] = getCellRect( c, r );
@@ -245,8 +265,8 @@ public class TableCommand extends GenericCommand {
             shape.lineTo(winWidth, winHeight);
             shape.lineTo(0, winHeight);
 
-            shape.setLineStyle(reducedColor);
             // draw cells with reduced color
+            shape.setLineStyle(reducedColor);
             for( int c=0; c<totalCols; c++ ) {
                 for( int r=0; r<totalRows; r++ ) {
                     Rect rect = cellRects[c][r];
@@ -270,13 +290,14 @@ public class TableCommand extends GenericCommand {
             defSymbol = file.getScript(defsym);
         }
 
-        Script labelSymbol = null;
+        Font labelFont = null;
         if( isLabels ) {
-            if( labelformat == null ) labelformat = "Times";
-            labelSymbol = file.getScript(labelformat);
-            if( labelSymbol == null ) {
-                labelSymbol = file.getScript("Times");
-            }
+            if( labelformat == null ) labelformat = "Arial";
+            // map generator font names to font names from DefaultSymbolFile
+            if( labelformat.equals( "Times" ) ) labelformat = "Times New Roman"; 
+            else if( labelformat.equals( "Courier" ) ) labelformat = "Courier New"; 
+            
+            labelFont = getFont( file, labelformat );
         }
 
         if( clipIdx == -1 && defSymbol == null ) {
@@ -285,30 +306,32 @@ public class TableCommand extends GenericCommand {
 
         int col = 0, row = 0;
         int layer = 3;
+        int rbase = clabels != null? 1: 0;
+        int cbase = rlabels != null? 1: 0;
 
         // draw labels
-        if( labelSymbol != null ) {
+        if( labelFont != null ) {
             if( rlabels != null ) {
                 int nLabels = Math.min(totalRows, rlabels.length);
                 for( int i=0; i<nLabels; i++ ) {
                     String label = rlabels[i];
-                    StandardContext myContext = new StandardContext(context);
-                    myContext.setValue("text", label);
-                    Script myLabelSym = file.processScript(labelSymbol.copyScript(), myContext);
-                    putSymbolInCell( frame, myLabelSym, cellRects[0][i+1], layer++, labelsizing, true );
+                    Rect r = cellRects[0][i+rbase];
+                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, r.getWidth(), r.getHeight() );
+                    ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
+                    putSymbolInCell( frame, text, r, layer++, labelsizing, true );
                 }
-                row++;
+                col++;
             }
             if( clabels != null ) {
                 int nLabels = Math.min(totalCols, clabels.length);
                 for( int i=0; i<nLabels; i++ ) {
                     String label = clabels[i];
-                    StandardContext myContext = new StandardContext(context);
-                    myContext.setValue("text", label);
-                    Script myLabelSym = file.processScript(labelSymbol.copyScript(), myContext);
-                    putSymbolInCell( frame, myLabelSym, cellRects[i+1][0], layer++, labelsizing, true );
+                    Rect r = cellRects[i+cbase][0];
+                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, r.getWidth(), r.getHeight() );
+                    ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
+                    putSymbolInCell( frame, text, r, layer++, labelsizing, true );
                 }
-                col++;
+                row++;
             }
         }
 
@@ -329,35 +352,28 @@ public class TableCommand extends GenericCommand {
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
 
-            putSymbolInCell( frame, myScript, cellRects[col][row], layer++, sizing, true );
+            Instance myInst = putSymbolInCell( frame, myScript, cellRects[col][row], layer++, sizing, true );
+            
+            Matrix matrix = myInst.matrix;
+            if( halign.equalsIgnoreCase("right") ) {
+                matrix.translateX( cellWidth );
+            } else if( halign.equalsIgnoreCase("center") ) {
+                matrix.translateX( cellWidth/2 );
+            }
+                      
+            if( valign.equalsIgnoreCase("bottom") ) {
+                matrix.translateY( cellHeight );
+            } else if( valign.equalsIgnoreCase("center") ) {
+                matrix.translateY( cellHeight/2 );
+            }
+                    
             col++;
             if( col >= totalCols ) {
                 row++;
-                col = rlabels != null? 1: 0;
+                col = cbase;
                 if( row >= totalRows ) break;
             }
 
-            //      int delta = 0;
-            // alignment
-            /*        double shiftX, shiftY;
-                    if( isVertical ) {
-                      shiftX = winBounds.getWidth();
-                      shiftY = height;
-                    } else {
-                      shiftX = width;
-                      shiftY = winBounds.getHeight();
-                    }
-                    if( halign.equalsIgnoreCase("right") ) {
-                      matrix.translateX( shiftX );
-                    } else if( halign.equalsIgnoreCase("center") ) {
-                      matrix.translateX( shiftX/2 );
-                    }
-                      
-                    if( valign.equalsIgnoreCase("bottom") ) {
-                      matrix.translateY( shiftY );
-                    } else if( valign.equalsIgnoreCase("center") ) {
-                      matrix.translateY( shiftY/2 );
-                    }*/
         }
 
         return tableScript;

@@ -25,6 +25,7 @@ header();
 <A HREF="#3">Configuring JGenerator on JRun 2.3</A><br>
 <A HREF="#30">Configuring JGenerator on JRun 3.0 (by Nico Joos)</A><br>
 <A HREF="#6">Configuring JGenerator on IIS4/ServletExec 3.x (by CJ Smessaert)</A><br>
+<A HREF="#7">Configuring JGenerator on JServ (by Tobi)</A><br>
 <A HREF="#4">How to use the JGenerator for offline processing?</A><br>
 <A HREF="#5">What all these files under JGenerator directory are for ?</A><br>
 </p>
@@ -43,6 +44,8 @@ the JGenerator would be up to high volume serving.</A><br>
 work on a server with no display server.</A><br>
 <A HREF="#108">Would there be a way to run Jgenerator off a CD with a JDK on the CD as well, without having to install
 anything ?</A><br>
+<A HREF="#109">Where can I learn about Java API to JGenerator?</A><br>
+<A HREF="#110">I want to put "powered by JGenerator" button on my page. Do you have some?</A><br>
 </p>
 
 <BR>
@@ -151,7 +154,7 @@ AddHandler jserv-servlet .swt
     There is a <a href="JGenerator_on_JRun3.doc">link</a> to MSWord document which describes this.<br>
 </BLOCKQUOTE>
 
-<p class=faqhead1><A NAME="6">Configuring jGenerator on IIS4/ServletExec 3.x (by CJ Smessaert cj@ignitionstate.com)</A></p>
+<p class=faqhead1><A NAME="6">Configuring JGenerator on IIS4/ServletExec 3.x (by CJ Smessaert)</A></p>
 <BLOCKQUOTE class=faqcontent>
 the following instructions assume you've already installed and configured ServletExec 3.x on NT4/IIS4. 
 the concept of a virtual server still applies since SE considers the 'default' web site as if it were also a virtual. 
@@ -197,6 +200,39 @@ Extension = .swt
 -click OK
 <p>
 DONE!
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="7">Configuring JGenerator on JServ (by Tobi)</A></p>
+<BLOCKQUOTE class=faqcontent>
+1. Copy the jgenerator binaries to <jgenerator_home>.<br>
+The directory should contain the directories:<br>
+- logs<br>
+- bin<br>
+- lib<br>
+and the file iv.properties.
+<p>
+NOTE1: the logs-directory has to be writable by the webserver
+<p>
+2a. When running JServ in automatic mode,<br>
+change jserv.properties : add the line<br>
+        wrapper.classpath=<jgenerator_home>/lib/jgen.jar
+<p>
+2b. When running in manual mode:<br>
+add <jgenerator_home>/lib/jgen.jar<br>
+to your classpath before running jserv
+<p>
+3. Change the zone-properties file.<br>
+add the following lines:
+<p>
+servlet.jgenerator.code=com.iv.flash.servlet.GeneratorServlet<br>
+servlet.jgenerator.initArgs=com.iv.flash.installDir=<jgenerator_home>
+<p>
+4. Change the httpd.conf file:<br>
+We assume a zone has been mounted under "/example" using the ApJServMount<br>
+directive add the following lines below the ApJServMount-command:<br>
+    ApJServAction .swt /example/swt
+<p>
+5. For advanced configuration, edit the iv.properties-file.
 </BLOCKQUOTE>
 
 <p class=faqhead1><A NAME="4">How to use the JGenerator for offline processing?</A></p>
@@ -326,6 +362,18 @@ No, it does not use awt at all. I am planning to use Java2D to produce images in
 anything ?</A></p>
 <blockquote class=faqcontent>
 For offline processing the answer is definitely Yes. You probably just have to modify the script which is used to start jgenerator.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="109">Where can I learn about Java API to JGenerator?</A></p>
+<blockquote class=faqcontent>
+You can download the sources and check 'examples/api' directory. It contains several examples on API. I am going to provide more soon.
+If you didn't find what were you looking for just ask <a href="mailto:skavish@usa.net">me</a>.
+</BLOCKQUOTE>
+
+<p class=faqhead1><A NAME="110">I want to put "powered by JGenerator" button on my page. Do you have some?</A></p>
+<blockquote class=faqcontent>
+Yes, thanx to <a href="http://www.urbanomic.com">robin</a>. Here is the image: <img src="pwdbyjgen.jpg"><br>
+<p>Here is the html: <code>&lt;a href="http://www.flashgap.com"&gt;&lt;img src="pwdbyjgen.jpg">&lt;/a&gt;</code>
 </BLOCKQUOTE>
 
 <!-- End-of-Content --> 

@@ -49,6 +49,7 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
+import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import com.iv.flash.cache.*;
@@ -183,6 +184,32 @@ public class GenericCommand {
         s.rectangle(r);
         s.setBounds(r);
         return s;
+    }
+
+    public Font getFont( FlashFile file, String fontName ) {
+        FlashFile defFile = file.getDefaultSymbolFile();
+        if( defFile != null ) {
+            return defFile.getFont( fontName );
+        }
+        return null;
+    }
+
+    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rect rect ) {
+        Text text = Text.newText();
+        TextItem item = new TextItem( msg, font, size, color );
+        text.addTextItem( item );
+        text.setBounds( rect );
+        return text;
+    }
+
+    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, int width, int height ) {
+        return newText( file, msg, font, size, color, new Rect(0,0,width,height) );
+    }
+
+    public Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rect rect ) {
+        Font font = getFont( file, fontName );
+        if( font == null ) return null;
+        return newText( file, msg, font, size, color, rect );
     }
 
     public void setType( int type ) {

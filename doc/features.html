@@ -27,11 +27,12 @@ header();
    and adds some additional useful features. You can even use the Macromedia 
    Generator documentation when you use the JGenerator.<br><br>
    
-<li>Full support of Flash 5. Flash 5 actionscript, text layout, shared libraries.<br><br>
+<li>Full support of Flash 5. Flash 5 actionscript, text layout, shared libraries, clip actions.<br><br>
 
-<li>Generates smaller than Macromedia Generator files, sometimes in times !<br><br>
+<li>Generates smaller than Macromedia Generator files, sometimes in times!<br><br>
 
-<li>Substantially faster than Macromedia Generator ! Benchmark tests <a href="benchmark.html">here</a>.<br><br>
+<li>Substantially faster than Macromedia Generator. On some templates in up to 20 times!
+    Benchmark tests are <a href="benchmark.html">here</a>.<br><br>
 
 <li>Supports sofisticated server side caching. The feature that you only can have in Macromedia
 Generator Enterprise Edition (provided you paid $30,000! for that:).<br><br>
@@ -42,29 +43,34 @@ Generator Enterprise Edition (provided you paid $30,000! for that:).<br><br>
 engine does not have any restrictions on number of processors used, number of simultaneously 
 connected users etc, then the JGenerator will use all the server's power. You also have an option 
 to restrict number and amount of resources JGenerator is allowed to use. 
-You can fine tune the JGenerator for your exact needs !<br><br>
+You can fine tune the JGenerator for your exact needs!<br><br>
 
 <li>Very customizable and configurable.<br><br>
+
+<li>Advanced error handling, all errors directly displayed in generated Flash movie.<br><br>
 
 <li>Supports all Flash-native text formatting and variable substitution.<br><br>
 
 <li>Supports the following Macromedia Generator commands: <br>
    <b>Replace, Replicate, Set Alpha, Set Brightness, Set Custom Color, Set Tint, Transform
-   Insert JPEG, Insert Gif, Insert Symbol, Insert Flash Movie, List, Scrolling List, Ticker, 
+   Insert JPEG, Insert Gif, Insert Symbol, Insert MP3 File, Insert Flash Movie, List, Scrolling List, Ticker, 
    Table, Set Environment, Add External Media.</b><br><br>
 
 <li>Supports all the Macromedia Generator's datasources formats (XML datasources are coming!).<br><br>
 
 <li>Supports the following datasources urls: <b>file://, http://, fgjdbc://, fgjava://</b><br>
-   <b>fgjava://</b> - means Java datasource, so you can provide data for your Flash movie
+   <b>fgjava://</b> - Java datasource, so you can provide data for your Flash movie
      in your Java class.<br>
-   <b>fgjdbc://</b> - means JDBC datasource, so you can directly query your favorite SQL
+   <b>fgjdbc://</b> - JDBC datasource, so you can directly query your favorite SQL
      database and insert the data into your Flash movie.<br><br>
      
 <li>Wrap images feature. You can invoke LoadMovie( "myImage.jpg.swt, ...) from your Flash movie, JGenerator
 will wrap the image into Flash movie and will return it to you.<br><br>
 
-<li>Tested to work with Tomcat, JRun and ServletExec servlet engine. Should work with the others as well.<br><br>
+<li>Wrap sounds feature. You can invoke LoadMovie( "mySound.mp3.swt, ...) from your Flash movie, JGenerator
+will wrap the sound into Flash movie and will return it to you.<br><br>
+
+<li>Tested to work with Tomcat, JRun, ServletExec and JServ servlet engine. Should work with the others as well.<br><br>
 
 <li>Works online (as a servlet) and offline (in command line).<br><br>
 
@@ -74,7 +80,7 @@ will wrap the image into Flash movie and will return it to you.<br><br>
 So you can easily embed the JGenerator into your Java application and dynamically build and generate
 Flash content.<br><br>
 
-<li>Well, it's absolutely free and comes with the sources !<br><br>
+<li>Well, it's absolutely free and comes with the sources!<br><br>
     
     </td>
 </tr>
