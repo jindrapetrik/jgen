@@ -86,9 +86,9 @@ public final class TextLayout {
                 ts.setColor( item.color );
             }
             
-            lastFont = curItem.font;
-            lastColor = curItem.color;
-            lastHeight = curItem.height;
+            lastFont = item.font;
+            lastColor = item.color;
+            lastHeight = item.height;
 
             return ts;
         }
