@@ -74,23 +74,7 @@ public class SetBrightnessCommand extends GenericCommand {
                 f = 0.0;
             }
         }
-        CXForm cx = inst.cxform = new CXForm(true);
-        cx.initDefault();
-        if( f < 0 ) {
-            int ff = (int) ((100.0+f)*256.0/100.0);
-            cx.setRedMul(ff);
-            cx.setGreenMul(ff);
-            cx.setBlueMul(ff);
-        } else if( f > 0 ) {
-            int ff = (int) (f*256.0/100.0);
-            cx.setRedAdd(ff);
-            cx.setGreenAdd(ff);
-            cx.setBlueAdd(ff);
-            ff = 256-ff;
-            cx.setRedMul(ff);
-            cx.setGreenMul(ff);
-            cx.setBlueMul(ff);
-        }
+        inst.cxform = CXForm.newBrightness( f/100.0, true);
     }
 
 }

@@ -75,8 +75,7 @@ public class SetAlphaCommand extends GenericCommand {
             }
         }
         if( inst.cxform == null ) {
-            inst.cxform = new CXForm(true);
-            inst.cxform.initDefault();
+            inst.cxform = CXForm.newDefault(true);
         }
         inst.cxform.setAlphaMul(f);
     }

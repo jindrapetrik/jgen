@@ -55,11 +55,16 @@ import com.iv.flash.api.action.*;
 public class Button2 extends Button {
 
     public static final int TrackAsMenu  = 1;   
+    public static final int TrackAsButton  = 0;   
     
     protected int track;
 
     public Button2() {}
 
+    public int getTag() {
+        return Tag.DEFINEBUTTON2;
+    }
+    
     public void setTrackAs( int track ) { this.track = track; }
     public int getTrackAs() { return track; }
     
@@ -67,10 +72,10 @@ public class Button2 extends Button {
         Button2 o = new Button2();
         o.setID( p.getUWord() );
         o.track = p.getUByte();
-        o.tagCode = p.getTagCode();
+//        o.tagCode = p.getTagCode();
         int actionsOffset = p.getPos();
         actionsOffset += p.getUWord();
-        o.buttonRecords = parseButtonRecords(p,true);
+        o.parseButtonRecords(p,true);
 
         // parse action conditions
         for(;;) {
@@ -107,7 +112,7 @@ public class Button2 extends Button {
             ac.write(fob);
         }
 
-        fob.writeLongTagAt(tagCode, fob.getPos()-pos-6, pos);
+        fob.writeLongTagAt(getTag(), fob.getPos()-pos-6, pos);
         
         writeExternals( fob );      // 02/08/01 by sd
     }

@@ -77,8 +77,7 @@ public class SetTintCommand extends GenericCommand {
         int green   = parseNumber( getParameter( context, "green" ), 0, 255 );
         int blue    = parseNumber( getParameter( context, "blue" ), 0, 255 );
 
-        CXForm cx = inst.cxform = new CXForm(true);
-        cx.initDefault();
+        CXForm cx = inst.cxform = CXForm.newDefault(true);
 
         double perc = percent/100.0;
         percent = (int) ((1.0-perc)*255.0);

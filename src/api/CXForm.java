@@ -124,11 +124,6 @@ public final class CXForm extends FlashItem {
         this.withAlpha = withAlpha;
     }
 
-    public void initDefault() {
-        rMul = gMul = bMul = aMul = 256;
-        rAdd = gAdd = bAdd = aAdd = 0;
-    }
-
     private boolean hasAdd() {
         return rAdd != 0 || gAdd != 0 || bAdd != 0 || aAdd != 0;
     }
@@ -137,6 +132,44 @@ public final class CXForm extends FlashItem {
         return rMul != 0 || gMul != 0 || bMul != 0 || aMul != 0;
     }
 
+    /**
+     * Create CXForm with reduced or increased brightness
+     *
+     * @param f value between -1.0 and 1.0<br>
+     *          from -1 to 0 - reduce brightness<br>
+     *          from 0 to 1  - increase brightness
+     */
+    public static CXForm newBrightness( double f, boolean withAlpha ) {
+        CXForm cx = newDefault(withAlpha);
+        if( f < 0.0 ) {
+            int ff = (int) ((1.0+f)*256.0);
+            cx.setRedMul(ff);
+            cx.setGreenMul(ff);
+            cx.setBlueMul(ff);
+        } else {
+            int ff = (int) (f*256.0);
+            cx.setRedAdd(ff);
+            cx.setGreenAdd(ff);
+            cx.setBlueAdd(ff);
+            ff = 256-ff;
+            cx.setRedMul(ff);
+            cx.setGreenMul(ff);
+            cx.setBlueMul(ff);
+        }
+        return cx;
+    }
+    
+    private void initDefault() {
+        rMul = gMul = bMul = aMul = 256;
+        rAdd = gAdd = bAdd = aAdd = 0;
+    }
+
+    public static CXForm newDefault( boolean withAlpha ) {
+        CXForm cx = new CXForm( withAlpha );
+        cx.initDefault();
+        return cx;
+    }
+    
     public static CXForm parse( Parser p, boolean withAlpha ) {
         p.initBits();
         CXForm f = new CXForm();

@@ -58,29 +58,67 @@ import com.iv.flash.api.action.*;
  */
 public class Button extends FlashDef {
 
-    protected IVVector buttonRecords;
+    protected IVVector buttonRecords = new IVVector();
     protected IVVector conditions = new IVVector(4);
     protected ButtonCXForm buttonCXForm;
     protected ButtonSound buttonSound;
-    protected int tagCode;
 
     public Button() {}
 
     public int getTag() {
-        return tagCode;
+        return Tag.DEFINEBUTTON;
     }
 
+    public void setButtonCXForm( ButtonCXForm bcxf ) {
+        this.buttonCXForm = bcxf;
+    }
+    
+    public ButtonCXForm getButtonCXForm() {
+        return this.buttonCXForm;
+    }
+
+    public void setButtonSound( ButtonSound bsnd ) {
+        this.buttonSound = bsnd;
+    }
+    
+    public ButtonSound getButtonSound() {
+        return this.buttonSound;
+    }
+
+    public void addButtonRecord( ButtonRecord br ) {
+        buttonRecords.addElement(br);
+    }
+    
+    public IVVector getButtonRecords() {
+        return buttonRecords;
+    }
+    
+    public void setButtonRecords( IVVector buttonRecords ) {
+        this.buttonRecords = buttonRecords;
+    }
+    
+    public void addActionCondition( ActionCondition ac ) {
+        conditions.addElement(ac);
+    }
+    
+    public IVVector getActionConditions() {
+        return conditions;
+    }
+    
+    public void setActionConditions( IVVector conditions ) {
+        this.conditions = conditions;
+    }
+    
     public static Button parse( Parser p ) {
         Button o = new Button();
-        o.tagCode = p.getTagCode();
+//        o.tagCode = p.getTagCode();
         o.setID( p.getUWord() );
-        o.buttonRecords = parseButtonRecords(p,false);
+        o.parseButtonRecords(p,false);
         o.addActionCondition( new ActionCondition(0,new Program(p.getBuf(), p.getPos(), p.getTagEndPos())) );
         return o;
     }
 
-    protected static IVVector parseButtonRecords( Parser p, boolean withAlpha ) {
-        IVVector butRecords = new IVVector();
+    protected void parseButtonRecords( Parser p, boolean withAlpha ) {
         for(;;) {
             int flags = p.getUByte();
             if( flags == 0 ) break;
@@ -90,9 +128,8 @@ public class Button extends FlashDef {
             br.setLayer( p.getUWord() );
             br.setMatrix( Matrix.parse(p) );
             br.setCXForm( CXForm.parse(p, withAlpha) );
-            butRecords.addElement(br);
+            addButtonRecord(br);
         }
-        return butRecords;
     }
 
     protected void writeButtonRecords( FlashOutput fob ) {
@@ -103,22 +140,6 @@ public class Button extends FlashDef {
         fob.writeByte(0);
     }
 
-    public void setButtonCXForm( ButtonCXForm bcxf ) {
-        this.buttonCXForm = bcxf;
-    }
-
-    public void setButtonSound( ButtonSound bsnd ) {
-        this.buttonSound = bsnd;
-    }
-
-    public void addButtonRecord( ButtonRecord br ) {
-        buttonRecords.addElement(br);
-    }
-    
-    public void addActionCondition( ActionCondition ac ) {
-        conditions.addElement(ac);
-    }
-    
     public void collectDeps( DepsCollector dc ) {
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
@@ -149,7 +170,7 @@ public class Button extends FlashDef {
         fob.writeDefID( this );
         writeButtonRecords(fob);
         ((ActionCondition)conditions.elementAt(0)).getProgram().write(fob);
-        fob.writeLongTagAt(tagCode, fob.getPos()-pos-6, pos);
+        fob.writeLongTagAt(getTag(), fob.getPos()-pos-6, pos);
         writeExternals( fob );
     }
     
@@ -165,7 +186,7 @@ public class Button extends FlashDef {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Button("+Tag.tagNames[tagCode]+"): id="+getID() );
+        out.println( indent+"Button("+Tag.tagNames[getTag()]+"): id="+getID() );
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             t.printContent(out, indent);
@@ -202,7 +223,6 @@ public class Button extends FlashDef {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
-        ((Button)item).tagCode = tagCode;
         ((Button)item).buttonRecords = buttonRecords.getCopy(copier);
         ((Button)item).conditions = conditions.getCopy(copier);
         ((Button)item).buttonCXForm = buttonCXForm != null? (ButtonCXForm)buttonCXForm.getCopy(copier): null;
