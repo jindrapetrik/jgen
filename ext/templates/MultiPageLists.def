@@ -69,17 +69,17 @@
 
     [Value]
         Name                Align Top
-        Type                Boolean
+        Type                List
         Token               top
-	DValue		    false
-	ValueList	    false
-	ValueList	    true
+	  DValue		    false
+	  ValueList	          false
+	  ValueList	          true
         HelpString          Should the navigation sybmols/buttons be on top.
 
     [Value]
         Name                Padding
         Type                Number
-        Token               top
+        Token               padding
 	DValue		    2
         HelpString          Padding in between nav symbols/buttons. Will be multiplied by two for next and previous symbols.
 
