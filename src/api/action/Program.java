@@ -196,24 +196,44 @@ public final class Program extends FlashObject {
                     break;
                 }
                 case Actions.PushData: {
-                    int type = getUByte();
-                    if( type == 0 ) {
-                        String label = getString();
-                        label = context.apply(label);
-                        fob.writeWord(label.length()+1+1);
-                        fob.writeByte(type);
-                        fob.writeStringZ(label);
-                    } else if( type == 1 ) {
-                        fob.writeWord(4+1);
-                        fob.writeByte(type);
-                        fob.writeDWord(getUDWord());
-                    } else {
-                        // Flash 5 push, no need to parse, just copy
-                        // 8 - then byte which is an index in constant pool
-                        // 7 - then dword which is a "inline" constant
+                    // quick check whether we have vars or not
+                    int start = body.getReadingPos();
+                    int l = length;
+                    while( --l >= 0 ) {
+                        if( getUByte() == '{' ) break;
+                    }
+                    if( l <= 0 ) { // no vars
                         fob.writeWord(length);
-                        fob.writeByte(type);
-                        body.copyArrayTo(fob, length-1);
+                        body.setReadingPos( start );
+                        body.copyArrayTo(fob, length);
+                    } else { // probably some vars, let's parse fair
+                        FlashOutputBuffer fb = new FlashOutputBuffer( length+5 );
+                        while( body.getReadingPos() < nextPos ) {
+                            int type = getUByte();
+                            fb.writeByte( type );
+                            switch( type ) {
+                                case 0:
+                                    fb.writeStringZ( context.apply( getString() ) );
+                                    break;
+                                case 1:
+                                    fb.writeDWord( getUDWord() );
+                                    break;
+                                case 8:
+                                    fb.writeByte( getUByte() );
+                                    break;
+                                case 7:
+                                    fb.writeDWord( getUDWord() );
+                                    break;
+                                default:
+                                    // since we don't know what is this it's safer to skip everything
+                                    // it has to be investigated further
+                                    // after this while loop will break !
+                                    body.copyArrayTo(fb, nextPos-body.getReadingPos());
+                                    break;
+                            }
+                        }
+                        fob.writeWord( fb.getSize() );
+                        fob.writeFOB( fb );
                     }
                     break;
                 }
@@ -347,6 +367,7 @@ public final class Program extends FlashObject {
                     out.println( "label='"+getString()+"'" );
                     break;
                 case Actions.PushData: {
+                    // INCORRECT parsing, but we don't care much since it's not critical
                     int type = getUByte();
                     if( type == 0 ) {
                         out.println( "value(string)='"+getString()+"'" );
@@ -432,11 +453,17 @@ public final class Program extends FlashObject {
                 case Actions.GotoLabel:
                     if( Util.hasVar(getString()) ) return false;
                     break;
-                case Actions.PushData:
-                    if( getUByte() == 0 ) {
-                        if( Util.hasVar(getString()) ) return false;
+                case Actions.PushData: {
+                    // quick check whether we have vars or not
+                    int l = length;
+                    while( --l >= 0 ) {
+                        if( getUByte() == '{' ) return false;
                     }
+/*                    if( getUByte() == 0 ) {
+                        if( Util.hasVar(getString()) ) return false;
+                    }*/
                     break;
+                }
                 case Actions.ConstantPool: {
                     int num = getUWord();
                     for( int i=0; i<num; i++ ) {
