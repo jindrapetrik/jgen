@@ -185,7 +185,5 @@ public final class Tag {
 
     public static final FlashObject END_TAG       = new FixedTag( END );
     public static final FlashObject SHOWFRAME_TAG = new FixedTag( SHOWFRAME );
-    public static final FlashObject PROTECT_TAG   = new FixedTag( PROTECT );
-
 
 }
