@@ -75,6 +75,7 @@ public class FOPCommand extends GenericCommand
         String filename  = getParameter( context, "filename" );
         boolean cache = getBoolParameter( context, "cache", false );
         boolean scale = getBoolParameter( context, "scale", true );
+        boolean maintainAspectRatio = getBoolParameter( context, "maintainAspectRatio", true );
         String instancename = getParameter( context, "instancename" );
 
         Instance inst = getInstance();
@@ -148,12 +149,27 @@ public class FOPCommand extends GenericCommand
             {
                 Rect rect = fopHelper.getMaxPageBounds();
                 Matrix m = inst.matrix;
-            
+                
                 int width = rect.getXMax() - rect.getXMin();
                 int height = rect.getYMax() - rect.getYMin();
+
+                double widthFactor = ( m.getScaleX() / width );
+                double heightFactor = ( m.getScaleY() / height );
                 
-                m.setScaleX( 2048.0 * m.getScaleX() / width  );
-                m.setScaleY( 2048.0 * m.getScaleY() / height );
+                if ( maintainAspectRatio )
+                {
+                    if ( widthFactor < heightFactor )
+                    {
+                        heightFactor = widthFactor;
+                    }
+                    else
+                    {
+                        widthFactor = heightFactor;
+                    }
+                }
+                
+                m.setScaleX( 2048.0 * widthFactor );
+                m.setScaleY( 2048.0 * heightFactor );
 
                 m.translate( - ( m.getScaleX() * width ) / 2, 
                              - ( m.getScaleY() * height ) / 2 );

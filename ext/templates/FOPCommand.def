@@ -29,6 +29,15 @@
         ValueList               true
         HelpString              Specifies whether the FOP pages are scaled to fit the template instance.
         
+    [Value]
+        Name                    Maintain aspect ratio
+        Type                    List
+        Token                   maintainAspectRatio
+        DValue                  true
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether to maintain aspect ratio when scaling.
+
 	[Value]
 		Name					Instance name
 		Type					String
