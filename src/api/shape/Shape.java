@@ -200,8 +200,10 @@ public final class Shape extends FlashDef {
         int dx = x-lastX;
         int dy = y-lastY;
         if( dx == 0 ) {
+            if( dy == 0 ) return;
             shapeRecords.addElement( StrightEdgeRecord.newVLine(dy) );
         } else if( dy == 0 ) {
+            if( dx == 0 ) return;
             shapeRecords.addElement( StrightEdgeRecord.newHLine(dx) );
         } else {
             shapeRecords.addElement( StrightEdgeRecord.newLine(dx,dy) );
@@ -238,33 +240,32 @@ public final class Shape extends FlashDef {
     }
 
     /**
-     * Draws a rectangle specified by its top-left and bottom-right corners.
+     * Draws a rectangle specified by its top-left corner and width and height
      * <p>
-     * Draws up to four lines.
      * All coordinates are in twixels.
      *
-     * @param x1     leftmost X
-     * @param y1     topmost Y
-     * @param x2     rightmost X
-     * @param y2     bottommost Y
+     * @param x      x coordinates of top-left corner of the rectangle
+     * @param y      y coordinates of top-left corner of the rectangle
+     * @param width  width of the rectangle
+     * @param height height of the rectangle
      */
-    public void drawRectangle( int x1, int y1, int x2, int y2 ) {
-        drawLine( x1, y1, x2, y1 );
-        drawLine( x2, y1, x2, y2 );
-        drawLine( x2, y2, x1, y2 );
-        drawLine( x1, y2, x1, y1 );
+    public void drawRectangle( int x, int y, int width, int height ) {
+        movePenTo( x, y );
+        drawLineTo( x+width, y );
+        drawLineTo( x+width, y+height );
+        drawLineTo( x, y+height );
+        drawLineTo( x, y );
     }
 
     /**
-     * Draws a rectangle specified by {@link Rect} structure.
+     * Draws a rectangle specified by {@link java.awt.geom.Rectangle2D}
      * <p>
-     * Draws up to four lines.
      * All coordinates are in twixels.
      *
      * @param r      specified rectangle
      */
     public void drawRectangle( Rectangle2D r ) {
-        drawRectangle( (int)r.getMinX(), (int)r.getMinY(), (int)r.getMaxX(), (int)r.getMaxY() );
+        drawRectangle( (int)r.getX(), (int)r.getY(), (int)r.getWidth(), (int)r.getHeight() );
     }
 
     /**
@@ -388,11 +389,16 @@ public final class Shape extends FlashDef {
                                             ax+","+ay+")" );
                     }
 
+                    // construct coefficients of qubic curve
                     Point2D p0 = new Point2D.Double(lastX, lastY);
                     Point2D p1 = new Point2D.Double(c1x, c1y);
                     Point2D p2 = new Point2D.Double(c2x, c2y);
                     Point2D p3 = new Point2D.Double(ax, ay);
+
+                    // break cubic curve into qudratic one
                     Point2D[] quad_curves = GeomHelper.CubicToQudratricBezier(p0, p1, p2, p3);
+
+                    // draw resulting quadratic curves
                     for( int i=0; i<quad_curves.length; i+=3 ) {
                         int ax1 = (int) quad_curves[i].getX();
                         int ay1 = (int) quad_curves[i].getY();
