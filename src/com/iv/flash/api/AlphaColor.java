@@ -171,7 +171,7 @@ public final class AlphaColor extends Color {
         writeRGBA( fob );
     }
 
-    public void writeRGBA( FlashOutput fob ) {
+    public void writeRGBA( FlashBuffer fob ) {
         super.writeRGB( fob );
         fob.writeByte( a );
     }

@@ -170,6 +170,13 @@ public abstract class FlashObject extends FlashItem {
     }
 
     /**
+     * Sets this object as unprocessed
+     */
+    public final void clearProcessed() {
+        this.isProcessed = false;
+    }
+
+    /**
      * Returns true if this object is not subject to generator substitutions or commands<BR>
      * Override this method if you know the dynamic nature of content of your object and want
      * to avoid unneccesary copying or/and execution.<BR>

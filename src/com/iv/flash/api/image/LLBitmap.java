@@ -55,6 +55,7 @@ import java.awt.image.*;
 import java.awt.geom.*;
 import java.util.zip.*;
 import com.iv.flash.util.*;
+import com.iv.flash.gif.*;
 import com.iv.flash.url.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
@@ -67,7 +68,8 @@ public class LLBitmap extends Bitmap {
     protected int format;           // 3 - 8 bit, 4 - 16 bit, 5 - 32 bit
     protected int colorTableSize;   // This value is one less than the actual size of the color table
 
-    public LLBitmap() {}
+    public LLBitmap() {
+    }
 
     public static Bitmap parse( Parser p ) {
         LLBitmap o = new LLBitmap();
@@ -105,8 +107,12 @@ public class LLBitmap extends Bitmap {
         return zlibData.buffer.length;
     }
 
-    public Rectangle2D getBounds() { return bounds; }
-    public void setBounds( Rectangle2D rect ) { this.bounds = rect; }
+    public Rectangle2D getBounds() {
+        return bounds;
+    }
+    public void setBounds( Rectangle2D rect ) {
+        this.bounds = rect;
+    }
 
     public void setWidth( int width ) {
         if( bounds == null ) bounds = GeomHelper.newRectangle();
@@ -118,14 +124,31 @@ public class LLBitmap extends Bitmap {
         bounds.setFrame( 0, 0, getWidth(), height );
     }
 
-    public int getFormat() { return format; }
-    public void setFormat( int format ) { this.format = format; }
+    public void setDimensions( int width, int height) {
+        if( bounds == null ) bounds = GeomHelper.newRectangle();
+        bounds.setFrame( 0, 0, width, height);
+    }
 
-    public int getColorTableSize() { return colorTableSize; }
-    public void setColorTableSize( int colorTableSize ) { this.colorTableSize = colorTableSize; }
+    public int getFormat() {
+        return format;
+    }
+    public void setFormat( int format ) {
+        this.format = format;
+    }
 
-    public DataMarker getZLibData() { return zlibData; }
-    public void setZLibData( DataMarker data ) { this.zlibData = data; }
+    public int getColorTableSize() {
+        return colorTableSize;
+    }
+    public void setColorTableSize( int colorTableSize ) {
+        this.colorTableSize = colorTableSize;
+    }
+
+    public DataMarker getZLibData() {
+        return zlibData;
+    }
+    public void setZLibData( DataMarker data ) {
+        this.zlibData = data;
+    }
 
     public void setAlpha( boolean withAlpha ) {
         if( withAlpha ) {
@@ -140,13 +163,13 @@ public class LLBitmap extends Bitmap {
     }
 
     public static LLBitmap newGIFBitmap( String fileName )
-        throws IVException, IOException
+    throws IVException, IOException
     {
         return newGIFBitmap( IVUrl.newUrl(fileName) );
     }
 
     public static LLBitmap newGIFBitmap( IVUrl url )
-        throws IVException, IOException
+    throws IVException, IOException
     {
         return newGIFBitmap( Util.readUrl(url) );
     }
@@ -154,28 +177,30 @@ public class LLBitmap extends Bitmap {
     public static LLBitmap newGIFBitmap( FlashBuffer fob ) throws IVException {
         LLBitmap bitmap = new LLBitmap();
         try {
+            //GifConverter gh = new GifConverter();
             GIFHelper gh = new GIFHelper();
             gh.doRead(fob);
-            bitmap.setWidth(gh.getWidth());
-            bitmap.setHeight(gh.getHeight());
+            bitmap.setDimensions(gh.getWidth(), gh.getHeight());
             bitmap.setFormat(3); // GIF image are always 8 bits
             bitmap.setAlpha(gh.isAlpha()); // but can have transparency
             bitmap.setColorTableSize(gh.getColorTableSize());
             bitmap.setZLibData(gh.getZlibData());
         } catch( IOException e ) {
             throw new IVException(Resource.ERRREADINGGIF, e);
+        //} catch( GifException e ) {
+            //throw new IVException(Resource.ERRREADINGGIF, e);
         }
         return bitmap;
     }
 
     public static LLBitmap newPNGBitmap( String fileName )
-        throws IVException, IOException
+    throws IVException, IOException
     {
         return newPNGBitmap( IVUrl.newUrl(fileName) );
     }
 
     public static LLBitmap newPNGBitmap( IVUrl url )
-        throws IVException, IOException
+    throws IVException, IOException
     {
         return newPNGBitmap( Util.readUrl(url) );
     }

@@ -194,7 +194,7 @@ public class Color extends FlashItem {
      *
      * @param fob    flash buffer to write
      */
-    public void writeRGB( FlashOutput fob ) {
+    public void writeRGB( FlashBuffer fob ) {
         fob.writeByte( r );
         fob.writeByte( g );
         fob.writeByte( b );
@@ -206,7 +206,7 @@ public class Color extends FlashItem {
      *
      * @param fob    flash buffer to write
      */
-    public void writeRGBA( FlashOutput fob ) {
+    public void writeRGBA( FlashBuffer fob ) {
         fob.writeByte( r );
         fob.writeByte( g );
         fob.writeByte( b );
