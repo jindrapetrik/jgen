@@ -101,7 +101,7 @@
 	[Value]
 		Name					Instance name
 		Type					String
-		Token					instancename				
+		Token					instancename
 		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
 
 [End_Command]
