@@ -109,10 +109,11 @@ public class UrlDataSource extends DataSource {
             }
             if( urls.size() > 1 ) {
                 url = null;
-                setReader( new MultipleUrlsReader( urls, flashFile.getEncoding() ) );
+                setReader( new MultipleUrlsReader( urls, flashFile==null? null: flashFile.getEncoding() ) );
             } else {
                 if( !url.hasDataReady() ) {
-                    setReader( new InputStreamLineReader( url.getInputStream(), flashFile.getEncoding() ) );
+                    setReader( new InputStreamLineReader( url.getInputStream(),
+                                flashFile==null? null: flashFile.getEncoding() ) );
                 }
             }
         }
