@@ -246,7 +246,11 @@ public class GenericCommand {
 
         cmd.setType( flags );
 
-        // parse parameters, idx = index of blank
+        /* parse parameters, idx = index of blank
+         * 
+         * format:
+         *  commandname name1="value1" name2="value/n/rvalue/n/rvalue\"value\"" name3="value3"
+         */
         StringBuffer sb = new StringBuffer();
         for( ; idx+1<clen; ) {
             int startName = idx+1;

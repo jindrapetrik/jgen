@@ -98,7 +98,45 @@ mainLoop:
                     ch = line.charAt(cur);
                     if( ch == 'n' ) sb.append('\n');
                     else if( ch == 'r' ) sb.append('\r');
-                    else sb.append(ch);
+                    else if( ch == '0' ) {
+                        cur++;
+                        if( cur >= length ) sb.append( 0 );
+                        else {
+                            if( line.charAt(cur) == 'x' || line.charAt(cur) == 'X' ) {
+                                // hex
+                                int code = 0;;
+                                for( int l=++cur; cur<length && cur-l<4; cur++ ) {
+                                    char c = line.charAt(cur);
+                                    if( c >= '0' && c <= '9' ) {
+                                        code = code<<4 + (c-'0');
+                                    } else if( c >= 'a' && c <= 'f' ) {
+                                        code = code<<4 + (c-'a'+10);
+                                    } else if( c >= 'A' && c <= 'F' ) {
+                                        code = code<<4 + (c-'A'+10);
+                                    } else {
+                                        cur--;
+                                        break;
+                                    }
+                                }
+                                sb.append( (char) code );
+                            } else {
+                                // oct
+                                int code = 0;;
+                                for( int l=++cur; cur<length && cur-l<6; cur++ ) {
+                                    char c = line.charAt(cur);
+                                    if( c >= '0' && c <= '7' ) {
+                                        code = code<<3 + (c-'0');
+                                    } else {
+                                        cur--;
+                                        break;
+                                    }
+                                }
+                                sb.append( (char) code );
+                            }
+                        }
+                    } else {
+                        sb.append(ch);
+                    }
                     break;
                 case '\"':
                     if( quotes ) {
@@ -116,24 +154,6 @@ mainLoop:
                     }
                     if( copy ) sb.append(ch);
                     break;
-/*              case '/':
-                    if( cur+4 <= length && line.charAt(cur+2)=='/' && 
-                        ( (line.charAt(cur+1)=='n' && line.charAt(cur+3)=='r') ||
-                          (line.charAt(cur+1)=='r' && line.charAt(cur+3)=='n')
-                        )
-                      ) 
-                    {
-                      if( !copy ) {
-                        sb.append( line.substring(start,cur) );
-                        copy = true;
-                      }
-                      cur += 3;
-                      sb.append('\n');
-                      break;
-                    }
-                    if( copy ) sb.append(ch);
-                    break;
-*/
                 default:
                     if( copy ) sb.append(ch);
                     break;

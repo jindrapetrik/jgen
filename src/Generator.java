@@ -147,7 +147,7 @@ public final class Generator {
                 if( value.charAt(0) == '"' && value.charAt( value.length()-1 ) == '"' ) {
                     value = value.substring(1, value.length()-1);
                 }
-                context.setValue(name, value);
+                context.setValue(name, Util.processEscapes(value) );
             } else if( args[i].equals("-credits") ) {
                 printCredits();
             } else {

@@ -130,6 +130,83 @@ public class Util {
         }
     }
 
+    public static String processEscapes( String line ) {
+        
+        int cur = line.indexOf('\\');
+        if( cur < 0 ) return line;
+        
+        int length = line.length();
+        StringBuffer sb = new StringBuffer( line );
+        sb.setLength( cur++ );
+
+        for(; cur < length; ) {
+            char ch = line.charAt(cur);
+            switch( ch ) {
+                case 'n':
+                    sb.append('\n');
+                    break;
+                case 'r':
+                    sb.append('\r');
+                    break;
+                case '0':
+                    cur++;
+                    if( cur >= length ) sb.append( 0 );
+                    else {
+                        if( line.charAt(cur) == 'x' || line.charAt(cur) == 'X' ) {
+                            // hex
+                            int code = 0;;
+                            for( int l=++cur; cur<length && cur-l<4; cur++ ) {
+                                char c = line.charAt(cur);
+                                if( c >= '0' && c <= '9' ) {
+                                    code = code<<4 + (c-'0');
+                                } else if( c >= 'a' && c <= 'f' ) {
+                                    code = code<<4 + (c-'a'+10);
+                                } else if( c >= 'A' && c <= 'F' ) {
+                                    code = code<<4 + (c-'A'+10);
+                                } else {
+                                    cur--;
+                                    break;
+                                }
+                            }
+                            sb.append( (char) code );
+                        } else {
+                            // oct
+                            int code = 0;;
+                            for( int l=++cur; cur<length && cur-l<6; cur++ ) {
+                                char c = line.charAt(cur);
+                                if( c >= '0' && c <= '7' ) {
+                                    code = code<<3 + (c-'0');
+                                } else {
+                                    cur--;
+                                    break;
+                                }
+                            }
+                            sb.append( (char) code );
+                        }
+                    }
+                    break;
+                default:
+                    sb.append(ch);
+                    break;
+            }
+            cur++;
+            int end = line.indexOf( '\\', cur );
+            if( end < 0 ) {
+                sb.append( line.substring( cur, length) );
+                break;
+            }
+            int l = end-cur;
+            if( l == 0 ) {
+                cur++;
+            } else {
+                sb.append( line.substring( cur, end) );
+                cur = end+1;
+            }
+        }
+        
+        return new String( sb );
+    }
+    
     public static int getUByte(byte a) {
         return a & 0xff;
     }
