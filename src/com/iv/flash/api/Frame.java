@@ -484,6 +484,18 @@ public final class Frame extends IVVector {
 
         addFlashObject( action );
      }
+    /**
+     * Add a play action to this frame. We do this a lot so it's nice to
+     * have this code in one place.
+     */
+     public void addPlayAction() {
+        DoAction action = new DoAction();
+
+        action.program = new Program();
+        action.program.play();
+
+        addFlashObject( action );
+     }
 
      private void writeFrameLabel( FlashOutput fob ) {
          fob.writeTag( Tag.FRAMELABEL, name.length()+(is_anchor?2:1) );
