@@ -388,7 +388,7 @@ public final class Script extends FlashDef {
     }
 
     public void apply( Context context ) {
-        if( isConstant() ) return;
+        if( isConstant() || isProcessed() ) return;
         timeline.apply(context);
     }
 
