@@ -88,7 +88,8 @@ public class CommandContext extends StandardContext {
             String res = executeCommand( cmd );
             if( res != null ) return res;
         }
-        return getValueFromParent(cmd);
+
+        return super.getValue( cmd );
     }
 
     /**
