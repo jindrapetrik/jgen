@@ -48,6 +48,7 @@ package com.iv.flash;
 
 import java.io.*;
 import java.util.*;
+import java.net.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.parser.*;
@@ -162,8 +163,27 @@ public final class Generator {
         String installDir = System.getProperty("com.iv.flash.installDir");
         if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
         if( installDir == null ) {
-            Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
-            System.exit(2);
+            // figure out install dir from classloader
+            String className = Generator.class.getName().replace('.','/');
+            ClassLoader classLoader = Generator.class.getClassLoader();
+            URL classFileURL = classLoader.getResource(className + ".class");
+            String path = classFileURL.getPath();
+            if( path.startsWith("file:" ) ) {
+                path = path.substring(5);
+                int idx = path.lastIndexOf( "/lib/" );
+                if( idx != -1 ) {
+                    installDir = path.substring(0,idx);
+                }
+            } else {
+                int idx = path.lastIndexOf( "/classes/" );
+                if( idx != -1 ) {
+                    installDir = path.substring(0,idx);
+                }
+            }
+            if( installDir == null ) {
+                Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
+                System.exit(2);
+            }
         }
         Util.init(installDir);
 
