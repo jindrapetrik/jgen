@@ -211,32 +211,32 @@ public class MultiPageListsCommand extends GenericCommand {
                     frame.addInstance(clip_script,1,AffineTransform.getTranslateInstance(x,y),null);
                 }
                 y += clip_height;                                               // add the clip height to the current y position
-                if(items_per_page==0&&stop<data.length) stop++;
+                if(items_per_page==0&&stop<data.length&&((cur_page_height+clip_height)<page_height)) stop++;
             }
         }
         Script nav_script = new Script(1);
         Frame nav_frame = nav_script.getFrameAt(0);
-        if(items_per_page==0) items_per_page = stop-start-1;
-        stop = start+items_per_page;
+        if(items_per_page==0) items_per_page = stop-start;
         int num_of_pages = data.length/items_per_page;                                                          // we have more pages than numbers so get the toal pages
         String string_num_of_pages = ""+((float)data.length/(float)items_per_page);
-        if(!string_num_of_pages.substring(string_num_of_pages.indexOf(".")+1).equals("0")) num_of_pages++;      // getto whole number check
+        if(num_of_pages>1&&!string_num_of_pages.substring(string_num_of_pages.indexOf(".")+1).equals("0")) num_of_pages++;      // getto whole number check nasty code
         if(num_of_pages<num_of_nums) num_of_nums = num_of_pages;                                                // limit the amount of page numbers due to lack of pages
         int page = (stop-1)/items_per_page;
         String string_page = ""+((float)(stop-1)/(float)items_per_page);
-        if(!string_page.substring(string_page.indexOf(".")+1).equals("0")) page++;                              // ghetto whole number check
+        if(page>1&&!string_page.substring(string_page.indexOf(".")+1).equals("0")) page++;                              // ghetto whole number check nasty code
         frame.addInstance(createText(page+" of "+num_of_pages+" page(s)",AlphaColor.black),1,AffineTransform.getTranslateInstance(x,nav_y),null);
         Text t = createText((data.length-1)+" item(s)",AlphaColor.black);
         frame.addInstance(t,1,AffineTransform.getTranslateInstance(((width/2)-t.getBounds().getWidth()),nav_y),null);
         if(page>1) {
-            prev_button.addActionCondition(onRelease(request,start-items_per_page,stop-items_per_page));
+            if(stop>=data.length) prev_button.addActionCondition(onRelease(request,start-items_per_page,start));
+            else prev_button.addActionCondition(onRelease(request,start-items_per_page,stop-items_per_page));
             nav_frame.addInstance(prev_button,1,AffineTransform.getTranslateInstance(x,0),null);
             x += prev_button.getBounds().getWidth()+(padding*2);
         }
         if(stop<data.length) next_button.addActionCondition(onRelease(request,start+items_per_page,stop+items_per_page));
         int nav_page = 1;
         if(page>num_of_nums) nav_page = (page/num_of_nums)*num_of_nums;
-        stop = nav_page*items_per_page;
+        stop = nav_page*items_per_page+1;
         start = stop-items_per_page;
         for(int p=1;p<=num_of_nums&&nav_page<=num_of_pages;p++) {
             if(page==nav_page) {
