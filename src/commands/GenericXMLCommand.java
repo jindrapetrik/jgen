@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -68,9 +68,9 @@ import org.xml.sax.SAXException;
  */
 public class GenericXMLCommand extends GenericCommand {
 
-    private String datasource;
-    private String select;
-    
+    protected String datasource;
+    protected String select;
+
     /**
      * Init common parameters of xml based commands
      */
@@ -91,7 +91,7 @@ public class GenericXMLCommand extends GenericCommand {
         }
         return (XMLContext) context;
     }
-    
+
     /**
      * Return XMLContext for this command, either by creating one from datasource parameter
      * or returning nearest parent XMLContext or null
@@ -121,6 +121,16 @@ public class GenericXMLCommand extends GenericCommand {
      * @return list of selected nodes (may be empty)
      */
     protected NodeList select( XMLContext context ) throws IVException {
+        return select(context,select);
+    }
+
+    /**
+     * Select set of nodes from given XMLContext
+     *
+     * @param context given XMLContext to select from
+     * @return list of selected nodes (may be empty)
+     */
+    protected NodeList select( XMLContext context, String select ) throws IVException {
         if( select == null ) {
             select = "*";   // get all children
         }
@@ -130,7 +140,7 @@ public class GenericXMLCommand extends GenericCommand {
             throw new IVException(e);
         }
     }
-    
+
     /**
      * Convert NodeList to ArrayList
      */
@@ -156,7 +166,7 @@ public class GenericXMLCommand extends GenericCommand {
         int len = nl.getLength();
         // create array to sort
         ArrayList items = new ArrayList(len);
-        
+
         XPathContext xpath_context = new XPathContext();
         // evaluate keys
         for( int i=0; i<len; i++ ) {
@@ -175,9 +185,9 @@ public class GenericXMLCommand extends GenericCommand {
                 items.add( new SortListNode(node,"") );
             }
         }
-        
+
         if( !sort ) return items;
-        
+
         // sort
         Collections.sort( items, new java.util.Comparator() {
                 public int compare( Object o1, Object o2 ) {
@@ -191,10 +201,10 @@ public class GenericXMLCommand extends GenericCommand {
                 }
             }
         );
-        
+
         return items;
     }
-    
+
     /**
      * Get command's parameter by name, substitute possible variables using given context
      * and compile it to XPath
@@ -221,7 +231,7 @@ public class GenericXMLCommand extends GenericCommand {
             }
         }
     }
-    
+
     /**
      * Evaluate given XPath in given XMLContext and return the result as a String
      *
@@ -239,7 +249,7 @@ public class GenericXMLCommand extends GenericCommand {
             return def;
         }
     }
-    
+
     /**
      * Evaluate given XPath in given XMLContext and return the result as a boolean
      *
@@ -258,7 +268,7 @@ public class GenericXMLCommand extends GenericCommand {
             return def;
         }
     }
-    
+
     /**
      * Evaluate given XPath in given XMLContext and return the result as a int
      *
@@ -270,7 +280,7 @@ public class GenericXMLCommand extends GenericCommand {
     protected int evalIntParameter( XMLContext context, XPath xpath, int def ) {
         return (int) evalDoubleParameter( context, xpath, def );
     }
-    
+
     /**
      * Evaluate given XPath in given XMLContext and return the result as a double
      *
@@ -289,6 +299,6 @@ public class GenericXMLCommand extends GenericCommand {
             return def;
         }
     }
-    
+
 }
 

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -67,7 +67,7 @@ public class XMLContext extends Context {
 
     private Node node;
     private XPathContext xpathContext;
-    
+
     public XMLContext() {}
 
     /**
@@ -114,19 +114,28 @@ public class XMLContext extends Context {
             return null;
         }
     }
-    
+
     /**
      * Return nearest xml parent skipping all non-xml
-     * 
+     *
      * @return nearest xml parent context
      */
     public XMLContext getXMLParent() {
         Context parent = getParent();
-        while( parent != null && !(parent instanceof XMLContext) ) 
+        while( parent != null && !(parent instanceof XMLContext) )
             parent = parent.getParent();
         return (XMLContext) parent;
     }
-    
+
+    /**
+     * Return context node
+     *
+     * @return context node
+     */
+    public Node getContextNode() {
+        return node;
+    }
+
     /**
      * Compile given string into XPath and execute in the context or parent
      */
@@ -134,7 +143,7 @@ public class XMLContext extends Context {
         XPath xpath = XMLHelper.getXPath( expr );
         return eval( xpath );
     }
-    
+
     /**
      * Execute given XPath in the context or parent
      */
@@ -147,13 +156,13 @@ public class XMLContext extends Context {
         if( parent != null ) return parent.eval( xpath );
         return xo;
     }
-    
+
     public boolean isUndefined( XObject xo ) throws TransformerException {
         int t = xo.getType();
-        return t == XObject.CLASS_UNKNOWN || 
+        return t == XObject.CLASS_UNKNOWN ||
                (t == XObject.CLASS_NODESET && XMLHelper.getNodeList(xo).getLength() == 0);
     }
-    
+
     public NodeList selectNodeList( String expr ) throws TransformerException {
         return XMLHelper.getNodeList( eval(expr) );
     }
