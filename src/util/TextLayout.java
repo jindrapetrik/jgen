@@ -54,11 +54,23 @@ import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
 import java.io.*;
 
+/**
+ * This class does simple text layout in a box
+ * <P>
+ *
+ * @author Dmitry Skavish
+ * @see com.iv.flash.api.text.Text
+ * @see com.iv.flash.api.text.Font
+ * @see com.iv.flash.api.text.FontDef
+ * @see com.iv.flash.api.text.TextRecord
+ * @see com.iv.flash.api.text.TextStyleChangeRecord
+ */
 public final class TextLayout {
 
     /**
-     * Representation of one line of text.
-     * Can contain several style runs (text of different font and style)
+     * One line of text
+     * <p>
+     * Contains several style runs (text of different font and style)
      */
     public final class TextLine extends FlashItem {
         public IVVector records = new IVVector(4);
@@ -67,6 +79,9 @@ public final class TextLayout {
 
         public TextLine() {}
 
+        /**
+         * Creates new text record
+         */
         public void newRecord() {
             if( lastItem != null && lastRecord != null && lastRecord.getSize() != 0 ) {
                 records.addElement( getStyleChange( lastItem ) );
@@ -78,6 +93,14 @@ public final class TextLayout {
             lastRecord = new TextRecord( 128 );
         }
 
+        /**
+         * Creates text style change record from specified text item
+         * and sets all the properties, like font, color and height as
+         * current properties.
+         *
+         * @param item   item for which to create style change record
+         * @return new style change record
+         */
         private TextStyleChangeRecord getStyleChange( TextItem item ) {
             // create text style change record
             TextStyleChangeRecord ts = new TextStyleChangeRecord();
@@ -97,6 +120,15 @@ public final class TextLayout {
             return ts;
         }
 
+        /**
+         * Adds new character to last text record
+         * <P>
+         * If last text record is overflowed then creates new text record
+         *
+         * @param ch     character to be added
+         * @param index  index of character in the font
+         * @param adv    advance value of the character
+         */
         public void add( char ch, int index, int adv ) {
             lastRecord.add( ch, index, adv );
             if( lastRecord.getSize() >= 127 ) {
@@ -105,14 +137,30 @@ public final class TextLayout {
             }
         }
 
+        /**
+         * Mark current position in current text record
+         * <P>
+         * Used for rolling back if word does not fit in the text rectangle.
+         */
         public void markPosition() {
             markedPosition = lastRecord.getSize();
         }
 
+        /**
+         * Rollbacks current position to the marked one
+         */
         public void rollBack() {
             lastRecord.setSize( markedPosition );
         }
 
+        /**
+         * Does end-of-line
+         * <P>
+         * Flushes current text record
+         *
+         * @param x      x position of this line
+         * @param y      y position of this line
+         */
         public void endLine( int x, int y ) {
             newRecord();    // just flush temp records
             if( records.size() > 0 ) {
@@ -122,6 +170,11 @@ public final class TextLayout {
             }
         }
 
+        /**
+         * Returns maximum advance value from all the records
+         *
+         * @return maximum advance value from all the records
+         */
         public int getMaxAdvance() {
             int max = Integer.MIN_VALUE;
             for( int i=0; i<records.size(); i++ ) {
@@ -135,6 +188,11 @@ public final class TextLayout {
             return max;
         }
 
+        /**
+         * Returns maximum character index from all the records
+         *
+         * @return maximum character index from all the records
+         */
         public int getMaxIndex() {
             int max = Integer.MIN_VALUE;
             for( int i=0; i<records.size(); i++ ) {
@@ -148,6 +206,11 @@ public final class TextLayout {
             return max;
         }
 
+        /**
+         * Returns width of this line
+         *
+         * @return width if this line in twixels
+         */
         public int getWidth() {
             if( records.size() == 0 ) return 0;
             TextStyleChangeRecord ts = (TextStyleChangeRecord) records.elementAt(0);
@@ -236,11 +299,24 @@ public final class TextLayout {
         x += curItem.indent;
     }
 
+    /**
+     * Creates new text layout
+     *
+     * @param myText text to be layed out
+     * @param bounds rectangle to be used for laying the text out in
+     */
     public TextLayout( Text myText, Rect bounds ) {
         this.myText = myText;
         this.bounds = bounds;
     }
 
+    /**
+     * Retrieves vector of text records layed out by this
+     * text layout for the specified font
+     *
+     * @param font   font of the records to be retrieved
+     * @return vector of {@link com.iv.flash.api.text.TextRecord}s
+     */
     public IVVector getTextRecords( Font font ) {
         IVVector trs = new IVVector();
         Font lastFont = null;
@@ -275,6 +351,9 @@ public final class TextLayout {
         }
     }
 
+    /**
+     * Does text layout
+     */
     public void layout() {
         IVVector items = myText.getTextItems();
 //        System.out.println( "layout of '"+((TextItem)items.elementAt(0)).text+"'" );

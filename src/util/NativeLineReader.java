@@ -50,6 +50,13 @@
 
 package com.iv.flash.util;
 
+/**
+ * Line reader which reads lines from give string
+ * <P>
+ * Mostly used to read lines from inlined datasources
+ *
+ * @author Dmitry Skavish
+ */
 public class NativeLineReader extends LineReader {
 
     private String s;

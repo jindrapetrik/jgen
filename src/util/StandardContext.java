@@ -53,25 +53,56 @@ package com.iv.flash.util;
 import com.iv.flash.api.*;
 import java.util.*;
 
+/**
+ * Standard generator context of name,value pairs
+ *
+ * @author Dmitry Skavish
+ * @see XMLContext
+ */
 public class StandardContext extends Context {
 
     private Hashtable table = new Hashtable();
 
+    /**
+     * Creates empty context
+     */
     public StandardContext() {}
 
+    /**
+     * Creates context from specified hashtable
+     *
+     * @param table  hashtable to be used as storage for name,value pairs
+     */
     public StandardContext( Hashtable table ) {
         this.table = table;
     }
 
+    /**
+     * Creates context in specifed parent context
+     *
+     * @param context parent context
+     */
     public StandardContext( Context context ) {
         setParent( context );
     }
 
+    /**
+     * Puts specified value under specified name into this context
+     *
+     * @param name   the specified name
+     * @param value  the specified value
+     */
     public void setValue( String name, String value ) {
         if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
         table.put(name, value);
     }
 
+    /**
+     * Returns value by name from this context or from it's parent context
+     *
+     * @param name   name of the value to be retrieved
+     * @return value of the specified name
+     */
     public String _getValue( String name ) {
         String value = (String) table.get(name);
         if( value != null ) return value;

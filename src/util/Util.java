@@ -61,6 +61,8 @@ import java.util.*;
 
 /**
  * Utility class
+ *
+ * @author Dmitry Skavish
  */
 public class Util {
 
@@ -72,6 +74,14 @@ public class Util {
     public static char pathSeparator = ':';
     public static String lineSeparator = "\n";
 
+    /**
+     * Initialize JGenerator
+     * <P>
+     * Sets installation directory and reads and caches some
+     * basic properties and iv.properties file
+     *
+     * @param installDir jgenerator installation directory
+     */
     public static void init( String installDir ) {
         Util.installDir = translatePath(installDir);
 
@@ -88,6 +98,13 @@ public class Util {
         PropertyManager.init();
     }
 
+    /**
+     * Converts specified string to int
+     *
+     * @param v      string to be converted
+     * @param def    default value to be used if there are some problems during conversion
+     * @return int value
+     */
     public static int toInt( String v, int def ) {
         if( v == null ) return def;
         try {
@@ -97,6 +114,13 @@ public class Util {
         }
     }
 
+    /**
+     * Converts specified string to long
+     *
+     * @param v      string to be converted
+     * @param def    default value to be used if there are some problems during conversion
+     * @return long value
+     */
     public static long toLong( String v, long def ) {
         if( v == null ) return def;
         try {
@@ -106,6 +130,13 @@ public class Util {
         }
     }
 
+    /**
+     * Converts specified string to double
+     *
+     * @param v      string to be converted
+     * @param def    default value to be used if there are some problems during conversion
+     * @return double value
+     */
     public static double toDouble( String v, double def ) {
         if( v == null ) return def;
         try {
@@ -115,11 +146,25 @@ public class Util {
         }
     }
 
+    /**
+     * Converts specified string to boolean
+     *
+     * @param v      string to be converted
+     * @param def    default value to be used if there are some problems during conversion
+     * @return boolean value
+     */
     public static boolean toBool( String v, boolean def ) {
         if( v == null ) return def;
         return v.equalsIgnoreCase("TRUE") || v.equalsIgnoreCase("YES") || v.equalsIgnoreCase("1") || v.equalsIgnoreCase("ON");
     }
 
+    /**
+     * Converts specified string to color
+     *
+     * @param v      string to be converted
+     * @param def    default value to be used if there are some problems during conversion
+     * @return color
+     */
     public static AlphaColor toColor( String v, AlphaColor def ) {
         if( v == null ) return def;
         if( v.charAt(0) == '#' ) {
@@ -137,6 +182,20 @@ public class Util {
         }
     }
 
+    /**
+     * Processes escapes in the specified string
+     * <P>
+     * Escapes to be processed:<br>
+     * <UL>
+     * <LI>\n     - newline
+     * <LI>\r     - carriage return
+     * <LI>\0x... - hex value
+     * <LI>\0...  - octal value
+     * </UL>
+     *
+     * @param line   string to be processed
+     * @return escape-processed string
+     */
     public static String processEscapes( String line ) {
 
         if( line == null ) return null;
@@ -215,26 +274,68 @@ public class Util {
         return new String( sb );
     }
 
+    /**
+     * Converts byte to unsigned byte
+     */
     public static int getUByte(byte a) {
         return a & 0xff;
     }
 
+    /**
+     * Creates word from two bytes
+     *
+     * @param a      low byte
+     * @param b      high byte
+     * @return word
+     */
     public static int getWord(byte a, byte b) {
         return (a&0xff) | (b << 8);
     }
 
+    /**
+     * Creates unsigned word from two bytes
+     *
+     * @param a      low byte
+     * @param b      high byte
+     * @return unsigned word
+     */
     public static int getUWord(byte a, byte b) {
         return (a&0xff) | ((b&0xff) << 8);
     }
 
+    /**
+     * Creates dword from four bytes
+     *
+     * @param a      0 byte (low)
+     * @param b      1 byte
+     * @param c      2 byte
+     * @param d      3 byte (high)
+     * @return dword
+     */
     public static int getDWord(byte a, byte b, byte c, byte d) {
         return (a&0xff) | ((b&0xff) << 8) | ((c&0xff) << 16) | (d << 24);
     }
 
+    /**
+     * Creates unsigned dword from four bytes
+     *
+     * @param a      0 byte (low)
+     * @param b      1 byte
+     * @param c      2 byte
+     * @param d      3 byte (high)
+     * @return unsigned dword
+     */
     public static int getUDWord(byte a, byte b, byte c, byte d) {
         return (a&0xff) | ((b&0xff) << 8) | ((c&0xff) << 16) | ((d&0xff) << 24);
     }
 
+    /**
+     * Returns maximum element of array
+     *
+     * @param arr    array to be searched for maximum
+     * @param size   size of the array
+     * @return maximim element of the array
+     */
     public static int getMax( int[] arr, int size ) {
         int max = Integer.MIN_VALUE;
         for( int i=0; i<size; i++ ) {
@@ -243,10 +344,23 @@ public class Util {
         return max;
     }
 
+    /**
+     * Returns maximum element of array
+     *
+     * @param arr    array to be searched for maximum
+     * @return maximim element of the array
+     */
     public static int getMax( int[] arr ) {
         return getMax( arr, arr.length );
     }
 
+    /**
+     * Returns maximum of two numbers
+     *
+     * @param a      specified number
+     * @param b      specified number
+     * @return maximum of two numbers
+     */
     public static int getMax( int a, int b ) {
         if( a < 0 ) a = -a;
         if( b < 0 ) b = -b;
@@ -254,6 +368,14 @@ public class Util {
         return b;
     }
 
+    /**
+     * Returns maximum of three numbers
+     *
+     * @param a      specified number
+     * @param b      specified number
+     * @param c      specified number
+     * @return maximum of three numbers
+     */
     public static int getMax( int a, int b, int c ) {
         if( a < 0 ) a = -a;
         if( b < 0 ) b = -b;
@@ -263,6 +385,15 @@ public class Util {
         return c;
     }
 
+    /**
+     * Returns maximum of four numbers
+     *
+     * @param a      specified number
+     * @param b      specified number
+     * @param c      specified number
+     * @param d      specified number
+     * @return maximum of four numbers
+     */
     public static int getMax( int a, int b, int c, int d ) {
         if( a < 0 ) a = -a;
         if( b < 0 ) b = -b;
@@ -300,11 +431,23 @@ public class Util {
         }
     }
 
+    /**
+     * Returns number of significant bits for signed integer
+     *
+     * @param v      signed integer
+     * @return number of significant bits for signed integer
+     */
     public static int getMinBitsS( int v ) {
         if( v < 0 ) v = -v;
         return getMinBitsU( v )+1;
     }
 
+    /**
+     * Returns number of significant bits for unsigned integer
+     *
+     * @param v      unsigned integer
+     * @return number of significant bits for unsigned integer
+     */
     public static int getMinBitsU( int v ) {
         int n = 0;
         if( (v & ~0xffff) != 0 ) {
@@ -408,6 +551,12 @@ public class Util {
         out.println();
     }
 
+    /**
+     * Returns whether specified string has generator variable or not
+     *
+     * @param s      string to be searched for generator variable
+     * @return true if the specified string has generator variable
+     */
     public static boolean hasVar( String s ) {
         return s != null && s.indexOf('{') != -1;
     }
@@ -420,6 +569,13 @@ public class Util {
         return getJavaVersion() >= 1.2f;
     }
 
+    /**
+     * Returns concatenation of path and filename
+     *
+     * @param path   path
+     * @param name   filename
+     * @return concatenation of specified path and specified filename
+     */
     public static String concatFileNames( String path, String name ) {
         if( path.length() == 0 ) return name;
         char ch = path.charAt( path.length()-1 );
@@ -428,6 +584,15 @@ public class Util {
         return path+name;
     }
 
+    /**
+     * Returns jgenerator file by its name
+     * <P>
+     * If name is relative returns absolute path constructing
+     * with {@link #installDir} and the specified name
+     *
+     * @param name   file name
+     * @return jgenerator absolute file
+     */
     public static File getSysFile( String name ) {
         name = translatePath( name );
         File file = new File( name );
@@ -435,6 +600,13 @@ public class Util {
         return new File( installDir, name );
     }
 
+    /**
+     * Translates file separator in the specified string into
+     * file separator of the system jgenerator is running on
+     *
+     * @param path   path to be translated
+     * @return translated path
+     */
     public static String translatePath( String path ) {
         if( fileSeparator == '\\' ) {
             path = path.replace('/', '\\');
@@ -445,6 +617,13 @@ public class Util {
         return path;
     }
 
+    /**
+     * Creates URL from specified file
+     *
+     * @param file   file to be used to create URL
+     * @return created URL from File
+     * @exception MalformedURLException
+     */
     public static URL toURL( File file ) throws MalformedURLException {
         String path = file.getAbsolutePath();
         if( fileSeparator != '/' ) {
@@ -460,10 +639,11 @@ public class Util {
     }
 
     /**
-     * Read data from given url into FlashBuffer
+     * Reads data from specified url into FlashBuffer
      *
-     * @param url IVUrl from which to read
+     * @param url    IVUrl to read from
      * @return FlashBuffer with data read
+     * @exception IOException
      */
     public static FlashBuffer readUrl( IVUrl url ) throws IOException {
         FlashBuffer fob = null;
@@ -481,34 +661,10 @@ public class Util {
     }
 
     /**
-     * Read data from given url into FlashBuffer and cache it in the MediaCache
+     * Returns version of JGenerator
      *
-     * @param url IVUrl from which to read
-     * @param cache if true check first in MediaCache
-     * @return FlashBuffer with data read
+     * @return version of JGenerator
      */
-/*    public static FlashBuffer readUrl( IVUrl url, boolean cache ) throws IOException {
-        FlashBuffer fob = null;
-        InputStream is = null;
-        try {
-            if( cache )
-                fob = (FlashBuffer) MediaCache.getMedia( url );
-            if( fob == null ) {
-                is = url.getInputStream();
-                fob = new FlashBuffer( is );
-                // cache media
-                if( cache )
-                    MediaCache.addMedia( url, fob, fob.getSize(), cache );
-            }
-        } finally {
-            try {
-                if( is != null ) is.close();
-            } catch( Exception ee ) {}
-        }
-
-        return fob;
-    }*/
-
     public static String getVersion() {
         return genVersion;
     }

@@ -52,6 +52,11 @@ package com.iv.flash.util;
 
 import java.io.*;
 
+/**
+ * Line reader from InputStream
+ *
+ * @author Dmitry Skavish
+ */
 public class InputStreamLineReader extends LineReader {
 
     private BufferedReader reader;

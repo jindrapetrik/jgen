@@ -56,7 +56,9 @@ import java.util.*;
 import com.iv.flash.api.*;
 
 /**
- * Simple hashtable
+ * Simple unsynchronized hashtable with integer keys
+ *
+ * @author Dmitry Skavish
  */
 public final class IVMap {
 
@@ -68,14 +70,28 @@ public final class IVMap {
     private int limit;
     private int length;
 
+    /**
+     * Create empty hashtable
+     */
     public IVMap() {
         clear();
     }
 
+    /**
+     * Add flash definition to the hashtable by it's ID
+     *
+     * @param def    flash definition to add
+     */
     public void add( FlashDef def ) {
         put( def.getID(), def );
     }
 
+    /**
+     * Add flash definition to the hashtable by integer key
+     *
+     * @param key    object's key
+     * @param def    flash definition to add
+     */
     public void put( int key, FlashDef def ) {
         int probe = key % length;
         MyNode newNode = new MyNode( key, def );
@@ -84,6 +100,12 @@ public final class IVMap {
         if( size++ > limit ) expand();
     }
 
+    /**
+     * Retrieve flash definition by integer key
+     *
+     * @param key    defintion's key
+     * @return found flash defintion or null
+     */
     public FlashDef get( int key ) {
         for( MyNode node = buckets[key%length]; node != null; node = node.next ) {
             if( key == node.key ) return node.value;
@@ -91,10 +113,20 @@ public final class IVMap {
         return null;
     }
 
+    /**
+     * Number of objects in the hashtable
+     *
+     * @return number of objects
+     */
     public int size() {
         return size;
     }
 
+    /**
+     * Enumeration of all the values (FlashDef's) of the hashtable
+     *
+     * @return values of the hashtable
+     */
     public Enumeration values() {
         return new Enumeration() {
             int cur = 0;
@@ -115,6 +147,16 @@ public final class IVMap {
         };
     }
 
+    /**
+     * Clear hashtable
+     */
+    public void clear() {
+        length = DEFAULT_SIZE;
+        buckets = new MyNode[length];
+        size = 0;
+        limit = (int) (length*DEFAULT_RATIO);
+    }
+
     protected void expand() {
         length = length*2+1;
         MyNode[] new_bucket = new MyNode[length];
@@ -130,13 +172,6 @@ public final class IVMap {
         }
         limit = (int) (length*DEFAULT_RATIO);
         buckets = new_bucket;
-    }
-
-    public void clear() {
-        length = DEFAULT_SIZE;
-        buckets = new MyNode[length];
-        size = 0;
-        limit = (int) (length*DEFAULT_RATIO);
     }
 
     static class MyNode {

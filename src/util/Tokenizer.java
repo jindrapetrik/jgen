@@ -50,6 +50,11 @@
 
 package com.iv.flash.util;
 
+/**
+ * Simple tokenizer of generator text datasources
+ *
+ * @author Dmitry Skavish
+ */
 public final class Tokenizer {
 
     private String line;

@@ -53,6 +53,11 @@ package com.iv.flash.util;
 import com.iv.flash.api.*;
 import com.iv.flash.parser.FixedTag;
 
+/**
+ * Enumeration of flash file format tags
+ *
+ * @author Dmitry Skavish
+ */
 public final class Tag {
 
     public static final int END                  = 0;

@@ -56,12 +56,41 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.url.*;
 
+/**
+ * Text datasource
+ * <P>
+ * This class reads and creates text datasource from:
+ * <UL>
+ * <LI>a string
+ * <LI>an url
+ * <LI>list of url, seperated by semicolon
+ * </UL>
+ *
+ * @author Dmitry Skavish
+ * @see XMLDataSource
+ */
 public class UrlDataSource extends DataSource {
 
     private IVUrl url;
 
     public UrlDataSource() {}
 
+    /**
+     * Creates datasource from specified string in the context of FlashFile
+     *
+     * @param surl      string representing the datasource<BR>
+     *                  can be one of the following:<BR>
+     *                  <UL>
+     *                  <LI>data itself if prefixed with '#'
+     *                  <LI>url pointing to text datasource
+     *                  <LI>several urls to text datasources, separated by semicolon
+     *                  </UL>
+     * @param flashFile flash file in the context of which this datasource is created<BR>
+     *                  if datasource is given by relative url, then this flash file can be used
+     *                  to resolve this relative url to an absolute one
+     * @exception IVException thrown if there are some problems with parsing the datasource
+     * @exception IOException thrown if there are some problems with reading the datasource
+     */
     public UrlDataSource( String surl, FlashFile flashFile ) throws IVException, IOException {
         url = null;
 
@@ -89,6 +118,12 @@ public class UrlDataSource extends DataSource {
         }
     }
 
+    /**
+     * Returns the datasource as two dimensional array of strings
+     *
+     * @return datasource parsed to array of strings
+     * @exception IOException throws if there are some problems with reading the datasource
+     */
     public String[][] getData() throws IOException {
         if( url != null && url.hasDataReady() ) return url.getData();
         return super.getData();

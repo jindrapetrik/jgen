@@ -55,8 +55,21 @@ import java.util.*;
 import com.iv.flash.api.*;
 
 /**
- * Class remembers all copied objects and makes sure that an object will not be copied twice
- * Constant object are not copied, they are used as is
+ * This class helps in copying of flash objects
+ * <P>
+ * It remembers all copied objects and makes sure
+ * that an object will not be copied twice.
+ * All flash objects can be constant or not. Constant object is such
+ * an object which is invariant to generator processing, for example if an
+ * object represents some text and this text does not contain generator
+ * variable, then this object is constant, otherwise it is considered
+ * to be non-constant.<BR>
+ * So when an object is to be copied it's checked whether it's a constant
+ * or not. If the object is constant it's not copied, but rather it's reference
+ * is used. If the object is not a constant then it is copied using the same guidelines,
+ * i.e. if the object contains non-constant object, they will not be copied.
+ *
+ * @author Dmitry Skavish
  */
 public final class ScriptCopier {
 
@@ -64,6 +77,18 @@ public final class ScriptCopier {
 
     public ScriptCopier() {}
 
+    /**
+     * Copies the specified object
+     * <P>
+     * Returns copy of the specified object or the object itself
+     * depending on whether the object is constant or not.
+     * Objects are not copied twice, i.e. all copied objects are
+     * remembered and on second request "remembered" object will be
+     * returned.
+     *
+     * @param def    object to be copied
+     * @return the object's copy
+     */
     public FlashDef copy( FlashDef def ) {
         if( def == null ) return null;
         if( def.isConstant() ) return def;
@@ -74,6 +99,12 @@ public final class ScriptCopier {
         return myDef;
     }
 
+    /**
+     * Returns remembered copy of this object or null
+     *
+     * @param def    object remembered copy of which is requested
+     * @return remembered copy of the object or null
+     */
     public FlashDef get( FlashDef def ) {
         if( def == null ) return null;
         FlashDef myDef = (FlashDef) hashTable.get(def);

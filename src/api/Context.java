@@ -99,9 +99,9 @@ public abstract class Context {
     public abstract String _getValue( String name );
 
     /**
-     * Applys this context to the given string<BR>
-     * In the given string replaces all constructions like: {variable_name}
-     * by corresponding variable's value or empty string if variable not found<BR>
+     * Applies this context to the specified string<BR>
+     * In the specified string replaces all constructions like: {variable_name}
+     * with corresponding variable's value or empty string if variable not found<BR>
      * {{ treated as a single brace
      *
      * @param s      string to replace in

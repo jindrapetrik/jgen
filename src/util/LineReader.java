@@ -52,6 +52,13 @@ package com.iv.flash.util;
 
 import java.io.*;
 
+/**
+ * Line reader
+ * <P>
+ * Used to read lines from various sources
+ *
+ * @author Dmitry Skavish
+ */
 public abstract class LineReader {
 
     public abstract String getLine() throws IOException;

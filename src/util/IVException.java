@@ -52,6 +52,26 @@ package com.iv.flash.util;
 
 import com.iv.flash.log.*;
 
+/**
+ * This exception is thrown if there any errors during generation process
+ * <P>
+ * The exception can be created with message from resource file: bin/message.txt.
+ * All messages in this file are defined by their keys which are to be used when throwing the exception.
+ * <p>
+ * Usage:<BR>
+ * <UL>
+ * <LI>wrap some other exception into IVException and rethrow it with a message from resorce and parameters:<br>
+ *     <pre><CODE>
+ *     ...
+ *     } catch( IOException e ) {
+ *       throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
+ *     }
+ *     </CODE></pre>
+ * <LI><CODE>throw new IVException( "infiniteLoop" );</CODE>
+ * </UL>
+ *
+ * @author Dmitry Skavish
+ */
 public class IVException extends Exception {
 
     private String key;

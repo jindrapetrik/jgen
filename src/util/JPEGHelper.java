@@ -53,6 +53,11 @@ package com.iv.flash.util;
 import com.iv.flash.api.*;
 import java.io.*;
 
+/**
+ * Simple JPEG scanner helping in extracting image's width and height
+ *
+ * @author Dmitry Skavish
+ */
 public class JPEGHelper {
 
     public static final int M_SOF0  = 0xC0;

@@ -59,13 +59,33 @@ import java.util.*;
 
 /**
  * Property manager
+ * <P>
+ * Reads and writes properties from iv.property file.
+ * Caches most used properties as static variables
+ *
+ * @author Dmitry Skavish
  */
 public class PropertyManager {
 
+    /**
+     * Property com.iv.flash.varCaseSensitive
+     */
     public static boolean varCaseSensitive = true;
+    /**
+     * Property com.iv.flash.symCaseSensitive
+     */
     public static boolean symCaseSensitive = false;
+    /**
+     * Property com.iv.flash.showErrorsInline
+     */
     public static boolean showErrorsInline = true;
+    /**
+     * Property com.iv.flash.textBoundsMMStyle
+     */
     public static boolean textMMStyle      = false;
+    /**
+     * Property com.iv.flash.fontPath
+     */
     public static String fontPath          = "fonts/";
 
     private static Properties myProperties;
@@ -86,6 +106,11 @@ public class PropertyManager {
         setProperty( prefix+"CacheCheckModifiedSince", cs.isCheckModifiedSince() );
     }
 
+    /**
+     * Initalizes manager
+     * <P>
+     * Reads and caches all the properties
+     */
     public static void init() {
         load();
         varCaseSensitive = getBoolProperty( "com.iv.flash.varCaseSensitive", true );
@@ -95,6 +120,9 @@ public class PropertyManager {
         fontPath         = getProperty( "com.iv.flash.fontPath", "fonts/" );
     }
 
+    /**
+     * Loads iv.properties file and caches "cache" related properties
+     */
     public static void load() {
         try {
             myProperties = new Properties();
@@ -108,6 +136,11 @@ public class PropertyManager {
         loadCacheProperties( getXMLCacheSettings(), "com.iv.flash.xml" );
     }
 
+    /**
+     * Saves properties to iv.properties file
+     *
+     * @exception IOException
+     */
     public static void save() throws IOException {
         saveCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
         saveCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
@@ -122,58 +155,143 @@ public class PropertyManager {
         myProperties.save( new FileOutputStream( Util.getSysFile( "iv.properties" ) ), "" );
     }
 
+    /**
+     * Sets property by name
+     *
+     * @param name   name of the property
+     * @param value  value of the property
+     */
     public static void setProperty( String name, String value ) {
         myProperties.put(name, value);
     }
 
+    /**
+     * Sets integer property by name
+     *
+     * @param name   name of the property
+     * @param value  value of the property
+     */
     public static void setProperty( String name, int value ) {
         myProperties.put(name, new Integer(value).toString());
     }
 
+    /**
+     * Sets boolean property by name
+     *
+     * @param name   name of the property
+     * @param value  value of the property
+     */
     public static void setProperty( String name, boolean value ) {
         myProperties.put(name, new Boolean(value).toString());
     }
 
+    /**
+     * Sets double property by name
+     *
+     * @param name   name of the property
+     * @param value  value of the property
+     */
     public static void setProperty( String name, double value ) {
         myProperties.put(name, new Double(value).toString());
     }
 
+    /**
+     * Gets property by name
+     *
+     * @param name   name of the property
+     * @param def    default value to be returned if there is no such property
+     * @return value of the property or provided default value
+     */
     public static String getProperty( String name, String def ) {
         return myProperties.getProperty(name, def);
     }
 
+    /**
+     * Gets property by name
+     *
+     * @param name   name of the property
+     * @return value of the property or null
+     */
     public static String getProperty( String name ) {
         return myProperties.getProperty(name);
     }
 
+    /**
+     * Gets integer property by name
+     *
+     * @param name   name of the property
+     * @param def    default value to be returned if there is no such property
+     * @return value of the property or provided default value
+     */
     public static int getIntProperty( String property, int def ) {
         return Util.toInt( getProperty(property), def );
     }
 
+    /**
+     * Gets long property by name
+     *
+     * @param name   name of the property
+     * @param def    default value to be returned if there is no such property
+     * @return value of the property or provided default value
+     */
     public static long getLongProperty( String property, long def ) {
         return Util.toLong( getProperty(property), def );
     }
 
+    /**
+     * Gets boolean property by name
+     *
+     * @param name   name of the property
+     * @param def    default value to be returned if there is no such property
+     * @return value of the property or provided default value
+     */
     public static boolean getBoolProperty( String property, boolean def ) {
         return Util.toBool( getProperty(property), def );
     }
 
+    /**
+     * Gets double property by name
+     *
+     * @param name   name of the property
+     * @param def    default value to be returned if there is no such property
+     * @return value of the property or provided default value
+     */
     public static double getDoubleProperty( String property, double def ) {
         return Util.toDouble( getProperty(property), def );
     }
 
+    /**
+     * Returns request cache settings
+     *
+     * @return request cache settings
+     */
     public static CacheSettings getRequestCacheSettings() {
         return RequestCache.getSettings();
     }
 
+    /**
+     * Returns font cache settings
+     *
+     * @return font cache settings
+     */
     public static CacheSettings getFontCacheSettings() {
         return FontCache.getSettings();
     }
 
+    /**
+     * Returns media cache settings
+     *
+     * @return media cache settings
+     */
     public static CacheSettings getMediaCacheSettings() {
         return MediaCache.getSettings();
     }
 
+    /**
+     * Returns xml cache settings
+     *
+     * @return xml cache settings
+     */
     public static CacheSettings getXMLCacheSettings() {
         return XMLCache.getSettings();
     }
