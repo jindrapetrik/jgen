@@ -201,16 +201,17 @@ import java.awt.geom.Rectangle2D;
  */
 public final class Font {
 
-    public static final int HAS_LAYOUT    = 0x0080;
-    public static final int SHIFT_JIS     = 0x0040;
-    public static final int UNICODE       = 0x0020;
-    public static final int ANSI          = 0x0010;
-    public static final int WIDE_OFFSETS  = 0x0008;
-    public static final int WIDE_CODES    = 0x0004;
-    public static final int ITALIC        = 0x0002;
-    public static final int BOLD          = 0x0001;
+    public static final int HAS_LAYOUT    = 0x80;
+    public static final int SHIFT_JIS     = 0x40;
+    public static final int UNICODE       = 0x20;
+    public static final int ANSI          = 0x10;
+    public static final int WIDE_OFFSETS  = 0x08;
+    public static final int WIDE_CODES    = 0x04;
+    public static final int ITALIC        = 0x02;
+    public static final int BOLD          = 0x01;
 
     public int flags;               // flags
+    public int langCode;            // language code
     public String fontName;         // font name
     public String fontKey;          // font key in cache (constructed from name and italic and bold flags)
     public boolean cached = false;  // true if font is cached
@@ -472,6 +473,7 @@ public final class Font {
      */
     public void copyTo( Font font ) {
         font.flags          = flags;
+        font.langCode       = langCode;
         font.fontName       = fontName;
         font.fontKey        = fontKey;
         font.fileBuffer     = fileBuffer;

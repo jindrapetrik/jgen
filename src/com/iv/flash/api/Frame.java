@@ -355,19 +355,6 @@ public final class Frame extends IVVector {
     }
 
     /**
-     * Applies specified context to all the object from this frame
-     *
-     * @param context specified context
-     */
-    public void apply( Context context ) {
-        name = context.apply(name);
-        for( int i=0; i<top; i++ ) {
-            FlashObject fo = (FlashObject) objects[i];
-            fo.apply(context);
-        }
-    }
-
-    /**
      * Performs all generator commands from this frame
      *
      * @param file    flash file to used for processing commands

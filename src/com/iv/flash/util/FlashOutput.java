@@ -94,6 +94,14 @@ public class FlashOutput extends FlashBuffer {
         return file;
     }
 
+    public void writeStringZEncoded( String s ) {
+        writeStringZ(s, getFlashFile());
+    }
+
+    public void writeStringLEncoded( String s ) {
+        writeStringL(s, getFlashFile());
+    }
+
     /**
      * Gets ID of flash definition.
      *

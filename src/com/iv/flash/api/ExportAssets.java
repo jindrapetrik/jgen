@@ -112,7 +112,7 @@ public class ExportAssets extends FlashObject {
         o.names = new IVVector(num);
         for( int i=0; i<num; i++ ) {
             FlashDef def = p.getDef( p.getUWord() );
-            String name = p.getString();
+            String name = p.getStringEncoded();
             // if name starts with jgenerator prefix do not add it, it's our library
             if( !name.startsWith(PropertyManager.mxLibrarySymbolPrefix) ) {
                 o.defs.addElement( def );
@@ -153,7 +153,7 @@ public class ExportAssets extends FlashObject {
             FlashDef def = (FlashDef) defs.elementAt(i);
             String name = (String) names.elementAt(i);
             fob.writeDefID( def );
-            fob.writeStringZ(name);
+            fob.writeStringZEncoded(name);
         }
 
         fob.writeLongTagAt( getTag(), fob.getPos()-tagPos-6, tagPos );
@@ -172,15 +172,19 @@ public class ExportAssets extends FlashObject {
         for( int i=0; i<names.size(); i++ ) {
             String name = (String) names.elementAt(i);
             if( Util.hasVar(name) ) return false;
+            FlashDef def = (FlashDef) defs.elementAt(i);
+            if( !def.isConstant() ) return false;
         }
         return true;
     }
 
-    public void apply( Context context ) {
+    public void process( FlashFile file, Context context ) throws IVException {
         for( int i=0; i<names.size(); i++ ) {
             String name = (String) names.elementAt(i);
             name = context.apply(name);
             names.setElementAt(name, i);
+            FlashDef def = (FlashDef) defs.elementAt(i);
+            file.processObject(def, context);
         }
     }
 

@@ -70,6 +70,7 @@ public class ASAssembler {
     private IVVector delayed_stack = new IVVector();
     private Program p = new Program();
     private Stack funcs = new Stack();
+    private FlashFile file;
 
     /**
      * Creates new assembler
@@ -79,6 +80,7 @@ public class ASAssembler {
      * @param file   flash file.
      */
     public ASAssembler( FlashFile file ) {
+        this.file = file;
         if( file.getVersion() < 5 ) {
             Log.logRB(Resource.ASASMREQFLASH5);
         }
@@ -805,7 +807,7 @@ public class ASAssembler {
      */
     public void getURL( String url, String target ) {
         flush_stack();
-        p.getURL(url, target);
+        p.getURL(url, target, file);
     }
 
     /**
@@ -943,7 +945,7 @@ public class ASAssembler {
      */
     public void setTarget( String target ) {
         flush_stack();
-        p.setTarget(target);
+        p.setTarget(target, file);
     }
 
     /**
@@ -955,7 +957,7 @@ public class ASAssembler {
      */
     public void gotoFrameLabel( String label ) {
         flush_stack();
-        p.gotoLabel(label);
+        p.gotoLabel(label, file);
     }
 
     /**
@@ -1607,10 +1609,10 @@ public class ASAssembler {
         fob.writeByte(Actions.DefineFunction);
         int pos = fob.getPos();
         fob.writeWord(0);       // size - will be stored later
-        fob.writeStringZ(func_name);
+        fob.writeStringZ(func_name, file);
         int num = parms==null? 0: parms.length;
         fob.writeWord(num);
-        for( int i=0; i<num; i++ ) fob.writeStringZ(parms[i]);
+        for( int i=0; i<num; i++ ) fob.writeStringZ(parms[i], file);
         fob.writeWordAt(fob.getSize()-pos, pos);
         funcs.push(p);
         p = new Program();
@@ -1695,6 +1697,7 @@ public class ASAssembler {
      * @return index of specified string wrapped in Short
      */
     private Short getString( String s ) {
+        if( s == null ) s = "";
         Short i = (Short) pool.get(s);
         if( i == null ) {
             i = new Short((short) pool.size());
@@ -1718,7 +1721,7 @@ public class ASAssembler {
             int idx = ((Short)entry.getValue()).intValue();
             ss[idx] = s;
         }
-        p.addConstantPool(ss);
+        p.addConstantPool(ss, file);
     }
 
     /**
@@ -1728,11 +1731,11 @@ public class ASAssembler {
         int n = delayed_stack.size();
         if( n == 0 ) return;
         if( n == 1 ) {
-            p.push(delayed_stack.elementAt(0));
+            p.push(delayed_stack.elementAt(0), file);
         } else {
             Object[] data = new Object[n];
             delayed_stack.copyInto(data);
-            p.push(data);
+            p.push(data, file);
         }
         delayed_stack.reset();
     }

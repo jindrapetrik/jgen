@@ -64,18 +64,27 @@ import com.iv.flash.context.Context;
  */
 public class ClipAction extends FlashItem {
 
-    public static final int LOAD        = 0x0001;
-    public static final int ENTER_FRAME = 0x0002;
-    public static final int UNLOAD      = 0x0004;
-    public static final int MOUSE_MOVE  = 0x0008;
-    public static final int MOUSE_DOWN  = 0x0010;
-    public static final int MOUSE_UP    = 0x0020;
-    public static final int KEY_DOWN    = 0x0040;
-    public static final int KEY_UP      = 0x0080;
-    public static final int DATA        = 0x0100;
-    public static final int MXCOMPONENT = 0x0200;
+    public static final int LOAD                  = 0x00000001;
+    public static final int ENTER_FRAME           = 0x00000002;
+    public static final int UNLOAD                = 0x00000004;
+    public static final int MOUSE_MOVE            = 0x00000008;
+    public static final int MOUSE_DOWN            = 0x00000010;
+    public static final int MOUSE_UP              = 0x00000020;
+    public static final int KEY_DOWN              = 0x00000040;
+    public static final int KEY_UP                = 0x00000080;
+    public static final int DATA                  = 0x00000100;
+    public static final int INITIALIZE            = 0x00000200;   // swf 6+
+    public static final int MOUSE_PRESS           = 0x00000400;   // swf 6+
+    public static final int MOUSE_RELEASE         = 0x00000800;   // swf 6+
+    public static final int MOUSE_RELEASE_OUTSIDE = 0x00001000;   // swf 6+
+    public static final int MOUSE_ROLLOVER        = 0x00002000;   // swf 6+
+    public static final int MOUSE_ROLLOUT         = 0x00004000;   // swf 6+
+    public static final int MOUSE_DRAGOVER        = 0x00008000;   // swf 6+
+    public static final int MOUSE_DRAGOUT         = 0x00010000;   // swf 6+
+    public static final int KEY_PRESS             = 0x00020000;   // swf 6+
 
     private int flags;          // events
+    private int keyCode;        // key code if key_press
     private Program program;    // program to be executed
 
     public ClipAction() {}
@@ -87,8 +96,19 @@ public class ClipAction extends FlashItem {
      * @param program program to be executed when specified events are occured
      */
     public ClipAction( int flags, Program program ) {
+        this(flags, program, 0);
+    }
+
+    /**
+     * Creates clip actions
+     *
+     * @param flags   events to activate the specified program
+     * @param program program to be executed when specified events are occured
+     */
+    public ClipAction( int flags, Program program, int keyCode ) {
         this.flags = flags;
         this.program = program;
+        this.keyCode = keyCode;
     }
 
     public void setFlags( int flags ) {
@@ -103,12 +123,25 @@ public class ClipAction extends FlashItem {
         return flags;
     }
 
+    /**
+     * Sets key code to catch
+     *
+     * @param keyCode key code, see {@link com.iv.flash.api.button.ActionCondition}
+     */
+    public void setKeyCode( int keyCode ) {
+        this.keyCode = keyCode;
+    }
+
+    public int getKeyCode() {
+        return this.keyCode;
+    }
+
     public Program getProgram() {
         return program;
     }
 
-    public void apply( Context context ) {
-        program.apply( context );
+    public void process( FlashFile file, Context context ) throws IVException {
+        file.processObject(program, context);
     }
 
     public boolean isConstant() {
@@ -121,17 +154,23 @@ public class ClipAction extends FlashItem {
         if( version > 5 ) fob.writeDWord(flags);
         else fob.writeWord(flags);
 
-        fob.writeDWord( program.getLength() );
+        if( (flags&KEY_PRESS) != 0 ) {
+            fob.writeDWord(program.getLength()+1);
+            fob.writeByte(keyCode);
+        } else {
+            fob.writeDWord(program.getLength());
+        }
+
         program.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"    ClipAction: flags=0x"+Util.w2h(flags) );
+        out.println( indent+"    ClipAction: flags=0x"+Util.d2h(flags)+", keyCode="+keyCode );
         program.printContent(out, indent+"        ");
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return new ClipAction( flags, (Program) program.getCopy(copier) );
+        return new ClipAction(flags, (Program) program.getCopy(copier), keyCode);
     }
 
 }

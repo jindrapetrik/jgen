@@ -67,6 +67,7 @@ import com.iv.flash.commands.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.api.image.*;
+import com.iv.flash.api.video.*;
 import com.iv.flash.api.sound.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.action.*;
@@ -106,7 +107,6 @@ import com.iv.flash.context.StandardContext;
 public final class Script extends FlashDef {
 
     private Timeline timeline;              // a timeline of the script
-    private boolean isProcessed = false;    // true if this script is already processed by jgenerator
     private IVVector gl_commands;           // global generator commands, like SetEnvironment etc
     private IVVector zero_frame;            // zero frame, it usually contains some sound heads etc
     private SetBackgroundColor bkgColor;    // background color of the script
@@ -283,7 +283,7 @@ public final class Script extends FlashDef {
                     break;
                 case Tag.PLACEOBJECT2: {
                     Instance instance = Instance.parse2(p);
-                    GenericCommand cmd = GenericCommand.checkAndParseMX(instance);
+                    GenericCommand cmd = GenericCommand.checkAndParseMX(instance, p);
                     if( cmd != null && cmd.isGlobal() ) {
                         sc.addGlobalCommand(cmd);
                     } else {
@@ -350,7 +350,7 @@ public final class Script extends FlashDef {
                     break;
                 case Tag.FRAMELABEL:
                     //Util.dump(p.getBuf(), p.getTagDataPos(), p.getTagEndPos()-p.getTagDataPos(), System.out);
-                    frameName = p.getString();
+                    frameName = p.getStringEncoded();
                     if( p.getPos() < p.getTagEndPos() ) {
                         is_anchor = p.getUByte()==1;
                     }
@@ -363,7 +363,7 @@ public final class Script extends FlashDef {
                 }
                 case Tag.NAMECHARACTER: {
                     int id = p.getUWord();
-                    String name = p.getString();
+                    String name = p.getStringEncoded();
                     FlashDef def = p.getDef(id);
                     def.setName(name);
                     p.addDefToLibrary( name, def );
@@ -460,6 +460,12 @@ public final class Script extends FlashDef {
                 case Tag.IMPORTASSETS:
                     tFrame.addElement( ImportAssets.parse(p) );
                     break;
+                case Tag.DEFINEVIDEOSTREAM:
+                    tFrame.addElement( VideoStream.parse(p) );
+                    break;
+                case Tag.VIDEOFRAME:
+                    tFrame.addElement( VideoFrame.parse(p) );
+                    break;
                     /* Unknown tags parsed here   */
                 case 777:
                     tFrame.addElement( p.newUnknownTag() );
@@ -548,8 +554,6 @@ public final class Script extends FlashDef {
      * @exception IVException
      */
     public void process( FlashFile file, Context context ) throws IVException {
-        if( isProcessed() ) return;
-
         FakeContext fakeContext = null;
         Context localContext = null;
 
@@ -572,30 +576,11 @@ public final class Script extends FlashDef {
         }
         localContext.setParent(context);
 
-        // perform generator commands
+        // execute generator commands
         timeline.doCommand( file, localContext, this );
 
-        // process inner scripts
+        // process inner scripts and apply context
         timeline.process( file, localContext );
-
-        // apply context to the rest
-        apply( localContext );
-    }
-
-    /**
-     * Returns true if this script was already processed
-     *
-     * @return true if this script was already processed
-     */
-    public boolean isProcessed() {
-        return isProcessed;
-    }
-
-    /**
-     * Marks this script as processed
-     */
-    public void setProcessed() {
-        isProcessed = true;
     }
 
     /**
@@ -969,11 +954,13 @@ public final class Script extends FlashDef {
      * @param layer     layer on which to place the symbol and do the tweening
      * @param frame     first frame to start the tweening
      * @param num       number of frames for the tweening (in addition to the first frame)
-     * @param startMatrix start transformation matrix
+     * @param startMatrix
+     *                  start transformation matrix
      * @param startCXF  start color matrix (optional)
      * @param endMatrix end transformation matrix
      * @param endCXF    end color matrix (optional)
      * @param name      instance name (optional), is set on first instance
+     * @param isOut     direction of easing
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer, Frame frame, int num,
@@ -1098,11 +1085,6 @@ public final class Script extends FlashDef {
         return timeline.getFrameAt( getFrameCount()-1 );
     }
 
-    public void apply( Context context ) {
-        if( isConstant() || isProcessed() ) return;
-        timeline.apply(context);
-    }
-
     public boolean isConstant() {
         return timeline.isConstant();
     }
@@ -1111,7 +1093,6 @@ public final class Script extends FlashDef {
         super.copyInto( item, copier );
         ((Script)item).zero_frame = zero_frame!=null? zero_frame.getCopy(copier): null;
         ((Script)item).timeline = (Timeline) timeline.getCopy(copier);
-        ((Script)item).isProcessed = isProcessed;
         if( gl_commands != null ) {
             IVVector v = new IVVector( gl_commands.size() );
             for( int i=0; i<gl_commands.size(); i++ ) {

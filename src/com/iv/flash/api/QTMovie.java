@@ -82,14 +82,14 @@ public class QTMovie extends FlashDef {
     public static QTMovie parse( Parser p ) {
         QTMovie o = new QTMovie();
         o.setID( p.getUWord() );
-        o.setUrl( p.getString() );
+        o.setUrl( p.getStringEncoded() );
         return o;
     }
 
     public void write( FlashOutput fob ) {
         fob.writeTag( getTag(), 2+url.length()+1 );
         fob.writeDefID( this );
-        fob.writeStringZ(url);
+        fob.writeStringZEncoded(url);
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -100,7 +100,7 @@ public class QTMovie extends FlashDef {
         return !Util.hasVar(url);
     }
 
-    public void apply( Context context ) {
+    public void process( FlashFile file, Context context ) {
         url = context.apply(url);
     }
 

@@ -187,7 +187,7 @@ public final class FontDef extends FlashDef {
      */
     public static FontDef parseExternalFontTag( Parser p ) {
         int id = p.getUWord();
-        String fontFileName = p.getString();
+        String fontFileName = p.getStringEncoded();
         Font font = load( fontFileName, p.getFile() );
         if( font != null ) return new FontDef( font, id );
         return null;
@@ -298,8 +298,9 @@ public final class FontDef extends FlashDef {
         // get id
         int fontId = p.getUWord();
         FontDef fontDef = (FontDef) p.getDef(fontId);
-        String fontName = p.getString( p.getUByte() );
-        int flags = (MX)? p.getUWord() : p.getUByte();
+        String fontName = p.getStringEncoded(p.getUByte());
+        int flags = p.getUByte();
+        int langCode = MX? p.getUByte(): 0;
         String ext = ((flags&0x04)!=0?"%i":"") + ((flags&0x02)!=0?"%b":"");
         String fontKey = fontName+ext;
 
@@ -312,6 +313,7 @@ public final class FontDef extends FlashDef {
         font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
                       ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
                       ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
+        font.langCode = langCode;
         //Log.logRB( Resource.STR, "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
         // get code table
         int nGlyph = font.getNumGlyph();
@@ -353,9 +355,10 @@ public final class FontDef extends FlashDef {
         // get id
         int id = p.getUWord();
         // get flags
-        int flags = p.getUWord();
+        int flags = p.getUByte();
+        int langCode = p.getUByte();
         // get name of the font
-        String fontName = p.getString( p.getUByte() );
+        String fontName = p.getStringEncoded(p.getUByte());
 
         // check if this font is in cache
         String ext = ((flags&Font.ITALIC)!=0?"%i":"")+((flags&Font.BOLD)!=0?"%b":"");
@@ -376,6 +379,7 @@ public final class FontDef extends FlashDef {
 
         Font font = new Font();
         font.flags = flags;
+        font.langCode = langCode;
         font.fontName = fontName;
         font.fontKey  = fontKey;
         font.fileBuffer = p.getBuf();
@@ -422,7 +426,7 @@ public final class FontDef extends FlashDef {
             for( int i=0; i<nGlyph; i++ ) advanceTable[i] = p.getWord();
             font.advanceTable = advanceTable;
 
-            // skip bounds table, delay until we need them
+            // skip bounds table, it seems we don't need them
             font.boundsBuffer = p.getBuf();
             font.boundsOffset = p.getPos();
             for( int i=0; i<nGlyph; i++ ) p.skipRect();
@@ -468,11 +472,12 @@ public final class FontDef extends FlashDef {
 
         fob.writeFontID( font );
         if( isWriteLayout ) {
-            fob.writeWord( font.flags );
+            fob.writeByte( font.flags );
         } else {
-            fob.writeWord( font.flags&~Font.HAS_LAYOUT );
+            fob.writeByte( font.flags&~Font.HAS_LAYOUT );
         }
-        fob.writeStringL( getFontName() );
+        fob.writeByte(font.langCode);
+        fob.writeStringLEncoded(getFontName());
 
         // create index table
         int[] indexTable = new int[font.codeTable.length];
@@ -564,6 +569,12 @@ public final class FontDef extends FlashDef {
             // write advance table
             for( int i=0; i<nGlyph; i++ ) fob.writeWord( font.advanceTable[indexTable[i]] );
 
+            // it seems no player needs this bounds table
+            Rectangle2D r0 = GeomHelper.newRectangle(0, 0, 1, 1);
+            for( int i=0; i<nGlyph; i++ ) {
+                fob.write(r0);
+            }
+            /*
             // copy bounds table
             if( isWriteAllChars ) {
                 // just for the sake of perfomance, because font.getGlyphBounds() causes parsing of all bounds
@@ -573,8 +584,11 @@ public final class FontDef extends FlashDef {
                 for( int i=0; i<nGlyph; i++ ) {
                     fob.write( bounds[indexTable[i]] );
                 }
-            }
+            }*/
 
+            // it seems that no player needs kerning table
+            fob.writeWord(0);
+            /*
             // write kerning tables
             // probably we need to restrict writing only to codes from codetable
             int nKern = font.kernLeftCodes.length;
@@ -591,7 +605,7 @@ public final class FontDef extends FlashDef {
                     fob.writeByte( font.kernRightCodes[i] );
                     fob.writeWord( font.kernAdjustment[i] );
                 }
-            }
+            }*/
         }
 
         fob.writeLongTagAt(Tag.DEFINEFONT2, fob.getPos()-pos-6, pos);
@@ -615,6 +629,8 @@ public final class FontDef extends FlashDef {
             Font f = f1; f1 = f2; f2 = f;
             boolean fb = f1_hasLayout; f1_hasLayout = f2_hasLayout; f2_hasLayout = fb;
         }
+
+        int langCode = f2.langCode==0? f1.langCode: f2.langCode;
 
         // merge code tables
         int[] codeTable1 = f1.codeTable;
@@ -718,6 +734,7 @@ public final class FontDef extends FlashDef {
             f2.kernRightCodes = kernRightCodes;
             f2.advanceTable = advanceTable;
             f2.flags = flags;
+            f2.langCode = langCode;
             f2.codeTable = codeTable;
             f2.glyphOffsets = glyphOffsets;
             f2.fileBuffer = fileBuffer;

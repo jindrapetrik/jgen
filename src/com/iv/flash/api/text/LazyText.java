@@ -508,15 +508,16 @@ public final class LazyText extends FlashDef implements TextBlock {
         return text;
     }
 
-    public void apply( Context context ) {
+    public void process( FlashFile file, Context context ) throws IVException {
         if( isConstant() ) return;
         text = createText();
         if( text == null ) return;
-        text.apply(context);
+        text.process(file, context);
         //text.printContent(System.out, "apply: ");
     }
 
     protected boolean _isConstant() {
+        // it gets overriden during parsing in _parse method
         return true;
     }
 

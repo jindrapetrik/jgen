@@ -226,7 +226,7 @@ public class Instance extends FlashObject {
             o.clip = p.getUWord();
         }
         if( (flags&HAS_NAME) != 0 ) {
-            o.name = p.getString();
+            o.name = p.getStringEncoded();
         }
         if( (flags&HAS_CLIPACTIONS) != 0 ) {
             o.actions = ClipActions.parse(p);
@@ -376,7 +376,7 @@ public class Instance extends FlashObject {
         if( cxform != null ) cxform.write(fob);
         if( ratio  != -1   ) fob.writeWord(ratio);
         if( clip   != -1   ) fob.writeWord(clip);
-        if( name   != null ) fob.writeStringZ(name);
+        if( name   != null ) fob.writeStringZEncoded(name);
         if( actions!= null ) actions.write(fob);
 
         if( longtag ) {
@@ -407,30 +407,11 @@ public class Instance extends FlashObject {
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
-        if( def != null && !isCommand() ) {
-            def.process(file,context);
+        if( !isCommand() ) {
+            name = context.apply(name);
+            if( actions != null ) actions.process(file, context);
+            if( def != null ) file.processObject(def, context);
         }
-    }
-
-    public boolean isProcessed() {
-        if( def != null && !isCommand() ) {
-            return def.isProcessed();
-        }
-        return true;
-    }
-
-    public void setProcessed() {
-        if( def != null && !isCommand() ) {
-            def.setProcessed();
-        }
-    }
-
-    public void apply( Context context ) {
-        if( isCommand() ) return;
-        super.apply(context);
-        name = context.apply(name);
-        if( actions != null ) actions.apply(context);
-        if( def != null ) def.apply(context);
     }
 
     public Rectangle2D getBounds() {

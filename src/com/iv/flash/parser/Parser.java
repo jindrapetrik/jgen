@@ -150,6 +150,14 @@ public final class Parser extends FlashBuffer {
         return file;
     }
 
+    public String getStringEncoded() {
+        return getString(file);
+    }
+
+    public String getStringEncoded( int length ) {
+        return getString(length, file);
+    }
+
     /**
      * Parse input stream
      */

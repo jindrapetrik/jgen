@@ -341,10 +341,10 @@ public final class TextField extends FlashDef {
             o.leading = p.getUWord();
         }
 
-        o.varName = p.getString();
+        o.varName = p.getStringEncoded();
 
         if( (flags&HASTEXT) != 0 ) {
-            o.initText = p.getString();
+            o.initText = p.getStringEncoded();
         }
 
         return o;
@@ -375,19 +375,12 @@ public final class TextField extends FlashDef {
             fob.writeDefID(this);
             fob.write(GeomHelper.newRectangle(0, 0, 1, 1));
             fob.writeWord(0);
-            fob.writeStringZ("");
+            fob.writeStringZEncoded("");
             int size = fob.getPos()-start-2;  // 2 - short tag
             fob.writeShortTagAt(getTag(), size, start);
         } else {
-            // if varName.length + initText.length > 22, then generate long tag
-            int l = varName.length() + ((flags&HASTEXT)!=0?initText.length():0);
-            int start = fob.getPos();     // save for tag
-
-            if( l > 22 ) {
-                fob.skip(6);    // 6 - long tag
-            } else {
-                fob.skip(2);
-            }
+            int start = fob.getPos();   // save for tag
+            fob.skip(6);                // 6 - long tag
 
             fob.writeDefID(this);
             fob.write(bounds);
@@ -414,19 +407,14 @@ public final class TextField extends FlashDef {
                 fob.writeWord(leading);
             }
 
-            fob.writeStringZ(varName);
+            fob.writeStringZEncoded(varName);
 
             if( (flags&HASTEXT) != 0 ) {
-                fob.writeStringZ(initText);
+                fob.writeStringZEncoded(initText);
             }
 
-            if( l > 22 ) {
-                int size = fob.getPos()-start-6;  // 6 - long tag
-                fob.writeLongTagAt( getTag(), size, start );
-            } else {
-                int size = fob.getPos()-start-2;  // 2 - short tag
-                fob.writeShortTagAt( getTag(), size, start );
-            }
+            int size = fob.getPos()-start-6;  // 6 - long tag
+            fob.writeLongTagAt(getTag(), size, start);
         }
     }
 
@@ -461,8 +449,7 @@ public final class TextField extends FlashDef {
         }
     }
 
-    public void apply( Context context ) {
-        super.apply( context );
+    public void process( FlashFile file, Context context ) throws IVException {
         varName = context.apply( varName );
         initText = context.apply( initText );
     }

@@ -471,7 +471,7 @@ public class GenericCommand extends FlashObject {
 
     protected void processFlashDef( Instance inst, FlashFile file, Context context ) throws IVException {
         if( inst.def != null ) {
-            inst.def.process(file, context);
+            file.processObject(inst.def, context);
         }
     }
 
@@ -591,7 +591,7 @@ public class GenericCommand extends FlashObject {
             sb.append('"');
         }
 
-        fob.writeStringZ(sb.toString());
+        fob.writeStringZEncoded(sb.toString());
 
         fob.writeLongTagAt(getTag(), fob.getPos()-tagpos-6, tagpos);
     }
@@ -616,7 +616,7 @@ public class GenericCommand extends FlashObject {
             frameNum = p.getUWord();
         }
 
-        String command = p.getString();
+        String command = p.getStringEncoded();
         int clen = command.length();
         int idx = command.indexOf(' ');
         String className;
@@ -709,7 +709,7 @@ public class GenericCommand extends FlashObject {
      * @param actions ClipActions the ClipActions of the instance to test
      * @return java.util.Hashtable the variables
      */
-    public static GenericCommand checkAndParseMX( Instance instance ) {
+    public static GenericCommand checkAndParseMX( Instance instance, Parser p ) {
         if( instance.actions == null ) return null;
 
         IVVector acts = instance.actions.getActions();
@@ -720,7 +720,7 @@ public class GenericCommand extends FlashObject {
         for( int i = 0; i < acts.size(); i++ ) {
             ClipAction action = (ClipAction) acts.elementAt(i);
 
-            if( action.getFlags() == ClipAction.MXCOMPONENT ) {
+            if( action.getFlags() == ClipAction.INITIALIZE ) {
 
                 Program prog = action.getProgram();
 
@@ -751,7 +751,7 @@ public class GenericCommand extends FlashObject {
                                 l--;
                                 switch( type ) {
                                     case 0:
-                                        String ss = body.getString();
+                                        String ss = body.getString(p.getFile());
                                         if (name == null)
                                             name = ss;
                                         else
@@ -803,7 +803,7 @@ public class GenericCommand extends FlashObject {
                             int num = body.getUWord();
                             strings = new String[num];
                             for( int j=0; j<num; j++ ) {
-                                strings[j] = body.getString();
+                                strings[j] = body.getString(p.getFile());
                             }
                             // if this is first action it has to have "JGeneratorCommand" in first element,
                             // otherwise this is not our component
@@ -864,7 +864,7 @@ public class GenericCommand extends FlashObject {
             if( cmd != null ) {
                 // this actions represented jgenerator mx component, remove it from list of clipactions
                 acts.removeElementAt(i);
-                instance.actions.setMask( instance.actions.getMask()&~ClipAction.MXCOMPONENT );
+                instance.actions.setMask( instance.actions.getMask()&~ClipAction.INITIALIZE );
                 break;  // no need for further processing
             }
         }

@@ -144,7 +144,7 @@ public final class Program extends FlashObject {
      *
      * @param context specified generator context
      */
-    public void apply( Context context ) {
+    public void process( FlashFile file, Context context ) throws IVException {
         int[] new_offs = new int[getLength()];
         FlashBuffer fob = new FlashBuffer(getLength()+10);
 
@@ -172,13 +172,13 @@ public final class Program extends FlashObject {
                     fob.writeWord(getUWord());
                     break;
                 case Actions.GetURL: {
-                    String url = getString();
-                    String target = getString();
-                    url = context.apply(url);
-                    target = context.apply(target);
-                    fob.writeWord(url.length()+target.length()+2);  // 2 - length of end zeroes
-                    fob.writeStringZ(url);
-                    fob.writeStringZ(target);
+                    String url = context.apply(getString(file));
+                    String target = context.apply(getString(file));
+                    int off = fob.getPos();
+                    fob.writeWord(0);
+                    int len = fob.writeStringZ(url, file);
+                    len += fob.writeStringZ(target, file);
+                    fob.writeWordAt(len, off);
                     break;
                 }
                 case Actions.WaitForFrame:
@@ -187,17 +187,19 @@ public final class Program extends FlashObject {
                     fob.writeByte(getUByte());
                     break;
                 case Actions.SetTarget: {
-                    String target = getString();
-                    target = context.apply(target);
-                    fob.writeWord(target.length()+1);  // 1 - length of end zero
-                    fob.writeStringZ(target);
+                    String target = context.apply(getString(file));
+                    int off = fob.getPos();
+                    fob.writeWord(0);
+                    int len = fob.writeStringZ(target, file);
+                    fob.writeWordAt(len, off);
                     break;
                 }
                 case Actions.GotoLabel: {
-                    String label = getString();
-                    label = context.apply(label);
-                    fob.writeWord(label.length()+1);  // 1 - length of end zero
-                    fob.writeStringZ(label);
+                    String label = context.apply(getString(file));
+                    int off = fob.getPos();
+                    fob.writeWord(0);
+                    int len = fob.writeStringZ(label, file);
+                    fob.writeWordAt(len, off);
                     break;
                 }
                 case Actions.PushData: {
@@ -219,7 +221,7 @@ public final class Program extends FlashObject {
                             fb.writeByte( type );
                             switch( type ) {
                                 case 0: // string
-                                    fb.writeStringZ( context.apply( getString() ) );
+                                    fb.writeStringZ(context.apply(getString(file)), file);
                                     break;
                                 case 1: // float
                                     fb.writeDWord( getUDWord() );
@@ -288,34 +290,33 @@ public final class Program extends FlashObject {
                     int num = getUWord();
                     String[] strings = new String[num];
                     int len = 2;
-                    for( int i=0; i<num; i++ ) {
-                        String c = getString();
-                        c = context.apply(c);
-                        strings[i] = c;
-                        len += c.length()+1;
-                    }
-                    fob.writeWord(len);
+                    for( int i=0; i<num; i++ ) strings[i] = context.apply(getString(file));
+                    int off = fob.getPos();
+                    fob.writeWord(0);
                     fob.writeWord(num);
                     for( int i=0; i<num; i++ ) {
-                        fob.writeStringZ(strings[i]);
+                        len += fob.writeStringZ(strings[i], file);
                     }
+                    fob.writeWordAt(len, off);
                     break;
                 }
                 case Actions.With: {
-                    String with = getString();
+                    String with = getString(file);
                     with = context.apply(with);
-                    fob.writeWord(with.length()+1);
-                    fob.writeStringZ(with);
+                    int off = fob.getPos();
+                    fob.writeWord(0); //fob.writeWord(with.length()+1);
+                    int len = fob.writeStringZ(with, file);
+                    fob.writeWordAt(len, off);
                     break;
                 }
                 // name (STR), parmsNum (WORD), parms (STR*parmsNum), codeSize (WORD)
                 // we need to generate correct codesize value
                 case Actions.DefineFunction: {
                     fob.writeWord(length);  // ??? about this length, it may be dangerous
-                    fob.writeStringZ(getString());
+                    fob.writeStringZ(getString(file), file);
                     int num = getUWord();
                     fob.writeWord(num);
-                    for( int i=0; i<num; i++ ) fob.writeStringZ(getString());
+                    for( int i=0; i<num; i++ ) fob.writeStringZ(getString(file), file);
                     int codesize = getUWord();
                     int target_off = getPos()+codesize;
                     new_offs[target_off] = -1;  // mark this offset as having forward reference (just for optimization)
@@ -1160,12 +1161,31 @@ public final class Program extends FlashObject {
      * @param url    specified url
      * @param target target
      * @since flash 3
+     * @deprecated use getURL(String,String,FlashFile) instead
      */
     public void getURL( String url, String target ) {
+        getURL(url, target, null);
+    }
+
+    /**
+     * Instructs the player to get the URL specified by UrlString.
+     * The URL can be of any type, including an HTML file, an image
+     * or another SWF movie. If the movie is playing in a browser,
+     * the URL will be displayed in the frame specified by TargetString.
+     * The special target names _level0 and _level1 are used to load another
+     * SWF movie into levels 0 and 1 respectively.
+     *
+     * @param url    specified url
+     * @param target target
+     * @since flash 3
+     */
+    public void getURL( String url, String target, FlashFile file ) {
         body.writeByte( Actions.GetURL );
-        body.writeWord((url==null?0:url.length())+(target==null?0:target.length())+2);  // 2 - length of end zeroes
-        body.writeStringZ(url==null?"":url);
-        body.writeStringZ(target==null?"":target);
+        int off = body.getPos();
+        body.writeWord(0);
+        int len = body.writeStringZ(url, file);
+        len += body.writeStringZ(target, file);
+        body.writeWordAt(len, off);
     }
 
     /**
@@ -1204,11 +1224,41 @@ public final class Program extends FlashObject {
      *
      * @param target name of the target
      * @since flash 3
+     * @deprecated use setTarget(String, FlashFile)
      */
     public void setTarget( String target ) {
+        setTarget(target, null);
+    }
+
+    /**
+     * Instructs the player to change the context of subsequent actions,
+     * so they apply to a named object (TargetName) rather than the current movie.
+     * <P>
+     * For example, the SetTarget action can be used to control the timeline of a sprite
+     * object.  The following sequence of actions sends a sprite called "spinner" to the
+     * first frame in its timeline:<BR>
+     * <OL>
+     * <LI>SetTarget "spinner"
+     * <LI>GotoFrame zero
+     * <LI>SetTarget "" (empty string)
+     * <LI>End of actions. (Action code = 0)
+     * </OL>
+     * <P>
+     * All actions following SetTarget "spinner" apply to the spinner
+     * object until SetTarget "", which sets the action context back to
+     * the current movie.
+     * For a complete discussion of target names see DefineSprite.
+     *
+     * @param target name of the target
+     * @param file   flash file which is used for encoding
+     * @since flash 3
+     */
+    public void setTarget( String target, FlashFile file ) {
         body.writeByte( Actions.SetTarget );
-        body.writeWord(target.length()+1);  // 1 - length of end zero
-        body.writeStringZ(target);
+        int off = body.getPos();
+        body.writeWord(0);
+        int len = body.writeStringZ(target, file);
+        body.writeWordAt(len, off);
     }
 
     /**
@@ -1217,11 +1267,26 @@ public final class Program extends FlashObject {
      *
      * @param label  specified frame label
      * @since flash 3
+     * @deprecated use gotoLabel(String, FlashFile)
      */
     public void gotoLabel( String label ) {
+        gotoLabel(label, null);
+    }
+
+    /**
+     * Instructs the player to go to frame associated with the specified label.
+     * A label can be attached to a frame with the FrameLabel tag.
+     *
+     * @param label  specified frame label
+     * @param file   flash file which is used for encoding
+     * @since flash 3
+     */
+    public void gotoLabel( String label, FlashFile file ) {
         body.writeByte( Actions.GotoLabel );
-        body.writeWord(label.length()+1);  // 1 - length of end zero
-        body.writeStringZ(label);
+        int off = body.getPos();
+        body.writeWord(0);
+        int len = body.writeStringZ(label, file);
+        body.writeWordAt(len, off);
     }
 
     /**
@@ -1248,12 +1313,26 @@ public final class Program extends FlashObject {
      *
      * @param data   string to push
      * @since flash 4
+     * @deprecated use push(String, FlashFile) instead
      */
     public void push( String data ) {
+        push(data, null);
+    }
+
+    /**
+     * Pushes a string to the stack.
+     *
+     * @param data   string to push
+     * @param file   flash file which is used to specify encoding
+     * @since flash 4
+     */
+    public void push( String data, FlashFile file ) {
         body.writeByte( Actions.PushData );
-        body.writeWord(data.length()+1+1);
+        int off = body.getPos();
+        body.writeWord(0);
         body.writeByte(0);
-        body.writeStringZ(data);
+        int len = body.writeStringZ(data, file);
+        body.writeWordAt(len+1, off);
     }
 
     /**
@@ -1317,14 +1396,37 @@ public final class Program extends FlashObject {
      *
      * @param data   array of data
      * @since flash 5
+     * @deprecated use push(Object[], FlashFile) instead
      */
     public void push( Object[] data ) {
+        push(data, null);
+    }
+
+    /**
+     * Pushes array of data to the stack
+     * <P>
+     * <ul>
+     * <li>String  - is pushed as string
+     * <li>Integer - is pushed as int
+     * <li>Character - is pushed as register
+     * <li>Double  - is pushed as double
+     * <li>Float   - is pushed as float
+     * <li>Boolean - is pushed as bool
+     * <li>Byte    - is pushed as index in constant pool
+     * <li>Short   - is pushed as index in constant pool
+     * <li>null    - is pushed as null
+     *
+     * @param data   array of data
+     * @param file   flash file use to specify encoding for strings
+     * @since flash 5
+     */
+    public void push( Object[] data, FlashFile file ) {
         FlashBuffer fb = new FlashBuffer(40);
         for( int i=0; i<data.length; i++ ) {
             Object o = data[i];
             if( o instanceof String ) {
                 fb.writeByte(0);
-                fb.writeStringZ((String)o);
+                fb.writeStringZ((String)o, file);
             } else if( o instanceof Float ) {
                 fb.writeByte(1);
                 fb.writeDWord( Float.floatToIntBits(((Float)o).floatValue()) );
@@ -1376,13 +1478,38 @@ public final class Program extends FlashObject {
      *
      * @param o data
      * @since flash 5
+     * @deprecated use push(Object, FlashFile) instead
      */
     public void push( Object o ) {
+        push(o, null);
+    }
+
+    /**
+     * Pushes an object to the stack
+     * <P>
+     * <ul>
+     * <li>String  - is pushed as string
+     * <li>Integer - is pushed as int
+     * <li>Character - is pushed as register
+     * <li>Double  - is pushed as double
+     * <li>Float   - is pushed as float
+     * <li>Boolean - is pushed as bool
+     * <li>Byte    - is pushed as index in constant pool
+     * <li>Short   - is pushed as index in constant pool
+     * <li>null    - is pushed as null
+     *
+     * @param o      data
+     * @param file   flash file which is used to specify encoding for strings
+     * @since flash 5
+     */
+    public void push( Object o, FlashFile file ) {
         body.writeByte(Actions.PushData);
         if( o instanceof String ) {
-            body.writeWord(((String)o).length()+2);
+            int off = body.getPos();
+            body.writeWord(0);
             body.writeByte(0);
-            body.writeStringZ((String)o);
+            int len = body.writeStringZ((String)o, file);
+            body.writeWordAt(len+1, off);
         } else if( o instanceof Float ) {
             body.writeWord(4+1);
             body.writeByte(1);
@@ -1606,23 +1733,34 @@ public final class Program extends FlashObject {
 
     /* Some flash 5 actions */
 
-     /**
+    /**
      * Creates constant pool
      *
      * @param constants array of constants to be created
      * @since flash 5
+     * @deprecated use addConstantPool(String[], FlashFile) instead
      */
     public void addConstantPool( String[] constants ) {
+        addConstantPool(constants, null);
+    }
+
+    /**
+     * Creates constant pool
+     *
+     * @param constants array of constants to be created
+     * @param file      flash file which is used to specify encoding for strings
+     * @since flash 5
+     */
+    public void addConstantPool( String[] constants, FlashFile file ) {
         int size = 2;
-        for( int i=0; i<constants.length; i++ ) {
-            size += constants[i].length()+1;
-        }
         body.writeByte(Actions.ConstantPool);
-        body.writeWord(size);
+        int off = body.getPos();
+        body.writeWord(0);
         body.writeWord(constants.length);
         for( int i=0; i<constants.length; i++ ) {
-            body.writeStringZ(constants[i]);
+            size += body.writeStringZ(constants[i], file);
         }
+        body.writeWordAt(size, off);
     }
 
     /**
@@ -1716,6 +1854,9 @@ public final class Program extends FlashObject {
     //                                     R E A D E R                                   //
     // --------------------------------------------------------------------------------- //
 
+    protected final String getString( FlashFile file ) {
+        return body.getString(file);
+    }
     protected final String getString() {
         return body.getString();
     }

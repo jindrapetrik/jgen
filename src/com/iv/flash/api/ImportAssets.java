@@ -86,7 +86,7 @@ public class ImportAssets extends FlashObject {
 
     public static ImportAssets parse( Parser p ) {
         ImportAssets o = new ImportAssets();
-        o.url = p.getString();
+        o.url = p.getStringEncoded();
         int num = p.getUWord();
         o.defs = new IVVector(num);
         o.names = new IVVector(num);
@@ -95,7 +95,7 @@ public class ImportAssets extends FlashObject {
             ImportedDef idef = new ImportedDef();
             idef.setID(tagID);
             p.addDef(idef);
-            String name = p.getString();
+            String name = p.getStringEncoded();
             o.defs.addElement( idef );
             o.names.addElement( name );
         }
@@ -113,13 +113,13 @@ public class ImportAssets extends FlashObject {
         int tagPos = fob.getPos();
         fob.skip(6);
 
-        fob.writeStringZ(url);
+        fob.writeStringZEncoded(url);
         fob.writeWord( defs.size() );
         for( int i=0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
             String name = (String) names.elementAt(i);
             fob.writeDefID( def );
-            fob.writeStringZ(name);
+            fob.writeStringZEncoded(name);
         }
 
         fob.writeLongTagAt( getTag(), fob.getPos()-tagPos-6, tagPos );
@@ -144,7 +144,7 @@ public class ImportAssets extends FlashObject {
         return true;
     }
 
-    public void apply( Context context ) {
+    public void process( FlashFile file, Context context ) {
         url = context.apply(url);
         for( int i=0; i<names.size(); i++ ) {
             String name = (String) names.elementAt(i);

@@ -230,13 +230,6 @@ public final class Timeline extends IVVector {
         }
     }
 
-    public void apply( Context context ) {
-        for( int i=0; i<top; i++ ) {
-            Frame fo = (Frame) objects[i];
-            fo.apply(context);
-        }
-    }
-
     public void process( FlashFile file, Context context ) throws IVException {
         for( int i=0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];

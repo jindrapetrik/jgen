@@ -113,12 +113,13 @@ public class InitClipAction extends FlashObject {
         program.printContent( out, indent+"   " );
     }
 
-    public void apply( Context context ) {
-        super.apply( context );
-        program.apply(context);
+    public void process( FlashFile file, Context context ) throws IVException {
+        file.processObject(def, context);
+        file.processObject(program, context);
     }
 
     protected boolean _isConstant() {
+        if( !def.isConstant() ) return false;
         return program.isConstant();
     }
 

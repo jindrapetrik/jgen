@@ -175,9 +175,8 @@ public final class Text extends FlashDef implements TextBlock {
         }
     }
 
-    public void apply( Context context ) {
+    public void process( FlashFile file, Context context ) throws IVException {
         if( myLayout != null ) return;
-        super.apply( context );
         for( int i=0; i<items.size(); i++ ) {
             TextItem t = (TextItem) items.elementAt(i);
             t.apply( context );

@@ -79,6 +79,11 @@ public abstract class FlashObject extends FlashItem {
     private byte isConstant = (byte)0;
 
     /**
+     * True if this object is already processed
+     */
+    private boolean isProcessed = false;
+
+    /**
      * Returns tag id of this object
      *
      * @return tag id of this object
@@ -145,31 +150,24 @@ public abstract class FlashObject extends FlashItem {
      * @param context generator context
      * @exception IVException
      */
-    public void process( FlashFile file, Context context ) throws IVException {}
+    public void process( FlashFile file, Context context ) throws IVException {
+    }
 
     /**
      * Returns true of this object was processed
      *
      * @return true of this object was processed
      */
-    public boolean isProcessed() {
-        return true;
+    public final boolean isProcessed() {
+        return isProcessed;
     }
 
     /**
      * Sets this object as processed
      */
-    public void setProcessed() {}
-
-    /**
-     * Applies given context to this object<BR>
-     * If this object is not constant ({@link #isConstant})
-     * then it may be altered by generator context if it has generator variables
-     * somewhere inside.<BR>
-     *
-     * @param context generator context to be applied to this object
-     */
-    public void apply( Context context ) {}
+    public final void setProcessed() {
+        this.isProcessed = true;
+    }
 
     /**
      * Returns true if this object is not subject to generator substitutions or commands<BR>
@@ -225,6 +223,7 @@ public abstract class FlashObject extends FlashItem {
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((FlashObject)item).isConstant = isConstant;
+        ((FlashObject)item).isProcessed = isProcessed;
         return item;
     }
 

@@ -565,6 +565,7 @@ public final class FlashFile {
      * @exception IVException
      */
     public FlashObject processObject( FlashObject fobj, Context context ) throws IVException {
+        if( fobj.isProcessed() ) return fobj;
         processCount++;
         if( processCount < 50 ) {
             if( context == null ) context = new StandardContext();

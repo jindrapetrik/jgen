@@ -126,10 +126,16 @@ public class ClipActions extends FlashItem {
             int flags = version>5? p.getUDWord(): p.getUWord();
             if( flags == 0 ) break;
             int length = p.getUDWord();
+            int keyCode = 0;
+            if( (flags&ClipAction.KEY_PRESS) != 0 ) {
+                keyCode = p.getUByte();
+                length--;
+            }
+            //System.out.println("length="+length+", keyCode="+keyCode);
             int start = p.getPos();
             int end = start + length;
             Program program = new Program( p.getBuf(), start, end );
-            a.clip_actions.addElement( new ClipAction(flags, program) );
+            a.clip_actions.addElement(new ClipAction(flags, program, keyCode));
             p.setPos( end );
         }
         return a;
@@ -149,14 +155,14 @@ public class ClipActions extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Clip Actions: mask=0x"+Util.w2h(mask)+" prefix="+prefix+" count="+clip_actions.size() );
+        out.println( indent+"Clip Actions: mask=0x"+Util.d2h(mask)+" count="+clip_actions.size() );
         clip_actions.printContent( out, indent+"    " );
     }
 
-    public void apply( Context context ) {
+    public void process( FlashFile file, Context context ) throws IVException {
         for( int i=0; i<clip_actions.size(); i++ ) {
             ClipAction a = (ClipAction) clip_actions.elementAt(i);
-            a.apply( context );
+            a.process(file, context);
         }
     }
 

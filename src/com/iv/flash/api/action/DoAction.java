@@ -102,9 +102,8 @@ public class DoAction extends FlashObject {
         //Util.dump(program.body().getBuf(), 0, program.body().getSize(), out);
     }
 
-    public void apply( Context context ) {
-        super.apply( context );
-        program.apply(context);
+    public void process( FlashFile file, Context context ) throws IVException {
+        program.process(file, context);
     }
 
     protected boolean _isConstant() {

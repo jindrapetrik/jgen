@@ -368,44 +368,127 @@ public class FlashBuffer {
 
     /**
      * Writes zero-ending string into the buffer and advance current position.
+     * <P>
+     * The specified string gets written using Cp1252 encoding
      *
      * @param s      string to write
+     * @return number of written bytes
      */
-    public final void writeStringZ( String s ) {
-        byte chars[];
-        try {
-            // Macromedia claims to use ISO8859-1, but appears to use Cp1252
-            chars = s.getBytes("Cp1252");
-        } catch (UnsupportedEncodingException e) {
-            chars = s.getBytes();
-        }
-        ensureCapacity( pos+chars.length+1 );
-        for( int i=0; i<chars.length; i++ ) {
-            buf[pos++] = chars[i];
-        }
-        buf[pos] = 0;
-        incPos();
+    public final int writeStringZ( String s ) {
+        // Macromedia claims to use ISO8859-1, but appears to use Cp1252
+        return writeStringZ(s, "Cp1252");
     }
 
     /**
      * Writes length-prefixed string into the buffer and advance current position.
+     * <P>
+     * The specified string gets written using Cp1252 encoding
      *
      * @param s      string to write
+     * @return number of written bytes
      */
-    public final void writeStringL( String s ) {
-        byte chars[];
+    public final int writeStringL( String s ) {
+        // Macromedia claims to use ISO8859-1, but appears to use Cp1252
+        return writeStringL(s, "Cp1252");
+    }
+
+    /**
+     * Writes the specified string into this buffer as zero-ending string using encoding according to
+     * version of the specified flash file.
+     * <P>
+     * For version >= 6 writes string using utf8 encoding, for version < 6 using encoding either from
+     * the file or default one
+     *
+     * @param s      string to be written
+     * @param file   flash file
+     * @return number of written bytes
+     */
+    public final int writeStringZ( String s, FlashFile file ) {
+        if( file == null ) return writeStringZ(s);
+        if( file.getVersion() >= 6 ) {
+            return writeStringZ(s, "UTF8");
+        } else {
+            String encoding = file.getEncoding();
+            if( encoding == null ) {
+                return writeStringZ(s);
+            } else {
+                return writeStringZ(s, encoding);
+            }
+        }
+    }
+
+    /**
+     * Writes the specified string into this buffer as zero-ending string using encoding according to
+     * version of the specified flash file.
+     * <P>
+     * For version >= 6 writes string using utf8 encoding, for version < 6 using encoding either from
+     * the file or default one
+     *
+     * @param s      string to be written
+     * @param file   flash file
+     * @return number of written bytes
+     */
+    public final int writeStringL( String s, FlashFile file ) {
+        if( file == null ) return writeStringL(s);
+        if( file.getVersion() >= 6 ) {
+            return writeStringL(s, "UTF8");
+        } else {
+            String encoding = file.getEncoding();
+            if( encoding == null ) {
+                return writeStringL(s);
+            } else {
+                return writeStringL(s, encoding);
+            }
+        }
+    }
+
+    /**
+     * Writes zero-ending string into the buffer using specified encoding and advance current position.
+     *
+     * @param s        string to be written
+     * @param encoding specified encoding
+     * @return number of written bytes
+     */
+    public final int writeStringZ( String s, String encoding ) {
+        if( s == null ) s = "";
+        byte bytes[];
         try {
             // Macromedia claims to use ISO8859-1, but appears to use Cp1252
-            chars = s.getBytes("Cp1252");
+            bytes = s.getBytes(encoding);
         } catch (UnsupportedEncodingException e) {
-            chars = s.getBytes();
+            Log.log(e);
+            bytes = s.getBytes();
         }
-        ensureCapacity( pos+chars.length+1 );
-        buf[pos++] = (byte) chars.length;
-        for( int i=0; i<chars.length; i++ ) {
-            buf[pos++] = chars[i];
+        int len = bytes.length;
+        ensureCapacity( pos+len+1 );
+        System.arraycopy(bytes, 0, buf, pos, len);
+        pos += len;
+        buf[pos] = 0;
+        incPos();
+        return len+1;
+    }
+
+    /**
+     * Writes length-prefixed string into the buffer using specified encoding and advance current position.
+     *
+     * @param s        string to be written
+     * @param encoding specified encoding
+     * @return number of written bytes
+     */
+    public final int writeStringL( String s, String encoding ) {
+        if( s == null ) s = "";
+        byte bytes[];
+        try {
+            bytes = s.getBytes(encoding);
+        } catch (UnsupportedEncodingException e) {
+            bytes = s.getBytes();
         }
-        setPos( pos );  // to update size
+        int len = bytes.length;
+        ensureCapacity( pos+len+1 );
+        buf[pos++] = (byte) len;
+        System.arraycopy(bytes, 0, buf, pos, len);
+        setPos( pos+len );  // to update size
+        return len+1;
     }
 
     /**
@@ -739,7 +822,24 @@ public class FlashBuffer {
     }
 
     /**
-     * Read string by its length.
+     * Reads zero-ending string using the specified encoding
+     *
+     * @param encoding the specified encoding
+     * @return read string
+     */
+    public final String getString( String encoding ) {
+        int sp = pos;
+        while( buf[pos++] != 0 );
+        try {
+            return new String(buf, sp, pos-sp-1, encoding);
+        } catch( UnsupportedEncodingException e ) {
+            Log.log(e);
+            return new String(buf, sp, pos-sp-1);
+        }
+    }
+
+    /**
+     * Reads string of the specified length.
      *
      * @param length string length
      * @return read string
@@ -748,6 +848,63 @@ public class FlashBuffer {
         int sp = pos;
         pos += length;
         return new String(buf, sp, length);
+    }
+
+    /**
+     * Reads string of the specified length using the specified encoding
+     *
+     * @param length   string length
+     * @param encoding specified encoding
+     * @return read string
+     */
+    public final String getString( int length, String encoding ) {
+        int sp = pos;
+        pos += length;
+        try {
+            return new String(buf, sp, length, encoding);
+        } catch( UnsupportedEncodingException e ) {
+            Log.log(e);
+            return new String(buf, sp, length);
+        }
+    }
+
+    /**
+     * Reads string of the specified length using encoding according to the specified FlashFile
+     *
+     * @param length string length
+     * @param file   specified flash file
+     * @return read string
+     */
+    public final String getString( int length, FlashFile file ) {
+        if( file.getVersion() >= 6 ) {
+            return getString(length, "UTF8");
+        } else {
+            String encoding = file.getEncoding();
+            if( encoding == null ) {
+                return getString(length);
+            } else {
+                return getString(length, encoding);
+            }
+        }
+    }
+
+    /**
+     * Reads zero-ending string using encoding according to the specified FlashFile
+     *
+     * @param file   specified flash file
+     * @return read string
+     */
+    public final String getString( FlashFile file ) {
+        if( file.getVersion() >= 6 ) {
+            return getString("UTF8");
+        } else {
+            String encoding = file.getEncoding();
+            if( encoding == null ) {
+                return getString();
+            } else {
+                return getString(encoding);
+            }
+        }
     }
 
     /**

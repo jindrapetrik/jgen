@@ -58,16 +58,32 @@ import com.iv.flash.api.action.*;
 
 public class ActionCondition extends FlashItem {
 
+    // codes 32-126 follow ASCII
+    public static final int Key_LeftArrow  = 1;
+    public static final int Key_RightArrow = 2;
+    public static final int Key_Home       = 3;
+    public static final int Key_End        = 4;
+    public static final int Key_Insert     = 5;
+    public static final int Key_Delete     = 6;
+    public static final int Key_Backspace  = 8;
+    public static final int Key_Enter      = 13;
+    public static final int Key_UpArrow    = 14;
+    public static final int Key_DownArrow  = 15;
+    public static final int Key_PageUp     = 16;
+    public static final int Key_PageDown   = 17;
+    public static final int Key_Tab        = 18;
+    public static final int Key_Escape     = 19;
+
     // Button state transitions triggering an action.
-    public static int OverDownToIdle    = 0x0100;   // DragOut 1
-    public static int IdleToOverDown    = 0x0080;   // DragOver 1
-    public static int OutDownToIdle     = 0x0040;   // Release Outside
-    public static int OutDownToOverDown = 0x0020;   // DragOver 2
-    public static int OverDownToOutDown = 0x0010;   // DragOut 2
-    public static int OverDownToOverUp  = 0x0008;   // Release
-    public static int OverUpToOverDown  = 0x0004;   // Press
-    public static int OverUpToIdle      = 0x0002;   // RollOut
-    public static int IdleToOverUp      = 0x0001;   // RollOver
+    public static final int OverDownToIdle    = 0x0100;   // DragOut 1
+    public static final int IdleToOverDown    = 0x0080;   // DragOver 1
+    public static final int OutDownToIdle     = 0x0040;   // Release Outside
+    public static final int OutDownToOverDown = 0x0020;   // DragOver 2
+    public static final int OverDownToOutDown = 0x0010;   // DragOut 2
+    public static final int OverDownToOverUp  = 0x0008;   // Release
+    public static final int OverUpToOverDown  = 0x0004;   // Press
+    public static final int OverUpToIdle      = 0x0002;   // RollOut
+    public static final int IdleToOverUp      = 0x0001;   // RollOver
 
     private int condition;
     private Program program;
@@ -172,12 +188,12 @@ public class ActionCondition extends FlashItem {
     /**
      * Creates action condition on key press
      *
-     * @param ch      key code to catch
+     * @param keyCode key code to catch
      * @param program program to be executed on the event
      * @return action condition
      */
-    public static ActionCondition onKeyPress( char ch, Program program ) {
-        return new ActionCondition((ch<<1)&0xfe, program);
+    public static ActionCondition onKeyPress( int keyCode, Program program ) {
+        return new ActionCondition((keyCode<<1)&0xfe, program);
     }
 
     public void setCondition( int condition ) { this.condition = condition; }
