@@ -51,7 +51,7 @@
 package com.iv.flash.util;
 
 /**
- * Line reader which reads lines from give string
+ * Line reader which reads lines from give string.
  * <P>
  * Mostly used to read lines from inlined datasources
  *

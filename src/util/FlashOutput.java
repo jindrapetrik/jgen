@@ -58,7 +58,7 @@ import com.iv.flash.api.text.*;
 /**
  * This class is basically a {@link FlashBuffer} which
  * tracks flash definitions written into the buffer and
- * provides unique IDs for them
+ * provides unique IDs for them.
  * <P>
  * The class also supports hierarchy of flash buffers
  *
@@ -84,7 +84,7 @@ public class FlashOutput extends FlashBuffer {
     }
 
     /**
-     * Gets ID of flash definition
+     * Gets ID of flash definition.
      *
      * @param def    flash definition ID of which is requisted
      * @return unique ID
@@ -102,7 +102,7 @@ public class FlashOutput extends FlashBuffer {
     }
 
     /**
-     * Writes ID of flash definiton into the buffer
+     * Writes ID of flash definiton into the buffer.
      *
      * @param def    flash definiton, ID of which will be written
      */
@@ -111,7 +111,7 @@ public class FlashOutput extends FlashBuffer {
     }
 
     /**
-     * Writes ID of font into the buffer
+     * Writes ID of font into the buffer.
      *
      * @param font    font, ID of which will be written
      */

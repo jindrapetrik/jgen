@@ -57,7 +57,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.url.*;
 
 /**
- * Text datasource
+ * Text datasource.
  * <P>
  * This class reads and creates text datasource from:
  * <UL>
@@ -76,7 +76,7 @@ public class UrlDataSource extends DataSource {
     public UrlDataSource() {}
 
     /**
-     * Creates datasource from specified string in the context of FlashFile
+     * Creates datasource from specified string in the context of FlashFile.
      *
      * @param surl      string representing the datasource<BR>
      *                  can be one of the following:<BR>
@@ -119,7 +119,7 @@ public class UrlDataSource extends DataSource {
     }
 
     /**
-     * Returns the datasource as two dimensional array of strings
+     * Returns the datasource as two dimensional array of strings.
      *
      * @return datasource parsed to array of strings
      * @exception IOException throws if there are some problems with reading the datasource

@@ -78,7 +78,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.url.*;
 
 /**
- * XML datasource
+ * XML datasource.
  * <P>
  * Helps in reading and parsing xml data
  *

@@ -55,7 +55,7 @@ import java.util.*;
 import com.iv.flash.api.*;
 
 /**
- * This class helps in copying of flash objects
+ * This class helps in copying of flash objects.
  * <P>
  * It remembers all copied objects and makes sure
  * that an object will not be copied twice.
@@ -78,7 +78,7 @@ public final class ScriptCopier {
     public ScriptCopier() {}
 
     /**
-     * Copies the specified object
+     * Copies the specified object.
      * <P>
      * Returns copy of the specified object or the object itself
      * depending on whether the object is constant or not.
@@ -100,7 +100,7 @@ public final class ScriptCopier {
     }
 
     /**
-     * Returns remembered copy of this object or null
+     * Returns remembered copy of this object or null.
      *
      * @param def    object remembered copy of which is requested
      * @return remembered copy of the object or null

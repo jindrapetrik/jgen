@@ -58,7 +58,7 @@ import java.net.*;
 import java.util.*;
 
 /**
- * Property manager
+ * Property manager.
  * <P>
  * Reads and writes properties from iv.property file.
  * Caches most used properties as static variables
@@ -107,7 +107,7 @@ public class PropertyManager {
     }
 
     /**
-     * Initalizes manager
+     * Initalizes manager.
      * <P>
      * Reads and caches all the properties
      */
@@ -121,7 +121,7 @@ public class PropertyManager {
     }
 
     /**
-     * Loads iv.properties file and caches "cache" related properties
+     * Loads iv.properties file and caches "cache" related properties.
      */
     public static void load() {
         try {
@@ -137,7 +137,7 @@ public class PropertyManager {
     }
 
     /**
-     * Saves properties to iv.properties file
+     * Saves properties to iv.properties file.
      *
      * @exception IOException
      */
@@ -156,7 +156,7 @@ public class PropertyManager {
     }
 
     /**
-     * Sets property by name
+     * Sets property by name.
      *
      * @param name   name of the property
      * @param value  value of the property
@@ -166,7 +166,7 @@ public class PropertyManager {
     }
 
     /**
-     * Sets integer property by name
+     * Sets integer property by name.
      *
      * @param name   name of the property
      * @param value  value of the property
@@ -176,7 +176,7 @@ public class PropertyManager {
     }
 
     /**
-     * Sets boolean property by name
+     * Sets boolean property by name.
      *
      * @param name   name of the property
      * @param value  value of the property
@@ -186,7 +186,7 @@ public class PropertyManager {
     }
 
     /**
-     * Sets double property by name
+     * Sets double property by name.
      *
      * @param name   name of the property
      * @param value  value of the property
@@ -196,7 +196,7 @@ public class PropertyManager {
     }
 
     /**
-     * Gets property by name
+     * Gets property by name.
      *
      * @param name   name of the property
      * @param def    default value to be returned if there is no such property
@@ -207,7 +207,7 @@ public class PropertyManager {
     }
 
     /**
-     * Gets property by name
+     * Gets property by name.
      *
      * @param name   name of the property
      * @return value of the property or null
@@ -217,7 +217,7 @@ public class PropertyManager {
     }
 
     /**
-     * Gets integer property by name
+     * Gets integer property by name.
      *
      * @param name   name of the property
      * @param def    default value to be returned if there is no such property
@@ -228,7 +228,7 @@ public class PropertyManager {
     }
 
     /**
-     * Gets long property by name
+     * Gets long property by name.
      *
      * @param name   name of the property
      * @param def    default value to be returned if there is no such property
@@ -239,7 +239,7 @@ public class PropertyManager {
     }
 
     /**
-     * Gets boolean property by name
+     * Gets boolean property by name.
      *
      * @param name   name of the property
      * @param def    default value to be returned if there is no such property
@@ -250,7 +250,7 @@ public class PropertyManager {
     }
 
     /**
-     * Gets double property by name
+     * Gets double property by name.
      *
      * @param name   name of the property
      * @param def    default value to be returned if there is no such property
@@ -261,7 +261,7 @@ public class PropertyManager {
     }
 
     /**
-     * Returns request cache settings
+     * Returns request cache settings.
      *
      * @return request cache settings
      */
@@ -270,7 +270,7 @@ public class PropertyManager {
     }
 
     /**
-     * Returns font cache settings
+     * Returns font cache settings.
      *
      * @return font cache settings
      */
@@ -279,7 +279,7 @@ public class PropertyManager {
     }
 
     /**
-     * Returns media cache settings
+     * Returns media cache settings.
      *
      * @return media cache settings
      */
@@ -288,7 +288,7 @@ public class PropertyManager {
     }
 
     /**
-     * Returns xml cache settings
+     * Returns xml cache settings.
      *
      * @return xml cache settings
      */

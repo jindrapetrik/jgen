@@ -60,7 +60,7 @@ import java.net.*;
 import java.util.*;
 
 /**
- * Utility class
+ * Utility class.
  *
  * @author Dmitry Skavish
  */
@@ -75,7 +75,39 @@ public class Util {
     public static String lineSeparator = "\n";
 
     /**
-     * Initialize JGenerator
+     * Initialize JGenerator.
+     */
+    public static void init() {
+        String installDir = System.getProperty("com.iv.flash.installDir");
+        if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
+        if( installDir == null ) {
+            // figure out install dir from classloader
+            String className = Util.class.getName().replace('.','/');
+            ClassLoader classLoader = Util.class.getClassLoader();
+            URL classFileURL = classLoader.getResource(className + ".class");
+            String path = classFileURL.getPath();
+            if( path.startsWith("file:" ) ) {
+                path = path.substring(5);
+                int idx = path.lastIndexOf( "/lib/" );
+                if( idx != -1 ) {
+                    installDir = path.substring(0,idx);
+                }
+            } else {
+                int idx = path.lastIndexOf( "/classes/" );
+                if( idx != -1 ) {
+                    installDir = path.substring(0,idx);
+                }
+            }
+            if( installDir == null ) {
+                Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
+                System.exit(2);
+            }
+        }
+        init( installDir );
+    }
+
+    /**
+     * Initialize JGenerator.
      * <P>
      * Sets installation directory and reads and caches some
      * basic properties and iv.properties file
@@ -99,7 +131,7 @@ public class Util {
     }
 
     /**
-     * Converts specified string to int
+     * Converts specified string to int.
      *
      * @param v      string to be converted
      * @param def    default value to be used if there are some problems during conversion
@@ -115,7 +147,7 @@ public class Util {
     }
 
     /**
-     * Converts specified string to long
+     * Converts specified string to long.
      *
      * @param v      string to be converted
      * @param def    default value to be used if there are some problems during conversion
@@ -131,7 +163,7 @@ public class Util {
     }
 
     /**
-     * Converts specified string to double
+     * Converts specified string to double.
      *
      * @param v      string to be converted
      * @param def    default value to be used if there are some problems during conversion
@@ -147,7 +179,7 @@ public class Util {
     }
 
     /**
-     * Converts specified string to boolean
+     * Converts specified string to boolean.
      *
      * @param v      string to be converted
      * @param def    default value to be used if there are some problems during conversion
@@ -159,7 +191,7 @@ public class Util {
     }
 
     /**
-     * Converts specified string to color
+     * Converts specified string to color.
      *
      * @param v      string to be converted
      * @param def    default value to be used if there are some problems during conversion
@@ -183,7 +215,7 @@ public class Util {
     }
 
     /**
-     * Processes escapes in the specified string
+     * Processes escapes in the specified string.
      * <P>
      * Escapes to be processed:<br>
      * <UL>
@@ -275,14 +307,14 @@ public class Util {
     }
 
     /**
-     * Converts byte to unsigned byte
+     * Converts byte to unsigned byte.
      */
     public static int getUByte(byte a) {
         return a & 0xff;
     }
 
     /**
-     * Creates word from two bytes
+     * Creates word from two bytes.
      *
      * @param a      low byte
      * @param b      high byte
@@ -293,7 +325,7 @@ public class Util {
     }
 
     /**
-     * Creates unsigned word from two bytes
+     * Creates unsigned word from two bytes.
      *
      * @param a      low byte
      * @param b      high byte
@@ -304,7 +336,7 @@ public class Util {
     }
 
     /**
-     * Creates dword from four bytes
+     * Creates dword from four bytes.
      *
      * @param a      0 byte (low)
      * @param b      1 byte
@@ -317,7 +349,7 @@ public class Util {
     }
 
     /**
-     * Creates unsigned dword from four bytes
+     * Creates unsigned dword from four bytes.
      *
      * @param a      0 byte (low)
      * @param b      1 byte
@@ -330,7 +362,7 @@ public class Util {
     }
 
     /**
-     * Returns maximum element of array
+     * Returns maximum element of array.
      *
      * @param arr    array to be searched for maximum
      * @param size   size of the array
@@ -345,7 +377,7 @@ public class Util {
     }
 
     /**
-     * Returns maximum element of array
+     * Returns maximum element of array.
      *
      * @param arr    array to be searched for maximum
      * @return maximim element of the array
@@ -355,7 +387,7 @@ public class Util {
     }
 
     /**
-     * Returns maximum of two numbers
+     * Returns maximum of two numbers.
      *
      * @param a      specified number
      * @param b      specified number
@@ -369,7 +401,7 @@ public class Util {
     }
 
     /**
-     * Returns maximum of three numbers
+     * Returns maximum of three numbers.
      *
      * @param a      specified number
      * @param b      specified number
@@ -386,7 +418,7 @@ public class Util {
     }
 
     /**
-     * Returns maximum of four numbers
+     * Returns maximum of four numbers.
      *
      * @param a      specified number
      * @param b      specified number
@@ -432,7 +464,7 @@ public class Util {
     }
 
     /**
-     * Returns number of significant bits for signed integer
+     * Returns number of significant bits for signed integer.
      *
      * @param v      signed integer
      * @return number of significant bits for signed integer
@@ -443,7 +475,7 @@ public class Util {
     }
 
     /**
-     * Returns number of significant bits for unsigned integer
+     * Returns number of significant bits for unsigned integer.
      *
      * @param v      unsigned integer
      * @return number of significant bits for unsigned integer
@@ -552,7 +584,7 @@ public class Util {
     }
 
     /**
-     * Returns whether specified string has generator variable or not
+     * Returns whether specified string has generator variable or not.
      *
      * @param s      string to be searched for generator variable
      * @return true if the specified string has generator variable
@@ -570,7 +602,7 @@ public class Util {
     }
 
     /**
-     * Returns concatenation of path and filename
+     * Returns concatenation of path and filename.
      *
      * @param path   path
      * @param name   filename
@@ -585,7 +617,7 @@ public class Util {
     }
 
     /**
-     * Returns jgenerator file by its name
+     * Returns jgenerator file by its name.
      * <P>
      * If name is relative returns absolute path constructing
      * with {@link #installDir} and the specified name
@@ -602,7 +634,7 @@ public class Util {
 
     /**
      * Translates file separator in the specified string into
-     * file separator of the system jgenerator is running on
+     * file separator of the system jgenerator is running on.
      *
      * @param path   path to be translated
      * @return translated path
@@ -618,7 +650,7 @@ public class Util {
     }
 
     /**
-     * Creates URL from specified file
+     * Creates URL from specified file.
      *
      * @param file   file to be used to create URL
      * @return created URL from File
@@ -639,7 +671,7 @@ public class Util {
     }
 
     /**
-     * Reads data from specified url into FlashBuffer
+     * Reads data from specified url into FlashBuffer.
      *
      * @param url    IVUrl to read from
      * @return FlashBuffer with data read
@@ -661,7 +693,7 @@ public class Util {
     }
 
     /**
-     * Returns version of JGenerator
+     * Returns version of JGenerator.
      *
      * @return version of JGenerator
      */

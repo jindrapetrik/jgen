@@ -54,7 +54,7 @@ import com.iv.flash.url.*;
 import java.io.*;
 
 /**
- * Line reader which sequentially reads lines from several urls
+ * Line reader which sequentially reads lines from several urls.
  *
  * @author Dmitry Skavish
  */
@@ -65,7 +65,7 @@ public class MultipleUrlsReader extends LineReader {
     private int current;
 
     /**
-     * Creates line reader from vector of urls
+     * Creates line reader from vector of urls.
      *
      * @param urls   vector of {@link com.iv.flash.url.IVUrl} objects
      * @exception IOException

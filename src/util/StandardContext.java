@@ -54,7 +54,7 @@ import com.iv.flash.api.*;
 import java.util.*;
 
 /**
- * Standard generator context of name,value pairs
+ * Standard generator context of name,value pairs.
  *
  * @author Dmitry Skavish
  * @see XMLContext
@@ -64,12 +64,12 @@ public class StandardContext extends Context {
     private Hashtable table = new Hashtable();
 
     /**
-     * Creates empty context
+     * Creates empty context.
      */
     public StandardContext() {}
 
     /**
-     * Creates context from specified hashtable
+     * Creates context from specified hashtable.
      *
      * @param table  hashtable to be used as storage for name,value pairs
      */
@@ -78,7 +78,7 @@ public class StandardContext extends Context {
     }
 
     /**
-     * Creates context in specifed parent context
+     * Creates context in specifed parent context.
      *
      * @param context parent context
      */
@@ -87,7 +87,7 @@ public class StandardContext extends Context {
     }
 
     /**
-     * Puts specified value under specified name into this context
+     * Puts specified value under specified name into this context.
      *
      * @param name   the specified name
      * @param value  the specified value
@@ -98,7 +98,7 @@ public class StandardContext extends Context {
     }
 
     /**
-     * Returns value by name from this context or from it's parent context
+     * Returns value by name from this context or from it's parent context.
      *
      * @param name   name of the value to be retrieved
      * @return value of the specified name

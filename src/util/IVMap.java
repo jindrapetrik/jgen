@@ -56,7 +56,7 @@ import java.util.*;
 import com.iv.flash.api.*;
 
 /**
- * Simple unsynchronized hashtable with integer keys
+ * Simple unsynchronized hashtable with integer keys.
  *
  * @author Dmitry Skavish
  */
@@ -71,14 +71,14 @@ public final class IVMap {
     private int length;
 
     /**
-     * Create empty hashtable
+     * Create empty hashtable.
      */
     public IVMap() {
         clear();
     }
 
     /**
-     * Add flash definition to the hashtable by it's ID
+     * Add flash definition to the hashtable by it's ID.
      *
      * @param def    flash definition to add
      */
@@ -87,7 +87,7 @@ public final class IVMap {
     }
 
     /**
-     * Add flash definition to the hashtable by integer key
+     * Add flash definition to the hashtable by integer key.
      *
      * @param key    object's key
      * @param def    flash definition to add
@@ -101,7 +101,7 @@ public final class IVMap {
     }
 
     /**
-     * Retrieve flash definition by integer key
+     * Retrieve flash definition by integer key.
      *
      * @param key    defintion's key
      * @return found flash defintion or null
@@ -114,7 +114,7 @@ public final class IVMap {
     }
 
     /**
-     * Number of objects in the hashtable
+     * Number of objects in the hashtable.
      *
      * @return number of objects
      */
@@ -123,7 +123,7 @@ public final class IVMap {
     }
 
     /**
-     * Enumeration of all the values (FlashDef's) of the hashtable
+     * Enumeration of all the values (FlashDef's) of the hashtable.
      *
      * @return values of the hashtable
      */
@@ -148,7 +148,7 @@ public final class IVMap {
     }
 
     /**
-     * Clear hashtable
+     * Clear hashtable.
      */
     public void clear() {
         length = DEFAULT_SIZE;

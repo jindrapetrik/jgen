@@ -57,7 +57,7 @@ import com.iv.flash.url.*;
 import org.w3c.dom.*;
 
 /**
- * Helper class for reading any kind of datasources
+ * Helper class for reading any kind of datasources.
  *
  * @author Dmitry Skavish
  * @see XMLDataSource
@@ -66,7 +66,7 @@ import org.w3c.dom.*;
 public class DataSourceHelper {
 
     /**
-     * Return context data<p>
+     * Return context data.<p>
      * Reads datasource from given url, detects it's type: xml or text
      * and creates either xml Node or array of strings.<P>
      * Datasources can be specified by url or inline. If url starts

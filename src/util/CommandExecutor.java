@@ -57,7 +57,8 @@ import java.lang.reflect.*;
 
 
 /**
- * Standard executor of context commands<P>
+ * Standard executor of context commands.
+ * <P>
  * To add new command you have to add new method to this class
  * or to one of its subclasses. Name of the command will be name of the method.
  * If command was invoked without parameters then method without parameters will be
@@ -73,7 +74,7 @@ public class CommandExecutor {
     protected FlashFile file;
 
     /**
-     * Create executor in environment of given flash file
+     * Create executor in environment of given flash file.
      *
      * @param file   environment for executor
      */
@@ -93,7 +94,7 @@ public class CommandExecutor {
     }
 
     /**
-     * Execute command
+     * Executes command.
      *
      * @param name   name fo the command
      * @param parms  parameters or null
@@ -141,7 +142,7 @@ public class CommandExecutor {
     }
 
     /**
-     * Return current time and date formatted according to given template<p>
+     * Returns current time and date formatted according to given template.<p>
      * Examples:
      * <UL>
      * <LI>MM/dd/yyyy hh:mm:ss z

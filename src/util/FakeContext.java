@@ -54,6 +54,8 @@ import com.iv.flash.api.*;
 import java.util.*;
 
 /**
+ * Fake Generator context.
+ * <p>
  * Generator context which sends all requests through itself
  * to its parent. Helpful when we don't know which kind of context
  * it's going to be: XMLContext or StandardContext. After we know

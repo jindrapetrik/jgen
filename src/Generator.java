@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -56,7 +60,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 
 /**
- * Command-line (offline) generator
+ * Command-line (offline) generator.
  */
 public final class Generator {
 
@@ -160,32 +164,7 @@ public final class Generator {
     }
 
     public static void main( String[] args ) {
-        String installDir = System.getProperty("com.iv.flash.installDir");
-        if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
-        if( installDir == null ) {
-            // figure out install dir from classloader
-            String className = Generator.class.getName().replace('.','/');
-            ClassLoader classLoader = Generator.class.getClassLoader();
-            URL classFileURL = classLoader.getResource(className + ".class");
-            String path = classFileURL.getPath();
-            if( path.startsWith("file:" ) ) {
-                path = path.substring(5);
-                int idx = path.lastIndexOf( "/lib/" );
-                if( idx != -1 ) {
-                    installDir = path.substring(0,idx);
-                }
-            } else {
-                int idx = path.lastIndexOf( "/classes/" );
-                if( idx != -1 ) {
-                    installDir = path.substring(0,idx);
-                }
-            }
-            if( installDir == null ) {
-                Log.err( "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed" );
-                System.exit(2);
-            }
-        }
-        Util.init(installDir);
+        Util.init();
 
         Generator gen = new Generator();
         gen.doCommandLine(args);
@@ -213,12 +192,13 @@ public final class Generator {
         System.err.println( "" );
         System.err.println( "Options:" );
         System.err.println( "    -help                  displays usage text" );
-        System.err.println( "    -log                   log messages to system log file" );
+        System.err.println( "    -log                   redirect messages to system log file" );
         System.err.println( "    -swf <filename.swf>    output a Flash movie" );
         System.err.println( "    -param <name> <value>  specifies a named parameter" );
+        System.err.println( "    -setenv1 <url>         specifies flash environment (Name,Value or XML)" );
+        System.err.println( "    -setenv2 <url>         specifies flash environment (Name1,Name2... or XML)" );
         System.err.println( "    -dump <filename>       dump template content into specified file" );
         System.err.println( "    -time                  print processing time" );
-        System.err.println( "    -credits               print credits" );
         System.err.println( "" );
         System.exit(1);
     }

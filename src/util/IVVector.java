@@ -55,7 +55,7 @@ import java.io.*;
 import com.iv.flash.api.FlashItem;
 
 /**
- * Simple unsynchronized vector
+ * Simple unsynchronized vector.
  *
  * @author Dmitry Skavish
  */
@@ -66,14 +66,14 @@ public class IVVector implements Cloneable {
     protected static final int INIT_CAPACITY = 20;
 
     /**
-     * Creates emtpy vector with default capacity
+     * Creates emtpy vector with default capacity.
      */
     public IVVector() {
         this( INIT_CAPACITY );
     }
 
     /**
-     * Creates empty vector with specified capacity
+     * Creates empty vector with specified capacity.
      *
      * @param capacity initial capacity
      */
@@ -82,7 +82,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Creates vector from existing one
+     * Creates vector from existing one.
      * <P>
      * Creates vector with capacity equal to the size of given vector
      * and copies all data from given vector to this one
@@ -95,6 +95,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
+     * Ensure capacity of this vector.<p>
      * Increases the capacity of this vector, if necessary, to ensure
      * that it can hold at least the number of objects specified by
      * the argument.
@@ -168,7 +169,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Removes the object from the vector
+     * Removes the object from the vector.
      * <p>
      * Finds the specified object in the vector and removes it.
      *
@@ -179,7 +180,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Removes a number of objects
+     * Removes a number of objects.
      *
      * @param from   first object to be removed from the vector
      * @param to     last object to be removed from the vector
@@ -191,7 +192,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Inserts specified number of null objects beginning from specified index
+     * Inserts specified number of null objects beginning from specified index.
      *
      * @param from   inserts nulls beginning from this index (including)
      * @param num    number of null objects to be inserted
@@ -208,7 +209,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Returns size of the vector
+     * Returns size of the vector.
      *
      * @return size of the vector (number of objects in it)
      */
@@ -217,7 +218,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Resets vector
+     * Resets vector.
      * <P>
      * Removes all objects from the vector, but does not change the capacity
      */
@@ -226,7 +227,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Copies objects of the vector into specified array
+     * Copies objects of the vector into specified array.
      *
      * @param cobjects array of objects to be copied to
      */
@@ -235,7 +236,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Returns enumeration of all the objects of the vector
+     * Returns enumeration of all the objects of the vector.
      *
      * @return enumeration of all the objects
      */
@@ -269,7 +270,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Clones this vector
+     * Clones this vector.
      *
      * @return new vector - clone of this one
      */
@@ -282,7 +283,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Creates copy of this vector in jgenerator sense
+     * Creates copy of this vector in jgenerator sense.
      * <P>
      * Assuming that this vector contains only {@link com.iv.flash.api.FlashItem}s,
      * creates copy of this vector which contains copies of all the FlashItems
@@ -301,7 +302,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Prints content of this vector
+     * Prints content of this vector.
      * <P>
      * For each {@link com.iv.flash.api.FlashItem} in this vector call it's
      * {@link com.iv.flash.api.FlashItem#printContent} method
@@ -317,7 +318,7 @@ public class IVVector implements Cloneable {
     }
 
     /**
-     * Writes content of this vector to flash buffer
+     * Writes content of this vector to flash buffer.
      * <P>
      * For each {@link com.iv.flash.api.FlashItem} in this vector call it's
      * {@link com.iv.flash.api.FlashItem#write} method

@@ -53,7 +53,7 @@ package com.iv.flash.util;
 import java.io.*;
 
 /**
- * Line reader from InputStream
+ * Line reader from InputStream.
  *
  * @author Dmitry Skavish
  */

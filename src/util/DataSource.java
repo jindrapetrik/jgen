@@ -53,7 +53,7 @@ package com.iv.flash.util;
 import java.io.*;
 
 /**
- * Simple text datasource<P>
+ * Simple text datasource.<P>
  * Reads data from given {@link LineReader} line by line
  * and construct 2 dimensional array of Strings
  *

@@ -54,7 +54,7 @@ import com.iv.flash.api.*;
 import java.io.*;
 
 /**
- * Simple JPEG scanner helping in extracting image's width and height
+ * Simple JPEG scanner helping in extracting image's width and height.
  *
  * @author Dmitry Skavish
  */

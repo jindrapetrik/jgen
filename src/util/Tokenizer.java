@@ -51,7 +51,7 @@
 package com.iv.flash.util;
 
 /**
- * Simple tokenizer of generator text datasources
+ * Simple tokenizer of generator text datasources.
  *
  * @author Dmitry Skavish
  */

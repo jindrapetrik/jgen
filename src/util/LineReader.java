@@ -53,7 +53,7 @@ package com.iv.flash.util;
 import java.io.*;
 
 /**
- * Line reader
+ * Line reader.
  * <P>
  * Used to read lines from various sources
  *

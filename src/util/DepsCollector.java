@@ -55,8 +55,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
 
 /**
- * This class serves as storage for collecting an flash object's
- * dependencies.<P>
+ * This class serves as storage for collecting an flash object's dependencies.<P>
  * Some flash objects depends on others. For example Button depends on
  * shapes and/or sounds. PlaceObject depends on corresponding
  * flash definition etc. According to flash file format all dependencies
@@ -74,7 +73,7 @@ public final class DepsCollector {
     protected IVVector fonts;
 
     /**
-     * Creates collector from {@link FontsCollector}
+     * Creates collector from {@link FontsCollector}.
      *
      * @param fc     fonts collector
      */
@@ -84,7 +83,7 @@ public final class DepsCollector {
     }
 
     /**
-     * Collect flash item if it's not already there
+     * Collects flash item if it's not already there.
      *
      * @param item   item to collect
      */
@@ -95,6 +94,7 @@ public final class DepsCollector {
     }
 
     /**
+     * Collects specified font.<p>
      * Check for given {@link Font} if there is corresponding
      * {@link FontDef} already collected, if not then collect this font as well.
      *
@@ -111,21 +111,21 @@ public final class DepsCollector {
     }
 
     /**
-     * Start next level of collection
+     * Starts next level of collection.
      */
     public void startCollect() {
         collected[++current].reset();
     }
 
     /**
-     * Stop current collection level
+     * Stops current collection level.
      */
     public void endCollect() {
         --current;
     }
 
     /**
-     * Return collected objects
+     * Returns collected objects.
      *
      * @return vector of all objects collected on current level
      */

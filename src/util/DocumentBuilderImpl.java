@@ -80,7 +80,7 @@ import org.apache.xerces.parsers.DOMParser;
 import org.apache.xerces.dom.DOMImplementationImpl;
 
 /**
- * Standard DocumentBuilderImpl from apache
+ * Standard DocumentBuilderImpl from apache.
  * <p>
  * Modifications for JGenerator:<br>
  *   - ignore fatal errors in parser<br>

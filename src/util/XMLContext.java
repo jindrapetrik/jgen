@@ -64,7 +64,7 @@ import org.apache.xpath.*;
 import org.apache.xpath.objects.XObject;
 
 /**
- * XML context
+ * XML context.
  * <P>
  * Represents one xml node
  *
@@ -79,7 +79,7 @@ public class XMLContext extends Context {
     public XMLContext() {}
 
     /**
-     * Creates xml context with specified parent and xml node
+     * Creates xml context with specified parent and xml node.
      *
      * @param parent parent context
      * @param node   xml node represented by this context
@@ -91,7 +91,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Gets value of given xpath expression
+     * Gets value of given xpath expression.
      * <P>
      * Tries to resolve given string in this context as XPath expression,
      * otherwise passes it to its parent.
@@ -115,7 +115,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Executes specified XPath in this context or nearest xml parent
+     * Executes specified XPath in this context or nearest xml parent.
      *
      * @param xpath compiled XPath expression
      * @return string representation of result of xpath execution or empty string
@@ -134,7 +134,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Returns nearest xml parent skipping all non-xml
+     * Returns nearest xml parent skipping all non-xml.
      *
      * @return nearest xml parent context
      */
@@ -146,7 +146,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Returns context node
+     * Returns context node.
      *
      * @return context node
      */
@@ -155,7 +155,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Compiles given string into XPath and execute it in this context or its parent
+     * Compiles given string into XPath and execute it in this context or its parent.
      *
      * @param expr   supposedly XPath expression
      * @return result of XPath execution
@@ -167,7 +167,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Executes specified XPath in this context or nearest xml parent
+     * Executes specified XPath in this context or nearest xml parent.
      *
      * @param xpath  compiled XPath expression
      * @return result of xpath execution
@@ -184,7 +184,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Check whether the specified XObject undefined or not
+     * Check whether the specified XObject undefined or not.
      *
      * @param xo     XObject, usually results of XPath execution
      * @return true if specified xobject is undefined
@@ -197,7 +197,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Evaluates XPath in this context to list of nodes
+     * Evaluates XPath in this context to list of nodes.
      *
      * @param expr   string considered to be XPath expression
      * @return result of xpath execution - list of nodes
@@ -208,7 +208,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Evaluates XPath in this context to list of nodes
+     * Evaluates XPath in this context to list of nodes.
      *
      * @param xpath     XPath expression
      * @return result of xpath execution - list of nodes
@@ -219,7 +219,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Evaluates XPath in this context to one node
+     * Evaluates XPath in this context to one node.
      *
      * @param expr     string considered to be XPath expression
      * @return xml node
@@ -232,7 +232,7 @@ public class XMLContext extends Context {
     }
 
     /**
-     * Evaluates XPath in this context to one node
+     * Evaluates XPath in this context to one node.
      *
      * @param xpath     XPath expression
      * @return xml node

@@ -53,7 +53,7 @@ package com.iv.flash.util;
 import com.iv.flash.log.*;
 
 /**
- * This exception is thrown if there any errors during generation process
+ * This exception is thrown if there any errors during generation process.
  * <P>
  * The exception can be created with message from resource file: bin/message.txt.
  * All messages in this file are defined by their keys which are to be used when throwing the exception.

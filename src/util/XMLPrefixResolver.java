@@ -56,7 +56,7 @@ import org.w3c.dom.NamedNodeMap;
 import org.apache.xml.utils.PrefixResolver;
 
 /**
- * Prefix resolver, does not actually resolve right now
+ * Prefix resolver, does not actually resolve right now.
  */
 public class XMLPrefixResolver implements PrefixResolver {
 

@@ -78,7 +78,7 @@ import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 
 /**
- * XMl Helper class
+ * XMl Helper class.
  * <P>
  * Provides various methods for XML stuff
  *
@@ -117,7 +117,7 @@ public class XMLHelper {
     }
 
     /**
-     * Compiles specified string into XPath
+     * Compiles specified string into XPath.
      * <P>
      * Tries to retrieve compiled XPath expression from cache,
      * if it's not in the cache then compiles give string into XPath
@@ -136,7 +136,7 @@ public class XMLHelper {
     }
 
     /**
-     * Evaluates specified XPath expression in the specified xml node
+     * Evaluates specified XPath expression in the specified xml node.
      *
      * @param xpathContext
      * @param node   xml node to evaluated on
@@ -151,7 +151,7 @@ public class XMLHelper {
     }
 
     /**
-     * Evaluates specified XPath expression in the specified xml node
+     * Evaluates specified XPath expression in the specified xml node.
      *
      * @param xpathContext
      * @param node   xml node to evaluated on
@@ -166,7 +166,7 @@ public class XMLHelper {
     }
 
     /**
-     * Evaluates XPath to list of nodes
+     * Evaluates XPath to list of nodes.
      *
      * @param xpathContext
      * @param node   xml node to evaluated on
@@ -181,7 +181,7 @@ public class XMLHelper {
     }
 
     /**
-     * Evaluates XPath to list of nodes
+     * Evaluates XPath to list of nodes.
      *
      * @param xpathContext
      * @param node   xml node to evaluated on
@@ -196,7 +196,7 @@ public class XMLHelper {
     }
 
     /**
-     * Evaluates XPath to one node
+     * Evaluates XPath to one node.
      *
      * @param xpathContext
      * @param node   xml node to be evaluated on
@@ -213,7 +213,7 @@ public class XMLHelper {
     }
 
     /**
-     * Evaluates XPath to one node
+     * Evaluates XPath to one node.
      *
      * @param xpathContext
      * @param node   xml node to be evaluated on
@@ -230,7 +230,7 @@ public class XMLHelper {
     }
 
     /**
-     * Converts result of XPath evaluation to nodelist
+     * Converts result of XPath evaluation to nodelist.
      *
      * @param xo     result of xpath evaluation
      * @return nodelist
@@ -244,7 +244,7 @@ public class XMLHelper {
     }
 
     /**
-     * Returns String representation of specified xml node
+     * Returns String representation of specified xml node.
      *
      * @param node   the specified xml node
      * @return string representation of the node
@@ -288,7 +288,7 @@ public class XMLHelper {
     }
 
     /**
-     * Parses input stream of some xml data into xml document
+     * Parses input stream of some xml data into xml document.
      *
      * @param is     xml input stream
      * @return xml document
@@ -300,7 +300,7 @@ public class XMLHelper {
     }
 
     /**
-     * Parses input source of some xml data into xml document
+     * Parses input source of some xml data into xml document.
      *
      * @param isrc   xml input source
      * @return xml document
@@ -312,7 +312,7 @@ public class XMLHelper {
     }
 
     /**
-     * Parses xml document specified by url
+     * Parses xml document specified by url.
      * <P>
      * First tries to retrieve xml document from cache.
      * If it is not cached then reads it, parses it and caches (if needed).
@@ -331,7 +331,7 @@ public class XMLHelper {
     }
 
     /**
-     * Parses xml document specified by url and resolves it to one node
+     * Parses xml document specified by url and resolves it to one node.
      * <P>
      * First tries to retrieve xml document from cache.
      * If it is not cached then reads it, parses it and caches (if needed).

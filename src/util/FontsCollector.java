@@ -56,7 +56,7 @@ import com.iv.flash.api.text.*;
 
 /**
  * This class serves as storage for collecting fonts used in
- * {@link com.iv.flash.api.FlashFile} during generation process<p>
+ * {@link com.iv.flash.api.FlashFile} during generation process.<p>
  *
  * @author Dmitry Skavish
  * @see DepsCollector

@@ -55,7 +55,7 @@ import com.iv.flash.api.text.*;
 import java.io.*;
 
 /**
- * This class does simple text layout in a box
+ * This class does simple text layout in a box.
  * <P>
  *
  * @author Dmitry Skavish
@@ -68,7 +68,7 @@ import java.io.*;
 public final class TextLayout {
 
     /**
-     * One line of text
+     * One line of text.
      * <p>
      * Contains several style runs (text of different font and style)
      */
@@ -80,7 +80,7 @@ public final class TextLayout {
         public TextLine() {}
 
         /**
-         * Creates new text record
+         * Creates new text record.
          */
         public void newRecord() {
             if( lastItem != null && lastRecord != null && lastRecord.getSize() != 0 ) {
@@ -121,7 +121,7 @@ public final class TextLayout {
         }
 
         /**
-         * Adds new character to last text record
+         * Adds new character to last text record.
          * <P>
          * If last text record is overflowed then creates new text record
          *
@@ -138,7 +138,7 @@ public final class TextLayout {
         }
 
         /**
-         * Mark current position in current text record
+         * Mark current position in current text record.
          * <P>
          * Used for rolling back if word does not fit in the text rectangle.
          */
@@ -147,14 +147,14 @@ public final class TextLayout {
         }
 
         /**
-         * Rollbacks current position to the marked one
+         * Rollbacks current position to the marked one.
          */
         public void rollBack() {
             lastRecord.setSize( markedPosition );
         }
 
         /**
-         * Does end-of-line
+         * Does end-of-line.
          * <P>
          * Flushes current text record
          *
@@ -171,7 +171,7 @@ public final class TextLayout {
         }
 
         /**
-         * Returns maximum advance value from all the records
+         * Returns maximum advance value from all the records.
          *
          * @return maximum advance value from all the records
          */
@@ -189,7 +189,7 @@ public final class TextLayout {
         }
 
         /**
-         * Returns maximum character index from all the records
+         * Returns maximum character index from all the records.
          *
          * @return maximum character index from all the records
          */
@@ -207,7 +207,7 @@ public final class TextLayout {
         }
 
         /**
-         * Returns width of this line
+         * Returns width of this line.
          *
          * @return width if this line in twixels
          */
@@ -300,7 +300,7 @@ public final class TextLayout {
     }
 
     /**
-     * Creates new text layout
+     * Creates new text layout.
      *
      * @param myText text to be layed out
      * @param bounds rectangle to be used for laying the text out in
@@ -312,7 +312,7 @@ public final class TextLayout {
 
     /**
      * Retrieves vector of text records layed out by this
-     * text layout for the specified font
+     * text layout for the specified font.
      *
      * @param font   font of the records to be retrieved
      * @return vector of {@link com.iv.flash.api.text.TextRecord}s
@@ -352,7 +352,7 @@ public final class TextLayout {
     }
 
     /**
-     * Does text layout
+     * Does text layout.
      */
     public void layout() {
         IVVector items = myText.getTextItems();

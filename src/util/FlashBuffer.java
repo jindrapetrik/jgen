@@ -54,7 +54,8 @@ import java.io.*;
 import com.iv.flash.api.*;
 
 /**
- * Wrapper of array of bytes.<br>
+ * Wrapper of array of bytes.
+ * <p>
  * Provides reading and writing of flash related data types.
  *
  * @author Dmitry Skavish
@@ -160,7 +161,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Ensures that the buffer will accept at least 'cap' bytes more
+     * Ensures that the buffer will accept at least 'cap' bytes more.
      *
      * @param cap number of bytes to ensure
      */
@@ -176,7 +177,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Creates copy of the buffer
+     * Creates copy of the buffer.
      *
      * @return copy of the buffer
      */
@@ -187,7 +188,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Current read/write position
+     * Current read/write position.
      *
      * @return current read/write position
      */
@@ -196,7 +197,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Returns size of the buffer
+     * Returns size of the buffer.
      *
      * @return size of the buffer
      */
@@ -205,7 +206,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Sets current read/write position<P>
+     * Sets current read/write position.<P>
      * Does not increase the buffer if new position is larger
      * than current capacity.
      *
@@ -218,7 +219,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Increment current position<p>
+     * Increment current position.<p>
      * Does not increase the buffer if new position is larger
      * than current capacity.
      *
@@ -230,7 +231,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Sets new size of the buffer<p>
+     * Sets new size of the buffer.<p>
      * Does not increase the buffer if new position is larger
      * than current capacity.
      *
@@ -241,7 +242,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Skips bytes (changes current position)<P>
+     * Skips bytes (changes current position).<P>
      * Does not increase the buffer if new position is larger
      * than current capacity.
      *
@@ -252,7 +253,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Returns the whole buffer
+     * Returns the whole buffer.
      *
      * @return buffer
      */
@@ -302,7 +303,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes byte and advance current position
+     * Writes byte and advance current position.
      *
      * @param b      byte to write
      */
@@ -313,7 +314,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes word and advance current position
+     * Writes word and advance current position.
      *
      * @param b      word to write
      */
@@ -325,7 +326,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes dword and advance current position
+     * Writes dword and advance current position.
      *
      * @param b      dword to write
      */
@@ -339,7 +340,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes FlashBuffer into this one and advance current position
+     * Writes FlashBuffer into this one and advance current position.
      *
      * @param fob    buffer to write
      */
@@ -351,7 +352,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes array into this one and advance current position
+     * Writes array into this one and advance current position.
      *
      * @param b      intput buffer
      * @param off    offset in the input buffer
@@ -364,7 +365,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes zero-ending string into the buffer and advance current position
+     * Writes zero-ending string into the buffer and advance current position.
      *
      * @param s      string to write
      */
@@ -379,7 +380,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes length-prefixed string into the buffer and advance current position
+     * Writes length-prefixed string into the buffer and advance current position.
      *
      * @param s      string to write
      */
@@ -394,7 +395,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes flash tag into the buffer and advance current position<P>
+     * Writes flash tag into the buffer and advance current position.<P>
      * Depending on tag length writes short or long tag
      *
      * @param tagCode tag code
@@ -413,7 +414,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes long flash tag into the buffer and advance current position<P>
+     * Writes long flash tag into the buffer and advance current position.<P>
      *
      * @param tagCode tag code
      * @param tagSize tag size
@@ -428,7 +429,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes short flash tag into the buffer at specified position<P>
+     * Writes short flash tag into the buffer at specified position.<P>
      * Does not advance position
      *
      * @param tagCode tag code
@@ -443,7 +444,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes long flash tag into the buffer at specified position<P>
+     * Writes long flash tag into the buffer at specified position.<P>
      * Does not advance position
      *
      * @param tagCode tag code
@@ -459,7 +460,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes lower bit to bit buffer
+     * Writes lower bit to bit buffer.
      *
      * @param b      bit to write
      * @see #initBits
@@ -471,7 +472,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes boolean as a bit to bit buffer
+     * Writes boolean as a bit to bit buffer.
      *
      * @param b      boolean to write
      * @see #initBits
@@ -482,7 +483,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Writes bits into the buffer<P>
+     * Writes bits into the buffer.<P>
      * Before starting writing bits you have to init or flush bits
      * buffer using methods {@link #initBits} or {@link #flushBits}
      *
@@ -514,7 +515,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Flushes bits buffer into flash buffer<P>
+     * Flushes bits buffer into flash buffer.<P>
      * Has to be called after you finished writing series of bits
      *
      * @see #writeBits
@@ -530,7 +531,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Inits bits buffer<P>
+     * Inits bits buffer.<P>
      * Has to be called before writing series of bits or
      * before reading bits
      *
@@ -549,7 +550,7 @@ public class FlashBuffer {
      *-----------------------------------------------------------------------*/
 
     /**
-     * Skips bits
+     * Skips bits.
      *
      * @param n      number of bits to skip
      * @see #initBits
@@ -573,7 +574,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads <b>unsigned</b> bits from the buffer<P>
+     * Reads <b>unsigned</b> bits from the buffer.<P>
      *
      * According to profiler this is probably the most
      * time consuming operation. Below there is a new version,
@@ -648,7 +649,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads <b>signed</b> bits from the buffer<P>
+     * Reads <b>signed</b> bits from the buffer.<P>
      *
      * @param n      number of bits to read
      * @return read bits extended with sign
@@ -670,7 +671,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads bytes into given FlashBuffer
+     * Reads bytes into given FlashBuffer.
      *
      * @param fob    flash buffer where to read bytes
      * @param length number of bytes to read
@@ -681,7 +682,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads zero-ending string
+     * Reads zero-ending string.
      *
      * @return read string
      */
@@ -692,7 +693,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Read string by its length
+     * Read string by its length.
      *
      * @param length string length
      * @return read string
@@ -704,7 +705,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads bytes into array of bytes
+     * Reads bytes into array of bytes.
      *
      * @param length number of bytes to read
      * @return created array of bytes with data
@@ -717,7 +718,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads one signed byte
+     * Reads one signed byte.
      *
      * @return signed byte
      */
@@ -726,7 +727,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads one unsigned byte
+     * Reads one unsigned byte.
      *
      * @return unsigned byte
      */
@@ -743,7 +744,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads one signed word
+     * Reads one signed word.
      *
      * @return signed word
      */
@@ -758,7 +759,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads one unsigned word
+     * Reads one unsigned word.
      *
      * @return unsigned word
      */
@@ -773,7 +774,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads one signed dword
+     * Reads one signed dword.
      *
      * @return signed dword
      */
@@ -788,7 +789,7 @@ public class FlashBuffer {
     }
 
     /**
-     * Reads one unsigned dword
+     * Reads one unsigned dword.
      *
      * @return unsigned dword
      */
@@ -807,7 +808,7 @@ public class FlashBuffer {
      *-----------------------------------------------------------------------*/
 
     /**
-     * Creates input stream which can be used to read data from this buffer
+     * Creates input stream which can be used to read data from this buffer.
      *
      * @return input stream
      * @see #getOutputStream
@@ -847,7 +848,7 @@ public class FlashBuffer {
      *-----------------------------------------------------------------------*/
 
     /**
-     * Creates output stream which can be used to write data to this buffer
+     * Creates output stream which can be used to write data to this buffer.
      *
      * @return output stream
      * @see #getInputStream
