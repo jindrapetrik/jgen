@@ -464,7 +464,7 @@ public class GeomHelper {
         // compute tangent of cubic curve at mid point
         Point2D dl = derivativeOfCubicBezier(c0, c1, c2, c3, mp);
 
-        // transfer tangent vector to cibic mid point, so they they together represent true tangent
+        // transfer tangent vector to cibic mid point, so that they together represent true tangent
         dl.setLocation(dl.getX() + cubic_mid_point.getX(), dl.getY() + cubic_mid_point.getY());
 
         // left subdivision
