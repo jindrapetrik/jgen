@@ -66,9 +66,6 @@ import com.iv.flash.context.Context;
 
 public class GeneralListCommand extends GenericCommand {
 
-    public static final int STARTX = 0;     // 20
-    public static final int STARTY = 0;     // 20
-
     protected String  datasource;
     protected String  halign;
     protected String  valign;
@@ -124,7 +121,7 @@ public class GeneralListCommand extends GenericCommand {
 
         Script listScript = new Script(1);
         Frame frame = listScript.newFrame();
-        int x = STARTX, y = STARTY;
+        int x = 0, y = 0;
 
         // process datasource
         for( int row=1; row<data.length; row++ ) {
@@ -147,8 +144,9 @@ public class GeneralListCommand extends GenericCommand {
                 }
 
                 Rectangle2D bounds = myScript.getBounds();
-                int myX = (int) bounds.getX();
-                int myY = (int) bounds.getY();
+                // it turned out that we need only width and height (because of alignment parameters)
+                int myX = 0;    // (int) bounds.getX();
+                int myY = 0;    // (int) bounds.getY();
                 int myWidth = (int) bounds.getWidth();
                 int myHeight = (int) bounds.getHeight();
 
@@ -190,6 +188,7 @@ public class GeneralListCommand extends GenericCommand {
                 } else if( valign.equalsIgnoreCase("center") ) {
                     dy += shiftY/2;
                 }
+
                 // set matrix
                 AffineTransform matrix = AffineTransform.getTranslateInstance(dx-myX,dy-myY);
                 scInst.matrix = matrix;
@@ -198,9 +197,9 @@ public class GeneralListCommand extends GenericCommand {
 
         // calculate list size in twips
         if( isVertical ) {
-            listSize = y-STARTY;
+            listSize = y;
         } else {
-            listSize = x-STARTX;
+            listSize = x;
         }
 
         GeomHelper.deScaleMatrix( mainInst.matrix );

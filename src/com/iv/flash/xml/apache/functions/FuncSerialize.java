@@ -56,6 +56,7 @@ import org.apache.xpath.functions.*;
 import org.apache.xpath.objects.*;
 import org.apache.xpath.*;
 import org.apache.xml.serialize.*;
+import org.apache.xml.dtm.*;
 
 import java.io.*;
 import com.iv.flash.util.*;
@@ -75,9 +76,16 @@ public class FuncSerialize extends FunctionDef1Arg {
      */
     public XObject execute(XPathContext xctxt) throws javax.xml.transform.TransformerException {
 
-        Node node = getArg0AsNode(xctxt);
+        int context = getArg0AsNode(xctxt);
 
-        return serialize(node, Method.XML, 0);
+        Node node = null;
+        if( context != DTM.NULL ) {
+            DTM dtm = xctxt.getDTM(context);
+            node =  dtm.getNode(context);
+        }
+
+        if( node != null ) return serialize(node, Method.XML, 0);
+        return null;
     }
 
     static XObject serialize( Node node, String method, int indent ) {

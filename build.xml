@@ -26,6 +26,7 @@
         <pathelement location="${servlet.jar}"/>
         <pathelement location="${xerces.jar}"/>
         <pathelement location="${xalan.jar}"/>
+        <pathelement location="${xmlapi.jar}"/>
         <pathelement location="${resin.jar}"/>
         <pathelement location="${fop.jar}"/>
         <pathelement location="${batik.jar}"/>

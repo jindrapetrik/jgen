@@ -214,10 +214,11 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public static NodeList getNodeList( XObject xo ) throws TransformerException {
-        NodeSet nodeset = xo.mutableNodeset();
+        return xo.nodelist();
+        //NodeSet nodeset = xo.mutableNodeset();
 //        if( !nodeset.getShouldCacheNodes() )
 //            nodeset.setShouldCacheNodes(true);
-        return (NodeList) nodeset;
+        //return (NodeList) nodeset;
     }
 
     /**

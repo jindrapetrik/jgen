@@ -79,6 +79,7 @@ public class IVException extends Exception {
     private Throwable cause;
     private String key;
     private Object[] parms;
+    private ResourceBundle bundle;
 
     public IVException() {
     }
@@ -87,9 +88,20 @@ public class IVException extends Exception {
         this.key = key;
     }
 
+    public IVException( ResourceBundle bundle, String key ) {
+        this.key = key;
+        this.bundle = bundle;
+    }
+
     public IVException( String key, Object[] parms ) {
         this.key = key;
         this.parms = parms;
+    }
+
+    public IVException( ResourceBundle bundle, String key, Object[] parms ) {
+        this.key = key;
+        this.parms = parms;
+        this.bundle = bundle;
     }
 
     public IVException( String key, Throwable cause ) {
@@ -97,10 +109,23 @@ public class IVException extends Exception {
         this.cause = cause;
     }
 
+    public IVException( ResourceBundle bundle, String key, Throwable cause ) {
+        this.key = key;
+        this.cause = cause;
+        this.bundle = bundle;
+    }
+
     public IVException( String key, Object[] parms, Throwable cause ) {
         this.key = key;
         this.parms = parms;
         this.cause = cause;
+    }
+
+    public IVException( ResourceBundle bundle, String key, Object[] parms, Throwable cause ) {
+        this.key = key;
+        this.parms = parms;
+        this.cause = cause;
+        this.bundle = bundle;
     }
 
     public IVException( Throwable cause ) {
@@ -117,7 +142,7 @@ public class IVException extends Exception {
 
     public String getMessage() {
         if( message == null ) {
-            String ourMsg = Log.getMessage(key, parms);
+            String ourMsg = bundle==null? Log.getMessage(key, parms): Log.getMessage(bundle, key, parms);
             StringBuffer msg = new StringBuffer();
             if (ourMsg != null) {
                 msg.append(ourMsg);
