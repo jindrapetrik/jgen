@@ -109,7 +109,7 @@ public class JavaUrl extends IVUrl {
             String token = st.nextToken();
             idx = token.indexOf('=');
             if( idx == -1 ) return null;
-            parms.put( token.substring(0, idx), token.substring(idx+1) );
+            parms.put( decode(token.substring(0, idx)), decode(token.substring(idx+1)) );
         }
         return parms;
     }

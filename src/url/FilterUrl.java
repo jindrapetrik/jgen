@@ -57,6 +57,7 @@ import java.net.*;
 import java.sql.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.log.*;
 import com.iv.flash.url.filters.*;
 
 /**
@@ -96,13 +97,13 @@ public class FilterUrl extends IVUrl {
                 filter = (UrlFilter) filters.get(filterName);
                 if( filter == null ) {
                     Class clazz = Class.forName("com.iv.flash.url.filters."+filterName);
-                    if( clazz == null ) return null;
                     Constructor constructor = clazz.getConstructor(null);
                     filter = (UrlFilter) constructor.newInstance(null);
                     filters.put(filterName, filter);
                 }
             }
         } catch( Exception e ) {
+            Log.log(e);
             return null;
         }
         Hashtable parms = new Hashtable();
@@ -112,13 +113,14 @@ public class FilterUrl extends IVUrl {
             String token = st.nextToken();
             idx = token.indexOf('=');
             if( idx == -1 ) return null;
-            parms.put( token.substring(0, idx), token.substring(idx+1) );
+            parms.put( decode(token.substring(0, idx)), decode(token.substring(idx+1)) );
         }
         return parms;
     }
 
     public String getName() {
-        return filter.getName();
+        String name = filter.getClass().getName();
+        return name.substring( name.lastIndexOf('.')+1 );
     }
 
     public boolean hasDataReady() {

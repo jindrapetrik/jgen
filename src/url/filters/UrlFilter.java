@@ -57,8 +57,6 @@ import java.util.Hashtable;
  */
 public interface UrlFilter {
 
-    public String getName();
-
     public String[][] filter( String[][] data, Hashtable parms );
 
 }
