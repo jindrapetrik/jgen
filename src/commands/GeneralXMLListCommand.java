@@ -62,9 +62,19 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
     protected boolean mask;
     protected String  instancename;
-    protected boolean isVertical;
     protected boolean isFixed;
-    protected int order;    // 0 - none, -1 descending, +1 - ascending
+
+    protected int orient;
+    
+    protected static final int ORIENT_HORIZ = 0;
+    protected static final int ORIENT_VERT = 1;
+    protected static final int ORIENT_TEMPORAL = 2;
+    
+    protected int order;
+
+    protected static final int ASCENDING_ORDER = 1;
+    protected static final int DESCENDING_ORDER = -1;
+    protected static final int NO_ORDER = 0;
 
     protected int listSize; // in twips
     protected int winWidth;
@@ -84,24 +94,38 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         mask = getBoolParameter( context, "mask", true );
         instancename = getParameter( context, "instancename" );
 
-        String orient = getParameter( context, "orient", "horizontal" );
+        String sorient = getParameter( context, "orient", "horizontal" );
+
+        if ( sorient.equalsIgnoreCase( "vertical" ) )
+        {
+            orient = ORIENT_VERT; 
+        }
+        else if ( sorient.equalsIgnoreCase( "temporal" ) )
+        {
+            orient = ORIENT_TEMPORAL;
+        }
+        else // default to horizontal
+        {
+            orient = ORIENT_HORIZ;
+        }
+        
         String spacing = getParameter( context, "spacing", "auto" );
-        isVertical = orient.equalsIgnoreCase("vertical");
+        
         isFixed = spacing.equalsIgnoreCase("fixed");
 
         String sorder = getParameter( context, "order", "none" );
         
         if ( sorder.equalsIgnoreCase("descending") )
         {
-            order = -1;
+            order = DESCENDING_ORDER;
         }
         else if ( sorder.equalsIgnoreCase("ascending") ) 
         {
-            order = 1;
+            order = ASCENDING_ORDER;
         }
         else 
         {
-            order = 0;
+            order = NO_ORDER;
         }
 
         halign = getParameter( context, "halign", "'left'" );
@@ -136,13 +160,19 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
         Script listScript = new Script(1);
         Frame frame = listScript.newFrame();
+
+        if ( orient == ORIENT_TEMPORAL )
+        {
+            frame.addStopAction();
+        }
+        
         int x = STARTX, y = STARTY;
 
         // sort items
         
-        if ( order != 0 )
+        if ( order != NO_ORDER )
         {
-            contextList = GraphContext.sortValueList( contextList, sortby, order == 1 );
+            contextList = GraphContext.sortValueList( contextList, sortby, order == ASCENDING_ORDER );
         }
         
         // process datasource
@@ -173,7 +203,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 
                 if( itemspace != null ) 
                 {
-                    delta = getIntParameter( myContext, itemspace, 0 ) * 20;
+                    delta = getIntParameter( myContext, "itemspace", 0 ) * 20;
                 }
                 
                 Matrix matrix = new Matrix();
@@ -189,15 +219,19 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 int width = bounds.getWidth();
                 int height = bounds.getHeight();
                 
-                if ( isVertical ) 
+                if ( orient == ORIENT_VERT ) 
                 {
                     if ( ! isFixed ) { delta += height; }
                     y += delta;    
                 } 
-                else 
+                else if ( orient == ORIENT_HORIZ )
                 {
                     if ( ! isFixed ) { delta += width; }
                     x += delta;
+                }
+                else if ( orient == ORIENT_TEMPORAL )
+                {
+                    frame = listScript.newFrame();
                 }
 
                 String s_halign = getParameter( myContext, halign, "left" );
@@ -207,15 +241,20 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 
                 double shiftX, shiftY;
                 
-                if ( isVertical ) 
+                if ( orient == ORIENT_VERT ) 
                 {
                     shiftX = winWidth;
                     shiftY = height;
                 } 
-                else 
+                else if ( orient == ORIENT_HORIZ )
                 {
                     shiftX = width;
                     shiftY = winHeight;
+                }
+                else
+                {
+                    shiftX = 0;
+                    shiftY = 0;
                 }
                 
                 if ( s_halign.equalsIgnoreCase( "right" ) ) 
@@ -242,11 +281,11 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
         // calculate list size in twips
         
-        if( isVertical ) 
+        if( orient == ORIENT_VERT ) 
         {
             listSize = y - STARTY;
         } 
-        else 
+        else if ( orient == ORIENT_HORIZ )
         {
             listSize = x - STARTX;
         }
