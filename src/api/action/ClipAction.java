@@ -53,6 +53,16 @@ import com.iv.flash.api.*;
 
 public class ClipAction extends FlashItem {
 
+    public static final int LOAD        = 0x0001;
+    public static final int ENTER_FRAME = 0x0002;
+    public static final int UNLOAD      = 0x0004;
+    public static final int MOUSE_MOVE  = 0x0008;
+    public static final int MOUSE_DOWN  = 0x0010;
+    public static final int MOUSE_UP    = 0x0020;
+    public static final int KEY_DOWN    = 0x0040;
+    public static final int KEY_UP      = 0x0080;
+    public static final int DATA        = 0x0100;
+
     private int flags;
     private Program program;
     

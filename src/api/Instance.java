@@ -170,8 +170,8 @@ public class Instance extends FlashObject {
         if( ratio != -1 ) out.println( indent+"    ratio="+ratio );
         if( clip != -1 ) out.println( indent+"    clip="+clip );
         if( name != null ) out.println( indent+"    name="+name );
+        if( actions != null ) actions.printContent( out, indent+"    " );
         if( command != null ) command.printContent( out, indent );
-        if( actions != null ) actions.printContent( out, indent );
     }
 
     protected boolean _isConstant() {
