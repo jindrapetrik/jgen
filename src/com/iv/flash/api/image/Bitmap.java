@@ -119,7 +119,14 @@ public abstract class Bitmap extends FlashDef {
 
         Shape shape = new Shape();
         shape.setFillStyle0( 0 );
-        shape.setFillStyle1( FillStyle.newClippedBitmap(this) );
+
+        // Translate by -1/2 pixel (10 twips) to avoid Flash rendering
+        // with top/left pixels duplicated and bottom right pixels truncated.
+        AffineTransform fillMatrix = AffineTransform.getTranslateInstance(-10, -10);
+        // Scale from twips to pixels
+        fillMatrix.scale(20, 20);
+        shape.setFillStyle1( FillStyle.newClippedBitmap(this, fillMatrix) );
+
         shape.drawRectangle(0, 0, bmWidth, bmHeight);
         shape.setBounds( GeomHelper.newRectangle(0, 0, bmWidth, bmHeight) );
 
