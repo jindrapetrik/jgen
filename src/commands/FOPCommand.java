@@ -179,15 +179,13 @@ public class FOPCommand extends GenericCommand
                     }
                 }
 
-                /* NEEDS REWRITING !!!!!!!!!!
+                double scaleX = 2048.0 * widthFactor;
+                double scaleY = 2048.0 * heightFactor;
+                inst.matrix = new AffineTransform( scaleX, 0, 0, scaleY,
+                    m.getTranslateX() - ( scaleX * width ) / 2,
+                    m.getTranslateY() - ( scaleY * height ) / 2
+                );
 
-                m.setScaleX( 2048.0 * widthFactor );
-                m.setScaleY( 2048.0 * heightFactor );
-
-                m.translate( - ( m.getScaleX() * width ) / 2,
-                             - ( m.getScaleY() * height ) / 2 );
-
-                */
             }
         }
         catch ( Exception e )
