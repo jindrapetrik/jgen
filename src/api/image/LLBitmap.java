@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -73,61 +73,87 @@ public class LLBitmap extends Bitmap {
             case 3:
                 o.colorTableSize = p.getUByte();
                 break;
+            /* in those case there is no color table, thus no color table size !
             case 4:
-                o.colorTableSize = p.getUWord();
+                //o.colorTableSize = p.getUWord();
                 break;
             case 5:
-                o.colorTableSize = p.getUDWord();
+                //o.colorTableSize = p.getUDWord();
                 break;
+            */
         }
         o.zlibData = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
         return o;
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag(tagCode, 2+1+4+(format==3?1:(format==4?2:4))+zlibData.length());
+
+		int tagSize = 2+1+4+((colorTableSize<0)?0:(format==3?1:(format==4?2:4)))+zlibData.length();
+		// following is a workaround for special less than 8 bits images :
+		if (format == 3)
+		{
+			if (tagSize >= 0x3f)
+				fob.writeLongTag( tagCode, tagSize );
+			else
+			{
+				fob.writeByte( 0x3f ); // does apparently mean reverse order ?
+				int tg = ( tagSize | (tagCode<<6) );
+				fob.writeByte( (byte) (tg>>8) ); // MSB first
+				fob.writeByte( (byte) (tg) ); // LSB then
+				// 3 bytes padding
+				fob.writeWord( 0 );
+				fob.writeByte( 0x00 );
+			}
+		}
+		else
+        	fob.writeTag(tagCode, tagSize);
         fob.writeDefID( this );
         fob.writeByte(format);
         fob.writeWord(getWidth());
         fob.writeWord(getHeight());
-        switch( format ) {
-            case 3:
-                fob.writeByte( colorTableSize );
-                break;
-            case 4:
-                fob.writeWord( colorTableSize );
-                break;
-            case 5:
-                fob.writeDWord( colorTableSize );
-                break;
-        }
+        if (colorTableSize>=0) // the colorTableSize should not be written if the color table is empty !
+        {
+			switch( format ) {
+				case 3:
+					fob.writeByte( colorTableSize );
+					break;
+				/*
+				case 4:
+					fob.writeWord( colorTableSize );
+					break;
+				case 5:
+					fob.writeDWord( colorTableSize );
+					break;
+				*/
+			}
+		}
         zlibData.write(fob);
     }
 
     public Rect getBounds() { return bounds; }
     public void setBounds( Rect rect ) { this.bounds = rect; }
-    
+
     public void setWidth( int width ) {
         if( bounds == null ) bounds = new Rect();
         bounds.setXMin( 0 );
-        bounds.setXMax( width ); 
+        bounds.setXMax( width );
     }
 
-    public void setHeight( int height ) { 
+    public void setHeight( int height ) {
         if( bounds == null ) bounds = new Rect();
         bounds.setYMin( 0 );
-        bounds.setYMax( height ); 
+        bounds.setYMax( height );
     }
-    
+
     public int getFormat() { return format; }
     public void setFormat( int format ) { this.format = format; }
-    
+
     public int getColorTableSize() { return colorTableSize; }
     public void setColorTableSize( int colorTableSize ) { this.colorTableSize = colorTableSize; }
-    
+
     public DataMarker getZLibData() { return zlibData; }
     public void setZLibData( DataMarker data ) { this.zlibData = data; }
-    
+
     public void setAlpha( boolean withAlpha ) {
         if( withAlpha ) {
             tagCode = Tag.DEFINEBITSLOSSLESS2;
@@ -136,30 +162,30 @@ public class LLBitmap extends Bitmap {
         }
     }
 
-    public static LLBitmap newGIFBitmap( IVUrl url ) 
-        throws IVException, IOException 
+    public static LLBitmap newGIFBitmap( IVUrl url )
+        throws IVException, IOException
     {
         return newGIFBitmap( url, false );
     }
-    
-    public static LLBitmap newGIFBitmap( IVUrl url, boolean cache ) 
-        throws IVException, IOException 
+
+    public static LLBitmap newGIFBitmap( IVUrl url, boolean cache )
+        throws IVException, IOException
     {
         return newGIFBitmap( Util.readUrl(url, cache) );
     }
-    
-    public static LLBitmap newGIFBitmap( String fileName ) 
-        throws IVException, IOException 
+
+    public static LLBitmap newGIFBitmap( String fileName )
+        throws IVException, IOException
     {
         return newGIFBitmap( fileName, false );
     }
-    
-    public static LLBitmap newGIFBitmap( String fileName, boolean cache ) 
-        throws IVException, IOException 
+
+    public static LLBitmap newGIFBitmap( String fileName, boolean cache )
+        throws IVException, IOException
     {
         return newGIFBitmap( Util.readUrl( IVUrl.newUrl(fileName), cache) );
     }
-    
+
     public static LLBitmap newGIFBitmap( FlashOutputBuffer fob ) throws IVException {
         LLBitmap bitmap = new LLBitmap();
         try {
@@ -176,9 +202,50 @@ public class LLBitmap extends Bitmap {
         }
         return bitmap;
     }
-    
+
+    public static LLBitmap newPNGBitmap( IVUrl url )
+        throws IVException, IOException
+    {
+        return newPNGBitmap( url, false );
+    }
+
+    public static LLBitmap newPNGBitmap( IVUrl url, boolean cache )
+        throws IVException, IOException
+    {
+        return newPNGBitmap( Util.readUrl(url, cache) );
+    }
+
+    public static LLBitmap newPNGBitmap( String fileName )
+        throws IVException, IOException
+    {
+        return newPNGBitmap( fileName, false );
+    }
+
+    public static LLBitmap newPNGBitmap( String fileName, boolean cache )
+        throws IVException, IOException
+    {
+        return newPNGBitmap( Util.readUrl( IVUrl.newUrl(fileName), cache) );
+    }
+
+    public static LLBitmap newPNGBitmap( FlashOutputBuffer fob ) throws IVException {
+        LLBitmap bitmap = new LLBitmap();
+        try {
+            PNGHelper pnh = new PNGHelper();
+            pnh.setInputBuffer(fob.getBuf());
+            bitmap.setZLibData(pnh.getZlibData());
+            bitmap.setWidth(pnh.getWidth());
+            bitmap.setHeight(pnh.getHeight());
+            bitmap.setFormat(pnh.getFormat());
+            bitmap.setAlpha(pnh.hasTransparency());
+            bitmap.setColorTableSize(pnh.getColorTableSize());
+        } catch( IOException e ) {
+            throw new IVException( e, "errReadingPng" );
+        }
+        return bitmap;
+    }
+
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"LossLessBitmap("+Tag.tagNames[tagCode]+"): id="+getID()+" name='"+getName()+"'" );
+        out.println( indent+"LossLessBitmap("+Tag.tagNames[tagCode]+"): id="+getID()+" name='"+getName()+"'");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {

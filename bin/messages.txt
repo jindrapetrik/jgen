@@ -37,3 +37,5 @@ processRequest,    2, Processed file '&0', output size &1 bytes, processing time
 errReadingGif,     1, Error reading GIF stream 
 errReadingJpg,     1, Error reading JPEG stream 
 errDoCmd,          1, Error occured in file '&0', movie clip '&1', frame '&2', command '&3':
+errReadingPng,     1, Error reading PNG stream
+pngInterNotSup,    1, Interlaced PNG is not supported in this version
