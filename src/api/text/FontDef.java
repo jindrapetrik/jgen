@@ -56,6 +56,7 @@ import com.iv.flash.cache.*;
 import com.iv.flash.log.*;
 import com.iv.flash.api.*;
 import java.io.*;
+import java.awt.geom.Rectangle2D;
 
 /**
  * Instance of Font in particular flash file.
@@ -67,6 +68,7 @@ import java.io.*;
 public final class FontDef extends FlashDef {
 
     private boolean isWriteLayout = false;          // if true - write font outlines as well
+    private boolean isWriteAllChars = false;        // if true - write full set of characters, otherwise only used ones
     private Font font;                              // font
     private IVVector textBlocks = new IVVector();   // vector of TextBlock's using this font
 
@@ -91,14 +93,6 @@ public final class FontDef extends FlashDef {
         return Tag.DEFINEFONT2;
     }
 
-    // CAN BE SEARCHED USING BINARY SEARCH, SINCE ALL CODES ARE IN ASCENDING ORDER !!!
-/*    public int getIndex( int ch ) {
-        for( int i=0; i<nGlyph; i++ ) {
-            if( ch == codeTable[i] ) return i;
-        }
-        return -1;
-    }*/
-
     /**
      * Returns font name
      *
@@ -121,11 +115,21 @@ public final class FontDef extends FlashDef {
         this.font = font;
     }
 
+    /**
+     * Adds specified text block to this fontdef
+     *
+     * @param tblock specified text block
+     */
     public void addTextBlock( TextBlock tblock ) {
         if( tblock == null ) return;
         textBlocks.addElement(tblock);
     }
 
+    /**
+     * Adds vector of text blocks to this fontdef
+     *
+     * @param tblocks vector of text blocks
+     */
     public void addTextBlocks( IVVector tblocks ) {
         if( tblocks == null ) return;
         for( int i=0; i<tblocks.size(); i++ ) {
@@ -133,16 +137,49 @@ public final class FontDef extends FlashDef {
         }
     }
 
+    /**
+     * Returns all text blocks added to this fontdef
+     *
+     * @return all text blocks added to this fontdef
+     */
     public IVVector getTextBlocks() {
         return textBlocks;
     }
 
+    /**
+     * Specifies whether to write layout information when generating this font or not
+     *
+     * @param v      true - write layout
+     */
     public void setWriteLayout( boolean v ) {
         isWriteLayout = v;
     }
 
+    /**
+     * Returns true if layout information is going to generated
+     *
+     * @return true if layout information is going to generated
+     */
     public boolean isWriteLayout() {
         return isWriteLayout;
+    }
+
+    /**
+     * Specifies whether to write all font's character or only used (in text blocks) ones.
+     *
+     * @param v      true - write all characters
+     */
+    public void setWriteAllChars( boolean v ) {
+        isWriteAllChars = v;
+    }
+
+    /**
+     * Returns true if all font's character are going to be generated
+     *
+     * @return true if all font's character are going to be generated
+     */
+    public boolean isWriteAllChars() {
+        return isWriteAllChars;
     }
 
     /**
@@ -406,6 +443,11 @@ public final class FontDef extends FlashDef {
         return new FontDef( font, id );
     }
 
+    /**
+     * Builds and generates this font into buffer
+     *
+     * @param fob    flash buffer
+     */
     public void write( FlashOutput fob ) {
         int pos = fob.getPos();
         fob.skip(6);
@@ -418,41 +460,57 @@ public final class FontDef extends FlashDef {
         }
         fob.writeStringL( getFontName() );
 
+        // create index table
+        int[] indexTable = new int[font.codeTable.length];
+
         // create codetable from registered text blocks
-        int[] codeTable = new int[font.codeTable.length];
+        int[] codeTable;
         int nGlyph;
-        if( isWriteLayout ) {
+        if( isWriteAllChars ) {
+            codeTable = font.codeTable;
             nGlyph = codeTable.length;
-            System.arraycopy( font.codeTable, 0, codeTable, 0, nGlyph );
+            for( int i=0; i<indexTable.length; i++ ) indexTable[i] = i;
         } else {
+            codeTable = new int[font.codeTable.length];
             nGlyph = 0;
-            for( int i=0; i<textBlocks.size(); i++ ) {
-                TextBlock tblock = (TextBlock) textBlocks.elementAt(i);
-                tblock.layout();
-                IVVector trs = tblock.getTextRecords(font);
-                if( trs == null || trs.size() == 0 ) continue;
-                for( int t=0; t<trs.size(); t++ ) {
-                    TextRecord tr = (TextRecord) trs.elementAt(t);
-                    L1:
-                    for( int c=0; c<tr.getSize(); c++ ) {
-                        char ch = tr.getChar(c);
-                        if( ch == '\r' || ch == '\n' ) {    // how come we see this chars here ?
-                            tr.setIndex(c, 0);      // ???
-                            continue;
+        }
+
+        for( int i=0; i<textBlocks.size(); i++ ) {
+            TextBlock tblock = (TextBlock) textBlocks.elementAt(i);
+            tblock.layout();
+            IVVector trs = tblock.getTextRecords(font);
+            if( trs == null || trs.size() == 0 ) continue;
+            for( int t=0; t<trs.size(); t++ ) {
+                TextRecord tr = (TextRecord) trs.elementAt(t);
+                L1:
+                for( int c=0; c<tr.getSize(); c++ ) {
+                    char ch = tr.getChar(c);
+                    if( ch == '\r' || ch == '\n' ) {    // how come we see this chars here ?
+                        tr.setIndex(c, 0);      // ???
+                        continue;
+                    }
+                    // find this char in our codetable
+                    for( int j=0; j<nGlyph; j++ ) {
+                        if( codeTable[j] == ch ) {
+                            tr.setIndex(c, j);
+                            continue L1;
                         }
-                        // CAN BE OPTIMIZED IF CODESIZE IS 8 BYTE BY CREATING AN INDEX TABLE !!!
-                        for( int j=0; j<nGlyph; j++ ) {
-                            if( codeTable[j] == ch ) {
-                                tr.setIndex(c, j);
-                                continue L1;
-                            }
+                    }
+                    // char has not been not found, add it
+                    if( !isWriteAllChars ) {    // should always be true here!
+                        int idx = font.getIndex(ch);    // get original index
+                        if( idx == -1 ) {
+                            idx = font.getIndex(' ');
                         }
+                        indexTable[nGlyph] = idx;
                         tr.setIndex(c, nGlyph);
-                        codeTable[nGlyph++] = ch;
+                        codeTable[nGlyph] = ch;
+                        ++nGlyph;
                     }
                 }
             }
         }
+
         fob.writeWord(nGlyph);
         int offsetTable = fob.getPos();
         int inc = (font.flags&Font.WIDE_OFFSETS)!=0? 4: 2;
@@ -461,11 +519,7 @@ public final class FontDef extends FlashDef {
         fob.skip( inc );
         for( int i=0, curOff=offsetTable; i<nGlyph; i++, curOff+=inc ) {
             int offset = fob.getPos()-offsetTable;
-            int ch = codeTable[i];
-            int idx = font.getIndex(ch);
-            if( idx == -1 ) {
-                idx = font.getIndex(' ');
-            }
+            int idx = indexTable[i];
             int start = font.glyphOffsets[idx];
             int end = font.glyphOffsets[idx+1];
             fob.writeArray( font.fileBuffer, start, end-start );
@@ -487,18 +541,28 @@ public final class FontDef extends FlashDef {
             }
         }
 
+        // write layout
         if( isWriteLayout && ((font.flags&Font.HAS_LAYOUT) != 0) ) {
             fob.writeWord( font.ascent );
             fob.writeWord( font.descent );
             fob.writeWord( font.leading );
 
             // write advance table
-            for( int i=0; i<nGlyph; i++ ) fob.writeWord( font.advanceTable[i] );
+            for( int i=0; i<nGlyph; i++ ) fob.writeWord( font.advanceTable[indexTable[i]] );
 
             // copy bounds table
-            fob.writeArray( font.boundsBuffer, font.boundsOffset, font.boundsLength );
+            if( isWriteAllChars ) {
+                // just for the sake of perfomance, because font.getGlyphBounds() causes parsing of all bounds
+                fob.writeArray( font.boundsBuffer, font.boundsOffset, font.boundsLength );
+            } else {
+                Rectangle2D[] bounds = font.getGlyphBounds();
+                for( int i=0; i<nGlyph; i++ ) {
+                    fob.write( bounds[indexTable[i]] );
+                }
+            }
 
             // write kerning tables
+            // probably we need to restrict writing only to codes from codetable
             int nKern = font.kernLeftCodes.length;
             fob.writeWord( nKern );
             if( (font.flags&Font.WIDE_CODES) != 0 ) {
@@ -665,6 +729,8 @@ public final class FontDef extends FlashDef {
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
         ((FontDef)item).font = font;
+        ((FontDef)item).isWriteAllChars = isWriteAllChars;
+        ((FontDef)item).isWriteLayout = isWriteLayout;
         // nothing else
         return item;
     }

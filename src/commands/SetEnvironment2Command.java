@@ -64,26 +64,23 @@ import com.iv.flash.context.*;
  * value21, value22, value23<BR>
  * <P>Only first line of values is considered
  */
-public class SetEnvironment2Command extends GenericCommand
-{
-    public SetEnvironment2Command() {}
+public class SetEnvironment2Command extends GenericCommand {
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
-    {
+    public SetEnvironment2Command() {
+    }
+
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String datasource = getParameter( context, "datasource" );
 
-        if ( datasource != null )
-        {
-            try
-            {
-                if ( context instanceof FakeContext )
-                {
+        if( datasource != null ) {
+            try {
+                if( context instanceof FakeContext ) {
+
                     Context myContext = ContextFactory.createContext( context.getParent(), datasource, file, true );
 
-                    ( ( FakeContext ) context ).setContext( myContext );
-                }
-                else
-                {
+                    ((FakeContext)context).setContext( myContext );
+
+                } else {
                     // normally we should not come here, because there may be only one setEnvironment command
                     // on a timeline, and only this command sets new context to FakeContext
                     // so if a context to be read is not StandardContext or if parent context is not StandardContext
@@ -96,13 +93,9 @@ public class SetEnvironment2Command extends GenericCommand
                     String[][] data = ContextFactory.readStandardContext( datasource, file );
                     ContextFactory.setStandardContextData( (StandardContext) context, data, 1 );
                 }
-            }
-            catch ( IOException e )
-            {
+            } catch( IOException e ) {
                 throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
-            }
-            catch ( Exception e )
-            {
+            } catch( Exception e ) {
                 throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
             }
         }

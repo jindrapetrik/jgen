@@ -318,7 +318,8 @@ public abstract class ContextFactory
                 return new XMLContext( parent,
                                        XMLHelper.getNode( ( IVUrl ) dsrc ) );
             }
-            catch ( org.xml.sax.SAXException e )
+            catch ( Exception e )   // otherwise it requires xml libraries to be in classpath
+            //catch ( org.xml.sax.SAXException e )
             {
                 throw new IVException( e );
             }

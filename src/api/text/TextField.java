@@ -359,7 +359,10 @@ public final class TextField extends FlashDef {
     public void collectFonts( FontsCollector fc ) {
         if( (flags&HASFONT) != 0 ) {
             FontDef fdef = fc.addFont( font, null );
-            if( (flags&USEOUTLINES) != 0 ) fdef.setWriteLayout( true );
+            if( (flags&USEOUTLINES) != 0 ) {
+                fdef.setWriteLayout(true);
+                fdef.setWriteAllChars(true);    // we don't know what characters will be needed, so we direct to write all
+            }
         }
     }
 
