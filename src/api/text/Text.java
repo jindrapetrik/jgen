@@ -279,16 +279,16 @@ public final class Text extends FlashDef implements TextBlock {
                         item.align = p.getUByte();
                         break;
                     case 9:   // indent
-                        item.indent = p.getUWord();
+                        item.indent = p.getWord();
                         break;
                     case 10:  // left margin
-                        item.marginleft = p.getUWord();
+                        item.marginleft = p.getWord();
                         break;
                     case 11:  // right margin
-                        item.marginright = p.getUWord();
+                        item.marginright = p.getWord();
                         break;
                     case 12:  // line space
-                        item.linesp = p.getUWord();
+                        item.linesp = p.getWord();
                         break;
                     default:
                         // there is nothing we can do, so just eat one byte
