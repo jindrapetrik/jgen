@@ -95,7 +95,7 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
         }
 
         // get the script to be replicated
-        String toReplicate = getParameter( context, "instanceToReplicate" );
+        String toReplicate = getParameter( context, "instancename" );
         Instance inst = null;
         Script template = null;
 

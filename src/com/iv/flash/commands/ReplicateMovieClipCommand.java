@@ -64,7 +64,7 @@ public class ReplicateMovieClipCommand extends GenericCommand {
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         String datasource = getParameter( context, "datasource" );
         boolean expand = getBoolParameter( context, "expand", true );
-        String toReplicate = getParameter( context, "instanceToReplicate" );
+        String toReplicate = getParameter( context, "instancename" );
 
         Instance inst = null;
         Script template = null;
