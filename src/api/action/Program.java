@@ -202,9 +202,10 @@ public final class Program extends FlashObject {
                     while( --l >= 0 ) {
                         if( getUByte() == '{' ) break;
                     }
+                    // reset position
+                    body.setReadingPos( start );
                     if( l <= 0 ) { // no vars
                         fob.writeWord(length);
-                        body.setReadingPos( start );
                         body.copyArrayTo(fob, length);
                     } else { // probably some vars, let's parse fair
                         FlashOutputBuffer fb = new FlashOutputBuffer( length+5 );
