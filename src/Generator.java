@@ -79,6 +79,7 @@ public final class Generator {
         Context context = new CommandContext( executor );
 
         GenericCommand setenv_cmd = null;
+        String encoding = null;
 
         // parse options
         int l = args.length-1;
@@ -105,6 +106,9 @@ public final class Generator {
                 if( setenv_cmd != null ) err( "Datasource is already specified" );
                 setenv_cmd = new SetEnvironment2Command();
                 setenv_cmd.addParameter( "datasource", args[++i] );
+            } else if( args[i].equals("-encoding") ) {
+                if( i == l ) err( "Encoding is not specified" );
+                encoding = args[++i];
             } else if( args[i].equals("-param") ) {
                 if( i+2 > l ) err( "Error declaring parameter" );
                 String name = args[++i];
@@ -131,6 +135,10 @@ public final class Generator {
         FlashFile file;
         try {
             file = FlashFile.parse( inFileName );
+
+            if( encoding != null && !encoding.equalsIgnoreCase( "Default" ) ) {
+              file.setEncoding( encoding );
+            }
 
             // set parsed file to command executor
             executor.setFlashFile(file);
@@ -208,6 +216,7 @@ public final class Generator {
         System.err.println( "    -param <name> <value>  specifies a named parameter" );
         System.err.println( "    -setenv1 <url>         specifies flash environment (Name,Value or XML)" );
         System.err.println( "    -setenv2 <url>         specifies flash environment (Name1,Name2... or XML)" );
+        System.err.println( "    -encoding <encoding>   specifies default encoding of all datasources" );
         System.err.println( "    -dump <filename>       dump template content into specified file" );
         System.err.println( "    -time                  print processing time" );
         System.err.println( "" );
