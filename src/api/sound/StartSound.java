@@ -68,8 +68,7 @@ public class StartSound extends FlashObject {
 
         o.def = p.getDef( p.getUWord() );
 
-        o.soundInfo = new SoundInfo();
-        o.soundInfo.parse( p );
+        o.soundInfo = SoundInfo.parse( p );
 
         return o;
 
