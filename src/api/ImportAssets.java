@@ -55,11 +55,27 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
 
+/**
+ * The ImportAssets tag imports assets from another swf file as a linked asset.
+ * <P>
+ * "Client" swf files can import assets like fonts that are stored in "server"
+ * swfs (that are ideally cached on an end user's local system).
+ * The importing swf file references the exporting swf file with a URL.
+ * The URL needs to include the asset identifier string.
+ * Imported assets are resolved and stored in a ScriptThread's SCharacter dictionary.
+ * <BR>
+ * Note that the URL can be absolute or relative.  If it's relative, it's resolved
+ * relative to the location of the importing swf file.
+ *
+ * @author Dmitry Skavish
+ * @see ExportAssets
+ * @see ImportedDef
+ */
 public class ImportAssets extends FlashObject {
 
-    private String url;
-    private IVVector defs;
-    private IVVector names;
+    private String url;             // the url of the exporting swf file
+    private IVVector defs;          // imported definitions references (ImportedDef)
+    private IVVector names;         // imported definitions names
 
     public ImportAssets() {}
 

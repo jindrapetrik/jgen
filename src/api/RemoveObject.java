@@ -55,6 +55,13 @@ import com.iv.flash.util.*;
 import java.io.PrintStream;
 
 /**
+ * RemoveObject tag
+ * <P>
+ * The RemoveObject tag removes the specified character
+ * (at the specified depth) from the display list.
+ *
+ * @author Dmitry Skavish
+ * @see Instance
  */
 public final class RemoveObject extends FlashObject {
 
@@ -62,7 +69,6 @@ public final class RemoveObject extends FlashObject {
     public int depth;
 
     public RemoveObject()   {}
-
 
     public int getTag() {
         if( def != null ) return Tag.REMOVEOBJECT;

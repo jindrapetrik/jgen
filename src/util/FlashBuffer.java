@@ -582,7 +582,7 @@ public class FlashBuffer {
      * @param n      number of bits to read
      * @return read bits
      * @see #initBits
-     * @see #initSBits
+     * @see #getSBits
      */
     public final int getBits( int n ) {
         // get n bits from the stream.

@@ -54,6 +54,34 @@ import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
 import java.io.PrintStream;
 
+/**
+ * Transformation matrix
+ * <P>
+ * It represents a standard 2x3 transformation matrix.
+ * It is used to describe the scale, rotation and translation of a graphic object.
+ * <P>
+ * The scaleX, scaleY, rotateSkew0 and rotateSkew1 fields are stored as 16.16 fixed-point values.
+ * The translateX and translateY values are stored as signed values in twips.
+ * <p>
+ * The MATRIX record is optimized for common cases such as matrix that performs a translation only.
+ * In this case the HasScale and HasRotate flags are zero, and the matrix only contains the translateX and
+ * translateY fields.
+ * <p>
+ * The mapping from the MATRIX fields to the 2x3 matrix is as follows:<br>
+ * <pre>
+ * | ScaleX       RotateSkew0  |
+ * | RotateSkew1  ScaleY       |
+ * | TranslateX   TranslateY   |
+ * </pre>
+ * <p>
+ * For any coordinates (x, y), the transformed coordinates  (x', y') are calculated as follows:<br>
+ * <pre><code>
+ * x' = x * ScaleX + y * RotateSkew1 + TranslateX
+ * y' = x * RotateSkew0 + y * ScaleY + TranslateY
+ * </code></pre>
+ *
+ * @author Dmitry Skavish
+ */
 public final class Matrix extends FlashItem {
 
     private double scaleX;
@@ -63,6 +91,9 @@ public final class Matrix extends FlashItem {
     private int    translateX;
     private int    translateY;
 
+    /**
+     * Creates default matrix
+     */
     public Matrix() {
         scaleX      = 1.0;
         scaleY      = 1.0;
@@ -128,37 +159,80 @@ public final class Matrix extends FlashItem {
         return translateY;
     }
 
+    /**
+     * Translates X on the specified value
+     *
+     * @param x      this value will be added to the current one
+     */
     public void translateX( double x ) {
         this.translateX += x;
     }
 
+    /**
+     * Translates Y on the specified value
+     *
+     * @param y      this value will be added to the current one
+     */
     public void translateY( double y ) {
         this.translateY += y;
     }
 
+    /**
+     * Translates X and Y on the specified value
+     *
+     * @param x      this value will be added to the current one
+     * @param y      this value will be added to the current one
+     */
     public void translate( double x, double y ) {
         this.translateX += x;
         this.translateY += y;
     }
 
+    /**
+     * Scales current X scale by specified value
+     *
+     * @param k      multiply the current X scale by this one
+     */
     public void scaleX( double k ) {
         this.scaleX *= k;
     }
 
+    /**
+     * Scales current Y scale by specified value
+     *
+     * @param k      multiply the current Y scale by this one
+     */
     public void scaleY( double k ) {
         this.scaleY *= k;
     }
 
+    /**
+     * Scales current X and Y scales by specified value
+     *
+     * @param k      multiply the current X and Y scales by this one
+     */
     public void scale( double k ) {
         this.scaleX *= k;
         this.scaleY *= k;
     }
 
+    /**
+     * Scales current X and Y scales by specified values
+     *
+     * @param xk      multiply the current X scale by this one
+     * @param yk      multiply the current Y scale by this one
+     */
     public void scale( double xk, double yk ) {
         this.scaleX *= xk;
         this.scaleY *= yk;
     }
 
+    /**
+     * Parses MATRIX tag
+     *
+     * @param p      parser
+     * @return parsed matrix
+     */
     public static Matrix parse( Parser p ) {
         p.initBits();
 
@@ -184,6 +258,11 @@ public final class Matrix extends FlashItem {
         return m;
     }
 
+    /**
+     * Skips MATRIX tag without creating Matrix object
+     *
+     * @param p      parser
+     */
     public static void skip( Parser p ) {
         p.initBits();
         // Scale terms
@@ -232,6 +311,14 @@ public final class Matrix extends FlashItem {
         fob.flushBits();
     }
 
+    /**
+     * Transforms specified Rect by this matrix
+     * <p>
+     * Does not change specified rectangle, creates new one.
+     *
+     * @param r      rectangle to be tranformed
+     * @return new tranformed rectangle
+     */
     public Rect transform( Rect r ) {
         Rect nr = new Rect();
         nr.xmin = (int) (r.xmin*scaleX + r.ymin*rotateSkew1) + translateX;
@@ -241,6 +328,14 @@ public final class Matrix extends FlashItem {
         return nr;
     }
 
+    /**
+     * Multiply this matrix by specified one
+     * <P>
+     * Does not change this matrix nor specified one.
+     *
+     * @param m      specified matrix
+     * @return &lt;new matrix&gt; = &lt;this matrix&gt;*&lt;specified one&gt;
+     */
     public Matrix multiply( Matrix m ) {
         Matrix newMat = new Matrix();
         newMat.scaleX      = scaleX        * m.scaleX       +  rotateSkew1   * m.rotateSkew0;

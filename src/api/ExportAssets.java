@@ -78,15 +78,8 @@ import com.iv.flash.commands.*;
  */
 public class ExportAssets extends FlashObject {
 
-    /**
-     * vector of FlashDef objects (flash definitions)
-     */
-    private IVVector defs;
-
-    /**
-     * vector of names of definitions (from {@link #defs} vector)
-     */
-    private IVVector names;
+    private IVVector defs;          // vector of FlashDef objects (flash definitions)
+    private IVVector names;         // vector of names of definitions (from {@link #defs} vector)
 
     public ExportAssets() {}
 

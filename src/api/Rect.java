@@ -55,7 +55,11 @@ import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 
 /**
- * Rectangle defined by it's top-left and bottom-right corners
+ * Rectangle
+ * <P>
+ * It's defined by it's top-left and bottom-right corners
+ *
+ * @author Dmitry Skavish
  */
 public final class Rect extends FlashItem {
 
@@ -66,6 +70,14 @@ public final class Rect extends FlashItem {
 
     public Rect() {}
 
+    /**
+     * Creates rectangle specified by it's top-left and bottom-right corners
+     *
+     * @param xmin   left most X
+     * @param ymin   top most Y
+     * @param xmax   right most X
+     * @param ymax   bottom most Y
+     */
     public Rect( int xmin, int ymin, int xmax, int ymax ) {
         this.xmin = xmin;
         this.ymin = ymin;
@@ -73,6 +85,11 @@ public final class Rect extends FlashItem {
         this.ymax = ymax;
     }
 
+    /**
+     * Creates rectangle
+     *
+     * @param invalid if true then creates invalid rectangle to be used when union objects' bounds
+     */
     public Rect( boolean invalid ) {
         if( invalid ) {
             setXMax(-10000);
@@ -108,10 +125,20 @@ public final class Rect extends FlashItem {
         ymax = v;
     }
 
+    /**
+     * Returns width of this rectangle
+     *
+     * @return width of the rectangle
+     */
     public int getWidth() {
         return xmax-xmin;
     }
 
+    /**
+     * Returns height of this rectangle
+     *
+     * @return height of the rectangle
+     */
     public int getHeight() {
         return ymax-ymin;
     }
@@ -160,12 +187,24 @@ public final class Rect extends FlashItem {
         return copyInto( new Rect(), copier );
     }
 
+    /**
+     * Returns size of this rectangle in bytes if it 's to be written in flash buffer
+     *
+     * @return size of this rectangle in bytes
+     */
     public int getSize() {
         int nBits = Util.getMinBitsS( Util.getMax(xmin,xmax,ymin,ymax) );
         int s = 5+nBits*4;
         return (s+7)/8;
     }
 
+    /**
+     * Adds specified rectangle to this one
+     * <P>
+     * Does union of two rectangles
+     *
+     * @param r      specified rectangle
+     */
     public void add( Rect r ) {
         if( r == null ) return;
         if( xmin > r.xmin ) xmin = r.xmin;
@@ -175,10 +214,10 @@ public final class Rect extends FlashItem {
     }
 
     /**
-     * Create the same rectangle but defined by opposite corners:
+     * Creates the same rectangle but defined by opposite corners:
      * bottom-left and top-right (swap Ys)
      *
-     * @return
+     * @return opposite rectangle
      */
     public Rect getTrans() {
         Rect r = new Rect();
@@ -193,9 +232,9 @@ public final class Rect extends FlashItem {
     }
 
     /**
-     * Add bottom-left, top-right rectangle to this one
+     * Adds bottom-left, top-right rectangle to this one
      *
-     * @param r
+     * @param r specified opposite rectangle
      */
     public void addTrans( Rect r ) {
         if( r == null ) return;

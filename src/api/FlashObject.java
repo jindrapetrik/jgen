@@ -86,7 +86,7 @@ public abstract class FlashObject extends FlashItem {
      * Collects all dependencies this objects has in given {@link DepsCollector}<br>
      * For example object of {@link com.iv.flash.api.button.Button Button} class depends on objects of
      * {@link FlashDef} class, i.e. consists of flash definitions.
-     * It means that all objects this object depends on have to generated
+     * It means that all objects this object depends on have to be generated
      * <B>before</B> this object is generated.
      *
      * @param dc     collector of dependent objects
@@ -168,7 +168,7 @@ public abstract class FlashObject extends FlashItem {
     /**
      * Returns rectangular bounds of this object<BR>
      * It's ok to return null if this object does not have any bounds,
-     * as for example {@link DoAction}
+     * as for example {@link com.iv.flash.api.action.DoAction}
      *
      * @return bounds of this object or null
      */

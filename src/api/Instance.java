@@ -56,6 +56,62 @@ import com.iv.flash.util.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.commands.*;
 
+/**
+ * Instance of flash definition
+ * <P>
+ * This object represents flash file format's PlaceObject2 as well as PlaceObject tags.
+ * <P>
+ * PlaceObject2 can both add a character to the display list, and modify the attributes of a
+ * character that is already on the display list.
+ * <p>
+ * The tag begins with a group of flags that indicate which fields are present in the tag.
+ * The optional fields are <code>def</code>, <code>matrix</code>, <code>cxform</code>,
+ * <code>ratio</code>, <code>clip</code> and <code>name</code>.
+ * The <code>depth</code> field is the only field that is always required.
+ * <p>
+ * The depth value determines the stacking order of the character. Characters with lower depth values
+ * are displayed underneath characters with higher depth values.  A depth value of 1 means the character
+ * is displayed at the bottom of the stack.  There can be only one character at any given depth.
+ * This means a character that is already on the display list can be identified by its depth alone.
+ * (i.e. a <code>def</code> is not required).
+ * <p>
+ * Flag Move and flag HasCharacter indicate whether a new character is being added to the display list,
+ * or a character already on the display list is being modified. The meaning of the flags is as follows:<br>
+ * <ul>
+ * <li> PlaceFlagMove = 0 and PlaceFlagHasCharacter = 1<br>
+ *      A new character (with ID of CharacterId) is placed on the display list at the specified Depth.
+ *      Other fields set the attributes of this new character.
+ * <li> PlaceFlagMove = 1 and PlaceFlagHasCharacter = 0<br>
+ *      The character at the specified Depth is modified. Other fields modify the attributes of this character.
+ *      Because there can be only one character at any given depth, no CharacterId is required.
+ * <li> PlaceFlagMove = 1 and PlaceFlagHasCharacter = 1<br>
+ *      The character at the specified Depth is removed, and a new character (with ID of CharacterId) is
+ *      placed at that depth. Other fields set the attributes of this new character.
+ * </ul>
+ * <p>
+ * The optional fields in PlaceObject2 have the following meaning:<br>
+ * <ul>
+ * <li>The <code>def</code> field specifies the character to be added to the display list.
+ *     It only used only when a new character is being added.  If a character that is already on
+ *     the display list is being modified, the <code>def</code> field is absent.
+ * <li>The <code>matrix</code> field specifies the position, scale and rotation of the character being added or modified.
+ * <li>The <code>cxform</code> field specifies the color effect applied to the character being added or modified.
+ * <li>The <code>ratio</code> field specifies a morph ratio for the character being added or modified.
+ *     This field applies only to characters defined with DefineMorphShape,
+ *     and controls how far the morph has progressed.
+ *     A ratio of zero displays the character at the start of the morph. A ratio of 65535 displays the character
+ *     at the end of the morph. For values between zero and 65535 the player interpolates between the start and end
+ *     shapes, and displays an 'in-between' shape.
+ * <li>The <code>clip</code> field specifies the top-most depth that will be masked by the character being added.
+ *     A clip of zero indicates no clipping.
+ * <li>The <code>name</code> field specifies a name for the character being added or modified. This field is typically used
+ *     with sprite characters, and is used to identify the sprite for SetTarget actions.
+ *     It allows the main movie (or other sprites) to perform actions inside the sprite.
+ * </ul>
+ *
+ * @author Dmitry Skavish
+ * @see RemoveObject
+ */
 public class Instance extends FlashObject {
 
     public static final int HAS_CLIPACTIONS  = 0x80;
@@ -84,6 +140,12 @@ public class Instance extends FlashObject {
         return Tag.PLACEOBJECT2;
     }
 
+    /**
+     * Parses PlaceObject tag
+     *
+     * @param p      parser
+     * @return parser tag
+     */
     public static Instance parse( Parser p ) {
         Instance o = new Instance();
         o.def = p.getDef(p.getUWord());
@@ -95,6 +157,12 @@ public class Instance extends FlashObject {
         return o;
     }
 
+    /**
+     * Parses PlaceObject2 tag
+     *
+     * @param p      parser
+     * @return parser tag
+     */
     public static Instance parse2( Parser p ) {
         Instance o = new Instance();
         int flags = p.getUByte();
@@ -194,6 +262,11 @@ public class Instance extends FlashObject {
         if( def != null ) def.apply(context);
     }
 
+    /**
+     * Returns true if this is instance of a script
+     *
+     * @return true if this is instance of a script
+     */
     public boolean isScript() {
         return def instanceof Script;
     }

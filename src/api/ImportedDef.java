@@ -53,6 +53,13 @@ package com.iv.flash.api;
 import java.io.PrintStream;
 import com.iv.flash.util.*;
 
+/**
+ * Fake definitions used in {@link ImportAssets} tag
+ *
+ * @author Dmitry Skavish
+ * @see ImportAssets
+ * @see ExportAssets
+ */
 public class ImportedDef extends FlashDef {
 
     public ImportedDef() {}

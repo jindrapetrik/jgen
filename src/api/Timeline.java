@@ -55,29 +55,43 @@ import java.io.*;
 import java.util.*;
 
 /**
- * Class represents flash timeline
- * timeline consists of zero or more frames
+ * Flash timeline
+ * <P>
+ * A timeline contains zero or more {@link Frame frames}
+ *
+ * @author Dmitry Skavish
+ * @see Frame
+ * @see Script
  */
 public final class Timeline extends IVVector {
 
     /**
-     * Constructs emtry timeline
+     * Creates empty timeline
      */
     public Timeline() {}
 
     /**
-     * Constructs emtry timeline with given potential capacity
+     * Creates empty timeline of specified capacity
      */
     public Timeline( int capacity ) {
         super( capacity );
     }
 
+    /**
+     * Creates timeline from specified vector
+     * <P>
+     * Copies all the frames from specified vector
+     *
+     * @param data   vector of Frames
+     */
     public Timeline( IVVector data ) {
         super( data );
     }
 
     /**
-     * Creates new frame, adds it to the end of timeline and returns it
+     * Creates new empty frame, adds it to the end of this timeline and returns it
+     *
+     * @return new frame
      */
     public Frame newFrame() {
         Frame f = new Frame();
@@ -86,30 +100,60 @@ public final class Timeline extends IVVector {
     }
 
     /**
-     * Add given frame to the end of timeline
+     * Adds specified frame to the end of this timeline
+     *
+     * @param o      frame to be added
      */
     public void addFrame( Frame o ) {
         addElement( o );
     }
 
+    /**
+     * Removes frame from this timeline at specified index
+     *
+     * @param index  specified index
+     * @return removed frame
+     */
     public Frame removeFrameAt( int index ) {
         return (Frame) removeElementAt( index );
     }
 
+    /**
+     * Removes specified frame from this timeline
+     *
+     * @param o      frame to be removed
+     */
     public void removeFrame( Frame o ) {
         removeElement( o );
     }
 
+    /**
+     * Returns frame from this timeline at specified index
+     *
+     * @param index  specified index
+     * @return frame at specified index
+     */
     public Frame getFrameAt( int index ) {
         return (Frame) elementAt( index );
     }
 
+    /**
+     * Replaces frame at specified index with specified one
+     *
+     * @param o      specified frame
+     * @param index  specified index
+     */
     public void setFrameAt( Frame o, int index ) {
         setElementAt( o , index );
     }
 
     /**
-     * Insert 'num' empty frames beginning from 'from' (including)
+     * Inserts specified number of empty frames
+     * <P>
+     * Beginning from frame number 'from' inserts 'num' empty frame in the timeline.
+     *
+     * @param from   start inserting frames beginning from this one
+     * @param num    number of empty frames to insert
      */
     public void insertFrames( int from, int num ) {
         insertObjects( from, num );
@@ -118,6 +162,12 @@ public final class Timeline extends IVVector {
         }
     }
 
+    /**
+     * Inserts one empty frame at specified index
+     *
+     * @param index  specified index
+     * @return new inserted frame
+     */
     public Frame insertFrame( int index ) {
         insertFrames( index, 1 );
         return getFrameAt(index);
@@ -125,12 +175,20 @@ public final class Timeline extends IVVector {
 
     /**
      * Returns number of frames in the timeline
+     *
+     * @return number of frames
      */
     public int getFrameCount() {
         return size();
     }
 
-    // is NOT used in main timeline
+    /**
+     * Writes this timeline to flash buffer
+     * <P>
+     * Has to be used only when writing NON main timelines
+     *
+     * @param fob    flash buffer to write to
+     */
     public void write( FlashOutput fob ) {
         for( int i=0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
@@ -138,7 +196,14 @@ public final class Timeline extends IVVector {
         }
     }
 
-    // used only in main timeline
+    /**
+     * Writes this timeline to flash buffer
+     * <P>
+     * Has to be used only when writing main timeline
+     *
+     * @param fob    flash buffer to write to
+     * @param dc     dependencies collector used when writing
+     */
     public void generate( FlashOutput fob, DepsCollector dc ) {
         for( int i=0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];

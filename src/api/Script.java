@@ -63,46 +63,113 @@ import com.iv.flash.api.action.*;
 import com.iv.flash.api.button.*;
 
 /**
- * Flash movie clip<br>
- * Consists of timeline, background color and movie level generator commands
+ * Flash movie clip
+ * <p>
+ * Contains a timeline, a background color and generator commands of script level.
+ * <P>
+ * Excerpt from flash file format specs:
+ * <P>
+ * A script corresponds to a 'movie clip' in the Flash user-interface.
+ * It is a movie contained within a movie, and supports many of the features of a regular Flash movie, including:<br>
+ * <ul>
+ * <li>Most of the control tags that can be used in the main movie.
+ * <li>A timeline that can stop, start and play independently of the main movie.
+ * <li>A streaming sound track that is automatically mixed with the main sound track.
+ * </ul>
+ * <p>
+ * A script object is defined with a DefineSprite tag.  It consists of a character ID, a frame count, and a
+ * series of control tags.  Definition tags (such as DefineShape) are not allowed in the DefineSprite tag.
+ * All the characters referred to by control tags in the sprite must be defined outside the sprite,
+ * and before the DefineSprite tag.
+ * <p>
+ * Once defined, a script is displayed with a PlaceObject2 tag in the main movie.  The transform (specified in
+ * PlaceObject) is concatenated with the transforms of objects placed inside the script.  These objects behave
+ * like 'children' of the script, so when the script is moved, the objects inside the script move also.
+ * Similarly, when the script is scaled or rotated, the child objects are also scaled or rotated.
+ * A script object stops playing automatically when it is removed from the display list.
+ *
+ * @author Dmitry Skavish
  */
 public final class Script extends FlashDef {
 
-    private Timeline timeline;
-    private boolean isProcessed = false;
-    private IVVector gl_commands;
-    private IVVector zero_frame;
-    private SetBackgroundColor bkgColor;
+    private Timeline timeline;              // a timeline of the script
+    private boolean isProcessed = false;    // true if this script is already processed by jgenerator
+    private IVVector gl_commands;           // global generator commands, like SetEnvironment etc
+    private IVVector zero_frame;            // zero frame, it usually contains some sound heads etc
+    private SetBackgroundColor bkgColor;    // background color of the script
 
+    /**
+     * Creates empty script
+     */
     public Script() {}
 
+    /**
+     * Creates empty script with specified initial capacity
+     *
+     * @param frameNumber initial capacity of this script in frames
+     * @see #Script(int, int)
+     */
     public Script( int frameNumber ) {
         this( 0, frameNumber );
     }
 
+    /**
+     * Creates empty script with specified initial capacity and ID
+     * <P>
+     * The capacity specifies the capacity of this script's
+     * timeline (in frames). It does not specify how many frames
+     * this script will eventually have.
+     *
+     * @param objID       ID of this script, if it's -1, then this is a main script
+     * @param frameNumber initial capacity of this script in frames
+     */
     public Script( int objID, int frameNumber ) {
         timeline = new Timeline( frameNumber+1 );
         setID( objID );
     }
 
+    /**
+     * Returns true if this script is a main script
+     * <P>
+     * Main script is a script which represents main flash timeline
+     *
+     * @return true if this is a main script
+     */
     public boolean isMain() {
         return getID() == -1;
     }
 
+    /**
+     * Sets this script to be main
+     */
     public void setMain() {
         setID( -1 );
     }
 
+    /**
+     * Sets this script to be NOT main script
+     */
     public void resetMain() {
         setID( 0 );
     }
 
+    /**
+     * Returns this script's timeline
+     *
+     * @return script's timeline
+     */
     public Timeline getTimeline() {
         return timeline;
     }
 
     /**
-     * Should be used only when this is a main script
+     * Writes content of this script to flash buffer
+     * <P>
+     * This method has to be used only if this script is main script.
+     *
+     * @param fob    flash buffer to write
+     * @see #isMain
+     * @see #write
      */
     public void generate( FlashOutput fob ) {
         int frameCount = timeline.getFrameCount();
@@ -122,7 +189,13 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Should be used only when this is NOT a main script
+     * Writes content of this script to flash buffer
+     * <P>
+     * This method has to be used only if this script is NOT a main script.
+     *
+     * @param fob    flash buffer to write
+     * @see #isMain
+     * @see #generate
      */
     public void write( FlashOutput fob ) {
         int start = fob.getPos();     // save for length calculating
@@ -147,32 +220,14 @@ public final class Script extends FlashDef {
         fob.writeLongTagAt( Tag.DEFINESPRITE, size, start );
     }
 
-    public void collectDeps( DepsCollector dc ) {
-        timeline.collectDeps(dc);
-    }
-
-    public void collectFonts( FontsCollector fc ) {
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
-            Frame frame = timeline.getFrameAt(i);
-            for( int k=0; k<frame.size(); k++ ) {
-                FlashObject fo = frame.getFlashObjectAt(k);
-                fo.collectFonts( fc );
-            }
-        }
-    }
-
-    public int getTag() {
-        return Tag.DEFINESPRITE;
-    }
-
-    public void printContent( PrintStream out, String indent ) {
-        String id = isMain()? "main": Integer.toString(getID());
-        out.println( indent+"Script: id="+id+" frames="+timeline.getFrameCount()+" name='"+getName()+"'" );
-        if( zero_frame != null ) zero_frame.printContent( out, indent+"    " );
-        timeline.printContent( out, indent+"    " );
-        out.println( indent+"End Script("+id+") name='"+getName()+"'" );
-    }
-
+    /**
+     * Parses script
+     *
+     * @param p      parser
+     * @param isMain true if script to be parsed is main
+     * @return new parsed script
+     * @exception IVException
+     */
     public static Script parse( Parser p, boolean isMain ) throws IVException {
         int objID = -1;
         if( !isMain ) {
@@ -357,10 +412,20 @@ public final class Script extends FlashDef {
         }
     }
 
+    /**
+     * Returns background color of this script
+     *
+     * @return background color of this script
+     */
     public SetBackgroundColor getBackgroundColor() {
         return bkgColor;
     }
 
+    /**
+     * Sets new background color
+     *
+     * @param bkgColor new color
+     */
     public void setBackgroundColor( SetBackgroundColor bkgColor ) {
         this.bkgColor = bkgColor;
     }
@@ -371,7 +436,13 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Find script instance by name
+     * Finds nested script's instance by name
+     * <P>
+     * Searches instance of a script in this script
+     * and in all nested scripts by instance's name.
+     *
+     * @param name   name of the instance to be searched
+     * @return found Script or null
      */
     public Instance findInstance( String name ) {
         for( int i=0; i<timeline.getFrameCount(); i++ ) {
@@ -391,7 +462,11 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Process script in the given context
+     * Processes this script in the specified context and flash file
+     *
+     * @param file    file to be used when processing this script
+     * @param context context to be used when processing this script
+     * @exception IVException
      */
     public void process( FlashFile file, Context context ) throws IVException {
 
@@ -429,63 +504,40 @@ public final class Script extends FlashDef {
         apply( localContext );
     }
 
+    /**
+     * Returns true if this script was already processed
+     *
+     * @return true if this script was already processed
+     */
     public boolean isProcessed() {
         return isProcessed;
     }
 
+    /**
+     * Marks this script as processed
+     */
     public void setProcessed() {
         isProcessed = true;
     }
 
-    public void apply( Context context ) {
-        if( isConstant() || isProcessed() ) return;
-        timeline.apply(context);
-    }
-
     /**
-     * Return true if the movie clip is constant to generator,
-     * i.e. after processing by generator the movie clip will remain the same
+     * Creates a copy of this script
      *
-     * @return true if the movie clip is constant
-     */
-    public boolean isConstant() {
-        return timeline.isConstant();
-    }
-
-    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Script)item).zero_frame = zero_frame!=null? zero_frame.getCopy(copier): null;
-        ((Script)item).timeline = (Timeline) timeline.getCopy(copier);
-        ((Script)item).isProcessed = isProcessed;
-        if( gl_commands != null ) {
-            IVVector v = new IVVector( gl_commands.size() );
-            for( int i=0; i<gl_commands.size(); i++ ) {
-                GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
-                v.addElement( cmd.getCopy(null) );
-            }
-            ((Script)item).gl_commands = v;
-        }
-        return item;
-    }
-
-    public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Script(), copier );
-    }
-
-    /**
-     * Copy the movie clip
-     *
-     * @return copy of the movie clip
+     * @return copy of this script
      */
     public Script copyScript() {
         return (Script) getCopy( new ScriptCopier() );
     }
 
     /**
-     * Append given clip to the end of the movie clip
-     * removing all hanging instances
+     * Appends specified script to the end of this script
+     * <p>
+     * Removes all hanging instances of this script, i.e. for every instance
+     * which is still on the timeline by the of this script, put RemoveObject
+     * tag in the last frame of the timeline. Then adds all frames of the specified
+     * script to the end of this one.
      *
-     * @param sc     movie clip to be appended
+     * @param sc     script to be appended
      */
     public void appendScript( Script sc ) {
         Timeline scTm = sc.getTimeline();
@@ -501,10 +553,12 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Traverse the script and for every hanging instance
-     * (instance which was not removed) put "removeobject" in the given frame
+     * Removes all hanging instances of the timeline in the specified frame
+     * <p>
+     * Traverses this script and for every hanging instance (instance which is
+     * still on the timeline by the last frame) puts RemoveObject tag in the specified frame.
      *
-     * @param lastFrame frame to put "removeobjects" tags to
+     * @param lastFrame frame to put RemoveObject tags in
      */
     public void removeAllInstances( Frame lastFrame ) {
         IVVector layers = new IVVector();
@@ -533,9 +587,9 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Calculate bounds of the movie clip
+     * Calculates bounds of this script
      *
-     * @return bounds of the movie clip
+     * @return bounds of this script
      */
     public Rect getBounds() {
         Rect rect = new Rect(true);
@@ -575,9 +629,16 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Reserve specified number of layers beginning from given layer
+     * Reserves specified number of layers beginning from the specified one
+     * <p>
+     * Traverses the timeline and moves all the instances which are on layers
+     * greater than the specified one by the specified number.
+     * <P>
+     * For example if we have instances A, B, C, D on layers 2,3,4,5,
+     * then if we call reserveLayers(3,2) we will have:
+     * A on 2, B on 5, C on 6, D on 7, so there will be two available layers depths: 3 and 4.
      *
-     * @param from   reserve layer beginning from this one (excluded)
+     * @param from   reserve layers beginning from this one
      * @param num    number of layers to be reserved
      * @return 'from' layer
      */
@@ -600,7 +661,7 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Returns maximum script's depth (layer)
+     * Returns maximum layer's depth of this script
      *
      * @return maximum depth
      */
@@ -620,7 +681,7 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Return number of frames in the movie
+     * Returns number of frames in this script
      *
      * @return number of frames
      */
@@ -629,30 +690,86 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Return frame at given index
+     * Returns frame at specified index
      *
      * @param frame  frame number
-     * @return frame at given index
+     * @return frame at specified index
      */
     public Frame getFrameAt( int frame ) {
         return timeline.getFrameAt(frame);
     }
 
     /**
-     * Create new frame and add it to the end of the timeline
+     * Creates new frame and adds it to the end of the timeline
      *
-     * @return new frame
+     * @return new added frame
      */
     public Frame newFrame() {
         return timeline.newFrame();
     }
 
     /**
-     * Return last frame of the script
+     * Returns last frame of this script
      *
-     * @return last frame
+     * @return last frame of this script
      */
     public Frame getLastFrame() {
         return timeline.getFrameAt( getFrameCount()-1 );
     }
+
+    public void apply( Context context ) {
+        if( isConstant() || isProcessed() ) return;
+        timeline.apply(context);
+    }
+
+    public boolean isConstant() {
+        return timeline.isConstant();
+    }
+
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        super.copyInto( item, copier );
+        ((Script)item).zero_frame = zero_frame!=null? zero_frame.getCopy(copier): null;
+        ((Script)item).timeline = (Timeline) timeline.getCopy(copier);
+        ((Script)item).isProcessed = isProcessed;
+        if( gl_commands != null ) {
+            IVVector v = new IVVector( gl_commands.size() );
+            for( int i=0; i<gl_commands.size(); i++ ) {
+                GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
+                v.addElement( cmd.getCopy(null) );
+            }
+            ((Script)item).gl_commands = v;
+        }
+        return item;
+    }
+
+    public FlashItem getCopy( ScriptCopier copier ) {
+        return copyInto( new Script(), copier );
+    }
+
+    public void collectDeps( DepsCollector dc ) {
+        timeline.collectDeps(dc);
+    }
+
+    public void collectFonts( FontsCollector fc ) {
+        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+            Frame frame = timeline.getFrameAt(i);
+            for( int k=0; k<frame.size(); k++ ) {
+                FlashObject fo = frame.getFlashObjectAt(k);
+                fo.collectFonts( fc );
+            }
+        }
+    }
+
+    public int getTag() {
+        return Tag.DEFINESPRITE;
+    }
+
+    public void printContent( PrintStream out, String indent ) {
+        String id = isMain()? "main": Integer.toString(getID());
+        out.println( indent+"Script: id="+id+" frames="+timeline.getFrameCount()+" name='"+getName()+"'" );
+        if( zero_frame != null ) zero_frame.printContent( out, indent+"    " );
+        timeline.printContent( out, indent+"    " );
+        out.println( indent+"End Script("+id+") name='"+getName()+"'" );
+    }
+
 }

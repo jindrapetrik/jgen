@@ -55,6 +55,11 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
 
+/**
+ * QuickTime movie tag
+ *
+ * @author Dmitry Skavish
+ */
 public class QTMovie extends FlashDef {
 
     private String url;

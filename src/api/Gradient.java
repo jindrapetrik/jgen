@@ -53,19 +53,49 @@ package com.iv.flash.api;
 import com.iv.flash.util.*;
 import java.io.PrintStream;
 
+/**
+ * Gradient
+ * <P>
+ * Here is an overview of the Macromedia Flash (SWF) gradient model:<BR>
+ * <UL>
+ * <LI>There are two styles of gradient - Linear and Radial.
+ * <LI>Each gradient has its own transformation matrix, and can be transformed independently of its parent shape.
+ * <LI>A gradient can have up to eight control points.  Colors are interpolated between the control
+ *     points to create the color ramp.
+ * <LI>Each control point is defined by a ratio and an RGBA color.  The ratio determines the position of
+ *     the control point in the gradient, the RGBA value determines its color.
+ * </UL>
+ *
+ * @author Dmitry Skavish
+ */
 public final class Gradient extends FlashItem {
 
     private int nGrads;
     private int[] ratios = new int[8];
     private Color[] colors = new Color[8];
 
+    /**
+     * Creates empty gradient
+     */
     public Gradient() {}
 
+    /**
+     * Creates gradient with one transition
+     *
+     * @param ratio  specified retio
+     * @param color  specified color
+     */
     public Gradient( int ratio, Color color ) {
         nGrads = 0;
         addTransition( ratio, color );
     }
 
+    /**
+     * Adds transition
+     *
+     * @param ratio  the transition's ratio
+     * @param color  the transition's color
+     */
     public void addTransition( int ratio, Color color ) {
         ratios[nGrads] = ratio;
         colors[nGrads] = color;

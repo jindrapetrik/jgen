@@ -55,6 +55,13 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
 
+/**
+ * SetBackgroundColor tag
+ * <P>
+ * The SetBackgroundColor tag sets the background color of the display.
+ *
+ * @author Dmitry Skavish
+ */
 public class SetBackgroundColor extends FlashObject {
 
     protected Color color;

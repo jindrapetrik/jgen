@@ -84,7 +84,7 @@ public class IVVector implements Cloneable {
     /**
      * Creates vector from existing one
      * <P>
-     * Creates vector with capacity equal of size of given vector
+     * Creates vector with capacity equal to the size of given vector
      * and copies all data from given vector to this one
      *
      * @param data   vector to copy from
