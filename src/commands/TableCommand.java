@@ -266,30 +266,30 @@ public class TableCommand extends GenericCommand {
             for( int c=0; c<totalCols; c++ ) {
                 for( int r=0; r<totalRows; r++ ) {
                     Rectangle2D rect = cellRects[c][r];
-                    shape.moveTo((int)rect.getMinX(), (int)rect.getMaxY());
-                    shape.lineTo((int)rect.getMinX(), (int)rect.getMinY());
-                    shape.lineTo((int)rect.getMaxX(), (int)rect.getMinY());
+                    shape.movePenTo((int)rect.getMinX(), (int)rect.getMaxY());
+                    shape.drawLineTo((int)rect.getMinX(), (int)rect.getMinY());
+                    shape.drawLineTo((int)rect.getMaxX(), (int)rect.getMinY());
                 }
             }
             // draw main table with full color
-            shape.moveTo(winWidth, 0);
-            shape.lineTo(winWidth, winHeight);
-            shape.lineTo(0, winHeight);
+            shape.movePenTo(winWidth, 0);
+            shape.drawLineTo(winWidth, winHeight);
+            shape.drawLineTo(0, winHeight);
 
             // draw cells with reduced color
             shape.setLineStyle(reducedColor);
             for( int c=0; c<totalCols; c++ ) {
                 for( int r=0; r<totalRows; r++ ) {
                     Rectangle2D rect = cellRects[c][r];
-                    shape.moveTo((int)rect.getMaxX(), (int)rect.getMinY());
-                    shape.lineTo((int)rect.getMaxX(), (int)rect.getMaxY());
-                    shape.lineTo((int)rect.getMinX(), (int)rect.getMaxY());
+                    shape.movePenTo((int)rect.getMaxX(), (int)rect.getMinY());
+                    shape.drawLineTo((int)rect.getMaxX(), (int)rect.getMaxY());
+                    shape.drawLineTo((int)rect.getMinX(), (int)rect.getMaxY());
                 }
             }
             // draw main table with reduced color
-            shape.moveTo(0, winHeight);
-            shape.lineTo(0, 0);
-            shape.lineTo(winWidth, 0);
+            shape.movePenTo(0, winHeight);
+            shape.drawLineTo(0, 0);
+            shape.drawLineTo(winWidth, 0);
 
             // add shape to frame
             frame.addInstance(shape, 2, new AffineTransform(), null);

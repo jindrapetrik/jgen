@@ -175,7 +175,7 @@ public class FOPScriptBuilder
         Shape shape = new Shape();
 
         shape.setLineStyle( new LineStyle( th, new AlphaColor( r, g, b ) ) );
-        shape.line( x1, y2, x2, y2 );
+        shape.drawLine( x1, y2, x2, y2 );
         shape.setBounds( x1, y1, x2-x1, y2-y1 );
 
         currentFrame.addInstance( shape, layerCount++, new AffineTransform(), null );
@@ -212,7 +212,7 @@ public class FOPScriptBuilder
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( r, g, b ) ) );
 
         Rectangle2D movieRect = GeomHelper.newRectangle( x, y, w, h );
-        shape.rectangle( movieRect );
+        shape.drawRectangle( movieRect );
         shape.setBounds( movieRect );
 
         currentFrame.addInstance( shape, layerCount++, new AffineTransform(), null );
@@ -235,7 +235,7 @@ public class FOPScriptBuilder
 
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor(0x31, 0x63, 0x9c, 0x60) ));
         Rectangle2D r = GeomHelper.newRectangle( 0, 0, w, h );
-        shape.rectangle( r );
+        shape.drawRectangle( r );
         shape.setBounds( r );
 
         AffineTransform shapeMatrix = new AffineTransform();
@@ -323,7 +323,7 @@ public class FOPScriptBuilder
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( 64, 64, 128 ) ) );
 
         Rect movieRect = new Rect( x, y, x + width, y - size );
-        shape.rectangle( movieRect );
+        shape.drawRectangle( movieRect );
         shape.setBounds( movieRect );
 
         currentFrame.addInstance( shape, layerCount++, new Matrix(), null );

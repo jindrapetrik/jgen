@@ -92,7 +92,7 @@ public class JGExample4 extends JGExample {
         shape.setLineStyle( new LineStyle( 2*20, AlphaColor.black ) );
         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor(0x31, 0x63, 0x9c, 0xe0) ));
         Rectangle2D r = GeomHelper.newRectangle( 0, 0, WIDTH, HEIGHT );
-        shape.rectangle( r );
+        shape.drawRectangle( r );
         shape.setBounds( r );
 
         AffineTransform shapeMatrix = new AffineTransform();

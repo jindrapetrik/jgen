@@ -183,7 +183,7 @@ public class GenericCommand {
         s.setFillStyle0( FillStyle.newSolid( AlphaColor.white ) );
         s.setFillStyle1( 0 );
         s.setLineStyle( new LineStyle(1, AlphaColor.white) );
-        s.rectangle(r);
+        s.drawRectangle(r);
         s.setBounds(r);
         return s;
     }

@@ -101,8 +101,8 @@ public class JGExample1 extends JGExample {
         */
 
         Rectangle2D r = GeomHelper.newRectangle( 0, 0, rect_size, rect_size ); // create Rect for the rectangle
-        //s.rectangle( rect_size, rect_size, rect_size, rect_size );
-        shape.rectangle( r );                                           // draw rectangle (it's rather square :))
+        //s.drawRectangle( rect_size, rect_size, rect_size, rect_size );
+        shape.drawRectangle( r );                                           // draw rectangle (it's rather square :))
         shape.setBounds( r );                                           // set bounding box for the shape
 
         // add instance of the shape to the frame, to layer 1, with id matrix and color transform

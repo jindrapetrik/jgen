@@ -383,7 +383,7 @@ public final class Frame extends IVVector {
                         shape.setLineStyle( new LineStyle(20, AlphaColor.black) );
                         shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( 150, 150, 150, 150 ) ) );
                         Rectangle2D r = GeomHelper.newRectangle(-1024, -1024, 2048, 2048);
-                        shape.rectangle(r);
+                        shape.drawRectangle(r);
                         shape.setBounds(r);
                         fr.addInstance(shape, 1, new AffineTransform(), null);
 

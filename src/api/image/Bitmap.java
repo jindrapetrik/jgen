@@ -120,7 +120,7 @@ public abstract class Bitmap extends FlashDef {
         Shape shape = new Shape();
         shape.setFillStyle0( 0 );
         shape.setFillStyle1( FillStyle.newClippedBitmap(this) );
-        shape.rectangle(0, 0, bmWidth, bmHeight);
+        shape.drawRectangle(0, 0, bmWidth, bmHeight);
         shape.setBounds( GeomHelper.newRectangle(0, 0, bmWidth, bmHeight) );
 
         AffineTransform myMatrix;

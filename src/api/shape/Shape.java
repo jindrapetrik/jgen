@@ -164,7 +164,7 @@ public final class Shape extends FlashDef {
      * @param ax     X anchor point
      * @param ay     Y anchor point
      */
-    public void curveTo( int cx, int cy, int ax, int ay ) {
+    public void drawCurveTo( int cx, int cy, int ax, int ay ) {
         shapeRecords.addElement( new CurvedEdgeRecord(cx-lastX,cy-lastY,ax-cx,ay-cy) );
         lastX = ax;
         lastY = ay;
@@ -177,7 +177,7 @@ public final class Shape extends FlashDef {
      * @param x      X coordinate draw the line to
      * @param y      Y coordinate draw the line to
      */
-    public void lineTo( int x, int y ) {
+    public void drawLineTo( int x, int y ) {
         int dx = x-lastX;
         int dy = y-lastY;
         if( dx == 0 ) {
@@ -203,9 +203,9 @@ public final class Shape extends FlashDef {
      * @param x2     X of the end of the line
      * @param y2     Y of the end of the line
      */
-    public void line( int x1, int y1, int x2, int y2 ) {
-        if( lastX != x1 || lastY != y1 ) moveTo( x1, y1 );
-        lineTo( x2, y2 );
+    public void drawLine( int x1, int y1, int x2, int y2 ) {
+        if( lastX != x1 || lastY != y1 ) movePenTo( x1, y1 );
+        drawLineTo( x2, y2 );
     }
 
     /**
@@ -219,11 +219,11 @@ public final class Shape extends FlashDef {
      * @param x2     rightmost X
      * @param y2     bottommost Y
      */
-    public void rectangle( int x1, int y1, int x2, int y2 ) {
-        line( x1, y1, x2, y1 );
-        line( x2, y1, x2, y2 );
-        line( x2, y2, x1, y2 );
-        line( x1, y2, x1, y1 );
+    public void drawRectangle( int x1, int y1, int x2, int y2 ) {
+        drawLine( x1, y1, x2, y1 );
+        drawLine( x2, y1, x2, y2 );
+        drawLine( x2, y2, x1, y2 );
+        drawLine( x1, y2, x1, y1 );
     }
 
     /**
@@ -234,8 +234,8 @@ public final class Shape extends FlashDef {
      *
      * @param r      specified rectangle
      */
-    public void rectangle( Rectangle2D r ) {
-        rectangle( (int)r.getMinX(), (int)r.getMinY(), (int)r.getMaxX(), (int)r.getMaxY() );
+    public void drawRectangle( Rectangle2D r ) {
+        drawRectangle( (int)r.getMinX(), (int)r.getMinY(), (int)r.getMaxX(), (int)r.getMaxY() );
     }
 
     /**
@@ -245,7 +245,7 @@ public final class Shape extends FlashDef {
      * @param x      new current X
      * @param y      new current Y
      */
-    public void moveTo( int x, int y ) {
+    public void movePenTo( int x, int y ) {
         StyleChangeRecord sc = getStyleChange();
         sc.addFlags( StyleChangeRecord.MOVETO );
         sc.setDeltaX(x);
@@ -437,8 +437,8 @@ public final class Shape extends FlashDef {
         if( emptyShape != null ) return emptyShape;
         emptyShape = new Shape();
         emptyShape.setLineStyle( new LineStyle(1, new AlphaColor(0,0,0,0) ) );
-        emptyShape.moveTo(0,0);
-        emptyShape.lineTo(0,0);
+        emptyShape.movePenTo(0,0);
+        emptyShape.drawLineTo(0,0);
         emptyShape.setBounds( GeomHelper.newRectangle(0,0,0,0) );
         return emptyShape;
     }
