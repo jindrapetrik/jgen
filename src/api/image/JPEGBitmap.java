@@ -48,6 +48,7 @@ package com.iv.flash.api.image;
 
 import java.io.*;
 import java.awt.image.BufferedImage;
+import java.awt.image.Raster;
 import com.iv.flash.url.*;
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
@@ -61,6 +62,7 @@ public class JPEGBitmap extends Bitmap {
     private DataMarker data;
     private FlashItem jpegTables;
     private Rect bounds;
+    private JPEGInfo info;
 
     /** true - ready to be generated, false - not ready, has to be converted */
     private boolean readyToGen;
@@ -130,11 +132,11 @@ public class JPEGBitmap extends Bitmap {
     }
 
     private void parseData() {
-        bounds = new Rect();
-        int id = JPEGHelper.getBounds(data.buffer, data.start, data.end, bounds);
+        info = JPEGHelper.getInfo(data.buffer, data.start, data.end);
+        bounds = new Rect(0,0,info.width,info.height);
 
-        // check if it's not progressive jpeg
-        if( id == JPEGHelper.M_SOF0 ) {
+        // check if it's not progressive jpeg or gray
+        if( info.type == 1 && info.num_comps == 3 ) {
             readyToGen = true;
         } else {
             readyToGen = false;
@@ -151,10 +153,10 @@ public class JPEGBitmap extends Bitmap {
 
             FlashBuffer fob = new FlashBuffer(size);
             OutputStream os = fob.getOutputStream();
+
             JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
             JPEGEncodeParam params = encoder.getDefaultJPEGEncodeParam(image);
             params.setQuality(quality,true);
-
             encoder.encode(image,params);
 
             data.buffer = fob.getBuf();
@@ -185,11 +187,29 @@ public class JPEGBitmap extends Bitmap {
         ((JPEGBitmap)item).jpegTables = jpegTables;
         ((JPEGBitmap)item).bounds = (Rect) bounds.getCopy(copier);
         ((JPEGBitmap)item).readyToGen = readyToGen;
+        ((JPEGBitmap)item).info = info!=null?info.getCopy():null;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new JPEGBitmap(), copier );
+    }
+
+    public static class JPEGInfo {
+        public int type;            // 0 - regular, 1 - progressive
+        public int width;
+        public int height;
+        public int num_comps;
+        public int precision;
+        public JPEGInfo getCopy() {
+            JPEGInfo info = new JPEGInfo();
+            info.type = type;
+            info.width = width;
+            info.height = height;
+            info.num_comps = num_comps;
+            info.precision = precision;
+            return info;
+        }
     }
 
     private static class JPEGTables extends FlashDef {

@@ -51,6 +51,7 @@
 package com.iv.flash.util;
 
 import com.iv.flash.api.*;
+import com.iv.flash.api.image.*;
 import java.io.*;
 
 /**
@@ -78,8 +79,11 @@ public class JPEGHelper {
     public static final int M_SOS   = 0xDA;
     public static final int M_APP14 = 0xEE;
 
-    public static int getBounds( byte[] b, int p, int end, Rect bounds ) {
-        if( Util.getUByte(b[p])!=0xff || Util.getUByte(b[p+1])!=M_SOI ) return -1;
+    public static JPEGBitmap.JPEGInfo getInfo( byte[] b, int p, int end ) {
+        if( Util.getUByte(b[p])!=0xff || Util.getUByte(b[p+1])!=M_SOI ) return null;
+
+        JPEGBitmap.JPEGInfo info = new JPEGBitmap.JPEGInfo();
+        info.type = 1;
 
         p += 2;   // skip SOI
         // Find SOF0 marker
@@ -89,7 +93,7 @@ public class JPEGHelper {
                 int len = Util.getUWord(b[p+3], b[p+2]);
                 switch( id ) {
                     case M_EOI:
-                        return -1;    // no SOF0
+                        return info;    // no SOF0
                     case M_SOF0:
                     case M_SOF1:
                     case M_SOF2:
@@ -103,18 +107,15 @@ public class JPEGHelper {
                     case M_SOF13:
                     case M_SOF14:
                     case M_SOF15: {
-                       //byte precision = b[p+4];
-                       int height = Util.getUWord(b[p+6], b[p+5]);
-                       int width = Util.getUWord(b[p+8], b[p+7]);
-                       //cinfo.num_components = GB(fp+9);
+                       info.type = 0;
+                       info.precision = b[p+4];
+                       info.height = Util.getUWord(b[p+6], b[p+5]);
+                       info.width = Util.getUWord(b[p+8], b[p+7]);
+                       info.num_comps = Util.getUByte(b[p+9]);
                        //compID[0] = GB(fp+10);
                        //compID[1] = GB(fp+13);
                        //compID[2] = GB(fp+16);
-                       bounds.setXMin(0);
-                       bounds.setXMax(width);
-                       bounds.setYMin(0);
-                       bounds.setYMax(height);
-                       return id;
+                       return info;
                    }
                 }
                 p += len+2;
@@ -123,6 +124,6 @@ public class JPEGHelper {
             }
         }
 
-        return -1;
+        return info;
     }
 }

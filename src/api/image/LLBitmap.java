@@ -83,25 +83,9 @@ public class LLBitmap extends Bitmap {
     public void write( FlashOutput fob ) {
 
         int tagSize = 2+1+4+((colorTableSize>=0&&format==3)?1:0)+zlibData.length();
-        // following is a workaround for special less than 8 bits images :
-        if (format == 3)
-        {
-            if (tagSize >= 0x3f)
-                fob.writeLongTag( tagCode, tagSize );
-            else
-            {
-                fob.writeByte( 0x3f ); // does apparently mean reverse order ?
-                int tg = ( tagSize | (tagCode<<6) );
-                fob.writeByte( (byte) (tg>>8) ); // MSB first
-                fob.writeByte( (byte) (tg) ); // LSB then
-                // 3 bytes padding
-                fob.writeWord( 0 );
-                fob.writeByte( 0x00 );
-            }
-        }
-        else
-            fob.writeTag(tagCode, tagSize);
-        fob.writeDefID( this );
+        // always write long tag?
+        fob.writeLongTag( tagCode, tagSize );
+        fob.writeDefID(this);
         fob.writeByte(format);
         fob.writeWord(getWidth());
         fob.writeWord(getHeight());
