@@ -185,6 +185,12 @@ public class GeneratorServlet extends HttpServlet {
         }
 
         try {
+            // create context
+            GeneratorServletContext context = GeneratorServletContext.createContext();
+            context.setHttpServletRequest( req );
+            context.setHttpServletResponse( res );
+            context.setServletConfig( getServletConfig() );
+
             currentThreadNum++;
 
             String fileName = getRequestedFileName( req );
@@ -199,6 +205,9 @@ public class GeneratorServlet extends HttpServlet {
 
         } finally {
             currentThreadNum--;
+
+            // destroy context
+            GeneratorServletContext.destroyContext();
 
             jobsCountSinceLastGC++;
             if( gcAfterJobsCount > 0 && jobsCountSinceLastGC >= gcAfterJobsCount ) {
