@@ -54,10 +54,10 @@ import com.iv.flash.util.CommandExecutor;
 import java.util.*;
 
 /**
- * Context which can execute commands as well as substitution of variables.
+ * Context which can execute commands as well as substitute variables.
  *
  * @author Dmitry Skavish
- * @see CommandExecutor
+ * @see com.iv.flash.util.CommandExecutor
  */
 public class CommandContext extends StandardContext {
 
@@ -83,16 +83,16 @@ public class CommandContext extends StandardContext {
         this.executor = executor;
     }
 
-    public String _getValue( String cmd ) {
+    public String getValue( String cmd ) {
         if( cmd.length() != 0 && cmd.charAt(0) == '$' ) {
             String res = executeCommand( cmd );
             if( res != null ) return res;
         }
-        return super.getValue(cmd);
+        return getValueFromParent(cmd);
     }
 
     /**
-     * Executes command.<p>
+     * Executes specified command.<p>
      * Supported the following syntax:<BR>
      *  <CODE>$command_name[([param1[,param2...]])]</CODE><br>
      * parameters can be commands as well, for example:<br>

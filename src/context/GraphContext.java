@@ -60,13 +60,13 @@ import java.util.*;
  *
  * @author James Taylor
  */
- 
-public abstract class GraphContext extends Context 
+
+public abstract class GraphContext extends Context
 {
     public abstract List getValueList( String path );
 
     public abstract String getValue( String path );
-    
+
     protected List getValueListFromParent( String path )
     {
         Context parent = getParent();
@@ -76,10 +76,10 @@ public abstract class GraphContext extends Context
 
         while ( parent != null )
         {
-            
+
             if ( parent instanceof GraphContext )
             {
-                return ( ( GraphContext ) parent ).getValueList( path ); 
+                return ( ( GraphContext ) parent ).getValueList( path );
             }
             else
             {
@@ -95,36 +95,36 @@ public abstract class GraphContext extends Context
    /**
      * Sort given List of contexts using given path 'sortby' as a key
      *
-     * @param list List to sort 
+     * @param list List to sort
      * @param sortby Path expression to sort on
      * @param ascending if true then sort in ascending order, otherwise in descending
      * @return sorted copy of list
      */
-     
-    public static List sortValueList( List list, 
-                                      final String sortby, 
+
+    public static List sortValueList( List list,
+                                      final String sortby,
                                       final boolean ascending )
     {
         // create list to sort into
-        
+
         ArrayList newList = new ArrayList( list );
 
         // sort
-        
-        Collections.sort( newList, new java.util.Comparator() 
+
+        Collections.sort( newList, new java.util.Comparator()
             {
-                public int compare( Object o1, Object o2 ) 
+                public int compare( Object o1, Object o2 )
                 {
                     String val1 = ( ( GraphContext ) o1 ).getValue( sortby );
                     String val2 = ( ( GraphContext ) o2 ).getValue( sortby );
-                    
-                    if( ascending ) 
+
+                    if( ascending )
                     {
                         return val1.compareTo( val2 );
-                    } 
-                    else 
+                    }
+                    else
                     {
-                        return val1.compareTo( val2 );
+                        return val2.compareTo( val1 );
                     }
                 }
             }

@@ -48,3 +48,4 @@ invlMP3,           1, Invalid MP3 header
 invlMP3frequency,  1, Invalid MP3 frequency - must be 11025Hz, 22050Hz or 44100Hz
 noGraphContext,    1, Current context has no GraphContext ancestor
 noMatchingContexts,1, No ancestor provided a match for '&0'
+expectStdContext,  1, Text (tabular) context has been expected

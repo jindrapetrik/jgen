@@ -67,7 +67,7 @@ import java.util.*;
  */
 public class FakeContext extends Context {
 
-    private Context context;
+    private Context context;    // context which is going to replace this FakeContext
 
     public FakeContext() {}
 
@@ -75,13 +75,8 @@ public class FakeContext extends Context {
         setParent( parent );
     }
 
-    // public void setValue( String name, String value ) {
-    //     if( getParent() != null ) getParent().setValue(name, value);
-    // }
-
     public String getValue( String name ) {
-        if( getParent() != null ) return getParent().getValue(name);
-        return null;
+        return getValueFromParent(name);
     }
 
     public Context getContext() {

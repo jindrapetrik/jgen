@@ -63,121 +63,165 @@ import java.util.*;
  * @author James Taylor
  */
 
-public abstract class ContextFactory 
-{    
+public abstract class ContextFactory
+{
     // Standard Contexts
-    
+
+    /**
+     * Creates StandardContext from specified data and specified row.
+     *
+     * @param data   specified strings array
+     * @param row    take values from this specified row
+     * @return StandardContext without parent (null parent)
+     * @exception IVException
+     * @see #createContext(Context,String[][],int)
+     */
     public static Context createContext( String[][] data, int row ) throws IVException
     {
         return createContext( null, data, row );
     }
-    
-    public static Context createContext( Context parent, String[][] data, int row ) throws IVException 
+
+    /**
+     * Creates StandardContext from specified data and specified row
+     * <P>
+     * Format of the data is the following:<BR>
+     * <PRE>
+     * name0  , name1  , name2  , ...
+     * value00, value01, value02, ...
+     * value10, value11, value12, ...
+     * ....
+     * </PRE>
+     * <BR>
+     * Created context will contain values from specified row
+     *
+     * @param parent parent of return context
+     * @param data   specified strings array
+     * @param row    take values from this specified row
+     * @return StandardContext with parent
+     * @exception IVException
+     */
+    public static Context createContext( Context parent, String[][] data, int row ) throws IVException
     {
         StandardContext context = new StandardContext( parent );
-        
+
         setStandardContextData( context, data, row );
-        
+
         return context;
     }
-    
+
+    /**
+     * Creates StandardContext from specified data
+     *
+     * @param data   specified strings array
+     * @return StandardContext without parent
+     * @exception IVException
+     * @see #createContext(Context,String[][])
+     */
     public static Context createContext( String[][] data ) throws IVException
     {
         return createContext( null, data );
     }
-    
-    public static Context createContext( Context parent, String[][] data ) throws IVException 
+
+    /**
+     * Creates StandardContext from specified data
+     * <P>
+     * Format of the data is the following:<BR>
+     * <PRE>
+     * foo0 , ... , name  , value  ,  fooN, ...
+     * ...  , ... , name0 , value0 ,  ... , ...
+     * ...  , ... , name1 , value1 ,  ...
+     * .....
+     * </PRE>
+     * <BR>
+     * Created context will contain values with names from corresponding columns
+     *
+     * @param parent parent of return context
+     * @param data   specified strings array
+     * @return StandardContext with parent
+     * @exception IVException
+     */
+    public static Context createContext( Context parent, String[][] data ) throws IVException
     {
         StandardContext context = new StandardContext( parent );
-        
+
         setStandardContextData( context, data );
-        
+
         return context;
     }
-    
+
     // XML Contexts
-    
+
     public static Context createContext( Node n )
     {
         return createContext( null, n );
     }
-    
+
     public static Context createContext( Context parent, Node n )
     {
         return new XMLContext( parent, n );
     }
-    
+
     // Bean Contexts
-    
+
     public static Context createContext( Object o )
     {
         return createContext( null, o );
     }
-    
+
     public static Context createContext( Context parent, Object o )
     {
         return new BeanContext( parent, o );
     }
-    
-    // From Datsource URL
-    
+
     /**
-     * Reads datasource from given url, detects it's type: xml or text (so far)
-     * and creates a Context of the corresponding type.<P>
-     * Datasources can be specified by url or inline. If url starts
-     * with '#' then this is inline datasource which is completely given
-     * in the utl string.
+     * Reads datasource from specified url, detects the type of this context text or url (so far)
+     * and creates LineReader for text or IVUrl for xml.
+     * <P>
+     * I believe it has to be rewritten in future, it's too ugly!
      *
-     * @param parent will be used as parent for the created context ( null ok )
-     * @param surl url or inline datasource
-     * @param flashFile current flash file from which this datasource is 
-     *                  requested
-     * @param useRowStyle if the datasource is tabular, determines whether 
-     *                    the row or column datasource style is used.
-     * @return a context
+     * @param surl      either url to datasource or datasource itself (perfixed with #)
+     * @param flashFile flash file which location is used to resolve relative urls
+     * @return LineReader for text datasources or IVUrl for xml datasources
      * @exception IVException
-     * @exception IOException
+     * @exception java.io.IOException
      */
-    
-    public static Context createContext( Context parent, 
-                                         String surl, 
-                                         FlashFile flashFile, 
-                                         boolean useRowStyle ) throws IVException, java.io.IOException
+    public static Object readContext( String surl,
+                                      FlashFile flashFile ) throws IVException, java.io.IOException
     {
-        if( surl == null || surl.length() == 0 ) 
+        if( surl == null || surl.length() == 0 )
         {
             throw new IOException( "null datasource" );
         }
 
         Object dsrc = null;
 
-        if( surl.charAt( 0 ) == '#' ) 
+        if( surl.charAt( 0 ) == '#' )
         {
-            if( surl.charAt(1) == '<' ) 
+            if( surl.charAt(1) == '<' )
             {
                 // xml datasource
-                dsrc = new BufferedUrl( 
+                dsrc = new BufferedUrl(
                     new FlashBuffer( surl.substring(1).getBytes() ) );
-            } 
-            else 
+            }
+            else
             {
                 // text datasource
                 dsrc = new NativeLineReader(surl);
             }
-        } 
-        else 
+        }
+        else
         {
             int idx = surl.indexOf(';');
-            
-            if( idx == -1 ) 
+
+            if( idx == -1 )
             {
                 dsrc = new BufferedUrl( surl, flashFile );
-            } 
-            else 
+            }
+            else
             {
                 StringTokenizer st = new StringTokenizer(surl, ";");
                 IVVector urls = new IVVector();
-                while( st.hasMoreTokens() ) 
+                while( st.hasMoreTokens() )
                 {
                     IVUrl url = IVUrl.newUrl( st.nextToken(), flashFile );
                     urls.addElement(url);
@@ -186,24 +230,76 @@ public abstract class ContextFactory
             }
         }
 
-        if( dsrc instanceof BufferedUrl ) 
+        if( dsrc instanceof BufferedUrl )
         {
             BufferedUrl burl = (BufferedUrl) dsrc;
-            
-            if( burl.getFlashBuffer().getByteAt(0) != '<' ) 
+
+            if( burl.getFlashBuffer().getByteAt(0) != '<' )
             {
                 dsrc = new InputStreamLineReader(burl.getInputStream());
             }
         }
-        
-        // Standard ( tabular text ) datasource
 
-        if( dsrc instanceof LineReader ) 
+        return dsrc;
+    }
+
+    /**
+     * Reads datasource from specified url, assuming that it's in text (tabular) format and
+     * returns two-dimensional array of Strings.
+     * <p>
+     * If the datasource is not in tabular format, then throw an exception
+     *
+     * @param surl      either url to datasource or datasource itself (perfixed with #)
+     * @param flashFile flash file which location is used to resolve relative urls
+     * @return two-dimensional array of Strings
+     * @exception IVException
+     * @exception java.io.IOException
+     */
+    public static String[][] readStandardContext( String surl,
+                                                  FlashFile flashFile ) throws IVException, java.io.IOException
+    {
+        Object dsrc = readContext( surl, flashFile );
+        if( !(dsrc instanceof LineReader)  ) {
+            throw new IVException( "expectStdContext" );
+        }
+
+        DataSource ds = new DataSource( (LineReader) dsrc );
+        return ds.getData();
+    }
+
+    /**
+     * Reads datasource from given url, detects it's type: xml or text (so far)
+     * and creates a Context of the corresponding type.<P>
+     * Datasources can be specified by url or inline. If url starts
+     * with '#' then this is inline datasource which is completely given
+     * in the url string.
+     *
+     * @param parent will be used as parent for the created context ( null ok )
+     * @param surl url or inline datasource
+     * @param flashFile current flash file from which this datasource is
+     *                  requested
+     * @param useRowStyle if the datasource is tabular, determines whether
+     *                    the row or column datasource style is used.
+     * @return a context
+     * @exception IVException
+     * @exception IOException
+     */
+
+    public static Context createContext( Context parent,
+                                         String surl,
+                                         FlashFile flashFile,
+                                         boolean useRowStyle ) throws IVException, java.io.IOException
+    {
+        // read context
+        Object dsrc = readContext( surl, flashFile );
+
+        if( dsrc instanceof LineReader )
         {
+            // Standard ( tabular text ) datasource
             DataSource ds = new DataSource( (LineReader) dsrc );
-            
+
             StandardContext context = new StandardContext( parent );
-            
+
             if ( useRowStyle )
             {
                 setStandardContextData( context, ds.getData(), 1 );
@@ -212,61 +308,93 @@ public abstract class ContextFactory
             {
                 setStandardContextData( context, ds.getData() );
             }
-            
+
             return context;
-        } 
-        else 
+        }
+        else
         {
-            try 
+            try
             {
-                return new XMLContext( parent, 
+                return new XMLContext( parent,
                                        XMLHelper.getNode( ( IVUrl ) dsrc ) );
             }
-            catch ( org.xml.sax.SAXException e ) 
-            { 
-                throw new IVException( e ); 
+            catch ( org.xml.sax.SAXException e )
+            {
+                throw new IVException( e );
             }
         }
     }
-    
+
     /**
+     * Sets specified data to the specified context
+     * <P>
+     * Format of the data is the following:<BR>
+     * <PRE>
+     * foo0 , ... , name  , value  ,  fooN, ...
+     * ...  , ... , name0 , value0 ,  ... , ...
+     * ...  , ... , name1 , value1 ,  ...
+     * .....
+     * </PRE>
+     * <BR>
+     *
+     * @param context specified standard context
+     * @param data    specified data
+     * @exception IVException
      */
-    
-    private static void setStandardContextData( StandardContext context, 
-                                                String[][] data )
+
+    public static void setStandardContextData( StandardContext context,
+                                               String[][] data )
         throws IVException
     {
         int j, k;
-        
+
         for ( j = 0; j < data[ 0 ].length && ! data[ 0 ][ j ].equalsIgnoreCase( "NAME" ); j++ );
-        
+
         if( j == data[0].length )
         {
             throw new IVException( "colNotFound", "NAME" );
         }
-        
+
         for( k = 0; k < data[ 0 ].length && ! data[ 0 ][ k ].equalsIgnoreCase( "VALUE" ); k++ );
-        
+
         if( k == data[ 0 ].length )
         {
             throw new IVException( "colNotFound", "VALUE" );
         }
-        
+
         for( int i = 1; i < data.length; i++ )
         {
-            context.setValue( context.apply( data[i][j] ), 
+            context.setValue( context.apply( data[i][j] ),
                               context.apply( data[i][k] ) );
         }
     }
-    
-    private static void setStandardContextData( StandardContext context, 
-                                                String[][] data,
-                                                int row )
+
+    /**
+     * Sets specified data at specified row to the specified context
+     * <P>
+     * Format of the data is the following:<BR>
+     * <PRE>
+     * name0  , name1  , name2  , ...
+     * value00, value01, value02, ...
+     * value10, value11, value12, ...
+     * ....
+     * </PRE>
+     * <BR>
+     *
+     * @param context specified standard context
+     * @param data    specified data
+     * @param row     specified row
+     * @exception IVException
+     */
+
+    public static void setStandardContextData( StandardContext context,
+                                               String[][] data,
+                                               int row )
         throws IVException
     {
         for ( int i = 0; i < data[ row ].length; i++ )
         {
-            context.setValue( context.apply( data[ 0 ][ i ] ), 
+            context.setValue( context.apply( data[ 0 ][ i ] ),
                               context.apply( data[ row ][ i ] ) );
         }
     }

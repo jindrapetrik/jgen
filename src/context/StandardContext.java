@@ -108,11 +108,9 @@ public class StandardContext extends Context {
         if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
         String value = (String) table.get(name);
         if( value != null ) return value;
-        Context parent = getParent();
-        if( parent != null ) return parent.getValue( name );
-        return null;
+        return getValueFromParent(name);
     }
-    
+
     protected StandardContext( StandardContext from ) {
         table = (Hashtable) from.table.clone();
         setParent( from.getParent() );

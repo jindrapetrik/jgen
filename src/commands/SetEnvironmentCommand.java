@@ -64,27 +64,35 @@ import java.io.*;
 public class SetEnvironmentCommand extends GenericCommand
 {
     public SetEnvironmentCommand() {}
-    
+
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
     {
         String datasource = getParameter( context, "datasource" );
 
         if ( datasource != null )
         {
-            Context myContext;
-            
             try
             {
                 if ( context instanceof FakeContext )
                 {
-                    
-                    myContext = ContextFactory.createContext( context.getParent(), datasource, file, false );
-                    
+
+                    Context myContext = ContextFactory.createContext( context.getParent(), datasource, file, false );
+
                     ( ( FakeContext ) context ).setContext( myContext );
                 }
                 else
                 {
-                    myContext = ContextFactory.createContext( context, datasource, file, false );
+                    // normally we should not come here, because there may be only one setEnvironment command
+                    // on a timeline, and only this command sets new context to FakeContext
+                    // so if a context to be read is not StandardContext or if parent context is not StandardContext
+                    // then we throw an exception
+                    if( !(context instanceof StandardContext) ) {
+                        throw new IVException( "expectStdContext" );
+                    }
+
+                    // this will throw an exception if the context to be read is not standard
+                    String[][] data = ContextFactory.readStandardContext( datasource, file );
+                    ContextFactory.setStandardContextData( (StandardContext) context, data );
                 }
             }
             catch ( IOException e )
