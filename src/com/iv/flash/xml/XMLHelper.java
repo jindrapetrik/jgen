@@ -50,30 +50,19 @@
 
 package com.iv.flash.xml;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.util.Properties;
-
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.*;
+import com.iv.flash.cache.XMLCache;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.Log;
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
-import org.xml.sax.InputSource;
 
-import javax.xml.parsers.*;
-import javax.xml.transform.*;
-
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
-import com.iv.flash.util.*;
-
-import com.iv.flash.cache.*;
-
-import org.xml.sax.EntityResolver;
-import org.xml.sax.InputSource;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
+import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * XMl Helper class.
@@ -127,7 +116,7 @@ public class XMLHelper {
      * @exception SAXException
      */
     public static Document parse( InputStream is ) throws IOException, SAXException {
-        return parse( new InputSource(is) );
+        return parse(new InputSource(is));
     }
 
     /**
@@ -139,7 +128,7 @@ public class XMLHelper {
      * @exception SAXException
      */
     public static Document parse( InputSource isrc ) throws IOException, SAXException {
-        return getDocumentBuilder().parse( isrc );
+        return getDocumentBuilder().parse(isrc);
     }
 
     /**
@@ -154,10 +143,10 @@ public class XMLHelper {
      * @exception SAXException
      */
     public static Document getDocument( IVUrl url ) throws IOException, SAXException {
-        Document doc = XMLCache.getXMLDocument( url );
+        Document doc = XMLCache.getXMLDocument(url);
         if( doc != null ) return doc;
-        doc = parse( url.getInputStream() );
-        XMLCache.addXMLDocument( url, doc );
+        doc = parse(url.getInputStream());
+        XMLCache.addXMLDocument(url, doc);
         return doc;
     }
 
@@ -178,7 +167,7 @@ public class XMLHelper {
      * @exception SAXException
      */
     public static Node getNode( IVUrl url ) throws IOException, SAXException {
-        Document doc = getDocument( url );
+        Document doc = getDocument(url);
         String ref = url.getRef();
         if( ref == null ) return doc;
         Node node;

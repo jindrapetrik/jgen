@@ -36,13 +36,13 @@
 
 package com.iv.flash.js;
 
+import com.iv.flash.util.Log;
+import com.iv.flash.util.Resource;
 import org.mozilla.javascript.*;
+
 import java.text.MessageFormat;
-import java.io.*;
-import java.util.*;
-
-
-import com.iv.flash.util.*;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 /**
  * Error reporter for tools.
@@ -50,7 +50,7 @@ import com.iv.flash.util.*;
  */
 public class IVErrorReporter implements ErrorReporter {
 
-    public IVErrorReporter(boolean reportWarnings) {
+    public IVErrorReporter( boolean reportWarnings ) {
         this.reportWarnings = reportWarnings;
     }
 
@@ -59,36 +59,36 @@ public class IVErrorReporter implements ErrorReporter {
      * org.mozilla.javascript.tools.shell.resources.Messages property file.
      * For internationalization support.
      */
-    public static String getMessage(String messageId) {
-        return getMessage(messageId, (Object []) null);
+    public static String getMessage( String messageId ) {
+        return getMessage(messageId, (Object[]) null);
     }
 
-    public static String getMessage(String messageId, String argument) {
-        Object[] args = { argument };
+    public static String getMessage( String messageId, String argument ) {
+        Object[] args = {argument};
         return getMessage(messageId, args);
     }
 
-    public static String getMessage(String messageId, Object arg1, Object arg2) {
-        Object[] args = { arg1, arg2 };
+    public static String getMessage( String messageId, Object arg1, Object arg2 ) {
+        Object[] args = {arg1, arg2};
         return getMessage(messageId, args);
     }
 
-    public static String getMessage(String messageId, Object[] args) {
+    public static String getMessage( String messageId, Object[] args ) {
         Context cx = Context.getCurrentContext();
-        Locale locale = cx == null ? Locale.getDefault() : cx.getLocale();
+        Locale locale = cx == null? Locale.getDefault(): cx.getLocale();
 
         // ResourceBundle does cacheing.
         ResourceBundle rb = ResourceBundle.getBundle
-            ("org.mozilla.javascript.tools.resources.Messages", locale);
+                ("org.mozilla.javascript.tools.resources.Messages", locale);
 
         String formatString;
         try {
             formatString = rb.getString(messageId);
-        } catch (java.util.MissingResourceException mre) {
-            throw new RuntimeException("no message resource found for message property "+ messageId);
+        } catch( java.util.MissingResourceException mre ) {
+            throw new RuntimeException("no message resource found for message property " + messageId);
         }
 
-        if (args == null) {
+        if( args == null ) {
             return formatString;
         } else {
             MessageFormat formatter = new MessageFormat(formatString);
@@ -96,36 +96,33 @@ public class IVErrorReporter implements ErrorReporter {
         }
     }
 
-    public void warning(String message, String sourceName, int line,
-                        String lineSource, int lineOffset)
-    {
-        if (!reportWarnings)
+    public void warning( String message, String sourceName, int line,
+                         String lineSource, int lineOffset ) {
+        if( !reportWarnings )
             return;
-        Object[] errArgs = { formatMessage(message, sourceName, line) };
+        Object[] errArgs = {formatMessage(message, sourceName, line)};
         message = getMessage("msg.warning", errArgs);
-        Log.logRB(Resource.JSERROR, new Object[] {messagePrefix + message});
-        if (null != lineSource) {
-            Log.logRB(Resource.JSERROR, new Object[] {messagePrefix + lineSource});
-            Log.logRB(Resource.JSERROR, new Object[] {messagePrefix + buildIndicator(lineOffset)});
+        Log.logRB(Resource.JSERROR, new Object[]{messagePrefix + message});
+        if( null != lineSource ) {
+            Log.logRB(Resource.JSERROR, new Object[]{messagePrefix + lineSource});
+            Log.logRB(Resource.JSERROR, new Object[]{messagePrefix + buildIndicator(lineOffset)});
         }
     }
 
-    public void error(String message, String sourceName, int line,
-                      String lineSource, int lineOffset)
-    {
+    public void error( String message, String sourceName, int line,
+                       String lineSource, int lineOffset ) {
         hasReportedErrorFlag = true;
         message = formatMessage(message, sourceName, line);
-        Log.logRB(Resource.JSERROR, new Object[] {messagePrefix + message});
-        if (null != lineSource) {
-            Log.logRB(Resource.JSERROR, new Object[] {messagePrefix + lineSource});
-            Log.logRB(Resource.JSERROR, new Object[] {messagePrefix + buildIndicator(lineOffset)});
+        Log.logRB(Resource.JSERROR, new Object[]{messagePrefix + message});
+        if( null != lineSource ) {
+            Log.logRB(Resource.JSERROR, new Object[]{messagePrefix + lineSource});
+            Log.logRB(Resource.JSERROR, new Object[]{messagePrefix + buildIndicator(lineOffset)});
         }
     }
 
-    public EvaluatorException runtimeError(String message, String sourceName,
-                                           int line, String lineSource,
-                                           int lineOffset)
-    {
+    public EvaluatorException runtimeError( String message, String sourceName,
+                                            int line, String lineSource,
+                                            int lineOffset ) {
         error(message, sourceName, line, lineSource, lineOffset);
         return new EvaluatorException(message);
     }
@@ -138,28 +135,28 @@ public class IVErrorReporter implements ErrorReporter {
         return this.reportWarnings;
     }
 
-    public void setIsReportingWarnings(boolean reportWarnings) {
+    public void setIsReportingWarnings( boolean reportWarnings ) {
         this.reportWarnings = reportWarnings;
     }
 
-    private String formatMessage(String message, String sourceName, int line) {
-        if (line > 0) {
-            if (sourceName != null) {
-                Object[] errArgs = { sourceName, new Integer(line), message };
+    private static String formatMessage( String message, String sourceName, int line ) {
+        if( line>0 ) {
+            if( sourceName != null ) {
+                Object[] errArgs = {sourceName, new Integer(line), message};
                 return getMessage("msg.format3", errArgs);
             } else {
-                Object[] errArgs = { new Integer(line), message };
+                Object[] errArgs = {new Integer(line), message};
                 return getMessage("msg.format2", errArgs);
             }
         } else {
-            Object[] errArgs = { message };
+            Object[] errArgs = {message};
             return getMessage("msg.format1", errArgs);
         }
     }
 
-    private String buildIndicator(int offset){
+    private static String buildIndicator( int offset ) {
         StringBuffer sb = new StringBuffer();
-        for (int i = 0; i < offset-1; i++)
+        for( int i = 0; i<offset - 1; i++ )
             sb.append(".");
         sb.append("^");
         return sb.toString();

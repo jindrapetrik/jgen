@@ -50,11 +50,12 @@
 
 package com.iv.flash.xml.generic;
 
-import com.iv.flash.xml.*;
+import com.iv.flash.xml.XPathProcessor;
+import org.w3c.dom.Node;
 
-import java.util.*;
-import org.w3c.dom.*;
 import javax.xml.transform.TransformerException;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 /**
  * XPath processor
@@ -73,17 +74,19 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return result of xpath execution - iterator on nodes
      * @exception Exception
      */
-    public Iterator selectNodeList(String expr, Node node) throws TransformerException {
+    public Iterator selectNodeList( String expr, Node node ) throws TransformerException {
         return new Iterator() {
-                public boolean hasNext() {
-                    return false;
-                }
-                public Object next() {
-                    throw new NoSuchElementException();
-                }
-                public void remove() {
-                }
-            };
+            public boolean hasNext() {
+                return false;
+            }
+
+            public Object next() {
+                throw new NoSuchElementException();
+            }
+
+            public void remove() {
+            }
+        };
     }
 
     /**
@@ -94,7 +97,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return xml node
      * @exception Exception
      */
-    public Node selectSingleNode(String expr, Node node) throws TransformerException {
+    public Node selectSingleNode( String expr, Node node ) throws TransformerException {
         return null;
     }
 }

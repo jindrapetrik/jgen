@@ -50,9 +50,7 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-import java.util.*;
+import com.iv.flash.util.FlashOutput;
 
 public class RequestCache extends GenericCache {
 
@@ -74,11 +72,11 @@ public class RequestCache extends GenericCache {
      *
      * @param key cache key
      */
-     public static FlashOutput getRequest( String key ) {
-        CacheItem item = instance.getItem( key );
+    public static FlashOutput getRequest( String key ) {
+        CacheItem item = instance.getItem(key);
         if( item == null ) return null;
         return (FlashOutput) item.getObject();
-     }
+    }
 
     /**
      * Add request to cache
@@ -89,15 +87,15 @@ public class RequestCache extends GenericCache {
      */
     public static void addRequest( String key, FlashOutput fob, long lifespan ) {
         long now = System.currentTimeMillis();
-        if( lifespan < 0 ) {
+        if( lifespan<0 ) {
             lifespan = getSettings().getDefaultExpire();
         }
         if( lifespan == 0 ) {
-            lifespan = Long.MAX_VALUE-now;
+            lifespan = Long.MAX_VALUE - now;
         }
         long expire = now + lifespan;
-        CacheItem item = new CacheItem( key, fob, fob.getSize(), now, expire );
-        instance.addItem( item );
+        CacheItem item = new CacheItem(key, fob, fob.getSize(), now, expire);
+        instance.addItem(item);
     }
 
 }

@@ -50,8 +50,9 @@
 
 package com.iv.flash.api.shape;
 
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+
 import java.io.PrintStream;
 
 /**
@@ -76,14 +77,15 @@ import java.io.PrintStream;
 public final class StrightEdgeRecord extends FlashItem {
 
     public static final int GENERAL_LINE = 0;
-    public static final int VERT_LINE    = 1;
-    public static final int HORIZ_LINE   = 2;
+    public static final int VERT_LINE = 1;
+    public static final int HORIZ_LINE = 2;
 
     private int type;         // type of this record
     private int deltaX;       // delta X
     private int deltaY;       // delta Y
 
-    public StrightEdgeRecord() {}
+    public StrightEdgeRecord() {
+    }
 
     public int getType() {
         return type;
@@ -118,9 +120,9 @@ public final class StrightEdgeRecord extends FlashItem {
      */
     public static StrightEdgeRecord newLine( int deltaX, int deltaY ) {
         StrightEdgeRecord sr = new StrightEdgeRecord();
-        sr.setType( GENERAL_LINE );
-        sr.setDeltaX( deltaX );
-        sr.setDeltaY( deltaY );
+        sr.setType(GENERAL_LINE);
+        sr.setDeltaX(deltaX);
+        sr.setDeltaY(deltaY);
         return sr;
     }
 
@@ -132,8 +134,8 @@ public final class StrightEdgeRecord extends FlashItem {
      */
     public static StrightEdgeRecord newHLine( int deltaX ) {
         StrightEdgeRecord sr = new StrightEdgeRecord();
-        sr.setType( HORIZ_LINE );
-        sr.setDeltaX( deltaX );
+        sr.setType(HORIZ_LINE);
+        sr.setDeltaX(deltaX);
         return sr;
     }
 
@@ -145,66 +147,69 @@ public final class StrightEdgeRecord extends FlashItem {
      */
     public static StrightEdgeRecord newVLine( int deltaY ) {
         StrightEdgeRecord sr = new StrightEdgeRecord();
-        sr.setType( VERT_LINE );
-        sr.setDeltaY( deltaY );
+        sr.setType(VERT_LINE);
+        sr.setDeltaY(deltaY);
         return sr;
     }
 
     public void write( FlashOutput fob ) {
         fob.writeBits(0x3, 2);
         switch( type ) {
-            case GENERAL_LINE: {
-                int nBits = Util.getMinBitsS( Util.getMax(deltaX, deltaY) );
-                if( nBits < 3 ) nBits = 3;
-                fob.writeBits(nBits-2, 4);
-                fob.writeBit(1);
-                fob.writeBits(deltaX, nBits);
-                fob.writeBits(deltaY, nBits);
-                break;
-            }
-            case VERT_LINE: {
-                int nBits = Util.getMinBitsS( deltaY );
-                if( nBits < 3 ) nBits = 3;
-                fob.writeBits(nBits-2, 4);
-                fob.writeBit(0);
-                fob.writeBit(1);
-                fob.writeBits(deltaY, nBits);
-                break;
-            }
-            case HORIZ_LINE: {
-                int nBits = Util.getMinBitsS( deltaX );
-                if( nBits < 3 ) nBits = 3;
-                fob.writeBits(nBits-2, 4);
-                fob.writeBit(0);
-                fob.writeBit(0);
-                fob.writeBits(deltaX, nBits);
-                break;
-            }
+            case GENERAL_LINE:
+                {
+                    int nBits = Util.getMinBitsS(Util.getMax(deltaX, deltaY));
+                    if( nBits<3 ) nBits = 3;
+                    fob.writeBits(nBits - 2, 4);
+                    fob.writeBit(1);
+                    fob.writeBits(deltaX, nBits);
+                    fob.writeBits(deltaY, nBits);
+                    break;
+                }
+            case VERT_LINE:
+                {
+                    int nBits = Util.getMinBitsS(deltaY);
+                    if( nBits<3 ) nBits = 3;
+                    fob.writeBits(nBits - 2, 4);
+                    fob.writeBit(0);
+                    fob.writeBit(1);
+                    fob.writeBits(deltaY, nBits);
+                    break;
+                }
+            case HORIZ_LINE:
+                {
+                    int nBits = Util.getMinBitsS(deltaX);
+                    if( nBits<3 ) nBits = 3;
+                    fob.writeBits(nBits - 2, 4);
+                    fob.writeBit(0);
+                    fob.writeBit(0);
+                    fob.writeBits(deltaX, nBits);
+                    break;
+                }
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
         switch( type ) {
             case GENERAL_LINE:
-                out.println( indent+"    line ("+deltaX+","+deltaY+")" );
+                out.println(indent + "    line (" + deltaX + "," + deltaY + ")");
                 break;
             case VERT_LINE:
-                out.println( indent+"    vline ("+deltaY+")" );
+                out.println(indent + "    vline (" + deltaY + ")");
                 break;
             case HORIZ_LINE:
-                out.println( indent+"    hline ("+deltaX+")" );
+                out.println(indent + "    hline (" + deltaX + ")");
                 break;
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((StrightEdgeRecord)item).type = type;
-        ((StrightEdgeRecord)item).deltaX = deltaX;
-        ((StrightEdgeRecord)item).deltaY = deltaY;
+        ((StrightEdgeRecord) item).type = type;
+        ((StrightEdgeRecord) item).deltaX = deltaX;
+        ((StrightEdgeRecord) item).deltaY = deltaY;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new StrightEdgeRecord(), copier );
+        return copyInto(new StrightEdgeRecord(), copier);
     }
 }

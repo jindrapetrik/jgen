@@ -50,13 +50,12 @@
 
 package com.iv.flash.api.text;
 
+import com.iv.flash.api.shape.BareShape;
 import com.iv.flash.parser.Parser;
-import com.iv.flash.util.*;
-import com.iv.flash.cache.*;
-import com.iv.flash.api.*;
-import com.iv.flash.api.shape.*;
-import java.io.*;
+import com.iv.flash.util.Util;
+
 import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 /**
  * This class defines flash font.
@@ -201,14 +200,14 @@ import java.awt.geom.Rectangle2D;
  */
 public final class Font {
 
-    public static final int HAS_LAYOUT    = 0x80;
-    public static final int SHIFT_JIS     = 0x40;
-    public static final int UNICODE       = 0x20;
-    public static final int ANSI          = 0x10;
-    public static final int WIDE_OFFSETS  = 0x08;
-    public static final int WIDE_CODES    = 0x04;
-    public static final int ITALIC        = 0x02;
-    public static final int BOLD          = 0x01;
+    public static final int HAS_LAYOUT = 0x80;
+    public static final int SHIFT_JIS = 0x40;
+    public static final int UNICODE = 0x20;
+    public static final int ANSI = 0x10;
+    public static final int WIDE_OFFSETS = 0x08;
+    public static final int WIDE_CODES = 0x04;
+    public static final int ITALIC = 0x02;
+    public static final int BOLD = 0x01;
 
     public int flags;               // flags
     public int langCode;            // language code
@@ -235,7 +234,7 @@ public final class Font {
     private Rectangle2D[] bounds;   // parsed bounds (parsed from bounds buffer on demand)
 
     public Font() {
-        init( null );
+        init(null);
     }
 
     /**
@@ -246,18 +245,18 @@ public final class Font {
      */
     public static Font createDummyFont( String fontName ) {
         Font f = new Font();
-        f.init( fontName );
+        f.init(fontName);
         return f;
     }
 
     private void init( String fontName ) {
-        flags = HAS_LAYOUT | ANSI;
-        fontName = fontName;
-        codeTable = new int[] { ' ' };
-        advanceTable = new int[] { 0 };
-        kernRightCodes = kernAdjustment = kernLeftCodes = new int[] { 0 };
+        flags = HAS_LAYOUT|ANSI;
+        this.fontName = fontName;
+        codeTable = new int[]{' '};
+        advanceTable = new int[]{0};
+        kernRightCodes = kernAdjustment = kernLeftCodes = new int[]{0};
         fileBuffer = new byte[0];
-        glyphOffsets = new int[] { 0, 0 };
+        glyphOffsets = new int[]{0, 0};
     }
 
     /**
@@ -279,7 +278,7 @@ public final class Font {
      * @return number of glyphs
      */
     public int getNumGlyph() {
-        return glyphOffsets.length-1;
+        return glyphOffsets.length - 1;
     }
 
     /**
@@ -290,11 +289,12 @@ public final class Font {
      */
     public int getIndex( int ch ) {
         try {
-            int idx = ch-' '+blankPos;
+            int idx = ch - ' ' + blankPos;
             if( codeTable[idx] == ch ) return idx;
-        } catch( ArrayIndexOutOfBoundsException e ) {}
+        } catch( ArrayIndexOutOfBoundsException e ) {
+        }
 
-        for( int i=0; i<codeTable.length; i++ ) {
+        for( int i = 0; i<codeTable.length; i++ ) {
             if( ch == codeTable[i] ) return i;
         }
         return -1;
@@ -323,7 +323,6 @@ public final class Font {
         }
     }
 
-
     /**
      * Return adjustment from kerning table for specified pair of characters
      * <p>
@@ -334,7 +333,7 @@ public final class Font {
      * @return adjustment value for the pair of character
      */
     public int getKerning( int ch_left, int ch_right ) {
-        for( int i=0; i<kernLeftCodes.length; i++ ) {
+        for( int i = 0; i<kernLeftCodes.length; i++ ) {
             if( ch_left == kernLeftCodes[i] && ch_right == kernRightCodes[i] ) {
                 return kernAdjustment[i];
             }
@@ -352,8 +351,8 @@ public final class Font {
     public BareShape[] getGlyphs() {
         if( glyphs == null ) {
             Parser p = new Parser();
-            glyphs = new BareShape[ getNumGlyph() ];
-            for( int i=0; i<glyphs.length; i++ ) {
+            glyphs = new BareShape[getNumGlyph()];
+            for( int i = 0; i<glyphs.length; i++ ) {
                 p.init(fileBuffer, glyphOffsets[i], fileBuffer.length);
                 glyphs[i] = BareShape.parseBareShape(p);
             }
@@ -369,9 +368,9 @@ public final class Font {
     public Rectangle2D[] getGlyphBounds() {
         if( bounds == null && boundsBuffer != null ) {
             Parser p = new Parser();
-            bounds = new Rectangle2D[ getNumGlyph() ];
+            bounds = new Rectangle2D[getNumGlyph()];
             p.init(boundsBuffer, boundsOffset, boundsBuffer.length);
-            for( int i=0; i<bounds.length; i++ ) {
+            for( int i = 0; i<bounds.length; i++ ) {
                 bounds[i] = p.getRect();
             }
         }
@@ -387,13 +386,13 @@ public final class Font {
      * @return true if this font is large then the specified one
      */
     public boolean isLargeThan( Font f ) {
-        if( getNumGlyph() > f.getNumGlyph() ) return true;
-        if( getNumGlyph() < f.getNumGlyph() ) return false;
+        if( getNumGlyph()>f.getNumGlyph() ) return true;
+        if( getNumGlyph()<f.getNumGlyph() ) return false;
 
         if( (f.flags&Font.HAS_LAYOUT) != 0 && (flags&Font.HAS_LAYOUT) == 0 ) return false;
         if( (flags&Font.HAS_LAYOUT) != 0 && (f.flags&Font.HAS_LAYOUT) == 0 ) return true;
 
-        return getFontSize() > f.getFontSize();
+        return getFontSize()>f.getFontSize();
     }
 
     /**
@@ -415,7 +414,7 @@ public final class Font {
     }
 
     public void printContent( PrintStream out, String indent, int id ) {
-        out.println( indent+"Font: id="+id+", fontName="+fontName+", flags="+Util.w2h(flags)+", nGlyph="+(glyphOffsets.length-1) );
+        out.println(indent + "Font: id=" + id + ", fontName=" + fontName + ", flags=" + Util.w2h(flags) + ", nGlyph=" + (glyphOffsets.length - 1));
         /*
         out.println( indent+"  Glyphs:" );
         BareShape[] shapes = getGlyphs();
@@ -424,43 +423,45 @@ public final class Font {
             shapes[i].printContent(out, indent+"      ");
         }
         */
-        out.print( indent+"  CodeTable:" );
-        for( int i=0; i<codeTable.length; i++ ) {
+        out.print(indent + "  CodeTable:");
+        for( int i = 0; i<codeTable.length; i++ ) {
             if( (i%10) == 0 ) {
-                out.println(); out.print( indent+"    " );
+                out.println();
+                out.print(indent + "    ");
             }
             if( (flags&WIDE_CODES) != 0 ) {
-                out.print( Util.b2h(i)+"["+Util.toPrint( (char)codeTable[i] )+"(0x"+Util.w2h(codeTable[i])+")] " );
+                out.print(Util.b2h(i) + "[" + Util.toPrint((char) codeTable[i]) + "(0x" + Util.w2h(codeTable[i]) + ")] ");
             } else {
-                out.print( Util.b2h(i)+"["+Util.toPrint( (char)codeTable[i] )+"(0x"+Util.b2h(codeTable[i])+")] " );
+                out.print(Util.b2h(i) + "[" + Util.toPrint((char) codeTable[i]) + "(0x" + Util.b2h(codeTable[i]) + ")] ");
             }
         }
         out.println();
         if( (flags&HAS_LAYOUT) != 0 ) {
-            out.println( indent+"  hasLayout: ascent="+ascent+", descent="+descent+", leading="+leading );
+            out.println(indent + "  hasLayout: ascent=" + ascent + ", descent=" + descent + ", leading=" + leading);
 
-            out.println( indent+"  bounds: " );
+            out.println(indent + "  bounds: ");
             Rectangle2D[] bounds = getGlyphBounds();
-            for( int i=0; i<bounds.length; i++ ) {
-                out.println( indent+"    index="+i+", rect: "+bounds[i].toString() );
+            for( int i = 0; i<bounds.length; i++ ) {
+                out.println(indent + "    index=" + i + ", rect: " + bounds[i].toString());
             }
-            out.print( indent+"  AdvanceTable:" );
-            for( int i=0; i<advanceTable.length; i++ ) {
+            out.print(indent + "  AdvanceTable:");
+            for( int i = 0; i<advanceTable.length; i++ ) {
                 if( (i%10) == 0 ) {
-                    out.println(); out.print( indent+"    " );
+                    out.println();
+                    out.print(indent + "    ");
                 }
-                out.print( Util.b2h(i)+"["+advanceTable[i]+"] " );
+                out.print(Util.b2h(i) + "[" + advanceTable[i] + "] ");
             }
             out.println();
-            out.println( indent+"  KerningTable:" );
-            for( int i=0; i<kernLeftCodes.length; i++ ) {
+            out.println(indent + "  KerningTable:");
+            for( int i = 0; i<kernLeftCodes.length; i++ ) {
                 int lc = kernLeftCodes[i];
                 int rc = kernRightCodes[i];
                 int ad = kernAdjustment[i];
                 if( (flags&WIDE_CODES) != 0 ) {
-                    out.println( indent+"    "+"["+Util.toPrint((char)lc)+"(0x"+Util.w2h(lc)+")] --> ["+Util.toPrint((char)rc)+"(0x"+Util.w2h(rc)+")] = "+ad );
+                    out.println(indent + "    " + "[" + Util.toPrint((char) lc) + "(0x" + Util.w2h(lc) + ")] --> [" + Util.toPrint((char) rc) + "(0x" + Util.w2h(rc) + ")] = " + ad);
                 } else {
-                    out.println( indent+"    "+"["+Util.toPrint((char)lc)+"(0x"+Util.b2h(lc)+")] --> ["+Util.toPrint((char)rc)+"(0x"+Util.b2h(rc)+")] = "+ad );
+                    out.println(indent + "    " + "[" + Util.toPrint((char) lc) + "(0x" + Util.b2h(lc) + ")] --> [" + Util.toPrint((char) rc) + "(0x" + Util.b2h(rc) + ")] = " + ad);
                 }
             }
         }
@@ -472,24 +473,24 @@ public final class Font {
      * @param font   specified font copy all the data to
      */
     public void copyTo( Font font ) {
-        font.flags          = flags;
-        font.langCode       = langCode;
-        font.fontName       = fontName;
-        font.fontKey        = fontKey;
-        font.fileBuffer     = fileBuffer;
-        font.glyphOffsets   = glyphOffsets;
-        font.glyphs         = glyphs;
-        font.codeTable      = codeTable;
-        font.blankPos       = blankPos;
-        font.advanceTable   = advanceTable;
-        font.boundsBuffer   = boundsBuffer;
-        font.boundsOffset   = boundsOffset;
-        font.boundsLength   = boundsLength;
-        font.bounds         = bounds;
-        font.ascent         = ascent;
-        font.descent        = descent;
-        font.leading        = leading;
-        font.kernLeftCodes  = kernLeftCodes;
+        font.flags = flags;
+        font.langCode = langCode;
+        font.fontName = fontName;
+        font.fontKey = fontKey;
+        font.fileBuffer = fileBuffer;
+        font.glyphOffsets = glyphOffsets;
+        font.glyphs = glyphs;
+        font.codeTable = codeTable;
+        font.blankPos = blankPos;
+        font.advanceTable = advanceTable;
+        font.boundsBuffer = boundsBuffer;
+        font.boundsOffset = boundsOffset;
+        font.boundsLength = boundsLength;
+        font.bounds = bounds;
+        font.ascent = ascent;
+        font.descent = descent;
+        font.leading = leading;
+        font.kernLeftCodes = kernLeftCodes;
         font.kernRightCodes = kernRightCodes;
         font.kernAdjustment = kernAdjustment;
         /*

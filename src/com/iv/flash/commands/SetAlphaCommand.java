@@ -50,15 +50,14 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
 import com.iv.flash.context.Context;
+import com.iv.flash.util.*;
 
 public class SetAlphaCommand extends GenericCommand {
 
-    public SetAlphaCommand() {}
+    public SetAlphaCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         Instance inst = getCommandInstance(file, context, parent, frameNum);
@@ -66,18 +65,18 @@ public class SetAlphaCommand extends GenericCommand {
         // process corresponding flash def first
         processFlashDef(inst, file, context);
 
-        String percent = getParameter( context, "percent" );
+        String percent = getParameter(context, "percent");
         int f = 256;
 
         if( percent != null ) {
             try {
                 f = (int) (Double.valueOf(percent).doubleValue()*256/100.0);
-                if( f < 0 || f > 256 ) {
-                    Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
+                if( f<0 || f>256 ) {
+                    Log.logRB(Resource.INVALALPHA, new Object[]{percent, getCommandName()});
                     f = 256;
                 }
             } catch( NumberFormatException e ) {
-                Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
+                Log.logRB(Resource.INVALALPHA, new Object[]{percent, getCommandName()});
                 f = 256;
             }
         }

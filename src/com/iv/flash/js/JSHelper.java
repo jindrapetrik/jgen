@@ -1,15 +1,12 @@
 package com.iv.flash.js;
 
-import java.io.*;
-import java.net.URL;
-import java.net.MalformedURLException;
-import java.util.*;
-import java.lang.reflect.*;
+import com.iv.flash.util.Log;
+import com.iv.flash.util.Resource;
 import org.mozilla.javascript.*;
-import org.mozilla.javascript.tools.ToolErrorReporter;
 
-
-import com.iv.flash.util.*;
+import java.io.*;
+import java.net.MalformedURLException;
+import java.net.URL;
 
 /**
  * @author Norris Boyd
@@ -28,7 +25,7 @@ public class JSHelper {
 
         // define "arguments" array in the top-level object
         if( args == null ) args = new String[0];
-        Object[] array = args;
+        //Object[] array = args;
         Scriptable argsObj = cx.newArray(global, args);
         global.defineProperty("arguments", argsObj,
                               ScriptableObject.DONTENUM);
@@ -38,7 +35,7 @@ public class JSHelper {
     /**
      *  Execute the given arguments
      */
-    public static int execFile(String fileName, String args[], PrintStream out) {
+    public static int execFile( String fileName, String args[], PrintStream out ) {
 
         Context cx = init(args, out, null);
 
@@ -52,7 +49,7 @@ public class JSHelper {
     /**
      *  Execute the given arguments
      */
-    public static int execFile(String fileName, String args[], PrintStream out, com.iv.flash.context.Context genContext) {
+    public static int execFile( String fileName, String args[], PrintStream out, com.iv.flash.context.Context genContext ) {
 
         Context cx = init(args, out, genContext);
 
@@ -67,12 +64,11 @@ public class JSHelper {
      *  Execute the given arguments
      */
     public static int execString( String js_text, String args[],
-                            PrintStream out, com.iv.flash.context.Context genContext )
-    {
+                                  PrintStream out, com.iv.flash.context.Context genContext ) {
         Context cx = init(args, out, genContext);
 
         StringReader in = new StringReader(js_text);
-        String source = js_text.length()>20? js_text.substring(0,20)+"...": js_text;
+        String source = js_text.length()>20? js_text.substring(0, 20) + "...": js_text;
         evaluateReader(cx, global, in, source, 1);
 
         cx.exit();
@@ -83,8 +79,8 @@ public class JSHelper {
         return getGlobal(null);
     }
 
-    public static Global getGlobal(com.iv.flash.context.Context genContext) {
-        if (global == null) {
+    public static Global getGlobal( com.iv.flash.context.Context genContext ) {
+        if( global == null ) {
             try {
                 global = new Global(Context.enter(), genContext);
             } finally {
@@ -97,37 +93,36 @@ public class JSHelper {
         return global;
     }
 
-    public static void processFile(Context cx, Scriptable scope,
-                                   String filename)
-    {
-        Reader in = null;
+    public static void processFile( Context cx, Scriptable scope,
+                                    String filename ) {
+        Reader in;
         // Try filename first as URL
         try {
             URL url = new URL(filename);
             InputStream is = url.openStream();
             in = new BufferedReader(new InputStreamReader(is));
-        }  catch (MalformedURLException mfex) {
+        } catch( MalformedURLException mfex ) {
             // fall through to try it as a file
             in = null;
-        } catch (IOException ioex) {
+        } catch( IOException ioex ) {
             Context.reportError(IVErrorReporter.getMessage(
-                "msg.couldnt.open.url", filename, ioex.toString()));
+                    "msg.couldnt.open.url", filename, ioex.toString()));
             exitCode = EXITCODE_FILE_NOT_FOUND;
             return;
         }
 
-        if (in == null) {
+        if( in == null ) {
             // Try filename as file
             try {
                 in = new FileReader(filename);
                 filename = new java.io.File(filename).getCanonicalPath();
-            } catch (FileNotFoundException ex) {
+            } catch( FileNotFoundException ex ) {
                 Context.reportError(IVErrorReporter.getMessage(
-                    "msg.couldnt.open",
-                    filename));
+                        "msg.couldnt.open",
+                        filename));
                 exitCode = EXITCODE_FILE_NOT_FOUND;
                 return;
-            } catch (IOException ioe) {
+            } catch( IOException ioe ) {
                 Log.logRB(Resource.JSERROR, ioe);
             }
         }
@@ -137,20 +132,19 @@ public class JSHelper {
         evaluateReader(cx, scope, in, filename, 1);
     }
 
-    public static Object evaluateReader(Context cx, Scriptable scope,
-                                        Reader in, String sourceName,
-                                        int lineno)
-    {
+    public static Object evaluateReader( Context cx, Scriptable scope,
+                                         Reader in, String sourceName,
+                                         int lineno ) {
         Object result = cx.getUndefinedValue();
         try {
             result = cx.evaluateReader(scope, in, sourceName, lineno, null);
-        } catch (WrappedException we) {
+        } catch( WrappedException we ) {
             Log.logRB(Resource.JSERROR, we);
-        } catch (EcmaError ee) {
+        } catch( EcmaError ee ) {
             String msg = IVErrorReporter.getMessage(
-                "msg.uncaughtJSException", ee.toString());
+                    "msg.uncaughtJSException", ee.toString());
             exitCode = EXITCODE_RUNTIME_ERROR;
-            if (ee.getSourceName() != null) {
+            if( ee.getSourceName() != null ) {
                 Context.reportError(msg, ee.getSourceName(),
                                     ee.getLineNumber(),
                                     ee.getLineSource(),
@@ -158,24 +152,24 @@ public class JSHelper {
             } else {
                 Context.reportError(msg);
             }
-        } catch (EvaluatorException ee) {
+        } catch( EvaluatorException ee ) {
             // Already printed message.
             exitCode = EXITCODE_RUNTIME_ERROR;
-        } catch (JavaScriptException jse) {
+        } catch( JavaScriptException jse ) {
             // Need to propagate ThreadDeath exceptions.
             Object value = jse.getValue();
-            if (value instanceof ThreadDeath)
+            if( value instanceof ThreadDeath )
                 throw (ThreadDeath) value;
             exitCode = EXITCODE_RUNTIME_ERROR;
             Context.reportError(IVErrorReporter.getMessage(
-                "msg.uncaughtJSException",
-                jse.getMessage()));
-        } catch (IOException ioe) {
+                    "msg.uncaughtJSException",
+                    jse.getMessage()));
+        } catch( IOException ioe ) {
             Log.logRB(Resource.JSERROR, ioe);
         } finally {
             try {
                 in.close();
-            } catch (IOException ioe) {
+            } catch( IOException ioe ) {
                 Log.logRB(Resource.JSERROR, ioe);
             }
         }
@@ -236,7 +230,7 @@ public class JSHelper {
         return Global.getInstance(getGlobal()).getIn();
     }
 
-    public static void setIn(InputStream in) {
+    public static void setIn( InputStream in ) {
         Global.getInstance(getGlobal()).setIn(in);
     }
 
@@ -244,7 +238,7 @@ public class JSHelper {
         return Global.getInstance(getGlobal()).getOut();
     }
 
-    public static void setOut(PrintStream out) {
+    public static void setOut( PrintStream out ) {
         Global.getInstance(getGlobal()).setOut(out);
     }
 
@@ -252,7 +246,7 @@ public class JSHelper {
         return Global.getInstance(getGlobal()).getErr();
     }
 
-    public static void setErr(PrintStream err) {
+    public static void setErr( PrintStream err ) {
         Global.getInstance(getGlobal()).setErr(err);
     }
 

@@ -50,9 +50,11 @@
 
 package com.iv.flash.api.shape;
 
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.parser.Parser;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
+
 import java.io.PrintStream;
 
 /**
@@ -72,7 +74,8 @@ public final class MorphGradient extends FlashItem {
     /**
      * Creates empty gradient
      */
-    public MorphGradient() {}
+    public MorphGradient() {
+    }
 
     /**
      * Creates gradient with one transition
@@ -84,7 +87,7 @@ public final class MorphGradient extends FlashItem {
      */
     public MorphGradient( int ratio_start, Color color_start, int ratio_end, Color color_end ) {
         nGrads = 0;
-        addTransition( ratio_start, color_start, ratio_end, color_end );
+        addTransition(ratio_start, color_start, ratio_end, color_end);
     }
 
     public Color[] getColorsStart() {
@@ -126,7 +129,7 @@ public final class MorphGradient extends FlashItem {
     public static MorphGradient parse( Parser p ) {
         MorphGradient g = new MorphGradient();
         int nGrads = p.getUByte();
-        for( int i=0; i<nGrads; i++ ) {
+        for( int i = 0; i<nGrads; i++ ) {
             int ratio_start = p.getUByte();
             AlphaColor color_start = AlphaColor.parse(p);
             int ratio_end = p.getUByte();
@@ -138,34 +141,36 @@ public final class MorphGradient extends FlashItem {
 
     public void write( FlashOutput fob ) {
         fob.writeByte(nGrads);
-        for( int i=0; i<nGrads; i++ ) {
-            fob.writeByte( ratios_start[i] );
+        for( int i = 0; i<nGrads; i++ ) {
+            fob.writeByte(ratios_start[i]);
             colors_start[i].writeRGBA(fob);
-            fob.writeByte( ratios_end[i] );
+            fob.writeByte(ratios_end[i]);
             colors_end[i].writeRGBA(fob);
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"MorphGradient: num="+nGrads );
-        for( int i=0; i<nGrads; i++ ) {
-            out.println( indent+"    ratio_start["+i+"]="+ratios_start[i] );
-            out.print(   indent+"    color_start["+i+"]=" ); colors_start[i].printContent(out, "");
-            out.println( indent+"    ratio_end["+i+"]="+ratios_end[i] );
-            out.print(   indent+"    color_end["+i+"]=" ); colors_end[i].printContent(out, "");
+        out.println(indent + "MorphGradient: num=" + nGrads);
+        for( int i = 0; i<nGrads; i++ ) {
+            out.println(indent + "    ratio_start[" + i + "]=" + ratios_start[i]);
+            out.print(indent + "    color_start[" + i + "]=");
+            colors_start[i].printContent(out, "");
+            out.println(indent + "    ratio_end[" + i + "]=" + ratios_end[i]);
+            out.print(indent + "    color_end[" + i + "]=");
+            colors_end[i].printContent(out, "");
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        for( int i=0; i<nGrads; i++ ) {
-            ((MorphGradient)item).addTransition(
-                ratios_start[i], colors_start[i], ratios_end[i], colors_end[i]);
+        for( int i = 0; i<nGrads; i++ ) {
+            ((MorphGradient) item).addTransition(
+                    ratios_start[i], colors_start[i], ratios_end[i], colors_end[i]);
         }
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new MorphGradient(), copier );
+        return copyInto(new MorphGradient(), copier);
     }
 }
 

@@ -50,18 +50,16 @@
 
 package com.iv.flash.api;
 
-import com.iv.flash.util.*;
-import com.iv.flash.commands.*;
-
+import com.iv.flash.api.action.DoAction;
+import com.iv.flash.api.action.Program;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
-import com.iv.flash.api.action.*;
+import com.iv.flash.commands.GenericCommand;
 import com.iv.flash.context.Context;
+import com.iv.flash.util.*;
 
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
-import java.io.*;
-import java.util.*;
 
 /**
  * A movie frame
@@ -80,7 +78,8 @@ public final class Frame extends IVVector {
     /**
      * Creates empty frame
      */
-    public Frame() {}
+    public Frame() {
+    }
 
     /**
      * Creates frame of specified capacity
@@ -88,7 +87,7 @@ public final class Frame extends IVVector {
      * @param capacity capacity of created frame
      */
     public Frame( int capacity ) {
-        super( capacity );
+        super(capacity);
     }
 
     /**
@@ -100,7 +99,7 @@ public final class Frame extends IVVector {
      * @param data   vector to copy from
      */
     public Frame( IVVector data ) {
-        super( data );
+        super(data);
     }
 
     /**
@@ -181,7 +180,7 @@ public final class Frame extends IVVector {
         inst.matrix = matrix;
         inst.cxform = cxform;
         inst.name = name;
-        addFlashObject( inst );
+        addFlashObject(inst);
         return inst;
     }
 
@@ -216,7 +215,7 @@ public final class Frame extends IVVector {
         inst.matrix = matrix;
         inst.cxform = cxform;
         inst.isMove = true;
-        addFlashObject( inst );
+        addFlashObject(inst);
         return inst;
     }
 
@@ -229,7 +228,7 @@ public final class Frame extends IVVector {
      */
     public Instance addInstance( Instance inst, int depth ) {
         inst.depth = depth;
-        addFlashObject( inst );
+        addFlashObject(inst);
         return inst;
     }
 
@@ -245,7 +244,7 @@ public final class Frame extends IVVector {
     public RemoveObject removeInstance( int depth ) {
         RemoveObject ro = new RemoveObject();
         ro.depth = depth;
-        addFlashObject( ro );
+        addFlashObject(ro);
         return ro;
     }
 
@@ -255,7 +254,7 @@ public final class Frame extends IVVector {
      * @param o      flash object to be added
      */
     public void addFlashObject( FlashObject o ) {
-        addElement( o );
+        addElement(o);
     }
 
     /**
@@ -265,7 +264,7 @@ public final class Frame extends IVVector {
      * @param index  specified index
      */
     public void setFlashObjectAt( FlashObject o, int index ) {
-        setElementAt( o, index );
+        setElementAt(o, index);
     }
 
     /**
@@ -275,7 +274,7 @@ public final class Frame extends IVVector {
      * @return flash object at specified index
      */
     public FlashObject getFlashObjectAt( int index ) {
-        return (FlashObject) elementAt( index );
+        return (FlashObject) elementAt(index);
     }
 
     /**
@@ -285,7 +284,7 @@ public final class Frame extends IVVector {
      * @return removed flash object
      */
     public FlashObject removeFlashObjectAt( int index ) {
-        return (FlashObject) removeElementAt( index );
+        return (FlashObject) removeElementAt(index);
     }
 
     /**
@@ -294,7 +293,7 @@ public final class Frame extends IVVector {
      * @param o      specified flash object to be removed
      */
     public void remove( FlashObject o ) {
-        removeElement( o );
+        removeElement(o);
     }
 
     /**
@@ -306,8 +305,8 @@ public final class Frame extends IVVector {
      */
     public void write( FlashOutput fob ) {
         if( name != null ) writeFrameLabel(fob);
-        super.write( fob );
-        Tag.SHOWFRAME_TAG.write( fob );
+        super.write(fob);
+        Tag.SHOWFRAME_TAG.write(fob);
     }
 
     /**
@@ -320,11 +319,11 @@ public final class Frame extends IVVector {
      */
     public void generate( FlashOutput fob, DepsCollector dc ) {
         if( name != null ) writeFrameLabel(fob);
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
-            fo.generate( fob, dc );
+            fo.generate(fob, dc);
         }
-        Tag.SHOWFRAME_TAG.write( fob );
+        Tag.SHOWFRAME_TAG.write(fob);
     }
 
     /**
@@ -333,7 +332,7 @@ public final class Frame extends IVVector {
      * @param dc     dependencies collector
      */
     public void collectDeps( DepsCollector dc ) {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
             fo.collectDeps(dc);
         }
@@ -347,8 +346,8 @@ public final class Frame extends IVVector {
      * @exception IVException
      */
     public void process( FlashFile file, Context context ) throws IVException {
-        name = context.apply( name );
-        for( int i=0; i<top; i++ ) {
+        name = context.apply(name);
+        for( int i = 0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
             file.processObject(fo, context);
         }
@@ -363,8 +362,8 @@ public final class Frame extends IVVector {
      * @param frame   this frame's number in the parent script's timelime
      * @exception IVException thrown if there were some errors during command processing
      */
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        for( int i=0; i<top; i++ ) {
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) {
+        for( int i = 0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
             if( !(fo instanceof Instance) ) continue;
             Instance instance = (Instance) fo;
@@ -372,19 +371,19 @@ public final class Frame extends IVVector {
 
             if( cmd != null ) {
                 try {
-                    cmd.doCommand( file, context, parent, frame );
+                    cmd.doCommand(file, context, parent, frame);
                 } catch( Throwable t ) {
-                    Log.logRB( Resource.ERRDOCMD, new Object[] {
-                                    file.getFullName(), parent.getName(),
-                                    String.valueOf(frame+1), cmd.getCommandName() }, t );
+                    Log.logRB(Resource.ERRDOCMD, new Object[]{
+                        file.getFullName(), parent.getName(),
+                        String.valueOf(frame + 1), cmd.getCommandName()}, t);
 
                     if( PropertyManager.showErrorsInline ) {
                         // create script with gray rectangle and text in place of the placeholder
                         Script script = new Script(1);
                         Frame fr = script.newFrame();
                         Shape shape = new Shape();
-                        shape.setLineStyle( new LineStyle(20, AlphaColor.black) );
-                        shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( 150, 150, 150, 150 ) ) );
+                        shape.setLineStyle(new LineStyle(20, AlphaColor.black));
+                        shape.setFillStyle0(FillStyle.newSolid(new AlphaColor(150, 150, 150, 150)));
                         Rectangle2D r = GeomHelper.newRectangle(-1024, -1024, 2048, 2048);
                         shape.drawRectangle(r);
                         shape.setBounds(r);
@@ -392,13 +391,13 @@ public final class Frame extends IVVector {
 
                         FlashFile defFile = file.getDefaultSymbolFile();
                         if( defFile != null ) {
-                            Font font = defFile.getFont( "Arial" );
+                            Font font = defFile.getFont("Arial");
                             if( font != null ) {
-                                String msg = cmd.getCommandName()+" : "+t.getMessage();
+                                String msg = cmd.getCommandName() + " : " + t.getMessage();
                                 Text text = Text.newText();
-                                TextItem item = new TextItem( msg, font, 8*20, AlphaColor.black );
-                                text.addTextItem( item );
-                                text.setBounds( (Rectangle2D) r.clone() );
+                                TextItem item = new TextItem(msg, font, 8*20, AlphaColor.black);
+                                text.addTextItem(item);
+                                text.setBounds((Rectangle2D) r.clone());
                                 AffineTransform m = AffineTransform.getTranslateInstance(-1024, -1024);
                                 fr.addInstance(text, 2, m, null);
                             }
@@ -421,9 +420,9 @@ public final class Frame extends IVVector {
      * @param rect   specified bounds
      */
     public void addBounds( Rectangle2D rect ) {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
-            GeomHelper.add( rect, fo.getBounds() );
+            GeomHelper.add(rect, fo.getBounds());
         }
     }
 
@@ -433,8 +432,8 @@ public final class Frame extends IVVector {
      * @param f      frame to be added to this one
      */
     public void append( Frame f ) {
-        for( int i=0; i<f.size(); i++ ) {
-            addFlashObject( f.getFlashObjectAt(i) );
+        for( int i = 0; i<f.size(); i++ ) {
+            addFlashObject(f.getFlashObjectAt(i));
         }
     }
 
@@ -447,7 +446,7 @@ public final class Frame extends IVVector {
      */
     public boolean isConstant() {
         if( Util.hasVar(name) ) return false;
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
             if( !fo.isConstant() ) return false;
         }
@@ -463,12 +462,12 @@ public final class Frame extends IVVector {
      * @return Frame casted to IVVector
      */
     public IVVector getCopy( ScriptCopier copier ) {
-        Frame c = new Frame( size() );
-        for( int i=0; i<top; i++ ) {
+        Frame c = new Frame(size());
+        for( int i = 0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
-            c.setElementAt( fo.getCopy(copier), i );
+            c.setElementAt(fo.getCopy(copier), i);
         }
-        c.setName( name );
+        c.setName(name);
         return c;
     }
 
@@ -476,32 +475,33 @@ public final class Frame extends IVVector {
      * Add a stop action to this frame. We do this a lot so it's nice to
      * have this code in one place.
      */
-     public void addStopAction() {
+    public void addStopAction() {
         DoAction action = new DoAction();
 
         action.program = new Program();
         action.program.stop();
 
-        addFlashObject( action );
-     }
+        addFlashObject(action);
+    }
+
     /**
      * Add a play action to this frame. We do this a lot so it's nice to
      * have this code in one place.
      */
-     public void addPlayAction() {
+    public void addPlayAction() {
         DoAction action = new DoAction();
 
         action.program = new Program();
         action.program.play();
 
-        addFlashObject( action );
-     }
+        addFlashObject(action);
+    }
 
-     private void writeFrameLabel( FlashOutput fob ) {
-         fob.writeTag( Tag.FRAMELABEL, name.length()+(is_anchor?2:1) );
-         fob.writeStringZ( name );
-         if( is_anchor ) fob.writeByte(1);
-     }
+    private void writeFrameLabel( FlashOutput fob ) {
+        fob.writeTag(Tag.FRAMELABEL, name.length() + (is_anchor? 2: 1));
+        fob.writeStringZ(name);
+        if( is_anchor ) fob.writeByte(1);
+    }
 
 }
 

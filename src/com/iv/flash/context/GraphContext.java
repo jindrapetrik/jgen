@@ -61,28 +61,23 @@ import java.util.*;
  * @author James Taylor
  */
 
-public abstract class GraphContext extends Context
-{
+public abstract class GraphContext extends Context {
+
     public abstract List getValueList( String path );
 
     public abstract String getValue( String path );
 
-    protected List getValueListFromParent( String path )
-    {
+    protected List getValueListFromParent( String path ) {
         Context parent = getParent();
 
         // Find closest parent which is a GraphContext and call its
         // getValueList method.
 
-        while ( parent != null )
-        {
+        while( parent != null ) {
 
-            if ( parent instanceof GraphContext )
-            {
-                return ( ( GraphContext ) parent ).getValueList( path );
-            }
-            else
-            {
+            if( parent instanceof GraphContext ) {
+                return ((GraphContext) parent).getValueList(path);
+            } else {
                 parent = parent.getParent();
             }
         }
@@ -92,7 +87,7 @@ public abstract class GraphContext extends Context
         return null;
     }
 
-   /**
+    /**
      * Sort given List of contexts using given path 'sortby' as a key
      *
      * @param list List to sort
@@ -103,31 +98,25 @@ public abstract class GraphContext extends Context
 
     public static List sortValueList( List list,
                                       final String sortby,
-                                      final boolean ascending )
-    {
+                                      final boolean ascending ) {
         // create list to sort into
 
-        ArrayList newList = new ArrayList( list );
+        ArrayList newList = new ArrayList(list);
 
         // sort
 
-        Collections.sort( newList, new java.util.Comparator()
-            {
-                public int compare( Object o1, Object o2 )
-                {
-                    String val1 = ( ( GraphContext ) o1 ).getValue( sortby );
-                    String val2 = ( ( GraphContext ) o2 ).getValue( sortby );
+        Collections.sort(newList, new java.util.Comparator() {
+            public int compare( Object o1, Object o2 ) {
+                String val1 = ((GraphContext) o1).getValue(sortby);
+                String val2 = ((GraphContext) o2).getValue(sortby);
 
-                    if( ascending )
-                    {
-                        return val1.compareTo( val2 );
-                    }
-                    else
-                    {
-                        return val2.compareTo( val1 );
-                    }
+                if( ascending ) {
+                    return val1.compareTo(val2);
+                } else {
+                    return val2.compareTo(val1);
                 }
             }
+        }
         );
 
         return newList;

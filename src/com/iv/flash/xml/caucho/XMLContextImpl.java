@@ -50,19 +50,13 @@
 
 package com.iv.flash.xml.caucho;
 
-
-import com.iv.flash.xml.*;
-import com.iv.flash.context.*;
-import com.iv.flash.util.*;
+import com.caucho.xpath.XPath;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.XMLContext;
+import com.iv.flash.util.Log;
+import org.w3c.dom.Node;
 
 import java.util.*;
-
-import javax.xml.transform.TransformerException;
-
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.NodeIterator;
-
-import com.caucho.xpath.*;
 
 /**
  * Resin XML context
@@ -99,7 +93,7 @@ public class XMLContextImpl extends XMLContext {
         try {
             String value = XPath.evalString(path, node);
 
-            if( value != null && value.length() > 0 /*&& !isUndefined( xo )*/ ) {
+            if( value != null && value.length()>0 /*&& !isUndefined( xo )*/ ) {
                 return value;
             }
         } catch( com.caucho.xpath.XPathException e ) {
@@ -109,7 +103,7 @@ public class XMLContextImpl extends XMLContext {
             Log.logRB(e);
         }
 
-        return getValueFromParent( path );
+        return getValueFromParent(path);
     }
 
     /**
@@ -140,7 +134,7 @@ public class XMLContextImpl extends XMLContext {
         // atomic type. Neither of these suit our purposes ( I think ) so for
         // now defer to the parent.
 
-        return getValueListFromParent( path );
+        return getValueListFromParent(path);
     }
 
 }

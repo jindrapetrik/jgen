@@ -50,8 +50,9 @@
 
 package com.iv.flash.util;
 
-import java.util.*;
 import java.io.*;
+import java.util.ResourceBundle;
+import java.util.StringTokenizer;
 
 /**
  * This exception is thrown if there any errors during generation process.
@@ -145,7 +146,7 @@ public class IVException extends Exception {
             StringBuffer msg = new StringBuffer();
             String ourMsg = "";
             if( key != null ) {
-                ourMsg = bundle==null? Log.getMessage(key, parms): Log.getMessage(bundle, key, parms);
+                ourMsg = bundle == null? Log.getMessage(key, parms): Log.getMessage(bundle, key, parms);
                 if( ourMsg != null ) {
                     msg.append(ourMsg);
                 }
@@ -169,17 +170,18 @@ public class IVException extends Exception {
      *
      * @param s <code>PrintStream</code> to use for output
      */
-    public void printStackTrace(PrintStream s) {
-        if( Util.javaVersion >= 1.4 ) super.printStackTrace(s);
+    public void printStackTrace( PrintStream s ) {
+        if( Util.javaVersion>=1.4 )
+            super.printStackTrace(s);
         else {
-            synchronized (s) {
+            synchronized( s ) {
                 s.println(this);
                 IVVector trace = getStackTrace(this);
-                for (int i=0; i < trace.size(); i++)
+                for( int i = 0; i<trace.size(); i++ )
                     s.println(trace.elementAt(i));
 
                 Throwable ourCause = getCause();
-                if (ourCause != null)
+                if( ourCause != null )
                     printStackTraceAsCause(ourCause, s, trace);
             }
         }
@@ -188,26 +190,27 @@ public class IVException extends Exception {
     /**
      * Print our stack trace as a cause for the specified stack trace.
      */
-    private static void printStackTraceAsCause(Throwable t, PrintStream s, IVVector causedTrace) {
+    private static void printStackTraceAsCause( Throwable t, PrintStream s, IVVector causedTrace ) {
 
         // Compute number of frames in common between this and caused
         IVVector trace = getStackTrace(t);
-        int m = trace.size()-1, n = causedTrace.size()-1;
-        while (m >= 0 && n >=0 && trace.elementAt(m).equals(causedTrace.elementAt(n)) ) {
-            m--; n--;
+        int m = trace.size() - 1, n = causedTrace.size() - 1;
+        while( m>=0 && n>=0 && trace.elementAt(m).equals(causedTrace.elementAt(n)) ) {
+            m--;
+            n--;
         }
         int framesInCommon = trace.size() - 1 - m;
 
         s.println("caused by: " + t);
-        for (int i=0; i <= m; i++)
+        for( int i = 0; i<=m; i++ )
             s.println(trace.elementAt(i));
-        if (framesInCommon != 0)
+        if( framesInCommon != 0 )
             s.println("\t... " + framesInCommon + " more");
 
         // Recurse if we have a cause
         if( t instanceof IVException ) {
-            Throwable ourCause = ((IVException)t).getCause();
-            if (ourCause != null)
+            Throwable ourCause = ((IVException) t).getCause();
+            if( ourCause != null )
                 printStackTraceAsCause(ourCause, s, trace);
         }
     }
@@ -219,17 +222,18 @@ public class IVException extends Exception {
      * @param s <code>PrintWriter</code> to use for output
      * @since   JDK1.1
      */
-    public void printStackTrace(PrintWriter s) {
-        if( Util.javaVersion >= 1.4 ) super.printStackTrace(s);
+    public void printStackTrace( PrintWriter s ) {
+        if( Util.javaVersion>=1.4 )
+            super.printStackTrace(s);
         else {
-            synchronized (s) {
+            synchronized( s ) {
                 s.println(this);
                 IVVector trace = getStackTrace(this);
-                for (int i=0; i < trace.size(); i++)
+                for( int i = 0; i<trace.size(); i++ )
                     s.println(trace.elementAt(i));
 
                 Throwable ourCause = getCause();
-                if (ourCause != null)
+                if( ourCause != null )
                     printStackTraceAsCause(ourCause, s, trace);
             }
         }
@@ -238,26 +242,27 @@ public class IVException extends Exception {
     /**
      * Print our stack trace as a cause for the specified stack trace.
      */
-    private static void printStackTraceAsCause(Throwable t, PrintWriter s, IVVector causedTrace) {
+    private static void printStackTraceAsCause( Throwable t, PrintWriter s, IVVector causedTrace ) {
 
         // Compute number of frames in common between this and caused
         IVVector trace = getStackTrace(t);
-        int m = trace.size()-1, n = causedTrace.size()-1;
-        while (m >= 0 && n >=0 && trace.elementAt(m).equals(causedTrace.elementAt(n)) ) {
-            m--; n--;
+        int m = trace.size() - 1, n = causedTrace.size() - 1;
+        while( m>=0 && n>=0 && trace.elementAt(m).equals(causedTrace.elementAt(n)) ) {
+            m--;
+            n--;
         }
         int framesInCommon = trace.size() - 1 - m;
 
         s.println("caused by: " + t);
-        for (int i=0; i <= m; i++)
+        for( int i = 0; i<=m; i++ )
             s.println(trace.elementAt(i));
-        if (framesInCommon != 0)
+        if( framesInCommon != 0 )
             s.println("\t... " + framesInCommon + " more");
 
         // Recurse if we have a cause
         if( t instanceof IVException ) {
-            Throwable ourCause = ((IVException)t).getCause();
-            if (ourCause != null)
+            Throwable ourCause = ((IVException) t).getCause();
+            if( ourCause != null )
                 printStackTraceAsCause(ourCause, s, trace);
         }
     }
@@ -271,14 +276,14 @@ public class IVException extends Exception {
         PrintWriter pw = new PrintWriter(sw, true);
 
         if( t instanceof IVException ) {
-            ((IVException)t).super_printStackTrace(pw);
+            ((IVException) t).super_printStackTrace(pw);
         } else {
             t.printStackTrace(pw);
         }
 
         StringTokenizer st = new StringTokenizer(sw.getBuffer().toString(), Util.lineSeparator);
         IVVector v = new IVVector(20);
-        while (st.hasMoreTokens()) {
+        while( st.hasMoreTokens() ) {
             String s = st.nextToken();
             if( s.startsWith("\tat") )
                 v.addElement(s);

@@ -50,11 +50,11 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.url.IVUrl;
+
+import java.io.IOException;
+import java.util.StringTokenizer;
 
 /**
  * Text datasource.
@@ -73,7 +73,8 @@ public class UrlDataSource extends DataSource {
 
     private IVUrl url;
 
-    public UrlDataSource() {}
+    public UrlDataSource() {
+    }
 
     /**
      * Creates datasource from specified string in the context of FlashFile.
@@ -95,21 +96,21 @@ public class UrlDataSource extends DataSource {
         url = null;
 
         if( surl == null || surl.length() == 0 ) {
-            throw new IOException( "null datasource" );
+            throw new IOException("null datasource");
         }
 
         if( surl.charAt(0) == '#' || surl.charAt(0) == '=' ) {
-            setReader( new NativeLineReader(surl) );
+            setReader(new NativeLineReader(surl));
         } else {
             StringTokenizer st = new StringTokenizer(surl, ";");
             IVVector urls = new IVVector();
             while( st.hasMoreTokens() ) {
-                url = IVUrl.newUrl( st.nextToken(), flashFile );
+                url = IVUrl.newUrl(st.nextToken(), flashFile);
                 urls.addElement(url);
             }
-            if( urls.size() > 1 ) {
+            if( urls.size()>1 ) {
                 url = null;
-                setReader( new MultipleUrlsReader(urls, flashFile) );
+                setReader(new MultipleUrlsReader(urls, flashFile));
             } else {
                 if( !url.hasDataReady() ) {
                     setReader(Util.getUrlReader(flashFile, url));

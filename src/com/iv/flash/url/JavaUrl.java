@@ -50,13 +50,13 @@
 
 package com.iv.flash.url;
 
-import java.lang.reflect.*;
-import java.io.*;
-import java.util.*;
-import java.net.*;
-import java.sql.*;
-import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Resource;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.util.Hashtable;
 
 /**
  * Implementation of fgjava:// url
@@ -75,28 +75,28 @@ public class JavaUrl extends IVUrl {
     private Class clazz;
 
     public JavaUrl( String surl ) throws IVException {
-        parse( surl );
+        parse(surl);
     }
 
     protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
-        if( idx >= 0 && idx < 10 ) {
-            throw new IVException(Resource.INVALURL, new Object[] {s});
+        if( idx>=0 && idx<10 ) {
+            throw new IVException(Resource.INVALURL, new Object[]{s});
         }
 
         String className;
         if( idx == -1 ) {
             className = s.substring(10);
         } else {
-            className = s.substring( 10, idx );
+            className = s.substring(10, idx);
         }
         try {
             clazz = Class.forName(className);
         } catch( Exception e ) {
-            throw new IVException(Resource.INVALURL, new Object[] {s}, e);
+            throw new IVException(Resource.INVALURL, new Object[]{s}, e);
         }
 
-        if( idx >= 0 ) parse(s, idx);
+        if( idx>=0 ) parse(s, idx);
     }
 
     public String getName() {
@@ -104,16 +104,16 @@ public class JavaUrl extends IVUrl {
     }
 
     public InputStream getInputStream() throws IOException {
-        InputStream is = null;
+        InputStream is;
         try {
-            Method getStream = clazz.getMethod("getStream", new Class [] { Hashtable.class } );
-            is = (InputStream) getStream.invoke( null, new Object[] { parms } );
+            Method getStream = clazz.getMethod("getStream", new Class[]{Hashtable.class});
+            is = (InputStream) getStream.invoke(null, new Object[]{parms});
         } catch( Exception e ) {
-            throw new IOException( e.getLocalizedMessage() );
+            throw new IOException(e.getLocalizedMessage());
         }
         // fgjava: urls are allowed to return a null stream
         // http://www.macromedia.com/go/15196
-        if (is == null)
+        if( is == null )
             throw new IOException("null input stream");
         return is;
     }

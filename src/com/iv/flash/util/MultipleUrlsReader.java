@@ -50,9 +50,10 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
-import java.io.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.url.IVUrl;
+
+import java.io.IOException;
 
 /**
  * Line reader which sequentially reads lines from several urls.
@@ -85,12 +86,12 @@ public class MultipleUrlsReader implements LineReader {
     }
 
     public String readLine() throws IOException {
-        if( current >= urls.size() ) return null;
+        if( current>=urls.size() ) return null;
         String line = curReader.readLine();
         if( line != null ) return line;
         curReader.close();
         current++;
-        if( current >= urls.size() ) return null;
+        if( current>=urls.size() ) return null;
         changeCurrent();
         // skip first line which is a title !!!
         readLine();
@@ -98,7 +99,7 @@ public class MultipleUrlsReader implements LineReader {
     }
 
     public void close() throws IOException {
-        if( current < urls.size() ) {
+        if( current<urls.size() ) {
             current = urls.size();
             curReader.close();
         }

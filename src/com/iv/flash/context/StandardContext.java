@@ -52,7 +52,7 @@ package com.iv.flash.context;
 
 import com.iv.flash.util.PropertyManager;
 
-import java.util.*;
+import java.util.Hashtable;
 
 /**
  * Standard generator context of name,value pairs.
@@ -67,7 +67,8 @@ public class StandardContext extends Context {
     /**
      * Creates empty context.
      */
-    public StandardContext() {}
+    public StandardContext() {
+    }
 
     /**
      * Creates context from specified hashtable.
@@ -84,7 +85,7 @@ public class StandardContext extends Context {
      * @param context parent context
      */
     public StandardContext( Context context ) {
-        setParent( context );
+        setParent(context);
     }
 
     /**
@@ -113,7 +114,7 @@ public class StandardContext extends Context {
 
     protected StandardContext( StandardContext from ) {
         table = (Hashtable) from.table.clone();
-        setParent( from.getParent() );
+        setParent(from.getParent());
     }
 
     public Object clone() {

@@ -55,23 +55,22 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.iv.flash.context.Context;
 import com.iv.flash.util.*;
 
-import com.iv.flash.context.Context;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
 
 public class GeneralListCommand extends GenericCommand {
 
-    protected String  datasource;
-    protected String  halign;
-    protected String  valign;
+    protected String datasource;
+    protected String halign;
+    protected String valign;
     protected boolean mask;
-    protected int     itemspace;
-    protected String  instancename;
+    protected int itemspace;
+    protected String instancename;
     protected boolean isVertical;
     protected boolean isFixed;
 
@@ -85,24 +84,24 @@ public class GeneralListCommand extends GenericCommand {
 
     protected String scrollPaneName;
 
-    protected void initParms( Context context ) throws IVException {
-        datasource   = getParameter( context, "datasource", "" );
-        halign       = getParameter( context, "halign" );
-        valign       = getParameter( context, "valign" );
-        mask         = getBoolParameter( context, "mask", true );
-        itemspace    = getIntParameter( context, "itemspace", 0 ) * 20;
-        instancename = getParameter( context, "instancename" );
+    protected void initParms( Context context ) {
+        datasource = getParameter(context, "datasource", "");
+        halign = getParameter(context, "halign");
+        valign = getParameter(context, "valign");
+        mask = getBoolParameter(context, "mask", true);
+        itemspace = getIntParameter(context, "itemspace", 0)*20;
+        instancename = getParameter(context, "instancename");
 
         // mx stuff
-        scrollPaneName = getParameter( context, "scrollpanename" );
+        scrollPaneName = getParameter(context, "scrollpanename");
         if( scrollPaneName != null && scrollPaneName.length() == 0 ) scrollPaneName = null;
 
-        String orient = getParameter( context, "orient", "horizontal" );
-        String spacing = getParameter( context, "spacing", "auto" );
+        String orient = getParameter(context, "orient", "horizontal");
+        String spacing = getParameter(context, "spacing", "auto");
         isVertical = orient.equalsIgnoreCase("vertical");
-        isFixed    = spacing.equalsIgnoreCase("fixed");
+        isFixed = spacing.equalsIgnoreCase("fixed");
 
-        if( (isSetFileSize=getBoolParameter(context, "setfilesize", false)) ) {
+        if( (isSetFileSize = getBoolParameter(context, "setfilesize", false)) ) {
             fileWidthAdd = getIntParameter(context, "filewidthadd", 0)*20;
             fileHeightAdd = getIntParameter(context, "fileheightadd", 0)*20;
         }
@@ -111,27 +110,27 @@ public class GeneralListCommand extends GenericCommand {
     protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         String[][] data;
         try {
-            UrlDataSource ds = new UrlDataSource(datasource,file);
+            UrlDataSource ds = new UrlDataSource(datasource, file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
+            throw new IVException(Resource.ERRDATAREAD, new Object[]{datasource, getCommandName()}, e);
         }
 
-        if( data.length < 1 ) {
-            throw new IVException(Resource.INVALDATASOURCE, new Object[] {datasource, getCommandName()});
+        if( data.length<1 ) {
+            throw new IVException(Resource.INVALDATASOURCE, new Object[]{datasource, getCommandName()});
         }
 
         Instance mainInst = getInstance();
-        Rectangle2D winBounds = GeomHelper.getTransformedSize( mainInst.matrix,
-            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) ); // mask of the list
+        Rectangle2D winBounds = GeomHelper.getTransformedSize(mainInst.matrix,
+                                                              GeomHelper.newRectangle(-1024, -1024, 2048, 2048)); // mask of the list
         winWidth = (int) winBounds.getWidth();
         winHeight = (int) winBounds.getHeight();
 
-        int clipIdx = findColumn( "clip", data );
-        int spaceIdx = findColumn( "space", data );
-        int instancenameIdx = findColumn( "instancename", data );
+        int clipIdx = findColumn("clip", data);
+        int spaceIdx = findColumn("space", data);
+        int instancenameIdx = findColumn("instancename", data);
         if( clipIdx == -1 ) {
-            throw new IVException(Resource.COLNOTFOUNDCMD, new Object[] {getCommandName(), "Clip", datasource});
+            throw new IVException(Resource.COLNOTFOUNDCMD, new Object[]{getCommandName(), "Clip", datasource});
         }
 
         Script listScript = new Script(1);
@@ -139,19 +138,19 @@ public class GeneralListCommand extends GenericCommand {
         int x = 0, y = 0;
 
         // process datasource
-        for( int row=1; row<data.length; row++ ) {
-            Context myContext = makeContext( context, data, row );
+        for( int row = 1; row<data.length; row++ ) {
+            Context myContext = makeContext(context, data, row);
             String clipName = data[row][clipIdx];
             Script template = file.getScript(clipName);
             if( template == null ) {
-                Log.logRB( Resource.CMDSCRIPTNOTFOUND, new Object[] {clipName, "List"} );
+                Log.logRB(Resource.CMDSCRIPTNOTFOUND, new Object[]{clipName, "List"});
             } else {
                 Script myScript = template.copyScript();
-                file.processScript( myScript, myContext );
+                file.processScript(myScript, myContext);
 
                 int delta = 0;
                 if( spaceIdx != -1 ) {
-                    delta = Util.toInt( data[row][spaceIdx], 0 ) * 20;
+                    delta = Util.toInt(data[row][spaceIdx], 0)*20;
                 }
                 Instance scInst = frame.addInstance(myScript, row, null, null);
                 if( instancenameIdx != -1 ) {
@@ -205,7 +204,7 @@ public class GeneralListCommand extends GenericCommand {
                 }
 
                 // set matrix
-                AffineTransform matrix = AffineTransform.getTranslateInstance(dx-myX,dy-myY);
+                AffineTransform matrix = AffineTransform.getTranslateInstance(dx - myX, dy - myY);
                 scInst.matrix = matrix;
             }
         }
@@ -217,8 +216,8 @@ public class GeneralListCommand extends GenericCommand {
             listSize = x;
         }
 
-        GeomHelper.deScaleMatrix( mainInst.matrix );
-        mainInst.matrix.translate( -winWidth/2, -winHeight/2 );
+        GeomHelper.deScaleMatrix(mainInst.matrix);
+        mainInst.matrix.translate(-winWidth/2, -winHeight/2);
 
         if( instancename != null ) {
             mainInst.name = instancename;

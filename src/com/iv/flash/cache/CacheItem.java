@@ -50,9 +50,6 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.*;
-import java.util.*;
-
 public class CacheItem {
 
     protected Object key;

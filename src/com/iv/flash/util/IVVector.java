@@ -50,9 +50,10 @@
 
 package com.iv.flash.util;
 
-import java.util.Enumeration;
-import java.io.*;
 import com.iv.flash.api.FlashItem;
+
+import java.io.PrintStream;
+import java.util.Enumeration;
 
 /**
  * Simple unsynchronized vector.
@@ -69,7 +70,7 @@ public class IVVector implements Cloneable {
      * Creates emtpy vector with default capacity.
      */
     public IVVector() {
-        this( INIT_CAPACITY );
+        this(INIT_CAPACITY);
     }
 
     /**
@@ -78,7 +79,7 @@ public class IVVector implements Cloneable {
      * @param capacity initial capacity
      */
     public IVVector( int capacity ) {
-        init( capacity );
+        init(capacity);
     }
 
     /**
@@ -90,7 +91,7 @@ public class IVVector implements Cloneable {
      * @param data   vector to copy from
      */
     public IVVector( IVVector data ) {
-        init( data.size()+1, data.size() );
+        init(data.size() + 1, data.size());
         System.arraycopy(data.objects, 0, objects, 0, top);
     }
 
@@ -103,7 +104,7 @@ public class IVVector implements Cloneable {
      * @param cap    new capacity
      */
     public final void ensureCapacity( int cap ) {
-        if( cap >= objects.length ) {
+        if( cap>=objects.length ) {
             Object[] newObjs = new Object[cap*2];
             System.arraycopy(objects, 0, newObjs, 0, objects.length);
             objects = newObjs;
@@ -118,7 +119,7 @@ public class IVVector implements Cloneable {
      * @param o      object to be added
      */
     public final void addElement( Object o ) {
-        ensureCapacity( top );
+        ensureCapacity(top);
         objects[top++] = o;
     }
 
@@ -131,9 +132,9 @@ public class IVVector implements Cloneable {
      * @param index  the specified index
      */
     public final void setElementAt( Object o, int index ) {
-        ensureCapacity( index );
+        ensureCapacity(index);
         objects[index] = o;
-        if( index >= top ) top = index+1;
+        if( index>=top ) top = index + 1;
     }
 
     /**
@@ -143,8 +144,8 @@ public class IVVector implements Cloneable {
      * @return object at specified index
      */
     public final Object elementAt( int index ) {
-        if( index >= top ) {
-            throw new ArrayIndexOutOfBoundsException( index + " >= " + top );
+        if( index>=top ) {
+            throw new ArrayIndexOutOfBoundsException(index + " >= " + top);
         }
         return objects[index];
     }
@@ -156,13 +157,13 @@ public class IVVector implements Cloneable {
      * @return removed object at specified index
      */
     public final Object removeElementAt( int index ) {
-        if( index >= top ) {
-            throw new ArrayIndexOutOfBoundsException( index + " >= " + top );
+        if( index>=top ) {
+            throw new ArrayIndexOutOfBoundsException(index + " >= " + top);
         }
         Object o = objects[index];
         --top;
-        if( index < top ) {
-            System.arraycopy( objects, index+1, objects, index, top-index );
+        if( index<top ) {
+            System.arraycopy(objects, index + 1, objects, index, top - index);
         }
         objects[top] = null;
         return o;
@@ -176,7 +177,7 @@ public class IVVector implements Cloneable {
      * @param o      the specified object
      */
     public final void removeElement( Object o ) {
-        removeElementAt( find(o) );
+        removeElementAt(find(o));
     }
 
     /**
@@ -186,8 +187,8 @@ public class IVVector implements Cloneable {
      * @param to     last object to be removed from the vector
      */
     public final void removeRange( int from, int to ) {
-        for( int i=from; i<to; i++ ) {
-            removeElementAt( i );
+        for( int i = from; i<to; i++ ) {
+            removeElementAt(i);
         }
     }
 
@@ -198,12 +199,12 @@ public class IVVector implements Cloneable {
      * @param num    number of null objects to be inserted
      */
     public final void insertObjects( int from, int num ) {
-        if( from > top ) { // has to be '>'
-            throw new ArrayIndexOutOfBoundsException( from + " > " + top );
+        if( from>top ) { // has to be '>'
+            throw new ArrayIndexOutOfBoundsException(from + " > " + top);
         }
-        ensureCapacity( top+num );
-        if( from < top ) {
-            System.arraycopy( objects, from, objects, from+num, top-from );
+        ensureCapacity(top + num);
+        if( from<top ) {
+            System.arraycopy(objects, from, objects, from + num, top - from);
         }
         top += num;
     }
@@ -233,7 +234,7 @@ public class IVVector implements Cloneable {
      * but does not change the capacity
      */
     public final void clear() {
-        for( int i=0; i<objects.length; i++ ) {
+        for( int i = 0; i<objects.length; i++ ) {
             objects[i] = null;
         }
         top = 0;
@@ -256,9 +257,11 @@ public class IVVector implements Cloneable {
     public final Enumeration elements() {
         return new Enumeration() {
             private int cur = 0;
+
             public boolean hasMoreElements() {
-                return cur < top;
+                return cur<top;
             }
+
             public Object nextElement() {
                 return objects[cur++];
             }
@@ -266,19 +269,19 @@ public class IVVector implements Cloneable {
     }
 
     protected final int find( Object o ) {
-        for( int i=top; --i>=0; ) {
+        for( int i = top; --i>=0; ) {
             if( objects[i] == o ) return i;
         }
         return -1;
     }
 
     protected final void init( int capacity ) {
-        init( capacity, 0 );
+        init(capacity, 0);
     }
 
     protected final void init( int capacity, int top ) {
         this.top = top;
-        if( capacity <= 0 ) capacity = 1;
+        if( capacity<=0 ) capacity = 1;
         objects = new Object[capacity];
     }
 
@@ -288,9 +291,9 @@ public class IVVector implements Cloneable {
      * @return new vector - clone of this one
      */
     public Object clone() {
-        IVVector v = new IVVector( top );
-        for( int i=0; i<top; i++ ) {
-            v.setElementAt( objects[i], i );
+        IVVector v = new IVVector(top);
+        for( int i = 0; i<top; i++ ) {
+            v.setElementAt(objects[i], i);
         }
         return v;
     }
@@ -307,9 +310,9 @@ public class IVVector implements Cloneable {
      * @see com.iv.flash.api.FlashItem#getCopy
      */
     public IVVector getCopy( ScriptCopier copier ) {
-        IVVector v = new IVVector( top );
-        for( int i=0; i<top; i++ ) {
-            v.setElementAt( ((FlashItem)objects[i]).getCopy(copier), i );
+        IVVector v = new IVVector(top);
+        for( int i = 0; i<top; i++ ) {
+            v.setElementAt(((FlashItem) objects[i]).getCopy(copier), i);
         }
         return v;
     }
@@ -325,8 +328,8 @@ public class IVVector implements Cloneable {
      * @see com.iv.flash.api.FlashItem#printContent
      */
     public void printContent( PrintStream out, String indent ) {
-        for( int i=0; i<top; i++ ) {
-            ((FlashItem)objects[i]).printContent( out, indent );
+        for( int i = 0; i<top; i++ ) {
+            ((FlashItem) objects[i]).printContent(out, indent);
         }
     }
 
@@ -340,8 +343,8 @@ public class IVVector implements Cloneable {
      * @see com.iv.flash.api.FlashItem#write
      */
     public void write( FlashOutput fob ) {
-        for( int i=0; i<top; i++ ) {
-            ((FlashItem)objects[i]).write( fob );
+        for( int i = 0; i<top; i++ ) {
+            ((FlashItem) objects[i]).write(fob);
         }
     }
 }

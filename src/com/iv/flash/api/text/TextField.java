@@ -50,13 +50,13 @@
 
 package com.iv.flash.api.text;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.Parser;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 /**
  * Text field.
@@ -65,19 +65,19 @@ import com.iv.flash.context.Context;
  */
 public final class TextField extends FlashDef {
 
-    public static final int HASLAYOUT    = 0x2000;
-    public static final int NOSELECT     = 0x1000;
-    public static final int BORDER       = 0x0800;
-    public static final int HTML         = 0x0200;
-    public static final int USEOUTLINES  = 0x0100;
-    public static final int HASTEXT      = 0x0080;
-    public static final int WORDWRAP     = 0x0040;
-    public static final int MULTILINE    = 0x0020;
-    public static final int PASSWORD     = 0x0010;
-    public static final int READONLY     = 0x0008;
+    public static final int HASLAYOUT = 0x2000;
+    public static final int NOSELECT = 0x1000;
+    public static final int BORDER = 0x0800;
+    public static final int HTML = 0x0200;
+    public static final int USEOUTLINES = 0x0100;
+    public static final int HASTEXT = 0x0080;
+    public static final int WORDWRAP = 0x0040;
+    public static final int MULTILINE = 0x0020;
+    public static final int PASSWORD = 0x0010;
+    public static final int READONLY = 0x0008;
     public static final int HASTEXTCOLOR = 0x0004;
     public static final int HASMAXLENGTH = 0x0002;
-    public static final int HASFONT      = 0x0001;
+    public static final int HASFONT = 0x0001;
 
     private Rectangle2D bounds; // text field's bounds
     private Font font;          // font
@@ -93,7 +93,8 @@ public final class TextField extends FlashDef {
     private String initText;    // initial text
     private int flags;          // text field's flags
 
-    public TextField()  {}
+    public TextField() {
+    }
 
     /**
      * Creates TextField
@@ -131,8 +132,10 @@ public final class TextField extends FlashDef {
      */
     public void setMaxLength( int maxlength ) {
         this.maxlength = maxlength;
-        if( maxlength >= 0 ) flags |= HASMAXLENGTH;
-        else flags &= ~HASMAXLENGTH;
+        if( maxlength>=0 )
+            flags |= HASMAXLENGTH;
+        else
+            flags &= ~HASMAXLENGTH;
     }
 
     /**
@@ -144,8 +147,10 @@ public final class TextField extends FlashDef {
     public void setFont( Font font, int height ) {
         this.font = font;
         this.height = height;
-        if( font != null ) flags |= HASFONT;
-        else flags &= ~HASFONT;
+        if( font != null )
+            flags |= HASFONT;
+        else
+            flags &= ~HASFONT;
     }
 
     /**
@@ -200,8 +205,10 @@ public final class TextField extends FlashDef {
      */
     public void setInitText( String initText ) {
         this.initText = initText;
-        if( initText != null ) flags |= HASTEXT;
-        else flags &= ~HASTEXT;
+        if( initText != null )
+            flags |= HASTEXT;
+        else
+            flags &= ~HASTEXT;
     }
 
     /**
@@ -280,11 +287,25 @@ public final class TextField extends FlashDef {
         flags |= HASLAYOUT;
     }
 
-    public int getAlign() { return align; }
-    public int getLeftMargin() { return leftmargin; }
-    public int getRightMargin() { return rightmargin; }
-    public int getIndent() { return indent; }
-    public int getLeading() { return leading; }
+    public int getAlign() {
+        return align;
+    }
+
+    public int getLeftMargin() {
+        return leftmargin;
+    }
+
+    public int getRightMargin() {
+        return rightmargin;
+    }
+
+    public int getIndent() {
+        return indent;
+    }
+
+    public int getLeading() {
+        return leading;
+    }
 
     /**
      * Sets color
@@ -293,8 +314,10 @@ public final class TextField extends FlashDef {
      */
     public void setColor( AlphaColor color ) {
         this.color = color;
-        if( color != null ) flags |= HASTEXTCOLOR;
-        else flags &= ~HASTEXTCOLOR;
+        if( color != null )
+            flags |= HASTEXTCOLOR;
+        else
+            flags &= ~HASTEXTCOLOR;
     }
 
     /**
@@ -313,7 +336,7 @@ public final class TextField extends FlashDef {
     public static TextField parse( Parser p ) {
         TextField o = new TextField();
         // get id
-        o.setID( p.getUWord() );
+        o.setID(p.getUWord());
         // get bounds
         o.bounds = p.getRect();
 
@@ -321,7 +344,7 @@ public final class TextField extends FlashDef {
         int flags = o.flags = p.getUWord();
 
         if( (flags&HASFONT) != 0 ) {
-            o.font = ((FontDef) p.getDef( p.getUWord() )).getFont();
+            o.font = ((FontDef) p.getDef(p.getUWord())).getFont();
             o.height = p.getUWord();
         }
 
@@ -352,13 +375,13 @@ public final class TextField extends FlashDef {
 
     public void collectDeps( DepsCollector dc ) {
         if( (flags&HASFONT) != 0 ) {
-            dc.addDep( font );
+            dc.addDep(font);
         }
     }
 
     public void collectFonts( FontsCollector fc ) {
         if( (flags&HASFONT) != 0 ) {
-            FontDef fdef = fc.addFont( font, null );
+            FontDef fdef = fc.addFont(font, null);
             if( (flags&USEOUTLINES) != 0 ) {
                 if( !PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText) ) {
                     fdef.setWriteLayout(true);
@@ -376,7 +399,7 @@ public final class TextField extends FlashDef {
             fob.write(GeomHelper.newRectangle(0, 0, 1, 1));
             fob.writeWord(0);
             fob.writeStringZEncoded("");
-            int size = fob.getPos()-start-2;  // 2 - short tag
+            int size = fob.getPos() - start - 2;  // 2 - short tag
             fob.writeShortTagAt(getTag(), size, start);
         } else {
             int start = fob.getPos();   // save for tag
@@ -387,7 +410,7 @@ public final class TextField extends FlashDef {
             fob.writeWord(flags);
 
             if( (flags&HASFONT) != 0 ) {
-                fob.writeFontID( font );
+                fob.writeFontID(font);
                 fob.writeWord(height);
             }
 
@@ -413,45 +436,45 @@ public final class TextField extends FlashDef {
                 fob.writeStringZEncoded(initText);
             }
 
-            int size = fob.getPos()-start-6;  // 6 - long tag
+            int size = fob.getPos() - start - 6;  // 6 - long tag
             fob.writeLongTagAt(getTag(), size, start);
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"TextField: id="+getID()+", flags="+Util.w2h(flags) );
-        out.println( indent+"    "+bounds );
+        out.println(indent + "TextField: id=" + getID() + ", flags=" + Util.w2h(flags));
+        out.println(indent + "    " + bounds);
 
         if( (flags&HASFONT) != 0 ) {
-            out.println( indent+"    font="+font.getFontName()+" height="+height );
+            out.println(indent + "    font=" + font.getFontName() + " height=" + height);
         }
 
         if( (flags&HASTEXTCOLOR) != 0 ) {
-            color.printContent(out, indent+"    ");
+            color.printContent(out, indent + "    ");
         }
 
         if( (flags&HASMAXLENGTH) != 0 ) {
-            out.println( indent+"    maxlength="+maxlength );
+            out.println(indent + "    maxlength=" + maxlength);
         }
 
         if( (flags&HASLAYOUT) != 0 ) {
-            out.println( indent+"    align="+align );
-            out.println( indent+"    leftmargin="+leftmargin );
-            out.println( indent+"    rightmargin="+rightmargin );
-            out.println( indent+"    indent="+indent );
-            out.println( indent+"    leading="+leading );
+            out.println(indent + "    align=" + align);
+            out.println(indent + "    leftmargin=" + leftmargin);
+            out.println(indent + "    rightmargin=" + rightmargin);
+            out.println(indent + "    indent=" + indent);
+            out.println(indent + "    leading=" + leading);
         }
 
-        out.println( indent+"    varName='"+varName+"'" );
+        out.println(indent + "    varName='" + varName + "'");
 
         if( (flags&HASTEXT) != 0 ) {
-            out.println( indent+"    initText='"+initText+"'" );
+            out.println(indent + "    initText='" + initText + "'");
         }
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
-        varName = context.apply( varName );
-        initText = context.apply( initText );
+        varName = context.apply(varName);
+        initText = context.apply(initText);
     }
 
     protected boolean _isConstant() {
@@ -459,25 +482,25 @@ public final class TextField extends FlashDef {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((TextField)item).bounds = (Rectangle2D) bounds.clone();
-        ((TextField)item).font = font;
-        ((TextField)item).height = height;
-        ((TextField)item).color = (AlphaColor) color.getCopy(copier);
-        ((TextField)item).maxlength = maxlength;
-        ((TextField)item).align = align;
-        ((TextField)item).leftmargin = leftmargin;
-        ((TextField)item).rightmargin = rightmargin;
-        ((TextField)item).indent = indent;
-        ((TextField)item).leading = leading;
-        ((TextField)item).varName = varName;
-        ((TextField)item).initText = initText;
-        ((TextField)item).flags = flags;
+        super.copyInto(item, copier);
+        ((TextField) item).bounds = (Rectangle2D) bounds.clone();
+        ((TextField) item).font = font;
+        ((TextField) item).height = height;
+        ((TextField) item).color = (AlphaColor) color.getCopy(copier);
+        ((TextField) item).maxlength = maxlength;
+        ((TextField) item).align = align;
+        ((TextField) item).leftmargin = leftmargin;
+        ((TextField) item).rightmargin = rightmargin;
+        ((TextField) item).indent = indent;
+        ((TextField) item).leading = leading;
+        ((TextField) item).varName = varName;
+        ((TextField) item).initText = initText;
+        ((TextField) item).flags = flags;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new TextField(), copier );
+        return copyInto(new TextField(), copier);
     }
 
 }

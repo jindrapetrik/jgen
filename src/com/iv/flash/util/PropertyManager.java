@@ -50,12 +50,10 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.api.*;
-
 import com.iv.flash.cache.*;
+
 import java.io.*;
-import java.net.*;
-import java.util.*;
+import java.util.Properties;
 
 /**
  * Property manager.
@@ -82,15 +80,15 @@ public class PropertyManager {
     /**
      * Property com.iv.flash.textBoundsMMStyle
      */
-    public static boolean textMMStyle      = false;
+    public static boolean textMMStyle = false;
     /**
      * Property com.iv.flash.fontPath
      */
-    public static String fontPath          = "fonts/";
+    public static String fontPath = "fonts/";
     /**
      * Property com.iv.flash.defaultEncoding
      */
-    public static String defaultEncoding   = null;
+    public static String defaultEncoding = null;
     /**
      * Property com.iv.flash.mxLibrarySymbolPrefix
      */
@@ -103,19 +101,19 @@ public class PropertyManager {
     private static Properties myProperties;
 
     private static void loadCacheProperties( CacheSettings cs, String prefix ) {
-        cs.setMaxSize( getIntProperty( prefix+"CacheMaxSize", 0 ) );
-        cs.setDefaultExpire( (long) (getDoubleProperty( prefix+"CacheDefaultExpire", 0.0 )*1000) );
-        cs.setForce( getBoolProperty( prefix+"CacheForce", false ) );
-        cs.setRecycle( getBoolProperty( prefix+"CacheRecycle", false ) );
-        cs.setCheckModifiedSince( getBoolProperty( prefix+"CacheCheckModifiedSince", false ) );
+        cs.setMaxSize(getIntProperty(prefix + "CacheMaxSize", 0));
+        cs.setDefaultExpire((long) (getDoubleProperty(prefix + "CacheDefaultExpire", 0.0)*1000));
+        cs.setForce(getBoolProperty(prefix + "CacheForce", false));
+        cs.setRecycle(getBoolProperty(prefix + "CacheRecycle", false));
+        cs.setCheckModifiedSince(getBoolProperty(prefix + "CacheCheckModifiedSince", false));
     }
 
     private static void saveCacheProperties( CacheSettings cs, String prefix ) {
-        setProperty( prefix+"CacheMaxSize", cs.getMaxSize() );
-        setProperty( prefix+"CacheDefaultExpire", cs.getDefaultExpire()/1000.0 );
-        setProperty( prefix+"CacheForce", cs.isForce() );
-        setProperty( prefix+"CacheRecycle", cs.isRecycle() );
-        setProperty( prefix+"CacheCheckModifiedSince", cs.isCheckModifiedSince() );
+        setProperty(prefix + "CacheMaxSize", cs.getMaxSize());
+        setProperty(prefix + "CacheDefaultExpire", cs.getDefaultExpire()/1000.0);
+        setProperty(prefix + "CacheForce", cs.isForce());
+        setProperty(prefix + "CacheRecycle", cs.isRecycle());
+        setProperty(prefix + "CacheCheckModifiedSince", cs.isCheckModifiedSince());
     }
 
     /**
@@ -128,14 +126,14 @@ public class PropertyManager {
     public static void init( String propFileName ) {
         if( propFileName == null ) propFileName = "iv.properties";
         load(propFileName);
-        varCaseSensitive = getBoolProperty( "com.iv.flash.varCaseSensitive", true );
-        symCaseSensitive = getBoolProperty( "com.iv.flash.symCaseSensitive", false );
-        showErrorsInline = getBoolProperty( "com.iv.flash.showErrorsInline", true );
-        textMMStyle      = getBoolProperty( "com.iv.flash.textBoundsMMStyle", false );
-        fontPath         = getProperty( "com.iv.flash.fontPath", "fonts/" );
-        defaultEncoding  = getProperty( "com.iv.flash.defaultEncoding" );
-        mxLibrarySymbolPrefix = getProperty( "com.iv.flash.mxLibrarySymbolPrefix", "__" );
-        mxLibraryFontID = getProperty( "com.iv.flash.mxLibraryFontID", "[jgen]" );
+        varCaseSensitive = getBoolProperty("com.iv.flash.varCaseSensitive", true);
+        symCaseSensitive = getBoolProperty("com.iv.flash.symCaseSensitive", false);
+        showErrorsInline = getBoolProperty("com.iv.flash.showErrorsInline", true);
+        textMMStyle = getBoolProperty("com.iv.flash.textBoundsMMStyle", false);
+        fontPath = getProperty("com.iv.flash.fontPath", "fonts/");
+        defaultEncoding = getProperty("com.iv.flash.defaultEncoding");
+        mxLibrarySymbolPrefix = getProperty("com.iv.flash.mxLibrarySymbolPrefix", "__");
+        mxLibraryFontID = getProperty("com.iv.flash.mxLibraryFontID", "[jgen]");
         if( defaultEncoding != null ) {
             defaultEncoding = defaultEncoding.trim();
             if( defaultEncoding.length() == 0 || Util.isDefault(defaultEncoding) ) {
@@ -159,19 +157,19 @@ public class PropertyManager {
     public static void load( String propFileName ) {
         myProperties = new Properties();
         try {
-            myProperties.load( new FileInputStream( Util.getSysFile( propFileName ) ) );
+            myProperties.load(new FileInputStream(Util.getSysFile(propFileName)));
         } catch( Exception e ) {
             try {
-                myProperties.load( Util.getResource("/iv.properties").openStream() );
+                myProperties.load(Util.getResource("/iv.properties").openStream());
             } catch( Exception e1 ) {
                 Log.error(Resource.get(Resource.CANTLOADPROPERTIES), e1);
                 myProperties = new Properties();
             }
         }
-        loadCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
-        loadCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
-        loadCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
-        loadCacheProperties( getXMLCacheSettings(), "com.iv.flash.xml" );
+        loadCacheProperties(getRequestCacheSettings(), "com.iv.flash.request");
+        loadCacheProperties(getFontCacheSettings(), "com.iv.flash.font");
+        loadCacheProperties(getMediaCacheSettings(), "com.iv.flash.media");
+        loadCacheProperties(getXMLCacheSettings(), "com.iv.flash.xml");
     }
 
     /**
@@ -180,18 +178,18 @@ public class PropertyManager {
      * @exception IOException
      */
     public static void save( String propFileName ) throws IOException {
-        saveCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
-        saveCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
-        saveCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
-        saveCacheProperties( getXMLCacheSettings(), "com.iv.flash.xml" );
-        setProperty( "com.iv.flash.varCaseSensitive", varCaseSensitive );
-        setProperty( "com.iv.flash.symCaseSensitive", symCaseSensitive );
-        setProperty( "com.iv.flash.showErrorsInline", showErrorsInline );
-        setProperty( "com.iv.flash.textBoundsMMStyle", textMMStyle );
-        setProperty( "com.iv.flash.fontPath", fontPath );
-        if( defaultEncoding != null ) setProperty( "com.iv.flash.defaultEncoding", defaultEncoding );
+        saveCacheProperties(getRequestCacheSettings(), "com.iv.flash.request");
+        saveCacheProperties(getFontCacheSettings(), "com.iv.flash.font");
+        saveCacheProperties(getMediaCacheSettings(), "com.iv.flash.media");
+        saveCacheProperties(getXMLCacheSettings(), "com.iv.flash.xml");
+        setProperty("com.iv.flash.varCaseSensitive", varCaseSensitive);
+        setProperty("com.iv.flash.symCaseSensitive", symCaseSensitive);
+        setProperty("com.iv.flash.showErrorsInline", showErrorsInline);
+        setProperty("com.iv.flash.textBoundsMMStyle", textMMStyle);
+        setProperty("com.iv.flash.fontPath", fontPath);
+        if( defaultEncoding != null ) setProperty("com.iv.flash.defaultEncoding", defaultEncoding);
         // has to be replaced with store
-        myProperties.save( new FileOutputStream( Util.getSysFile(propFileName) ), "" );
+        myProperties.save(new FileOutputStream(Util.getSysFile(propFileName)), "");
     }
 
     /**
@@ -267,7 +265,7 @@ public class PropertyManager {
      * @return value of the property or provided default value
      */
     public static int getIntProperty( String property, int def ) {
-        return Util.toInt( getProperty(property), def );
+        return Util.toInt(getProperty(property), def);
     }
 
     /**
@@ -278,7 +276,7 @@ public class PropertyManager {
      * @return value of the property or provided default value
      */
     public static long getLongProperty( String property, long def ) {
-        return Util.toLong( getProperty(property), def );
+        return Util.toLong(getProperty(property), def);
     }
 
     /**
@@ -289,7 +287,7 @@ public class PropertyManager {
      * @return value of the property or provided default value
      */
     public static boolean getBoolProperty( String property, boolean def ) {
-        return Util.toBool( getProperty(property), def );
+        return Util.toBool(getProperty(property), def);
     }
 
     /**
@@ -300,7 +298,7 @@ public class PropertyManager {
      * @return value of the property or provided default value
      */
     public static double getDoubleProperty( String property, double def ) {
-        return Util.toDouble( getProperty(property), def );
+        return Util.toDouble(getProperty(property), def);
     }
 
     public static Object getObjectProperty( Object key ) {

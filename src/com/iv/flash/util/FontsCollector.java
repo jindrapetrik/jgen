@@ -50,8 +50,6 @@
 
 package com.iv.flash.util;
 
-import java.util.*;
-import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
 
 /**
@@ -65,10 +63,11 @@ public final class FontsCollector {
 
     protected IVVector fonts = new IVVector();
 
-    public FontsCollector() {}
+    public FontsCollector() {
+    }
 
     public FontDef addFont( Font font, TextBlock tblock ) {
-        for( int i=0; i<fonts.size(); i++ ) {
+        for( int i = 0; i<fonts.size(); i++ ) {
             FontDef fdef = (FontDef) fonts.elementAt(i);
             if( fdef.getFont() == font ) {
                 fdef.addTextBlock(tblock);

@@ -48,12 +48,10 @@
 
 package com.iv.flash.api.action;
 
-import java.util.*;
-
+import com.iv.flash.api.FlashFile;
 import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
-import com.iv.flash.context.Context;
+
+import java.util.*;
 
 /**
  * ActionScript API assembler
@@ -81,7 +79,7 @@ public class ASAssembler {
      */
     public ASAssembler( FlashFile file ) {
         this.file = file;
-        if( file.getVersion() < 5 ) {
+        if( file.getVersion()<5 ) {
             Log.logRB(Resource.ASASMREQFLASH5);
         }
     }
@@ -251,7 +249,7 @@ public class ASAssembler {
      */
     public void equal() {
         flush_stack();
-        p.body().writeByte( Actions.Equals2 );
+        p.body().writeByte(Actions.Equals2);
     }
 
     /**
@@ -266,7 +264,7 @@ public class ASAssembler {
      */
     public void less() {
         flush_stack();
-        p.body().writeByte( Actions.Less2 );
+        p.body().writeByte(Actions.Less2);
     }
 
     /**
@@ -617,7 +615,7 @@ public class ASAssembler {
      * @param depth  depth (z-order)
      */
     public void duplicateClip( String source, String target, int depth ) {
-        push(depth+16384);
+        push(depth + 16384);
         push(target);
         push(source);
         duplicateClip();
@@ -849,7 +847,7 @@ public class ASAssembler {
      */
     public void loadMovieNum( String url, int level, int method ) {
         push(url);
-        push("_level"+level);
+        push("_level" + level);
         getURL(method);
     }
 
@@ -877,7 +875,7 @@ public class ASAssembler {
     public void loadMovie( String url, String target, int method ) {
         push(url);
         push(target);
-        getURL(0x40+method);
+        getURL(0x40 + method);
     }
 
     /**
@@ -989,11 +987,11 @@ public class ASAssembler {
     public void label( String name ) {
         flush_stack();
         labels.put(name, new ASLabel(name, p.getPos()));
-        for( int i=0; i<forward_refs.size(); i++ ) {
+        for( int i = 0; i<forward_refs.size(); i++ ) {
             ASLabel fref = (ASLabel) forward_refs.elementAt(i);
             if( fref.name.equals(name) ) {
                 int offset = fref.offset;
-                p.body().writeWordAt(p.getPos()-offset-2, offset);
+                p.body().writeWordAt(p.getPos() - offset - 2, offset);
             }
         }
     }
@@ -1010,9 +1008,9 @@ public class ASAssembler {
         ASLabel l = (ASLabel) labels.get(label_name);
         if( l != null ) {
             int offset = l.offset;
-            p.jump(offset-p.getPos()-5);
+            p.jump(offset - p.getPos() - 5);
         } else {
-            forward_refs.addElement(new ASLabel(label_name, p.getPos()+3));
+            forward_refs.addElement(new ASLabel(label_name, p.getPos() + 3));
             p.jump(0);
         }
     }
@@ -1029,9 +1027,9 @@ public class ASAssembler {
         ASLabel l = (ASLabel) labels.get(label_name);
         if( l != null ) {
             int offset = l.offset;
-            p.jumpIfTrue(offset-p.getPos()-5);
+            p.jumpIfTrue(offset - p.getPos() - 5);
         } else {
-            forward_refs.addElement(new ASLabel(label_name, p.getPos()+3));
+            forward_refs.addElement(new ASLabel(label_name, p.getPos() + 3));
             p.jumpIfTrue(0);
         }
     }
@@ -1096,9 +1094,12 @@ public class ASAssembler {
      * @param data double to push
      */
     public void push( Object data ) {
-        if( data instanceof String ) push( (String)data );
-        else if( data instanceof Expr ) ((Expr)data).eval(this);
-        else delayed_stack.addElement(data);
+        if( data instanceof String )
+            push((String) data);
+        else if( data instanceof Expr )
+            ((Expr) data).eval(this);
+        else
+            delayed_stack.addElement(data);
     }
 
     /**
@@ -1136,7 +1137,7 @@ public class ASAssembler {
      * @param var1   name of the variable
      * @param data   new value
      */
-    public void setVar(String var1, Object data) {
+    public void setVar( String var1, Object data ) {
         push(var1);
         push(data);
         setVar();
@@ -1249,8 +1250,8 @@ public class ASAssembler {
         } else {
             String iname = (String) t.elementAt(0);
             getVar(iname);
-            int i=1;
-            for( ; i<t.size()-1; i++ ) {
+            int i = 1;
+            for( ; i<t.size() - 1; i++ ) {
                 push(t.elementAt(i));
                 flush_stack();
                 p.getMember();
@@ -1296,8 +1297,8 @@ public class ASAssembler {
         IVVector t = parseMember(mem);
         String iname = (String) t.elementAt(0);
         getVar(iname);
-        if( t.size() > 1 ) {
-            int i=1;
+        if( t.size()>1 ) {
+            int i = 1;
             for( ; i<t.size(); i++ ) {
                 push(t.elementAt(i));
                 flush_stack();
@@ -1395,7 +1396,7 @@ public class ASAssembler {
         if( args == null || args.length == 0 ) {
             push(0);
         } else {
-            for( int i=0; i<args.length; i++ ) {
+            for( int i = 0; i<args.length; i++ ) {
                 push(args[i]);
             }
             push(args.length);
@@ -1409,7 +1410,7 @@ public class ASAssembler {
     }
 
     public void newObject( String class_name, Object arg ) {
-        newObject(class_name, new Object[] {arg});
+        newObject(class_name, new Object[]{arg});
     }
 
     public void newObject( String class_name, int arg ) {
@@ -1450,7 +1451,7 @@ public class ASAssembler {
      * @param values array of values
      */
     public void initObject( String[] props, Object[] values ) {
-        for( int i=0; i<props.length; i++ ) {
+        for( int i = 0; i<props.length; i++ ) {
             push(props[i]);
             push(values[i]);
         }
@@ -1484,15 +1485,15 @@ public class ASAssembler {
             if( args == null || args.length == 0 ) {
                 push(0);
             } else {
-                for( int i=0; i<args.length; i++ ) {
+                for( int i = 0; i<args.length; i++ ) {
                     push(args[i]);
                 }
                 push(args.length);
             }
             String iname = (String) t.elementAt(0);
             getVar(iname);
-            int i=1;
-            for( ; i<t.size()-1; i++ ) {
+            int i = 1;
+            for( ; i<t.size() - 1; i++ ) {
                 push(t.elementAt(i));
                 flush_stack();
                 p.getMember();
@@ -1503,7 +1504,7 @@ public class ASAssembler {
     }
 
     public void callMethod( String method, Object arg ) {
-        callMethod(method, new Object[] {arg});
+        callMethod(method, new Object[]{arg});
     }
 
     public void callMethod( String method, int arg ) {
@@ -1557,7 +1558,7 @@ public class ASAssembler {
         if( args == null || args.length == 0 ) {
             push(0);
         } else {
-            for( int i=0; i<args.length; i++ ) {
+            for( int i = 0; i<args.length; i++ ) {
                 push(args[i]);
             }
             push(args.length);
@@ -1568,7 +1569,7 @@ public class ASAssembler {
     }
 
     public void callFunction( String func_name, Object arg ) {
-        callFunction(func_name, new Object[] {arg});
+        callFunction(func_name, new Object[]{arg});
     }
 
     public void callFunction( String func_name, int arg ) {
@@ -1610,10 +1611,10 @@ public class ASAssembler {
         int pos = fob.getPos();
         fob.writeWord(0);       // size - will be stored later
         fob.writeStringZ(func_name, file);
-        int num = parms==null? 0: parms.length;
+        int num = parms == null? 0: parms.length;
         fob.writeWord(num);
-        for( int i=0; i<num; i++ ) fob.writeStringZ(parms[i], file);
-        fob.writeWordAt(fob.getSize()-pos, pos);
+        for( int i = 0; i<num; i++ ) fob.writeStringZ(parms[i], file);
+        fob.writeWordAt(fob.getSize() - pos, pos);
         funcs.push(p);
         p = new Program();
     }
@@ -1667,6 +1668,7 @@ public class ASAssembler {
      * </PRE></CODE>
      */
     public abstract static class Expr {
+
         public abstract void eval( ASAssembler as );
     }
 
@@ -1677,15 +1679,17 @@ public class ASAssembler {
     private IVVector parseMember( String m ) {
         t.reset();
         int idx = 0;
-        for(;;) {
+        for( ; ; ) {
             int idx2 = m.indexOf('.', idx);
-            if( idx2 < 0 ) {
-                if( idx == 0 ) t.addElement(m);
-                else t.addElement(m.substring(idx));
+            if( idx2<0 ) {
+                if( idx == 0 )
+                    t.addElement(m);
+                else
+                    t.addElement(m.substring(idx));
                 break;
             }
             t.addElement(m.substring(idx, idx2));
-            idx = ++idx2;
+            idx = idx2 + 1;
         }
         return t;
     }
@@ -1718,7 +1722,7 @@ public class ASAssembler {
         for( Iterator it = set.iterator(); it.hasNext(); ) {
             Map.Entry entry = (Map.Entry) it.next();
             String s = (String) entry.getKey();
-            int idx = ((Short)entry.getValue()).intValue();
+            int idx = ((Short) entry.getValue()).intValue();
             ss[idx] = s;
         }
         p.addConstantPool(ss, file);
@@ -1741,8 +1745,10 @@ public class ASAssembler {
     }
 
     private static class ASLabel {
+
         String name;
         int offset;
+
         ASLabel( String name, int offset ) {
             this.name = name;
             this.offset = offset;

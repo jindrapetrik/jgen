@@ -50,23 +50,24 @@
 
 package com.iv.flash.parser;
 
-import java.io.IOException;
-
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.api.FlashObject;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
 
 public final class FixedTag extends FlashObject {
 
     private int code;
 
-    public FixedTag() {}
+    public FixedTag() {
+    }
 
     public FixedTag( int code ) {
         this.code = code;
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeWord( code << 6 );
+        fob.writeWord(code << 6);
     }
 
     public int getTag() {
@@ -75,11 +76,12 @@ public final class FixedTag extends FlashObject {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto(item, copier);
-        ((FixedTag)item).code   = code;
+        ((FixedTag) item).code = code;
         return item;
     }
+
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new FixedTag(), copier );
+        return copyInto(new FixedTag(), copier);
     }
 
 }

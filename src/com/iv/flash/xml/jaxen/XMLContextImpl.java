@@ -52,15 +52,12 @@ package com.iv.flash.xml.jaxen;
 
 import com.iv.flash.context.Context;
 import com.iv.flash.context.XMLContext;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 import org.jaxen.JaxenException;
-import org.jaxen.dom.DOMXPath;
 import org.jaxen.dom.DOMXPath;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Node;
 
+import java.util.*;
 
 /**
  * Jaxen XML context
@@ -77,7 +74,7 @@ public class XMLContextImpl extends XMLContext {
      * @param parent parent context
      * @param node xml node represented by this context
      */
-    public XMLContextImpl(Context parent, Node node) {
+    public XMLContextImpl( Context parent, Node node ) {
         super(parent, node);
     }
 
@@ -88,56 +85,55 @@ public class XMLContextImpl extends XMLContext {
      * @param path containing XPath expression
      * @return String representation of result of xpath execution or empty string
      */
-    public String getValue(String path) {
+    public String getValue( String path ) {
         try {
             DOMXPath xpath = new DOMXPath(path);
             Object value = xpath.evaluate(node);
-            if (value != null) {
-                if (value instanceof List) {
-                    List values = (List)value;
-                    if (values.size() == 0) {
+            if( value != null ) {
+                if( value instanceof List ) {
+                    List values = (List) value;
+                    if( values.size() == 0 ) {
                         // Fall through
-                    }
-                    else if (values.size() == 1) {
-                        return getNodeData((Node)values.get(0));
-                    }
-                    else {
+                    } else if( values.size() == 1 ) {
+                        return getNodeData((Node) values.get(0));
+                    } else {
                         Iterator iter = values.iterator();
                         StringBuffer sb = new StringBuffer();
-                        while (iter.hasNext())
-                            sb.append(getNodeData((Node)iter.next()));
+                        while( iter.hasNext() )
+                            sb.append(getNodeData((Node) iter.next()));
                         return sb.toString();
                     }
-                }
-                else
+                } else
                     return value.toString();
             }
-        } catch (DOMException e) {
-        } catch (JaxenException e) {
+        } catch( DOMException e ) {
+        } catch( JaxenException e ) {
         }
 
         return getValueFromParent(path);
     }
 
-    private String getNodeData(Node node) {
-        switch (node.getNodeType()) {
+    private String getNodeData( Node node ) {
+        switch( node.getNodeType() ) {
             case Node.DOCUMENT_FRAGMENT_NODE:
-            case Node.DOCUMENT_NODE: {
-                Node child = node.getFirstChild();
-                if (child != null)
-                    return getNodeData(child);
-            }
-            break;
-            case Node.ELEMENT_NODE: {
-                StringBuffer sb = new StringBuffer();
-                for (Node child = node.getFirstChild(); child != null; child = child.getNextSibling())
-                    sb.append(getNodeData(child));
-                return sb.toString();
-            }
+            case Node.DOCUMENT_NODE:
+                {
+                    Node child = node.getFirstChild();
+                    if( child != null )
+                        return getNodeData(child);
+                }
+                break;
+            case Node.ELEMENT_NODE:
+                {
+                    StringBuffer sb = new StringBuffer();
+                    for( Node child = node.getFirstChild(); child != null; child = child.getNextSibling() )
+                        sb.append(getNodeData(child));
+                    return sb.toString();
+                }
             case Node.TEXT_NODE:
             case Node.CDATA_SECTION_NODE:
             case Node.ATTRIBUTE_NODE:
-            case Node.PROCESSING_INSTRUCTION_NODE :
+            case Node.PROCESSING_INSTRUCTION_NODE:
                 return node.getNodeValue();
             default:
                 break;
@@ -153,19 +149,19 @@ public class XMLContextImpl extends XMLContext {
      * @param path String containing XPath expression
      * @return List of contexts or null
      */
-    public List getValueList(String path) {
+    public List getValueList( String path ) {
         try {
             DOMXPath xpath = new DOMXPath(path);
             List nodes = xpath.selectNodes(node);
 
             int size = nodes.size();
-            if (size > 0) {
+            if( size>0 ) {
                 ArrayList contexts = new ArrayList(size);
-                for (int i = 0; i < size; i++)
-                    contexts.add(new XMLContextImpl(this, (Node)nodes.get(i)));
+                for( int i = 0; i<size; i++ )
+                    contexts.add(new XMLContextImpl(this, (Node) nodes.get(i)));
                 return contexts;
             }
-        } catch (JaxenException e) {
+        } catch( JaxenException e ) {
         }
 
         return getValueListFromParent(path);

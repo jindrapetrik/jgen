@@ -54,10 +54,9 @@ import com.iv.flash.context.Context;
 import com.iv.flash.context.XMLContext;
 import com.iv.flash.xml.XMLFactory;
 import com.iv.flash.xml.XPathProcessor;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Node;
+
+import javax.xml.parsers.*;
 
 /**
  * Jaxen XMLFactory
@@ -72,7 +71,7 @@ public class XMLFactoryImpl extends XMLFactory {
     private DocumentBuilderFactory factory;
     private XPathProcessor xpathProcessor;
 
-    public XMLFactoryImpl(DocumentBuilderFactory factory) throws ParserConfigurationException {
+    public XMLFactoryImpl( DocumentBuilderFactory factory ) throws ParserConfigurationException {
         this.factory = factory;
     }
 
@@ -80,12 +79,12 @@ public class XMLFactoryImpl extends XMLFactory {
         return factory.newDocumentBuilder();
     }
 
-    public XMLContext newXMLContext(Context parent, Node node) {
+    public XMLContext newXMLContext( Context parent, Node node ) {
         return new XMLContextImpl(parent, node);
     }
 
     public XPathProcessor getXPathProcessor() {
-        if (xpathProcessor == null)
+        if( xpathProcessor == null )
             xpathProcessor = new XPathProcessorImpl();
         return xpathProcessor;
     }

@@ -50,33 +50,15 @@
 
 package com.iv.flash.xml.apache;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.util.Properties;
-
-import org.apache.xerces.parsers.DOMParser;
-import org.apache.xpath.*;
-import org.apache.xml.utils.*;
-import org.apache.xpath.objects.*;
+import org.apache.xml.utils.PrefixResolver;
+import org.apache.xml.utils.PrefixResolverDefault;
+import org.apache.xpath.XPath;
+import org.apache.xpath.XPathContext;
+import org.apache.xpath.objects.XObject;
 import org.w3c.dom.*;
-import org.w3c.dom.traversal.*;
-import org.xml.sax.SAXException;
-import org.xml.sax.InputSource;
 
-import javax.xml.parsers.*;
-import javax.xml.transform.*;
-
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
-
-import com.iv.flash.cache.*;
-
-import org.xml.sax.EntityResolver;
-import org.xml.sax.InputSource;
+import javax.xml.transform.TransformerException;
+import java.util.Hashtable;
 
 /**
  * XML Helper class for apache implementation
@@ -91,7 +73,7 @@ public class XPathHelper {
     private static Hashtable prefix_resolvers = new Hashtable();
 
     public synchronized static PrefixResolver getPrefixResolver( Node node ) {
-        if( prefix_resolvers.size() > 300 ) prefix_resolvers.clear();
+        if( prefix_resolvers.size()>300 ) prefix_resolvers.clear();
 
         PrefixResolver pr = (PrefixResolver) prefix_resolvers.get(node);
         if( pr == null ) {
@@ -100,10 +82,10 @@ public class XPathHelper {
             // if it is a root node, or else the current context node (for lack of a better
             // resolution space, given the simplicity of this sample code).
             pr = new PrefixResolverDefault(
-                        (node.getNodeType() == Node.DOCUMENT_NODE)?
-                            ((Document) node).getDocumentElement() :
-                            node
-                );
+                    (node.getNodeType() == Node.DOCUMENT_NODE)?
+                    ((Document) node).getDocumentElement():
+                    node
+            );
             prefix_resolvers.put(node, pr);
         }
 
@@ -122,12 +104,12 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public synchronized static XPath getXPath( Node node, String expr ) throws TransformerException {
-        if( xpaths.size() > 300 ) xpaths.clear();
+        if( xpaths.size()>300 ) xpaths.clear();
 
-        XPath xpath = (XPath) xpaths.get( expr );
+        XPath xpath = (XPath) xpaths.get(expr);
         if( xpath == null ) {
             xpath = new XPath(expr, null, getPrefixResolver(node), XPath.SELECT, null);
-            xpaths.put( expr, xpath );
+            xpaths.put(expr, xpath);
         }
         return xpath;
     }
@@ -142,9 +124,8 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public static XObject evalXPath( XPathContext xpathContext, Node node, String expr )
-        throws TransformerException
-    {
-        return evalXPath( xpathContext, node, getXPath(node, expr) );
+            throws TransformerException {
+        return evalXPath(xpathContext, node, getXPath(node, expr));
     }
 
     /**
@@ -157,8 +138,7 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public static XObject evalXPath( XPathContext xpathContext, Node node, XPath xpath )
-        throws TransformerException
-    {
+            throws TransformerException {
         // Execute the XPath, and have it return the result
         // return xpath.execute(xpathSupport, contextNode, prefixResolver);
         int ctxtNode = xpathContext.getDTMHandleFromNode(node);
@@ -176,9 +156,8 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public static NodeList selectNodeList( XPathContext xpathContext, Node node, String expr )
-        throws TransformerException
-    {
-        return getNodeList( evalXPath(xpathContext, node, expr) );
+            throws TransformerException {
+        return getNodeList(evalXPath(xpathContext, node, expr));
     }
 
     /**
@@ -191,9 +170,8 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public static NodeList selectNodeList( XPathContext xpathContext, Node node, XPath xpath )
-        throws TransformerException
-    {
-        return getNodeList( evalXPath(xpathContext, node, xpath) );
+            throws TransformerException {
+        return getNodeList(evalXPath(xpathContext, node, xpath));
     }
 
     /**
@@ -206,10 +184,9 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public static Node selectSingleNode( XPathContext xpathContext, Node node, String expr )
-        throws TransformerException
-    {
+            throws TransformerException {
         NodeList nl = selectNodeList(xpathContext, node, expr);
-        if( nl.getLength() > 0 ) return nl.item(0);
+        if( nl.getLength()>0 ) return nl.item(0);
         return null;
     }
 
@@ -223,10 +200,9 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public static Node selectSingleNode( XPathContext xpathContext, Node node, XPath xpath )
-        throws TransformerException
-    {
+            throws TransformerException {
         NodeList nl = selectNodeList(xpathContext, node, xpath);
-        if( nl.getLength() > 0 ) return nl.item(0);
+        if( nl.getLength()>0 ) return nl.item(0);
         return null;
     }
 
@@ -251,19 +227,20 @@ public class XPathHelper {
         switch( node.getNodeType() ) {
             case Node.DOCUMENT_FRAGMENT_NODE:
             case Node.DOCUMENT_NODE:
-            case Node.ELEMENT_NODE: {
-              /*for (Node child = node.getFirstChild(); null != child;
-                    child = child.getNextSibling())*/
-                Node child = node.getFirstChild();
-                if( child != null ) return getNodeData( child );
-            }
-            break;
+            case Node.ELEMENT_NODE:
+                {
+                    /*for (Node child = node.getFirstChild(); null != child;
+                          child = child.getNextSibling())*/
+                    Node child = node.getFirstChild();
+                    if( child != null ) return getNodeData(child);
+                }
+                break;
             case Node.TEXT_NODE:
             case Node.CDATA_SECTION_NODE:
                 return node.getNodeValue();
             case Node.ATTRIBUTE_NODE:
                 return node.getNodeValue();
-            case Node.PROCESSING_INSTRUCTION_NODE :
+            case Node.PROCESSING_INSTRUCTION_NODE:
                 break;
             default:
                 break;
@@ -289,7 +266,7 @@ public class XPathHelper {
                     StringBuffer sb = new StringBuffer();
                     int l = nl.getLength();
                     if( l == 0 ) return null;
-                    for( int i=0; i<l; i++ ) {
+                    for( int i = 0; i<l; i++ ) {
                         Node node = nl.item(i);
                         sb.append(getNodeData(node));
                     }
@@ -301,14 +278,14 @@ public class XPathHelper {
         //return xo.toString();
     }
 
-    public static void getNodeData(Node node, StringBuffer buf) {
+    public static void getNodeData( Node node, StringBuffer buf ) {
         switch( node.getNodeType() ) {
             case Node.DOCUMENT_FRAGMENT_NODE:
             case Node.DOCUMENT_NODE:
             case Node.ELEMENT_NODE:
                 {
                     for( Node child = node.getFirstChild(); null != child;
-                       child = child.getNextSibling() ) {
+                         child = child.getNextSibling() ) {
                         buf.append('<');
                         buf.append(node.getNodeName());
                         buf.append('>');
@@ -319,14 +296,14 @@ public class XPathHelper {
                     }
                 }
                 break;
-            case Node.TEXT_NODE :
-            case Node.CDATA_SECTION_NODE :
+            case Node.TEXT_NODE:
+            case Node.CDATA_SECTION_NODE:
                 buf.append(node.getNodeValue());
                 break;
-            case Node.ATTRIBUTE_NODE :
+            case Node.ATTRIBUTE_NODE:
                 buf.append(node.getNodeValue());
                 break;
-            case Node.PROCESSING_INSTRUCTION_NODE :
+            case Node.PROCESSING_INSTRUCTION_NODE:
                 // warning(XPATHErrorResources.WG_PARSING_AND_PREPARING);
                 break;
             default :

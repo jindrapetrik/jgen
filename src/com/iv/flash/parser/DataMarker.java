@@ -50,7 +50,9 @@
 
 package com.iv.flash.parser;
 
-import com.iv.flash.util.*;
+import com.iv.flash.util.FlashBuffer;
+import com.iv.flash.util.Util;
+
 import java.io.*;
 
 public final class DataMarker {
@@ -59,32 +61,33 @@ public final class DataMarker {
     public int start;
     public int end;
 
-    public DataMarker() {}
+    public DataMarker() {
+    }
 
     public DataMarker( byte[] buffer, int start, int end ) {
         this.buffer = buffer;
-        this.start  = start;
-        this.end    = end;
+        this.start = start;
+        this.end = end;
     }
 
     public int length() {
-        return end-start;
+        return end - start;
     }
 
     public void write( FlashBuffer fob ) {
-        fob.writeArray(buffer, start, end-start);
+        fob.writeArray(buffer, start, end - start);
     }
 
     public DataMarker getCopy() {
         DataMarker dm = new DataMarker();
         dm.buffer = buffer;
-        dm.start  = start;
-        dm.end    = end;
+        dm.start = start;
+        dm.end = end;
         return dm;
     }
 
     public InputStream getInputStream() {
-        return new ByteArrayInputStream(buffer,start,end-start);
+        return new ByteArrayInputStream(buffer, start, end - start);
     }
 
     public void printContent( PrintStream out ) {

@@ -1,10 +1,10 @@
-/* 
+/*
   -#-#- Introduction -#-#-
 
-  This document contains the GIF specification by CompuServe, which has been 
+  This document contains the GIF specification by CompuServe, which has been
   slightly reformatted to be suitable for online documentation (the original
-  favoured being printed).  It also contains a little class with some helper 
-  functions used by the other classes in this package.  First comes the 
+  favoured being printed).  It also contains a little class with some helper
+  functions used by the other classes in this package.  First comes the
   documentation, then the class.
 
   Each block is set up as it's own comment block with a Header at the top
@@ -12,7 +12,7 @@
   with gvim.
 
 */
-/* 
+/*
   -#-#- Title -#-#-
 
 
@@ -33,9 +33,9 @@ CompuServe Incorporated                           Graphics Interchange Format
 Document Date : 31 July 1990                            Programming Reference
 
 
-                               
+
 */
-/* 
+/*
   -#-#- Table of Contents -#-#-
 
 Introduction............................................................     2
@@ -115,7 +115,7 @@ Variable-Length-Code LZW Compression....................................  1744
 On-line Capabilities Dialogue...........................................  1909
 
 */
-/* 
+/*
   -#-#- Important Note -#-#-
 
     Cover Sheet for the GIF89a Specification
@@ -163,7 +163,7 @@ On-line Capabilities Dialogue...........................................  1909
 
 
 */
-/* 
+/*
   -#-#- Disclaimer -#-#-
 
 1. Disclaimer.
@@ -177,7 +177,7 @@ makes no claim as to the suitability of the information.
 
 
 */
-/* 
+/*
   -#-#- Foreword -#-#-
 
 2. Foreword.
@@ -197,7 +197,7 @@ be avoided.
 
 
 */
-/* 
+/*
   -#-#- Licensing -#-#-
 
 3. Licensing.
@@ -238,7 +238,7 @@ mailing address.
 
 
 */
-/* 
+/*
   -#-#- About the Document -#-#-
 
 4. About the Document.
@@ -260,7 +260,7 @@ are described in order from most significant bits to least significant bits.
 
 
 */
-/* 
+/*
   -#-#- General Description -#-#-
 
 5. General Description.
@@ -293,7 +293,7 @@ decoder process.
 
 
 */
-/* 
+/*
   -#-#- Version Numbers -#-#-
 
 6. Version Numbers.
@@ -312,7 +312,7 @@ hinder processing by some decoders.
 
 
 */
-/* 
+/*
   -#-#- The Encoder -#-#-
 
 7. The Encoder.
@@ -346,7 +346,7 @@ The encoder has the following primary responsibilities.
 
 
 */
-/* 
+/*
   -#-#- The Decoder -#-#-
 
 8. The Decoder.
@@ -367,7 +367,7 @@ The decoder has the following primary responsibilities.
 
 
 */
-/* 
+/*
   -#-#- Compliance -#-#-
 
 9. Compliance.
@@ -381,7 +381,7 @@ compliant with some subsequent version.
 
 
 */
-/* 
+/*
   -#-#- About Recommendations -#-#-
 
 10. About Recommendations.
@@ -396,7 +396,7 @@ recommendations be followed.
 
 
 */
-/* 
+/*
   -#-#- About Color Tables -#-#-
 
 11. About Color Tables.
@@ -436,7 +436,7 @@ Table, in preparation for subsequent Data Streams without a color table at all.
 
 
 */
-/* 
+/*
   -#-#- Blocks, Extensions and Scope -#-#-
 
 12. Blocks, Extensions and Scope.
@@ -466,7 +466,7 @@ even when the block itself cannot be processed.
 
 
 */
-/* 
+/*
   -#-#- Block Sizes -#-#-
 
 13. Block Sizes.
@@ -481,7 +481,7 @@ and sub-blocks are of variable length to accommodate the amount of data.
 
 
 */
-/* 
+/*
   -#-#- Using GIF as an embedded protocol -#-#-
 
 14. Using GIF as an embedded protocol.
@@ -499,7 +499,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Data Sub-blocks -#-#-
 
 15. Data Sub-blocks.
@@ -551,7 +551,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Block Terminator -#-#-
 
 16. Block Terminator.
@@ -583,7 +583,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Header -#-#-
 
 17. Header.
@@ -655,7 +655,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Logical Screen Descriptor -#-#-
 
 18. Logical Screen Descriptor.
@@ -777,7 +777,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Global Color Table -#-#-
 
 19. Global Color Table.
@@ -828,7 +828,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Image Descriptor -#-#-
 
 20. Image Descriptor.
@@ -944,7 +944,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Local Color Table -#-#-
 
 21. Local Color Table.
@@ -997,7 +997,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Table Based Image Data -#-#-
 
 22. Table Based Image Data.
@@ -1038,7 +1038,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Graphic Control Extension -#-#-
 
 23. Graphic Control Extension.
@@ -1173,7 +1173,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Comment Extension -#-#-
 
 24. Comment Extension.
@@ -1241,7 +1241,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Plain Text Extension -#-#-
 
 25. Plain Text Extension.
@@ -1377,7 +1377,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Application Extension -#-#-
 
 26. Application Extension.
@@ -1463,7 +1463,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Trailer -#-#-
 
 27. Trailer.
@@ -1488,7 +1488,7 @@ Stream outside of the Stream itself.
 
 
 */
-/* 
+/*
   -#-#- Appendix A -#-#-
 
 Appendix
@@ -1536,7 +1536,7 @@ syntax from version 87a to version 89a, but some fields reserved under version
 
 
 */
-/* 
+/*
   -#-#- Appendix B -#-#-
 
 Appendix
@@ -1603,7 +1603,7 @@ all.
 
 
 */
-/* 
+/*
   -#-#- Appendix C -#-#-
 
 Appendix
@@ -1649,7 +1649,7 @@ Raster - Array of pixel values representing an image.
 
 
 */
-/* 
+/*
   -#-#- Appendix D -#-#-
 
 Appendix
@@ -1697,7 +1697,7 @@ Reserved Fields - All Reserved Fields are expected to have each bit set to zero
 
 
 */
-/* 
+/*
   -#-#- Appendix E -#-#-
 
 Appendix
@@ -1740,7 +1740,7 @@ ordered.
 
 
 */
-/* 
+/*
   -#-#- Appendix F -#-#-
 
 Appendix
@@ -1905,7 +1905,7 @@ June 1984.
 
 
 */
-/* 
+/*
   -#-#- Appendix G -#-#-
 
 Appendix
@@ -1996,49 +1996,46 @@ software.
 
 */
 
-
 package com.iv.flash.gif;
 
-import java.io.InputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
-class Gif
-{
-  static final int 	EXTENSION_INTRODUCTION = 0x21;
-  static final int 	IMAGE_DESCRIPTOR = 0x2C;
-  static final int 	GRAPHIC_CONTROL_EXTENSION = 0xF9;
-  static final int 	COMMENT_EXTENSION = 0xFE;
-  static final int 	PLAIN_TEXT_EXTENSION = 0x01;
-  static final int 	APPLICATION_EXTENSION = 0xFF;
-  static final int 	TRAILER = 0x3B;
+class Gif {
 
-  // find out what the next byte is
-  static int peek(InputStream ins)
-  throws IOException 
-  {
-    ins.mark(16);
-    int code = ins.read() & 0xFF;
-    ins.reset();
-    return code; 
-  }
-  
-  // build an unigned short integer from two bytes
-  static int unsignedShort(byte b0, byte b1)
-  {
-    return unsignedByte(b0) | (unsignedByte(b1) << 8);
-  }
+    static final int EXTENSION_INTRODUCTION = 0x21;
+    static final int IMAGE_DESCRIPTOR = 0x2C;
+    static final int GRAPHIC_CONTROL_EXTENSION = 0xF9;
+    static final int COMMENT_EXTENSION = 0xFE;
+    static final int PLAIN_TEXT_EXTENSION = 0x01;
+    static final int APPLICATION_EXTENSION = 0xFF;
+    static final int TRAILER = 0x3B;
 
-  // build an unigned byte integer from a byte
-  static int unsignedByte(byte b0)
-  {
-    return (int)b0 & 0xFF;
-  }
-  
-  static int unsignedByte(InputStream ins)
-  throws IOException
-  {
-    return ins.read() & 0xFF;
-  }
-  
-};
+    // find out what the next byte is
+    static int peek( InputStream ins )
+            throws IOException {
+        ins.mark(16);
+        int code = ins.read()&0xFF;
+        ins.reset();
+        return code;
+    }
+
+    // build an unigned short integer from two bytes
+    static int unsignedShort( byte b0, byte b1 ) {
+        return unsignedByte(b0)|(unsignedByte(b1) << 8);
+    }
+
+    // build an unigned byte integer from a byte
+    static int unsignedByte( byte b0 ) {
+        return (int) b0&0xFF;
+    }
+
+    static int unsignedByte( InputStream ins )
+            throws IOException {
+        return ins.read()&0xFF;
+    }
+
+}
+
+;
 

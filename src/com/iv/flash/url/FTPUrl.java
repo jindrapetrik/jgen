@@ -50,13 +50,12 @@
 
 package com.iv.flash.url;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-
 import com.enterprisedt.net.ftp.*;
+import com.iv.flash.util.*;
+
+import java.io.*;
+import java.net.MalformedURLException;
+import java.net.URL;
 
 /**
  * Implementation of ftp:// or fgftp:// url
@@ -81,34 +80,31 @@ public class FTPUrl extends IVUrl {
      * @exception IVException
      */
     public FTPUrl( String urlString, Boolean fgftp ) throws IVException {
-        if ( fgftp.booleanValue() )
-        {
+        if( fgftp.booleanValue() ) {
             // because fgftp use | as a separator between username and password :
-            urlString = urlString.replace( '|', ':' );
+            urlString = urlString.replace('|', ':');
             // get rid of the fg before the ftp protocol name :
             urlString = urlString.substring(2, urlString.length());
         }
         try {
-            url = new URL( urlString );
-        } catch (MalformedURLException e ) {
+            url = new URL(urlString);
+        } catch( MalformedURLException e ) {
             throw new IVException(e.getClass().getName() + "\r\n" + e.getMessage());
         }
 
         this.port = url.getPort();
-        if (port < 0 )
+        if( port<0 )
             port = 21;
         username = "anonymous";
         pwd = "";
         String infos = url.getUserInfo();
-        if ( infos!=null && !infos.trim().equals("") )
-        {
+        if( infos != null && !infos.trim().equals("") ) {
             int index = infos.indexOf(":");
-            if (index < 0 )
+            if( index<0 )
                 username = infos;
-            else
-            {
-                username = infos.substring( 0, index );
-                pwd = infos.substring( index+1, infos.length());
+            else {
+                username = infos.substring(0, index);
+                pwd = infos.substring(index + 1, infos.length());
             }
         }
     }
@@ -119,30 +115,30 @@ public class FTPUrl extends IVUrl {
 
     public InputStream getInputStream() throws IOException {
         connect();
-        Log.logRB( Resource.RETRIEVINGCONTENT, new Object[] { getName() } );
+        Log.logRB(Resource.RETRIEVINGCONTENT, new Object[]{getName()});
         byte[] readBytes;
         try {
-            readBytes = client.get( url.getPath() );
+            readBytes = client.get(url.getPath());
             client.quit();
-        } catch (FTPException ex) {
-            throw new IOException( ex.getClass().getName() + "\n" + ex.getMessage() );
+        } catch( FTPException ex ) {
+            throw new IOException(ex.getClass().getName() + "\n" + ex.getMessage());
         }
-        return (InputStream) new ByteArrayInputStream( readBytes );
+        return new ByteArrayInputStream(readBytes);
     }
 
     private synchronized void connect() throws IOException {
         long now = System.currentTimeMillis();
-        if( lastConnect == 0 || lastConnect+500 < now ) {
+        if( lastConnect == 0 || lastConnect + 500<now ) {
 
-            Log.logRB( Resource.CONNECTINGTO, new Object[] { getName() } );
+            Log.logRB(Resource.CONNECTINGTO, new Object[]{getName()});
             try {
 
-                client = new FTPClient( url.getHost(), port );
-                client.login( username, pwd );
-                client.setType( FTPTransferType.BINARY );
+                client = new FTPClient(url.getHost(), port);
+                client.login(username, pwd);
+                client.setType(FTPTransferType.BINARY);
 
-            } catch (FTPException ex) {
-                throw new IOException( ex.getClass().getName() + "\n" + ex.getMessage() );
+            } catch( FTPException ex ) {
+                throw new IOException(ex.getClass().getName() + "\n" + ex.getMessage());
             }
             lastConnect = System.currentTimeMillis();
         }

@@ -56,12 +56,9 @@
  * Foundation, please see <http://www.apache.org/>.
  */
 
-
 package com.iv.flash.xml.apache;
 
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.*;
 
 /**
  * @author Rajiv Mordani
@@ -83,7 +80,7 @@ public class DocumentBuilderFactoryImpl extends DocumentBuilderFactory {
      * Allows the user to set specific attributes on the underlying
      * implementation.
      */
-    public void setAttribute(String name, Object value) throws IllegalArgumentException {
+    public void setAttribute( String name, Object value ) throws IllegalArgumentException {
         throw new IllegalArgumentException("No attributes are implemented");
     }
 
@@ -91,7 +88,7 @@ public class DocumentBuilderFactoryImpl extends DocumentBuilderFactory {
      * Allows the user to retrieve specific attributes on the underlying
      * implementation.
      */
-    public Object getAttribute(String name) throws IllegalArgumentException {
+    public Object getAttribute( String name ) throws IllegalArgumentException {
         throw new IllegalArgumentException("No attributes are implemented");
     }
 }

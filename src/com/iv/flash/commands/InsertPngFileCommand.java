@@ -50,43 +50,41 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.api.shape.*;
-import com.iv.flash.util.*;
-import com.iv.flash.cache.*;
-import com.iv.flash.url.*;
-
+import com.iv.flash.api.image.Bitmap;
 import com.iv.flash.context.Context;
-import java.io.*;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Resource;
+
+import java.io.IOException;
 
 public class InsertPngFileCommand extends GenericCommand {
 
-    public InsertPngFileCommand() {}
+    public InsertPngFileCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        String filename = getParameter( context, "filename", "" );
-        boolean scale = getBoolParameter( context, "scale", false );
+        String filename = getParameter(context, "filename", "");
+        boolean scale = getBoolParameter(context, "scale", false);
         //    String export = context.apply( getParameter("export","JPEG") );
         //    String quality = context.apply( getParameter("quality","80") );
-        boolean cache = getBoolParameter( context, "cache", false );
+        boolean cache = getBoolParameter(context, "cache", false);
         //    String insertAllFrames = getParameter( context, "frames");
-        String instancename = getParameter( context, "instancename" );
+        String instancename = getParameter(context, "instancename");
 
-        Bitmap bitmap = null;
+        Bitmap bitmap;
         try {
             bitmap = (Bitmap) file.addExternalMedia(filename, cache);
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[]{filename, getCommandName()}, e);
         }
 
-        Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );
+        Instance myInst = bitmap.newInstance(2048, 2048, scale, true);
 
         Instance inst = getInstance();
         Script script = inst.copyScript();
         Frame myFrame = script.newFrame();
-        myFrame.addInstance( myInst, 1 );
+        myFrame.addInstance(myInst, 1);
 
         // because of some stupid bug? in flash player we have to add this
         // dummy move into second frame

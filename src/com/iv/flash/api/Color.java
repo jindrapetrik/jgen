@@ -50,11 +50,10 @@
 
 package com.iv.flash.api;
 
-import java.io.*;
-import java.util.*;
-import java.lang.Math;
-import com.iv.flash.parser.*;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * Opaque RGB Color without alpha value
@@ -68,7 +67,8 @@ public class Color extends FlashItem {
     protected int g;
     protected int b;
 
-    public Color() {}
+    public Color() {
+    }
 
     /**
      * Creates color from int
@@ -76,7 +76,7 @@ public class Color extends FlashItem {
      * @param rgb    color encoded as folows:  red<<16 | green<<8 | blue
      */
     public Color( int rgb ) {
-        setRGB( rgb );
+        setRGB(rgb);
     }
 
     /**
@@ -102,9 +102,9 @@ public class Color extends FlashItem {
      * @param b      blue
      */
     public Color( float r, float g, float b ) {
-        this.r = Math.round( r * 255 );
-        this.g = Math.round( g * 255 );
-        this.b = Math.round( b * 255 );
+        this.r = Math.round(r*255);
+        this.g = Math.round(g*255);
+        this.b = Math.round(b*255);
     }
 
     public int getRed() {
@@ -129,15 +129,17 @@ public class Color extends FlashItem {
      * @return color encoded as follows: red<<16 | green<<8 | blue
      */
     public int getRGB() {
-        return r<<16 | g<<8 | b;
+        return r << 16|g << 8|b;
     }
 
     public void setRed( int r ) {
         this.r = r;
     }
+
     public void setGreen( int g ) {
         this.g = g;
     }
+
     public void setBlue( int b ) {
         this.b = b;
     }
@@ -148,15 +150,17 @@ public class Color extends FlashItem {
      * @param rgb   color encoded as folows:  red<<16 | green<<8 | blue
      */
     public void setRGB( int rgb ) {
-        r = (rgb&0x00ff0000)>>16;
-        g = (rgb&0x0000ff00)>>8;
+        r = (rgb&0x00ff0000) >> 16;
+        g = (rgb&0x0000ff00) >> 8;
         b = (rgb&0x000000ff);
     }
 
     /**
      * Returns true or false depending on whether this object has alpha or not
      */
-    public boolean hasAlpha() { return false; }
+    public boolean hasAlpha() {
+        return false;
+    }
 
     /**
      * Returns new color with changed brightness
@@ -186,7 +190,7 @@ public class Color extends FlashItem {
     }
 
     public void write( FlashOutput fob ) {
-        writeRGB( fob );
+        writeRGB(fob);
     }
 
     /**
@@ -195,9 +199,9 @@ public class Color extends FlashItem {
      * @param fob    flash buffer to write
      */
     public void writeRGB( FlashBuffer fob ) {
-        fob.writeByte( r );
-        fob.writeByte( g );
-        fob.writeByte( b );
+        fob.writeByte(r);
+        fob.writeByte(g);
+        fob.writeByte(b);
     }
 
     /**
@@ -207,14 +211,14 @@ public class Color extends FlashItem {
      * @param fob    flash buffer to write
      */
     public void writeRGBA( FlashBuffer fob ) {
-        fob.writeByte( r );
-        fob.writeByte( g );
-        fob.writeByte( b );
-        fob.writeByte( 255 );
+        fob.writeByte(r);
+        fob.writeByte(g);
+        fob.writeByte(b);
+        fob.writeByte(255);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Color: (0x"+Util.b2h(r)+",0x"+Util.b2h(g)+",0x"+Util.b2h(b)+")" );
+        out.println(indent + "Color: (0x" + Util.b2h(r) + ",0x" + Util.b2h(g) + ",0x" + Util.b2h(b) + ")");
     }
 
     /**
@@ -224,7 +228,7 @@ public class Color extends FlashItem {
      * @return always Color
      */
     public static Color parseRGB( Parser p ) {
-        return new Color(p.getUByte(),p.getUByte(),p.getUByte());
+        return new Color(p.getUByte(), p.getUByte(), p.getUByte());
     }
 
     /**
@@ -234,7 +238,7 @@ public class Color extends FlashItem {
      * @return always AlphaColor
      */
     public static AlphaColor parseRGBA( Parser p ) {
-        return new AlphaColor(p.getUByte(),p.getUByte(),p.getUByte(),p.getUByte());
+        return new AlphaColor(p.getUByte(), p.getUByte(), p.getUByte(), p.getUByte());
     }
 
     /**
@@ -255,19 +259,22 @@ public class Color extends FlashItem {
     }
 
     public static void skip( Parser p, boolean withAlpha ) {
-        if( withAlpha ) p.skip(4);
-        else p.skip(3);
+        if( withAlpha )
+            p.skip(4);
+        else
+            p.skip(3);
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Color)item).r = r;
-        ((Color)item).g = g;
-        ((Color)item).b = b;
+        super.copyInto(item, copier);
+        ((Color) item).r = r;
+        ((Color) item).g = g;
+        ((Color) item).b = b;
         return item;
     }
+
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Color(), copier );
+        return copyInto(new Color(), copier);
     }
 
     public boolean equals( Object o ) {

@@ -50,18 +50,19 @@
 
 package com.iv.flash.api.image;
 
-import java.io.*;
-import java.awt.color.ColorSpace;
-import java.awt.image.ColorConvertOp;
-import java.awt.image.BufferedImage;
-import java.awt.image.Raster;
-import java.awt.geom.*;
-import com.iv.flash.url.*;
+import com.iv.flash.api.FlashDef;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.url.IVUrl;
 import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
-
 import com.sun.image.codec.jpeg.*;
+
+import java.awt.color.ColorSpace;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.awt.image.ColorConvertOp;
+import java.io.*;
 
 public class JPEGBitmap extends Bitmap {
 
@@ -74,7 +75,8 @@ public class JPEGBitmap extends Bitmap {
     /** true - ready to be generated, false - not ready, has to be converted */
     private boolean readyToGen;
 
-    public JPEGBitmap() {}
+    public JPEGBitmap() {
+    }
 
     public void setData( DataMarker data ) {
         this.data = data;
@@ -84,8 +86,8 @@ public class JPEGBitmap extends Bitmap {
 
     public static Bitmap parse( Parser p ) {
         JPEGBitmap o = new JPEGBitmap();
-        o.setID( p.getUWord() );
-        o.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+        o.setID(p.getUWord());
+        o.data = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
         o.readyToGen = true;
         o.tagCode = p.getTagCode();
         if( o.tagCode == Tag.DEFINEBITS ) {
@@ -96,9 +98,9 @@ public class JPEGBitmap extends Bitmap {
 
     public static void parseJPegTables( Parser p ) {
         JPEGTables tables = new JPEGTables();
-        tables.setData( new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() ) );   // 02/09/01 by sd
-        tables.setName( jpegTablesName );
-        p.addDefToLibrary( jpegTablesName, tables );
+        tables.setData(new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos()));   // 02/09/01 by sd
+        tables.setName(jpegTablesName);
+        p.addDefToLibrary(jpegTablesName, tables);
     }
 
     public int getSize() {
@@ -118,20 +120,18 @@ public class JPEGBitmap extends Bitmap {
     }
 
     public static JPEGBitmap newJPEGBitmap( String fileName )
-        throws IVException, IOException
-    {
-        return newJPEGBitmap( IVUrl.newUrl(fileName));
+            throws IVException, IOException {
+        return newJPEGBitmap(IVUrl.newUrl(fileName));
     }
 
     public static JPEGBitmap newJPEGBitmap( IVUrl url )
-        throws IVException, IOException
-    {
-        return newJPEGBitmap( Util.readUrl(url) );
+            throws IVException, IOException {
+        return newJPEGBitmap(Util.readUrl(url));
     }
 
-    public static JPEGBitmap newJPEGBitmap( FlashBuffer fob ) throws IVException {
+    public static JPEGBitmap newJPEGBitmap( FlashBuffer fob ) {
         JPEGBitmap bitmap = new JPEGBitmap();
-        bitmap.setTag( Tag.DEFINEBITSJPEG2 );
+        bitmap.setTag(Tag.DEFINEBITSJPEG2);
         DataMarker data = new DataMarker(fob.getBuf(), 0, fob.getSize());
         bitmap.setData(data);
         //bitmap.parseData();
@@ -140,7 +140,7 @@ public class JPEGBitmap extends Bitmap {
 
     private void parseData() {
         info = JPEGHelper.getInfo(data.buffer, data.start, data.end);
-        bounds = GeomHelper.newRectangle(0,0,info.width,info.height);
+        bounds = GeomHelper.newRectangle(0, 0, info.width, info.height);
 
         // check if it's not progressive jpeg or gray
         if( info.type == 0 && info.num_comps == 3 ) {
@@ -160,36 +160,36 @@ public class JPEGBitmap extends Bitmap {
      */
     public void processImage( float quality ) {
         try {
-            Log.logRB( Resource.REENCODINGJPEG, new Object[] {new Float(quality)} );
-            int size = data.end-data.start;
+            Log.logRB(Resource.REENCODINGJPEG, new Object[]{new Float(quality)});
+            int size = data.end - data.start;
             InputStream is = data.getInputStream();
-            JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( is );
+            JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder(is);
             BufferedImage image = decoder.decodeAsBufferedImage();
 
             info = JPEGHelper.getInfo(data.buffer, data.start, data.end);
             // Need to color convert from greyscale to RGB
-            if (info.num_comps != 3) {
+            if( info.num_comps != 3 ) {
                 ColorConvertOp op = new ColorConvertOp(image.getColorModel().getColorSpace(),
-                    ColorSpace.getInstance(ColorSpace.CS_LINEAR_RGB), null);
+                                                       ColorSpace.getInstance(ColorSpace.CS_LINEAR_RGB), null);
                 image = op.filter(image, null);
             }
 
-            bounds = GeomHelper.newRectangle(0,0,image.getWidth(),image.getHeight());
+            bounds = GeomHelper.newRectangle(0, 0, image.getWidth(), image.getHeight());
 
             FlashBuffer fob = new FlashBuffer(size);
             OutputStream os = fob.getOutputStream();
 
             JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
             JPEGEncodeParam params = encoder.getDefaultJPEGEncodeParam(image);
-            params.setQuality(quality,true);
-            encoder.encode(image,params);
+            params.setQuality(quality, true);
+            encoder.encode(image, params);
 
             data.buffer = fob.getBuf();
             data.end = fob.getSize();
             data.start = 0;
             readyToGen = true;
         } catch( IOException e ) {
-            Log.log( e );
+            Log.log(e);
         }
     }
 
@@ -203,29 +203,29 @@ public class JPEGBitmap extends Bitmap {
     public void rescale( int width, int height, float quality ) {
         try {
             Log.logRB(Resource.RESCALINGJPEG,
-                new Object[] {new Integer(width), new Integer(height), new Float(quality)});
-            int size = data.end-data.start;
+                      new Object[]{new Integer(width), new Integer(height), new Float(quality)});
+            int size = data.end - data.start;
             InputStream is = data.getInputStream();
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder(is);
             BufferedImage image = decoder.decodeAsBufferedImage();
             image = (BufferedImage) image.getScaledInstance(width, height, java.awt.Image.SCALE_SMOOTH);
 
-            bounds = GeomHelper.newRectangle(0,0,image.getWidth(),image.getHeight());
+            bounds = GeomHelper.newRectangle(0, 0, image.getWidth(), image.getHeight());
 
             FlashBuffer fob = new FlashBuffer(size);
             OutputStream os = fob.getOutputStream();
 
             JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
             JPEGEncodeParam params = encoder.getDefaultJPEGEncodeParam(image);
-            params.setQuality(quality,true);
-            encoder.encode(image,params);
+            params.setQuality(quality, true);
+            encoder.encode(image, params);
 
             data.buffer = fob.getBuf();
             data.end = fob.getSize();
             data.start = 0;
             readyToGen = true;
         } catch( IOException e ) {
-            Log.log( e );
+            Log.log(e);
         }
     }
 
@@ -243,35 +243,37 @@ public class JPEGBitmap extends Bitmap {
         if( !readyToGen ) {
             processImage(.75f);
         }
-        fob.writeTag(tagCode, 2+data.length());
-        fob.writeDefID( this );
+        fob.writeTag(tagCode, 2 + data.length());
+        fob.writeDefID(this);
         data.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"JPEGBitmap("+Tag.tagNames[tagCode]+"): id="+getID()+" size="+data.length()+" name='"+getName()+"'" );
+        out.println(indent + "JPEGBitmap(" + Tag.tagNames[tagCode] + "): id=" + getID() + " size=" + data.length() + " name='" + getName() + "'");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((JPEGBitmap)item).data = (DataMarker) data.getCopy();
-        ((JPEGBitmap)item).jpegTables = jpegTables;
-        ((JPEGBitmap)item).bounds = (Rectangle2D) bounds.clone();
-        ((JPEGBitmap)item).readyToGen = readyToGen;
-        ((JPEGBitmap)item).info = info!=null?info.getCopy():null;
+        super.copyInto(item, copier);
+        ((JPEGBitmap) item).data = (DataMarker) data.getCopy();
+        ((JPEGBitmap) item).jpegTables = jpegTables;
+        ((JPEGBitmap) item).bounds = (Rectangle2D) bounds.clone();
+        ((JPEGBitmap) item).readyToGen = readyToGen;
+        ((JPEGBitmap) item).info = info != null? info.getCopy(): null;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new JPEGBitmap(), copier );
+        return copyInto(new JPEGBitmap(), copier);
     }
 
     public static class JPEGInfo {
+
         public int type;            // 0 - regular, 1 - progressive
         public int width;
         public int height;
         public int num_comps;
         public int precision;
+
         public JPEGInfo getCopy() {
             JPEGInfo info = new JPEGInfo();
             info.type = type;
@@ -284,10 +286,20 @@ public class JPEGBitmap extends Bitmap {
     }
 
     private static class JPEGTables extends FlashDef {
+
         DataMarker data;
-        public JPEGTables() {}
-        public int getTag() { return Tag.JPEGTABLES; }
-        public void setData( DataMarker data ) { this.data = data; }
+
+        public JPEGTables() {
+        }
+
+        public int getTag() {
+            return Tag.JPEGTABLES;
+        }
+
+        public void setData( DataMarker data ) {
+            this.data = data;
+        }
+
         public void write( FlashOutput fob ) {
             fob.writeTag(Tag.JPEGTABLES, data.length());
             data.write(fob);

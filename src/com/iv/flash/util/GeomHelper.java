@@ -50,18 +50,8 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.api.*;
-
-import com.iv.flash.cache.*;
-import com.iv.flash.url.*;
-
-import java.awt.geom.Rectangle2D;
-import java.awt.geom.Point2D;
-import java.awt.geom.AffineTransform;
-import java.awt.Rectangle;
-import java.awt.Point;
-import java.io.*;
-import java.util.*;
+import java.awt.*;
+import java.awt.geom.*;
 
 /**
  * Geometric helper: AffineTransform, Rectangle and related stuff.
@@ -89,7 +79,7 @@ public class GeomHelper {
      * @return new rectangle
      */
     public static Rectangle2D newRectangle( int x, int y, int w, int h ) {
-        return new Rectangle(x,y,w,h);
+        return new Rectangle(x, y, w, h);
     }
 
     /**
@@ -102,7 +92,7 @@ public class GeomHelper {
      * @return new rectangle
      */
     public static Rectangle2D newRectangle( double x, double y, double w, double h ) {
-        return new Rectangle((int)x,(int)y,(int)w,(int)h);
+        return new Rectangle((int) x, (int) y, (int) w, (int) h);
     }
 
     /**
@@ -118,18 +108,18 @@ public class GeomHelper {
         double y0 = src.getMinY();
         double x1 = src.getMaxX();
         double y1 = src.getMaxY();
-        double[] a = new double[] {
-            x0, y0,     // left,    top
-            x1, y1,     // right,   bottom
-            x0, y1,     // left,    bottom
+        double[] a = new double[]{
+            x0, y0, // left,    top
+            x1, y1, // right,   bottom
+            x0, y1, // left,    bottom
             x1, y0      // right,   top
         };
-        m.transform( a, 0, a, 0, 4 );
-        x0 = Math.min( Math.min(a[0],a[2]), Math.min(a[4],a[6]) );
-        x1 = Math.max( Math.max(a[0],a[2]), Math.max(a[4],a[6]) );
-        y0 = Math.min( Math.min(a[1],a[3]), Math.min(a[5],a[7]) );
-        y1 = Math.max( Math.max(a[1],a[3]), Math.max(a[5],a[7]) );
-        dst.setFrame( x0, y0, x1-x0, y1-y0 );
+        m.transform(a, 0, a, 0, 4);
+        x0 = Math.min(Math.min(a[0], a[2]), Math.min(a[4], a[6]));
+        x1 = Math.max(Math.max(a[0], a[2]), Math.max(a[4], a[6]));
+        y0 = Math.min(Math.min(a[1], a[3]), Math.min(a[5], a[7]));
+        y1 = Math.max(Math.max(a[1], a[3]), Math.max(a[5], a[7]));
+        dst.setFrame(x0, y0, x1 - x0, y1 - y0);
         return dst;
     }
 
@@ -141,7 +131,7 @@ public class GeomHelper {
      * @return new rectangle which is used to hold the bounds
      */
     public static Rectangle2D calcBounds( AffineTransform m, Rectangle2D src ) {
-        return calcBounds( m, src, newRectangle() );
+        return calcBounds(m, src, newRectangle());
     }
 
     /**
@@ -156,7 +146,7 @@ public class GeomHelper {
         if( dst == null ) {
             dst = (Rectangle2D) src.clone();
         } else {
-            dst.add( src );
+            dst.add(src);
         }
         return dst;
     }
@@ -173,9 +163,9 @@ public class GeomHelper {
         int ymin = (int) r.getMinY();
         int ymax = (int) r.getMaxY();
 
-        int nBits = Util.getMinBitsS( Util.getMax(xmin,xmax,ymin,ymax) );
-        int s = 5+nBits*4;
-        return (s+7)/8;
+        int nBits = Util.getMinBitsS(Util.getMax(xmin, xmax, ymin, ymax));
+        int s = 5 + nBits*4;
+        return (s + 7)/8;
     }
 
     /**
@@ -187,7 +177,7 @@ public class GeomHelper {
      */
     public static AffineTransform concatenate( AffineTransform m1, AffineTransform m2 ) {
         AffineTransform res = (AffineTransform) m1.clone();
-        res.concatenate( m2 );
+        res.concatenate(m2);
         return res;
     }
 
@@ -207,24 +197,24 @@ public class GeomHelper {
         double scalex = 1.0;
         double scaley = 1.0;
 
-        double[] r = new double[] { 0, c1, 0, 0, c1, 0 };
+        double[] r = new double[]{0, c1, 0, 0, c1, 0};
 
-        m.transform( r, 0, r, 0, 3 );
+        m.transform(r, 0, r, 0, 3);
 
         boolean mult = false;
-        double sz = getDist( r, 0 );
-        if( Math.abs(sz-c1) > 1e-2 ) {
+        double sz = getDist(r, 0);
+        if( Math.abs(sz - c1)>1e-2 ) {
             scaley = c1/sz;
             mult = true;
         }
-        sz = getDist( r, 2 );
-        if( Math.abs(sz-c1) > 1e-2 ) {
+        sz = getDist(r, 2);
+        if( Math.abs(sz - c1)>1e-2 ) {
             scalex = c1/sz;
             mult = true;
         }
 
         if( mult ) {
-            m.scale( scalex, scaley );
+            m.scale(scalex, scaley);
         }
         return m;
     }
@@ -242,19 +232,19 @@ public class GeomHelper {
         double scalex = 1.0;
         double scaley = 1.0;
 
-        double[] r = new double[] { 0, c1, 0, 0, c1, 0 };
+        double[] r = new double[]{0, c1, 0, 0, c1, 0};
 
-        m.transform( r, 0, r, 0, 3 );
+        m.transform(r, 0, r, 0, 3);
 
-        double sz = getDist( r, 0 );
-        if( Math.abs(sz-c1) > 1e-2 ) {
+        double sz = getDist(r, 0);
+        if( Math.abs(sz - c1)>1e-2 ) {
             scaley = c1/sz;
         }
-        sz = getDist( r, 2 );
-        if( Math.abs(sz-c1) > 1e-2 ) {
+        sz = getDist(r, 2);
+        if( Math.abs(sz - c1)>1e-2 ) {
             scalex = c1/sz;
         }
-        return new double[] {scalex, scaley};
+        return new double[]{scalex, scaley};
     }
 
     /**
@@ -271,20 +261,20 @@ public class GeomHelper {
         double scalex = 1.0;
         double scaley = 1.0;
 
-        double[] r = new double[] { 0, c1, 0, 0, c1, 0 };
+        double[] r = new double[]{0, c1, 0, 0, c1, 0};
 
-        m.transform( r, 0, r, 0, 3 );
+        m.transform(r, 0, r, 0, 3);
 
-        double sz = getDist( r, 0 );
-        if( Math.abs(sz-c1) > 1e-2 ) {
+        double sz = getDist(r, 0);
+        if( Math.abs(sz - c1)>1e-2 ) {
             scaley = sz/c1;
         }
-        sz = getDist( r, 2 );
-        if( Math.abs(sz-c1) > 1e-2 ) {
+        sz = getDist(r, 2);
+        if( Math.abs(sz - c1)>1e-2 ) {
             scalex = sz/c1;
         }
 
-        m.setTransform( scalex, 0, 0, scaley, m.getTranslateX(), m.getTranslateY() );
+        m.setTransform(scalex, 0, 0, scaley, m.getTranslateX(), m.getTranslateY());
         return m;
     }
 
@@ -297,7 +287,7 @@ public class GeomHelper {
     public static double getDist( Rectangle2D r ) {
         double dx = r.getWidth();
         double dy = r.getHeight();
-        return Math.sqrt( dx*dx + dy*dy );
+        return Math.sqrt(dx*dx + dy*dy);
     }
 
     /**
@@ -307,7 +297,7 @@ public class GeomHelper {
      * @return distance between two points
      */
     public static double getDist( double[] r ) {
-        return getDist( r, 0 );
+        return getDist(r, 0);
     }
 
     /**
@@ -318,9 +308,9 @@ public class GeomHelper {
      * @return distance between two points
      */
     public static double getDist( double[] r, int offset ) {
-        double dx = r[offset+2]-r[offset+0];
-        double dy = r[offset+3]-r[offset+1];
-        return Math.sqrt( dx*dx + dy*dy );
+        double dx = r[offset + 2] - r[offset + 0];
+        double dy = r[offset + 3] - r[offset + 1];
+        return Math.sqrt(dx*dx + dy*dy);
     }
 
     /**
@@ -332,11 +322,11 @@ public class GeomHelper {
      * @return rectangle which has width and height as of transformed one.
      */
     public static Rectangle2D getTransformedSize( AffineTransform m, Rectangle2D r ) {
-        double[] a = new double[] { 0, r.getHeight(), 0, 0, r.getWidth(), 0 };
+        double[] a = new double[]{0, r.getHeight(), 0, 0, r.getWidth(), 0};
 
-        m.transform( a, 0, a, 0, 3 );
+        m.transform(a, 0, a, 0, 3);
 
-        return newRectangle( 0, 0, getDist(a,2), getDist(a,0) );
+        return newRectangle(0, 0, getDist(a, 2), getDist(a, 0));
     }
 
     /**
@@ -351,15 +341,15 @@ public class GeomHelper {
      * @return point on the curve corresponding given parameter
      */
     public static Point2D quadraticBezier( Point2D p0, Point2D p1, Point2D p2, double t ) {
-        double tt  = t*t;       // t^2
-        double t1  = 1-t;       // 1-t
+        double tt = t*t;       // t^2
+        double t1 = 1 - t;       // 1-t
         double tt1 = t1*t1;     // (1-t)^2
         double tt4 = 2*t*t1;    // 2*t*(1-t)
 
         double x = p0.getX()*tt1 + p1.getX()*tt4 + p2.getX()*tt;
         double y = p0.getY()*tt1 + p1.getY()*tt4 + p2.getY()*tt;
 
-        return new Point2D.Double(x,y);
+        return new Point2D.Double(x, y);
     }
 
     /**
@@ -375,9 +365,9 @@ public class GeomHelper {
      * @return point on the curve corresponding given parameter
      */
     public static Point2D cubicBezier( Point2D p0, Point2D p1, Point2D p2, Point2D p3, double t ) {
-        double tt  = t*t;       // t^2
+        double tt = t*t;       // t^2
         double ttt = tt*t;      // t^3
-        double t1  = 1-t;       // 1-t
+        double t1 = 1 - t;       // 1-t
         double tt1 = t1*t1;     // (1-t)^2
         double tt2 = tt1*t1;    // (1-t)^3
         double tt3 = 3*t*tt1;   // 3*t*(1-t)^2
@@ -443,32 +433,31 @@ public class GeomHelper {
         Point2D q2 = p3;
 
         // check and break if needed
-        breakCubic( p0, p1, p2, p3, q0, q1, q2, 0.0, 1.0, quadPoints );
+        breakCubic(p0, p1, p2, p3, q0, q1, q2, 0.0, 1.0, quadPoints);
 
-        Point2D[] res = new Point2D[ quadPoints.size() ];
-        quadPoints.copyInto( res );
+        Point2D[] res = new Point2D[quadPoints.size()];
+        quadPoints.copyInto(res);
         return res;
     }
 
     private static void breakCubic( Point2D c0, Point2D c1, Point2D c2, Point2D c3,
                                     Point2D q0, Point2D q1, Point2D q2,
-                                    double t0, double t1, IVVector result )
-    {
+                                    double t0, double t1, IVVector result ) {
         // compute mid point on cubic curve on specified interval
-        double mp = t0+(t1-t0)*0.5;
+        double mp = t0 + (t1 - t0)*0.5;
         Point2D cubic_mid_point = cubicBezier(c0, c1, c2, c3, mp);
 
         // compute mid point on quatric curve on interval 0..1
         Point2D quad_mid_point = quadraticBezier(q0, q1, q2, 0.5);
 
         // compute distance between mid points
-        double dist = quad_mid_point.distance( cubic_mid_point );
+        double dist = quad_mid_point.distance(cubic_mid_point);
 
         // if distance less than one twixel, then we are done
-        if( dist < 20 ) {
-            result.addElement( q0 );
-            result.addElement( q1 );
-            result.addElement( q2 );
+        if( dist<20 ) {
+            result.addElement(q0);
+            result.addElement(q1);
+            result.addElement(q2);
             return;
         }
 
@@ -476,15 +465,15 @@ public class GeomHelper {
         Point2D dl = derivativeOfCubicBezier(c0, c1, c2, c3, mp);
 
         // transfer tangent vector to cibic mid point, so they they together represent true tangent
-        dl.setLocation( dl.getX()+cubic_mid_point.getX(), dl.getY()+cubic_mid_point.getY() );
+        dl.setLocation(dl.getX() + cubic_mid_point.getX(), dl.getY() + cubic_mid_point.getY());
 
         // left subdivision
         Point2D qq1 = getIntersectionPoint(q0, q1, cubic_mid_point, dl);
-        breakCubic( c0, c1, c2, c3, q0, qq1, cubic_mid_point, t0, mp, result );
+        breakCubic(c0, c1, c2, c3, q0, qq1, cubic_mid_point, t0, mp, result);
 
         // right subdivision
         qq1 = getIntersectionPoint(q2, q1, cubic_mid_point, dl);
-        breakCubic( c0, c1, c2, c3, cubic_mid_point, qq1, q2, mp, t1, result );
+        breakCubic(c0, c1, c2, c3, cubic_mid_point, qq1, q2, mp, t1, result);
     }
 
     /**
@@ -524,18 +513,18 @@ public class GeomHelper {
      * @return intersection point
      */
     public static Point2D getIntersectionPoint( Point2D a0, Point2D a1, Point2D b0, Point2D b1 ) {
-        double dAx = a1.getX()-a0.getX();
-        double dAy = a1.getY()-a0.getY();
-        double dBx = b1.getX()-b0.getX();
-        double dBy = b1.getY()-b0.getY();
-        double Fa  = dAx*a0.getY() - dAy*a0.getX();
-        double Fb  = dBx*b0.getY() - dBy*b0.getX();
+        double dAx = a1.getX() - a0.getX();
+        double dAy = a1.getY() - a0.getY();
+        double dBx = b1.getX() - b0.getX();
+        double dBy = b1.getY() - b0.getY();
+        double Fa = dAx*a0.getY() - dAy*a0.getX();
+        double Fb = dBx*b0.getY() - dBy*b0.getX();
         double ddd = dBy*dAx - dBx*dAy;
 
-        double x = (Fa*dBx - Fb*dAx) / ddd;
-        double y = (Fa*dBy - Fb*dAy) / ddd;
+        double x = (Fa*dBx - Fb*dAx)/ddd;
+        double y = (Fa*dBy - Fb*dAy)/ddd;
 
-        return new Point2D.Double(x,y);
+        return new Point2D.Double(x, y);
     }
 }
 

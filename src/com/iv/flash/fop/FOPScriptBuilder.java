@@ -51,17 +51,14 @@
 package com.iv.flash.fop;
 
 import com.iv.flash.api.*;
-import com.iv.flash.api.shape.*;
-import com.iv.flash.api.action.*;
+import com.iv.flash.api.action.Program;
 import com.iv.flash.api.button.*;
+import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
+import com.iv.flash.util.GeomHelper;
 
-
-import java.io.*;
-import java.util.*;
-import java.awt.geom.*;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 
 /**
  * This is a helper class for the SWFRenderer, this does all
@@ -71,8 +68,8 @@ import java.awt.geom.*;
  * @author James Taylor
  */
 
-public class FOPScriptBuilder
-{
+public class FOPScriptBuilder {
+
     private Script script;
     private Frame currentFrame;
 
@@ -100,9 +97,8 @@ public class FOPScriptBuilder
      *
      */
 
-    public FOPScriptBuilder()
-    {
-        script = new Script( 0 );
+    public FOPScriptBuilder() {
+        script = new Script(0);
     }
 
     /**
@@ -113,34 +109,30 @@ public class FOPScriptBuilder
      *        flexibility
      */
 
-    public void setLinkHandler( String methodName )
-    {
+    public void setLinkHandler( String methodName ) {
         linkHandler = methodName;
     }
 
-    public void startPage( int width, int height )
-    {
-        pageWidth = millipointsToTwixels( width );
-        pageHeight = millipointsToTwixels( height );
+    public void startPage( int width, int height ) {
+        pageWidth = millipointsToTwixels(width);
+        pageHeight = millipointsToTwixels(height);
 
-        maxPageWidth = ( pageWidth > maxPageWidth ) ? pageWidth : maxPageWidth;
-        maxPageHeight = ( pageHeight > maxPageHeight ) ? pageHeight : maxPageHeight;
+        maxPageWidth = (pageWidth>maxPageWidth)? pageWidth: maxPageWidth;
+        maxPageHeight = (pageHeight>maxPageHeight)? pageHeight: maxPageHeight;
 
         currentFrame = script.newFrame();
 
         // Start with a blank frame
 
-        script.removeAllInstances( currentFrame );
+        script.removeAllInstances(currentFrame);
     }
 
-    public Script getScript()
-    {
+    public Script getScript() {
         return script;
     }
 
-    public Rectangle2D getMaxPageBounds()
-    {
-        return GeomHelper.newRectangle( 0, 0, maxPageWidth, maxPageHeight );
+    public Rectangle2D getMaxPageBounds() {
+        return GeomHelper.newRectangle(0, 0, maxPageWidth, maxPageHeight);
     }
 
     /**
@@ -156,14 +148,13 @@ public class FOPScriptBuilder
      * @param b blue color channel
      */
 
-    public void addLine( int x1, int y1, int x2, int y2, int th, float r, float g, float b )
-    {
-        x1 = millipointsToTwixels( x1 );
-        y1 = millipointsToTwixels( y1 );
-        x2 = millipointsToTwixels( x2 );
-        y2 = millipointsToTwixels( y2 );
+    public void addLine( int x1, int y1, int x2, int y2, int th, float r, float g, float b ) {
+        x1 = millipointsToTwixels(x1);
+        y1 = millipointsToTwixels(y1);
+        x2 = millipointsToTwixels(x2);
+        y2 = millipointsToTwixels(y2);
 
-        th = millipointsToTwixels( th );
+        th = millipointsToTwixels(th);
 
         // Translate y axis geometry
 
@@ -174,11 +165,11 @@ public class FOPScriptBuilder
 
         Shape shape = new Shape();
 
-        shape.setLineStyle( new LineStyle( th, new AlphaColor( r, g, b ) ) );
-        shape.drawLine( x1, y2, x2, y2 );
-        shape.setBounds( x1, y1, x2-x1, y2-y1 );
+        shape.setLineStyle(new LineStyle(th, new AlphaColor(r, g, b)));
+        shape.drawLine(x1, y2, x2, y2);
+        shape.setBounds(x1, y1, x2 - x1, y2 - y1);
 
-        currentFrame.addInstance( shape, layerCount++, new AffineTransform(), null );
+        currentFrame.addInstance(shape, layerCount++, new AffineTransform(), null);
     }
 
     /**
@@ -193,37 +184,35 @@ public class FOPScriptBuilder
      * @param b blue color channel
      */
 
-    public void addRect( int x, int y, int w, int h, float r, float g, float b )
-    {
-        x = millipointsToTwixels( x );
-        y = millipointsToTwixels( y );
-        w = millipointsToTwixels( w );
-        h = millipointsToTwixels( h );
+    public void addRect( int x, int y, int w, int h, float r, float g, float b ) {
+        x = millipointsToTwixels(x);
+        y = millipointsToTwixels(y);
+        w = millipointsToTwixels(w);
+        h = millipointsToTwixels(h);
 
         // Translate y axis geometry
 
-        h = - h;
+        h = -h;
         y = pageHeight - y;
 
         // Build shape
 
         Shape shape = new Shape();
 
-        shape.setFillStyle0( FillStyle.newSolid( new AlphaColor( r, g, b ) ) );
+        shape.setFillStyle0(FillStyle.newSolid(new AlphaColor(r, g, b)));
 
-        Rectangle2D movieRect = GeomHelper.newRectangle( x, y, w, h );
-        shape.drawRectangle( movieRect );
-        shape.setBounds( movieRect );
+        Rectangle2D movieRect = GeomHelper.newRectangle(x, y, w, h);
+        shape.drawRectangle(movieRect);
+        shape.setBounds(movieRect);
 
-        currentFrame.addInstance( shape, layerCount++, new AffineTransform(), null );
+        currentFrame.addInstance(shape, layerCount++, new AffineTransform(), null);
     }
 
-    public void addLink( int x, int y, int w, int h, String destination )
-    {
-        x = millipointsToTwixels( x );
-        y = millipointsToTwixels( y );
-        w = millipointsToTwixels( w );
-        h = millipointsToTwixels( h );
+    public void addLink( int x, int y, int w, int h, String destination ) {
+        x = millipointsToTwixels(x);
+        y = millipointsToTwixels(y);
+        w = millipointsToTwixels(w);
+        h = millipointsToTwixels(h);
 
         y = pageHeight - y;
 
@@ -233,17 +222,17 @@ public class FOPScriptBuilder
 
         Shape shape = new Shape();
 
-        shape.setFillStyle0( FillStyle.newSolid( new AlphaColor(0x31, 0x63, 0x9c, 0x60) ));
-        Rectangle2D r = GeomHelper.newRectangle( 0, 0, w, h );
-        shape.drawRectangle( r );
-        shape.setBounds( r );
+        shape.setFillStyle0(FillStyle.newSolid(new AlphaColor(0x31, 0x63, 0x9c, 0x60)));
+        Rectangle2D r = GeomHelper.newRectangle(0, 0, w, h);
+        shape.drawRectangle(r);
+        shape.setBounds(r);
 
         AffineTransform shapeMatrix = new AffineTransform();
 
         ButtonRecord hitState =
-            new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newIdentity( true ) );
+                new ButtonRecord(ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newIdentity(true));
 
-        button.addButtonRecord( hitState );
+        button.addButtonRecord(hitState);
 
         // Up state -- good for debug
 
@@ -256,27 +245,24 @@ public class FOPScriptBuilder
 
         Program p = new Program();
 
-        if ( linkHandler != null )
-        {
-            p.push( destination );
-            p.push( 1 );
-            p.push( "_parent" );
+        if( linkHandler != null ) {
+            p.push(destination);
+            p.push(1);
+            p.push("_parent");
             p.eval();
-            p.push( linkHandler );
+            p.push(linkHandler);
             p.callMethod();
-        }
-        else
-        {
-            p.getURL( destination, "_blank" );
+        } else {
+            p.getURL(destination, "_blank");
         }
 
-        ActionCondition onRelease = new ActionCondition( ActionCondition.OverDownToOverUp, p );
+        ActionCondition onRelease = new ActionCondition(ActionCondition.OverDownToOverUp, p);
 
-        button.addActionCondition( onRelease );
+        button.addActionCondition(onRelease);
 
-        AffineTransform instMatrix = AffineTransform.getTranslateInstance(x,y);
+        AffineTransform instMatrix = AffineTransform.getTranslateInstance(x, y);
 
-        currentFrame.addInstance( button, layerCount++, instMatrix, null );
+        currentFrame.addInstance(button, layerCount++, instMatrix, null);
     }
 
     /**
@@ -298,13 +284,12 @@ public class FOPScriptBuilder
                          float r, float g, float b,
                          SWFFontMetric fontMetric,
                          int size,
-                         int width )
-    {
-        x = millipointsToTwixels( x );
-        y = millipointsToTwixels( y );
+                         int width ) {
+        x = millipointsToTwixels(x);
+        y = millipointsToTwixels(y);
 
-        size = millipointsToTwixels( size );
-        width = millipointsToTwixels( width );
+        size = millipointsToTwixels(size);
+        width = millipointsToTwixels(width);
 
 
         // Translate y axis geometry
@@ -338,22 +323,20 @@ public class FOPScriptBuilder
         //        the bottom of the EM square. This seems to compensate well
         //        for all fonts ( that have been tested ) but I don't know WHY!
 
-        y += ( currentFont.descent - currentFont.leading ) / 5;
+        y += (currentFont.descent - currentFont.leading)/5;
 
         Text text = Text.newText();
 
-        TextItem item = new TextItem( string, currentFont, size, new AlphaColor( r, g, b ) );
+        TextItem item = new TextItem(string, currentFont, size, new AlphaColor(r, g, b));
 
-        text.addTextItem( item );
+        text.addTextItem(item);
 
-        text.setBounds( 0, 0, width + 10, size );
+        text.setBounds(0, 0, width + 10, size);
 
-        AffineTransform position = AffineTransform.getTranslateInstance(x, y-size);
+        AffineTransform position = AffineTransform.getTranslateInstance(x, y - size);
 
-        currentFrame.addInstance( text, layerCount++, position, null );
+        currentFrame.addInstance(text, layerCount++, position, null);
     }
-
-
 
     /**
      * Convert millipoints ( unit of formatting used by most parts of FOP ) to
@@ -362,9 +345,8 @@ public class FOPScriptBuilder
      * 1000 points = 1 pixel = 20 twixels, thus 1 point = .02 twixels
      */
 
-    private int millipointsToTwixels( int points )
-    {
-        return Math.round( points * 0.02f );
+    private static int millipointsToTwixels( int points ) {
+        return Math.round(points*0.02f);
     }
 
 }

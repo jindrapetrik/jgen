@@ -50,10 +50,11 @@
 
 package com.iv.flash.util;
 
+import com.iv.flash.api.FlashFile;
+
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.io.*;
-import com.iv.flash.api.*;
 
 /**
  * Wrapper of array of bytes.
@@ -88,7 +89,7 @@ public class FlashBuffer {
      * @param capacity capacity of allocated buffer in bytes
      */
     public FlashBuffer( int capacity ) {
-        this( new byte[capacity], 0, 0 );
+        this(new byte[capacity], 0, 0);
     }
 
     /**
@@ -98,7 +99,7 @@ public class FlashBuffer {
      * @param buf    buffer to init from
      */
     public FlashBuffer( byte[] buf ) {
-        this( buf, 0, buf.length );
+        this(buf, 0, buf.length);
     }
 
     /**
@@ -109,7 +110,7 @@ public class FlashBuffer {
      * @param size   size of buffer
      */
     public FlashBuffer( byte[] buf, int size ) {
-        this( buf, 0, size );
+        this(buf, 0, size);
     }
 
     /**
@@ -120,7 +121,7 @@ public class FlashBuffer {
      * @param size   size of filled buffer (writer pos)
      */
     public FlashBuffer( byte[] buf, int pos, int size ) {
-        init( buf, pos, size );
+        init(buf, pos, size);
     }
 
     /**
@@ -137,14 +138,14 @@ public class FlashBuffer {
         size = 0;
         try {
             int count = is.available();
-            if( count <= 0 ) count = 4096;
-            buf = new byte[count+8];    // make it a little bit bigger to avoid reallocation
-            for(;;) {
+            if( count<=0 ) count = 4096;
+            buf = new byte[count + 8];    // make it a little bit bigger to avoid reallocation
+            for( ; ; ) {
                 count = is.read(buf, size, buf.length - size);
                 if( count == -1 ) break;
                 size += count;
                 if( size == buf.length )
-                    ensureCapacity(buf.length + 4096 * 4);
+                    ensureCapacity(buf.length + 4096*4);
             }
         } finally {
             is.close();
@@ -168,10 +169,10 @@ public class FlashBuffer {
      * @param cap required size of buffer
      */
     public final void ensureCapacity( int cap ) {
-        if( cap > buf.length ) {
+        if( cap>buf.length ) {
             int max = buf.length*2;
-            if( cap > max ) max = cap+16;
-            if( max < 4096 ) max = 4096;
+            if( cap>max ) max = cap + 16;
+            if( max<4096 ) max = 4096;
             byte[] newBuf = new byte[max];
             System.arraycopy(buf, 0, newBuf, 0, buf.length);
             buf = newBuf;
@@ -186,7 +187,7 @@ public class FlashBuffer {
     public FlashBuffer getCopy() {
         byte[] myBuf = new byte[buf.length];
         System.arraycopy(buf, 0, myBuf, 0, buf.length);
-        return new FlashBuffer( myBuf, pos, size );
+        return new FlashBuffer(myBuf, pos, size);
     }
 
     /**
@@ -217,7 +218,7 @@ public class FlashBuffer {
      */
     public final void setPos( int pos ) {
         this.pos = pos;
-        if( pos > size ) size = pos;
+        if( pos>size ) size = pos;
     }
 
     /**
@@ -229,7 +230,7 @@ public class FlashBuffer {
      * @see #setPos
      */
     public final void incPos() {
-        if( ++pos > size ) size = pos;
+        if( ++pos>size ) size = pos;
     }
 
     /**
@@ -251,7 +252,7 @@ public class FlashBuffer {
      * @param inc    advance value
      */
     public final void skip( int inc ) {
-        setPos( pos + inc );
+        setPos(pos + inc);
     }
 
     /**
@@ -287,7 +288,7 @@ public class FlashBuffer {
      */
     public final void writeWordAt( int b, int pos ) {
         buf[pos] = (byte) b;
-        buf[pos+1] = (byte) (b>>8);
+        buf[pos + 1] = (byte) (b >> 8);
     }
 
     /**
@@ -299,9 +300,9 @@ public class FlashBuffer {
      */
     public final void writeDWordAt( int b, int pos ) {
         buf[pos] = (byte) b;
-        buf[pos+1] = (byte) (b>>8);
-        buf[pos+2] = (byte) (b>>16);
-        buf[pos+3] = (byte) (b>>24);
+        buf[pos + 1] = (byte) (b >> 8);
+        buf[pos + 2] = (byte) (b >> 16);
+        buf[pos + 3] = (byte) (b >> 24);
     }
 
     /**
@@ -310,7 +311,7 @@ public class FlashBuffer {
      * @param b      byte to write
      */
     public final void writeByte( int b ) {
-        ensureCapacity( pos+1 );
+        ensureCapacity(pos + 1);
         buf[pos] = (byte) b;
         incPos();
     }
@@ -321,10 +322,10 @@ public class FlashBuffer {
      * @param b      word to write
      */
     public final void writeWord( int b ) {
-        ensureCapacity( pos+2 );
+        ensureCapacity(pos + 2);
         buf[pos] = (byte) b;
-        buf[pos+1] = (byte) (b>>8);
-        setPos( pos+2 );
+        buf[pos + 1] = (byte) (b >> 8);
+        setPos(pos + 2);
     }
 
     /**
@@ -333,12 +334,12 @@ public class FlashBuffer {
      * @param b      dword to write
      */
     public final void writeDWord( int b ) {
-        ensureCapacity( pos+4 );
+        ensureCapacity(pos + 4);
         buf[pos] = (byte) b;
-        buf[pos+1] = (byte) (b>>8);
-        buf[pos+2] = (byte) (b>>16);
-        buf[pos+3] = (byte) (b>>24);
-        setPos( pos+4 );
+        buf[pos + 1] = (byte) (b >> 8);
+        buf[pos + 2] = (byte) (b >> 16);
+        buf[pos + 3] = (byte) (b >> 24);
+        setPos(pos + 4);
     }
 
     /**
@@ -348,9 +349,9 @@ public class FlashBuffer {
      */
     public final void writeFOB( FlashBuffer fob ) {
         int len = fob.getSize();
-        ensureCapacity( pos+len );
+        ensureCapacity(pos + len);
         System.arraycopy(fob.getBuf(), 0, buf, pos, len);
-        setPos( pos+len );
+        setPos(pos + len);
     }
 
     /**
@@ -361,9 +362,9 @@ public class FlashBuffer {
      * @param len    number of bytes in input buffer
      */
     public final void writeArray( byte b[], int off, int len ) {
-        ensureCapacity( pos+len );
+        ensureCapacity(pos + len);
         System.arraycopy(b, off, buf, pos, len);
-        setPos( pos+len );
+        setPos(pos + len);
     }
 
     /**
@@ -405,7 +406,7 @@ public class FlashBuffer {
      */
     public final int writeStringZ( String s, FlashFile file ) {
         if( file == null ) return writeStringZ(s);
-        if( file.getVersion() >= 6 ) {
+        if( file.getVersion()>=6 ) {
             return writeStringZ(s, "UTF8");
         } else {
             String encoding = file.getEncoding();
@@ -430,7 +431,7 @@ public class FlashBuffer {
      */
     public final int writeStringL( String s, FlashFile file ) {
         if( file == null ) return writeStringL(s);
-        if( file.getVersion() >= 6 ) {
+        if( file.getVersion()>=6 ) {
             return writeStringL(s, "UTF8");
         } else {
             String encoding = file.getEncoding();
@@ -455,17 +456,17 @@ public class FlashBuffer {
         try {
             // Macromedia claims to use ISO8859-1, but appears to use Cp1252
             bytes = s.getBytes(encoding);
-        } catch (UnsupportedEncodingException e) {
+        } catch( UnsupportedEncodingException e ) {
             Log.log(e);
             bytes = s.getBytes();
         }
         int len = bytes.length;
-        ensureCapacity( pos+len+1 );
+        ensureCapacity(pos + len + 1);
         System.arraycopy(bytes, 0, buf, pos, len);
         pos += len;
         buf[pos] = 0;
         incPos();
-        return len+1;
+        return len + 1;
     }
 
     /**
@@ -480,15 +481,15 @@ public class FlashBuffer {
         byte bytes[];
         try {
             bytes = s.getBytes(encoding);
-        } catch (UnsupportedEncodingException e) {
+        } catch( UnsupportedEncodingException e ) {
             bytes = s.getBytes();
         }
         int len = bytes.length;
-        ensureCapacity( pos+len+1 );
+        ensureCapacity(pos + len + 1);
         buf[pos++] = (byte) len;
         System.arraycopy(bytes, 0, buf, pos, len);
-        setPos( pos+len );  // to update size
-        return len+1;
+        setPos(pos + len);  // to update size
+        return len + 1;
     }
 
     /**
@@ -503,10 +504,10 @@ public class FlashBuffer {
      * @see #writeShortTagAt
      */
     public final void writeTag( int tagCode, int tagSize ) {
-        if( tagSize >= 0x3f ) {
-            writeLongTag( tagCode, tagSize );
+        if( tagSize>=0x3f ) {
+            writeLongTag(tagCode, tagSize);
         } else {
-            writeWord( (tagCode<<6) | tagSize );
+            writeWord((tagCode << 6)|tagSize);
         }
     }
 
@@ -521,8 +522,8 @@ public class FlashBuffer {
      * @see #writeShortTagAt
      */
     public final void writeLongTag( int tagCode, int tagSize ) {
-        writeWord( (tagCode<<6) | 0x3f );
-        writeDWord( tagSize );
+        writeWord((tagCode << 6)|0x3f);
+        writeDWord(tagSize);
     }
 
     /**
@@ -537,7 +538,7 @@ public class FlashBuffer {
      * @see #writeTag
      */
     public final void writeShortTagAt( int tagCode, int tagSize, int pos ) {
-        writeWordAt( (tagCode<<6) | tagSize, pos );
+        writeWordAt((tagCode << 6)|tagSize, pos);
     }
 
     /**
@@ -552,8 +553,8 @@ public class FlashBuffer {
      * @see #writeTag
      */
     public final void writeLongTagAt( int tagCode, int tagSize, int pos ) {
-        writeWordAt( (tagCode<<6) | 0x3f, pos );
-        writeDWordAt( tagSize, pos+2 );
+        writeWordAt((tagCode << 6)|0x3f, pos);
+        writeDWordAt(tagSize, pos + 2);
     }
 
     /**
@@ -565,7 +566,7 @@ public class FlashBuffer {
      * @see #writeBits
      */
     public final void writeBit( int b ) {
-        writeBits( b, 1 );
+        writeBits(b, 1);
     }
 
     /**
@@ -576,7 +577,7 @@ public class FlashBuffer {
      * @see #flushBits
      */
     public final void writeBool( boolean b ) {
-        writeBits( b?1:0, 1 );
+        writeBits(b? 1: 0, 1);
     }
 
     /**
@@ -590,19 +591,19 @@ public class FlashBuffer {
      * @see #flushBits
      */
     public final void writeBits( int v, int len ) {
-        ensureCapacity( pos+4 );
-        for(;;) {
-            v = v & ((1<<len)-1);
-            int l = 8-bitPos;
-            int s = l-len;
-            if( s >= 0 ) {
-                bitBuf = (bitBuf<<len) | v;
+        ensureCapacity(pos + 4);
+        for( ; ; ) {
+            v = v&((1 << len) - 1);
+            int l = 8 - bitPos;
+            int s = l - len;
+            if( s>=0 ) {
+                bitBuf = (bitBuf << len)|v;
                 bitPos += len;
                 return;
             } else {
                 s = -s;
-                int bb = (bitBuf<<l) | (v>>>s);
-                buf[pos] = (byte)bb;
+                int bb = (bitBuf << l)|(v >>> s);
+                buf[pos] = (byte) bb;
                 incPos();
                 len = s;
                 bitBuf = 0;
@@ -620,8 +621,8 @@ public class FlashBuffer {
      */
     public final void flushBits() {
         if( bitPos != 0 ) {
-            int bb = bitBuf << (8-bitPos);
-            writeByte( bb );
+            int bb = bitBuf << (8 - bitPos);
+            writeByte(bb);
         }
         bitBuf = 0;
         bitPos = 0;
@@ -650,14 +651,14 @@ public class FlashBuffer {
     public final void write( InputStream is ) throws IOException {
         try {
             int count = is.available();
-            if( count <= 0 ) count = 4096;
-            ensureCapacity(pos+count+8);
-            for(;;) {
+            if( count<=0 ) count = 4096;
+            ensureCapacity(pos + count + 8);
+            for( ; ; ) {
                 count = is.read(buf, pos, buf.length - pos);
                 if( count == -1 ) break;
                 pos += count;
                 if( pos == buf.length )
-                    ensureCapacity(buf.length + 4096 * 4);
+                    ensureCapacity(buf.length + 4096*4);
             }
             setPos(pos);
         } finally {
@@ -676,9 +677,9 @@ public class FlashBuffer {
      * @see #initBits
      */
     public final void skipBits( int n ) {
-        for (;;) {
+        for( ; ; ) {
             int s = n - bitPos;
-            if( s > 0 ) {
+            if( s>0 ) {
                 n -= bitPos;
                 // get the next buffer
                 bitBuf = getUByte();
@@ -687,7 +688,7 @@ public class FlashBuffer {
                 // Consume a portion of the buffer
                 s = -s;
                 bitPos = s;
-                bitBuf &= (1<<s)-1;   // mask off the consumed bits
+                bitBuf &= (1 << s) - 1;   // mask off the consumed bits
                 break;
             }
         }
@@ -709,9 +710,9 @@ public class FlashBuffer {
         // get n bits from the stream.
         int v = 0;
 
-        for (;;) {
+        for( ; ; ) {
             int s = n - bitPos;
-            if( s > 0 ) {
+            if( s>0 ) {
                 // Consume the entire buffer
                 v |= bitBuf << s;
                 n -= bitPos;
@@ -724,7 +725,7 @@ public class FlashBuffer {
                 s = -s;
                 v |= bitBuf >> s;
                 bitPos = s;
-                bitBuf &= (1<<s)-1;   // mask off the consumed bits
+                bitBuf &= (1 << s) - 1;   // mask off the consumed bits
                 return v;
             }
         }
@@ -734,29 +735,29 @@ public class FlashBuffer {
     public final int new_getBits( int n ) {
         // get n bits from the stream.
 
-        int s = n-bitPos;
-        if( s > 0 ) {
+        int s = n - bitPos;
+        if( s>0 ) {
             // Consume the entire buffer
             int v = bitBuf << s;
             n -= bitPos;
 
             // get the next buffer
-            if( n <= 8 ) {
+            if( n<=8 ) {
                 bitBuf = getUByte();
                 bitPos = 8;
-            } else if( n <= 16 ) {
-                bitBuf = (getUByte()<<8) | getUByte();
+            } else if( n<=16 ) {
+                bitBuf = (getUByte() << 8)|getUByte();
                 bitPos = 16;
-            } else if( n <= 24 ) {
-                bitBuf = (getUByte()<<16) | (getUByte()<<8) | getUByte();
+            } else if( n<=24 ) {
+                bitBuf = (getUByte() << 16)|(getUByte() << 8)|getUByte();
                 bitPos = 24;
             } else {
-                bitBuf = (getUByte()<<24) | (getUByte()<<16) | (getUByte()<<8) | getUByte();
+                bitBuf = (getUByte() << 24)|(getUByte() << 16)|(getUByte() << 8)|getUByte();
                 bitPos = 32;
             }
             bitPos -= n;
             v |= bitBuf >> bitPos;
-            bitBuf &= (1<<bitPos)-1;
+            bitBuf &= (1 << bitPos) - 1;
             return v;
         }
 
@@ -764,7 +765,7 @@ public class FlashBuffer {
         s = -s;
         int v = bitBuf >> s;
         bitPos = s;
-        bitBuf &= (1<<s)-1;   // mask off the consumed bits
+        bitBuf &= (1 << s) - 1;   // mask off the consumed bits
         return v;
     }
 
@@ -782,7 +783,7 @@ public class FlashBuffer {
         int v = getBits(n);
 
         // Is the number negative?
-        if( (v & (1<<(n-1))) != 0 ) {
+        if( (v&(1 << (n - 1))) != 0 ) {
             // Yes. Extend the sign.
             v |= -1 << n;
         }
@@ -817,8 +818,8 @@ public class FlashBuffer {
      */
     public final String getString() {
         int sp = pos;
-        while( buf[pos++] != 0 );
-        return new String( buf, sp, pos-sp-1 );
+        while( buf[pos++] != 0 ) ;
+        return new String(buf, sp, pos - sp - 1);
     }
 
     /**
@@ -829,12 +830,12 @@ public class FlashBuffer {
      */
     public final String getString( String encoding ) {
         int sp = pos;
-        while( buf[pos++] != 0 );
+        while( buf[pos++] != 0 ) ;
         try {
-            return new String(buf, sp, pos-sp-1, encoding);
+            return new String(buf, sp, pos - sp - 1, encoding);
         } catch( UnsupportedEncodingException e ) {
             Log.log(e);
-            return new String(buf, sp, pos-sp-1);
+            return new String(buf, sp, pos - sp - 1);
         }
     }
 
@@ -876,7 +877,7 @@ public class FlashBuffer {
      * @return read string
      */
     public final String getString( int length, FlashFile file ) {
-        if( file.getVersion() >= 6 ) {
+        if( file.getVersion()>=6 ) {
             return getString(length, "UTF8");
         } else {
             String encoding = file.getEncoding();
@@ -895,7 +896,7 @@ public class FlashBuffer {
      * @return read string
      */
     public final String getString( FlashFile file ) {
-        if( file.getVersion() >= 6 ) {
+        if( file.getVersion()>=6 ) {
             return getString("UTF8");
         } else {
             String encoding = file.getEncoding();
@@ -935,7 +936,7 @@ public class FlashBuffer {
      * @return unsigned byte
      */
     public final int getUByte() {
-        return buf[pos++] & 0xff;
+        return buf[pos++]&0xff;
     }
 
     public final int getByteAt( int p ) {
@@ -943,7 +944,7 @@ public class FlashBuffer {
     }
 
     public final int getUByteAt( int p ) {
-        return buf[p] & 0xff;
+        return buf[p]&0xff;
     }
 
     /**
@@ -952,13 +953,13 @@ public class FlashBuffer {
      * @return signed word
      */
     public final int getWord() {
-        int r = Util.getWord(buf[pos], buf[pos+1]);
+        int r = Util.getWord(buf[pos], buf[pos + 1]);
         pos += 2;
         return r;
     }
 
     public final int getWordAt( int p ) {
-        return Util.getWord(buf[p], buf[p+1]);
+        return Util.getWord(buf[p], buf[p + 1]);
     }
 
     /**
@@ -967,13 +968,13 @@ public class FlashBuffer {
      * @return unsigned word
      */
     public final int getUWord() {
-        int r = Util.getUWord(buf[pos], buf[pos+1]);
+        int r = Util.getUWord(buf[pos], buf[pos + 1]);
         pos += 2;
         return r;
     }
 
     public final int getUWordAt( int p ) {
-        return Util.getUWord(buf[p], buf[p+1]);
+        return Util.getUWord(buf[p], buf[p + 1]);
     }
 
     /**
@@ -982,13 +983,13 @@ public class FlashBuffer {
      * @return signed dword
      */
     public int getDWord() {
-        int r = Util.getDWord(buf[pos], buf[pos+1], buf[pos+2], buf[pos+3]);
+        int r = Util.getDWord(buf[pos], buf[pos + 1], buf[pos + 2], buf[pos + 3]);
         pos += 4;
         return r;
     }
 
     public int getDWordAt( int p ) {
-        return Util.getDWord(buf[p], buf[p+1], buf[p+2], buf[p+3]);
+        return Util.getDWord(buf[p], buf[p + 1], buf[p + 2], buf[p + 3]);
     }
 
     /**
@@ -997,13 +998,13 @@ public class FlashBuffer {
      * @return unsigned dword
      */
     public int getUDWord() {
-        int r = Util.getUDWord(buf[pos], buf[pos+1], buf[pos+2], buf[pos+3]);
+        int r = Util.getUDWord(buf[pos], buf[pos + 1], buf[pos + 2], buf[pos + 3]);
         pos += 4;
         return r;
     }
 
     public int getUDWordAt( int p ) {
-        return Util.getUDWord(buf[p], buf[p+1], buf[p+2], buf[p+3]);
+        return Util.getUDWord(buf[p], buf[p + 1], buf[p + 2], buf[p + 3]);
     }
 
     /*-----------------------------------------------------------------------
@@ -1043,21 +1044,21 @@ public class FlashBuffer {
         }
 
         public int read() throws IOException {
-            if( curPos >= size ) return -1;
-            return buf[curPos++] & 0xff;
+            if( curPos>=size ) return -1;
+            return buf[curPos++]&0xff;
         }
 
         public int read( byte b[], int off, int len ) throws IOException {
             if( len == 0 ) return 0;
-            int sz = Math.min(len, size-curPos);
-            if( sz <= 0 ) return -1;
+            int sz = Math.min(len, size - curPos);
+            if( sz<=0 ) return -1;
             System.arraycopy(buf, curPos, b, off, sz);
             curPos += sz;
             return sz;
         }
 
         public int available() throws IOException {
-            return size-curPos;
+            return size - curPos;
         }
     }
 
@@ -1080,12 +1081,12 @@ public class FlashBuffer {
         public FlashBufferOutputStream() {
         }
 
-        public void write(int b) {
+        public void write( int b ) {
             writeByte(b);
         }
 
-        public void write(byte b[], int off, int len) {
-            writeArray(b,off,len);
+        public void write( byte b[], int off, int len ) {
+            writeArray(b, off, len);
         }
     }
 
@@ -1128,7 +1129,7 @@ public class FlashBuffer {
         m02 = getSBits(nBits);
         m12 = getSBits(nBits);
 
-        AffineTransform m = new AffineTransform( m00, m10, m01, m11, m02, m12 );
+        AffineTransform m = new AffineTransform(m00, m10, m01, m11, m02, m12);
         return m;
     }
 
@@ -1140,16 +1141,16 @@ public class FlashBuffer {
         // Scale terms
         if( getBool() ) {
             int nBits = getBits(5);
-            skipBits(nBits+nBits);
+            skipBits(nBits + nBits);
         }
         // Rotate/skew terms
         if( getBool() ) {
             int nBits = getBits(5);
-            skipBits(nBits+nBits);
+            skipBits(nBits + nBits);
         }
         // Translate terms
         int nBits = getBits(5);
-        skipBits(nBits+nBits);
+        skipBits(nBits + nBits);
     }
 
     public void write( AffineTransform m ) {
@@ -1166,7 +1167,7 @@ public class FlashBuffer {
             writeBit(1);
             int i_scaleX = Util.double2fixed(m00);
             int i_scaleY = Util.double2fixed(m11);
-            int nBits = Util.getMinBitsS( Util.getMax(i_scaleX,i_scaleY) );
+            int nBits = Util.getMinBitsS(Util.getMax(i_scaleX, i_scaleY));
             writeBits(nBits, 5);
             writeBits(i_scaleX, nBits);
             writeBits(i_scaleY, nBits);
@@ -1178,7 +1179,7 @@ public class FlashBuffer {
             writeBit(1);
             int i_rotateSkew0 = Util.double2fixed(m10);
             int i_rotateSkew1 = Util.double2fixed(m01);
-            int nBits = Util.getMinBitsS( Util.getMax(i_rotateSkew0,i_rotateSkew1) );
+            int nBits = Util.getMinBitsS(Util.getMax(i_rotateSkew0, i_rotateSkew1));
             writeBits(nBits, 5);
             writeBits(i_rotateSkew0, nBits);
             writeBits(i_rotateSkew1, nBits);
@@ -1188,7 +1189,7 @@ public class FlashBuffer {
 
         int i_translateX = (int) m02;
         int i_translateY = (int) m12;
-        int nBits = Util.getMinBitsS( Util.getMax(i_translateX,i_translateY) );
+        int nBits = Util.getMinBitsS(Util.getMax(i_translateX, i_translateY));
         writeBits(nBits, 5);
         writeBits(i_translateX, nBits);
         writeBits(i_translateY, nBits);
@@ -1207,7 +1208,7 @@ public class FlashBuffer {
         int ymin = getSBits(nBits);
         int ymax = getSBits(nBits);
 
-        Rectangle2D r = GeomHelper.newRectangle( xmin, ymin, xmax-xmin, ymax-ymin );
+        Rectangle2D r = GeomHelper.newRectangle(xmin, ymin, xmax - xmin, ymax - ymin);
         return r;
     }
 
@@ -1217,7 +1218,7 @@ public class FlashBuffer {
     public void skipRect() {
         initBits();
         int nBits = getBits(5);
-        skip( ((5+(nBits*4))+7)/8 - 1  );
+        skip(((5 + (nBits*4)) + 7)/8 - 1);
     }
 
     public void write( Rectangle2D r ) {
@@ -1228,12 +1229,12 @@ public class FlashBuffer {
         int ymin = (int) r.getMinY();
         int ymax = (int) r.getMaxY();
 
-        int nBits = Util.getMinBitsS( Util.getMax(xmin,xmax,ymin,ymax) );
-        writeBits( nBits, 5 );
-        writeBits( xmin, nBits );
-        writeBits( xmax, nBits );
-        writeBits( ymin, nBits );
-        writeBits( ymax, nBits );
+        int nBits = Util.getMinBitsS(Util.getMax(xmin, xmax, ymin, ymax));
+        writeBits(nBits, 5);
+        writeBits(xmin, nBits);
+        writeBits(xmax, nBits);
+        writeBits(ymin, nBits);
+        writeBits(ymax, nBits);
         flushBits();
     }
 

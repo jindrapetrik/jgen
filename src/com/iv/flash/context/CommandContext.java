@@ -51,7 +51,8 @@
 package com.iv.flash.context;
 
 import com.iv.flash.util.CommandExecutor;
-import java.util.*;
+
+import java.util.Vector;
 
 /**
  * Context which can execute commands as well as substitute variables.
@@ -69,7 +70,7 @@ public class CommandContext extends StandardContext {
      * @param executor command executor used to execute commands
      */
     public CommandContext( CommandExecutor executor ) {
-        this( null, executor );
+        this(null, executor);
     }
 
     /**
@@ -79,7 +80,7 @@ public class CommandContext extends StandardContext {
      * @param executor command executor used to execute commands
      */
     public CommandContext( Context parent, CommandExecutor executor ) {
-        setParent( parent );
+        setParent(parent);
         this.executor = executor;
     }
 
@@ -89,7 +90,7 @@ public class CommandContext extends StandardContext {
             if( res != null ) return res;
         }
 
-        return super.getValue( cmd );
+        return super.getValue(cmd);
     }
 
     /**
@@ -111,8 +112,8 @@ public class CommandContext extends StandardContext {
         if( idx == -1 ) {
             name = cmd.substring(1).trim();
         } else {
-            name = cmd.substring(1,idx).trim();
-            int i = idx+1;
+            name = cmd.substring(1, idx).trim();
+            int i = idx + 1;
             parms = new Vector();
             int l = cmd.length();
             int cnt = 0;
@@ -128,16 +129,16 @@ public class CommandContext extends StandardContext {
                         break;
                     case ',':
                         if( cnt == 0 ) {
-                            String s = cmd.substring(start,i).trim();
+                            String s = cmd.substring(start, i).trim();
                             parms.addElement(s);
-                            start = i+1;
+                            start = i + 1;
                         }
                         break;
                 }
                 i++;
             }
             i--;
-            String s = cmd.substring(start,i).trim();
+            String s = cmd.substring(start, i).trim();
             if( parms.size() != 0 || s.length() != 0 ) {
                 parms.addElement(s);
             } else {
@@ -145,12 +146,12 @@ public class CommandContext extends StandardContext {
             }
         }
         if( parms != null ) {
-            for( int i=0; i<parms.size(); i++ ) {
+            for( int i = 0; i<parms.size(); i++ ) {
                 String c = (String) parms.elementAt(i);
                 if( c.length() != 0 && c.charAt(0) == '$' ) {
                     String res = executeCommand(context, c);
                     if( res == null ) res = "";
-                    parms.setElementAt(res,i);
+                    parms.setElementAt(res, i);
                 }
             }
         }

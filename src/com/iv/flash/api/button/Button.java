@@ -50,15 +50,14 @@
 
 package com.iv.flash.api.button;
 
-import java.io.PrintStream;
-import java.awt.geom.*;
-
-import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.api.action.*;
+import com.iv.flash.api.action.Program;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 /**
  * Class represents Flash Button
@@ -70,7 +69,8 @@ public class Button extends FlashDef {
     protected ButtonCXForm buttonCXForm;
     protected ButtonSound buttonSound;
 
-    public Button() {}
+    public Button() {
+    }
 
     public int getTag() {
         return Tag.DEFINEBUTTON;
@@ -119,28 +119,28 @@ public class Button extends FlashDef {
     public static Button parse( Parser p ) {
         Button o = new Button();
 //        o.tagCode = p.getTagCode();
-        o.setID( p.getUWord() );
-        o.parseButtonRecords(p,false);
-        o.addActionCondition( new ActionCondition(0,new Program(p.getBuf(), p.getPos(), p.getTagEndPos())) );
+        o.setID(p.getUWord());
+        o.parseButtonRecords(p, false);
+        o.addActionCondition(new ActionCondition(0, new Program(p.getBuf(), p.getPos(), p.getTagEndPos())));
         return o;
     }
 
     protected void parseButtonRecords( Parser p, boolean withAlpha ) {
-        for(;;) {
+        for( ; ; ) {
             int flags = p.getUByte();
             if( flags == 0 ) break;
             ButtonRecord br = new ButtonRecord();
-            br.setStates( flags );
-            br.setDef( p.getDef( p.getUWord() ) );
-            br.setLayer( p.getUWord() );
-            br.setMatrix( p.getMatrix() );
-            br.setCXForm( CXForm.parse(p, withAlpha) );
+            br.setStates(flags);
+            br.setDef(p.getDef(p.getUWord()));
+            br.setLayer(p.getUWord());
+            br.setMatrix(p.getMatrix());
+            br.setCXForm(CXForm.parse(p, withAlpha));
             addButtonRecord(br);
         }
     }
 
     protected void writeButtonRecords( FlashOutput fob ) {
-        for( int i=0; i<buttonRecords.size(); i++ ) {
+        for( int i = 0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             t.write(fob);
         }
@@ -149,16 +149,16 @@ public class Button extends FlashDef {
 
     public void collectDeps( DepsCollector dc ) {
         //System.out.println( "Button collectDeps: ID="+getID() );
-        for( int i=0; i<buttonRecords.size(); i++ ) {
+        for( int i = 0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             //System.out.println( "    collected: ID="+t.getDef().getID() );
-            dc.addDep( t.getDef() );
+            dc.addDep(t.getDef());
         }
         if( buttonSound != null ) buttonSound.collectDeps(dc);
     }
 
     public void collectFonts( FontsCollector fc ) {
-        for( int i=0; i<buttonRecords.size(); i++ ) {
+        for( int i = 0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             t.getDef().collectFonts(fc);
         }
@@ -172,12 +172,12 @@ public class Button extends FlashDef {
     public Rectangle2D getBounds() {
         Rectangle2D rect = null;
         Rectangle2D bounds = GeomHelper.newRectangle();
-        for( int i=0; i<buttonRecords.size(); i++ ) {
+        for( int i = 0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             // uncomment this if only UP and Hit shapes should be considered
             if( (t.getStates()&(ButtonRecord.Up|ButtonRecord.HitTest)) == 0 ) continue;
             GeomHelper.calcBounds(t.getMatrix(), t.getDef().getBounds(), bounds);
-            rect = GeomHelper.add( rect, bounds );
+            rect = GeomHelper.add(rect, bounds);
         }
         return rect;
     }
@@ -185,42 +185,42 @@ public class Button extends FlashDef {
     public void write( FlashOutput fob ) {
         int pos = fob.getPos();
         fob.skip(6);
-        fob.writeDefID( this );
+        fob.writeDefID(this);
         writeButtonRecords(fob);
-        ((ActionCondition)conditions.elementAt(0)).getProgram().write(fob);
-        fob.writeLongTagAt(getTag(), fob.getPos()-pos-6, pos);
-        writeExternals( fob );
+        ((ActionCondition) conditions.elementAt(0)).getProgram().write(fob);
+        fob.writeLongTagAt(getTag(), fob.getPos() - pos - 6, pos);
+        writeExternals(fob);
     }
 
     protected void writeExternals( FlashOutput fob ) {
         if( buttonCXForm != null ) {
-            buttonCXForm.setButton( this );
+            buttonCXForm.setButton(this);
             buttonCXForm.write(fob);
         }
         if( buttonSound != null ) {
-            buttonSound.setButton( this );
+            buttonSound.setButton(this);
             buttonSound.write(fob);
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Button("+Tag.tagNames[getTag()]+"): id="+getID() );
-        for( int i=0; i<buttonRecords.size(); i++ ) {
+        out.println(indent + "Button(" + Tag.tagNames[getTag()] + "): id=" + getID());
+        for( int i = 0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             t.printContent(out, indent);
         }
-        for( int i=0; i<conditions.size(); i++ ) {
+        for( int i = 0; i<conditions.size(); i++ ) {
             ActionCondition ac = (ActionCondition) conditions.elementAt(i);
             ac.printContent(out, indent);
         }
     }
 
     protected boolean _isConstant() {
-        for( int i=0; i<buttonRecords.size(); i++ ) {
+        for( int i = 0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             if( !t.getDef().isConstant() ) return false;
         }
-        for( int i=0; i<conditions.size(); i++ ) {
+        for( int i = 0; i<conditions.size(); i++ ) {
             ActionCondition ac = (ActionCondition) conditions.elementAt(i);
             if( !ac.getProgram().isConstant() ) return false;
         }
@@ -228,28 +228,28 @@ public class Button extends FlashDef {
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
-        for( int i=0; i<buttonRecords.size(); i++ ) {
+        for( int i = 0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             FlashDef def = t.getDef();
             file.processObject(def, context);
         }
-        for( int i=0; i<conditions.size(); i++ ) {
+        for( int i = 0; i<conditions.size(); i++ ) {
             ActionCondition ac = (ActionCondition) conditions.elementAt(i);
             file.processObject(ac.getProgram(), context);
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Button)item).buttonRecords = buttonRecords.getCopy(copier);
-        ((Button)item).conditions = conditions.getCopy(copier);
-        ((Button)item).buttonCXForm = buttonCXForm != null? (ButtonCXForm)buttonCXForm.getCopy(copier): null;
-        ((Button)item).buttonSound = buttonSound != null? (ButtonSound)buttonSound.getCopy(copier): null;
+        super.copyInto(item, copier);
+        ((Button) item).buttonRecords = buttonRecords.getCopy(copier);
+        ((Button) item).conditions = conditions.getCopy(copier);
+        ((Button) item).buttonCXForm = buttonCXForm != null? (ButtonCXForm) buttonCXForm.getCopy(copier): null;
+        ((Button) item).buttonSound = buttonSound != null? (ButtonSound) buttonSound.getCopy(copier): null;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Button(), copier );
+        return copyInto(new Button(), copier);
     }
 
 }

@@ -50,12 +50,12 @@
 
 package com.iv.flash.api.action;
 
-import java.io.PrintStream;
-
-import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.context.Context;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * Program to be executed when certain specified clip events are occured
@@ -64,30 +64,31 @@ import com.iv.flash.context.Context;
  */
 public class ClipAction extends FlashItem {
 
-    public static final int LOAD                  = 0x00000001;
-    public static final int ENTER_FRAME           = 0x00000002;
-    public static final int UNLOAD                = 0x00000004;
-    public static final int MOUSE_MOVE            = 0x00000008;
-    public static final int MOUSE_DOWN            = 0x00000010;
-    public static final int MOUSE_UP              = 0x00000020;
-    public static final int KEY_DOWN              = 0x00000040;
-    public static final int KEY_UP                = 0x00000080;
-    public static final int DATA                  = 0x00000100;
-    public static final int INITIALIZE            = 0x00000200;   // swf 6+
-    public static final int MOUSE_PRESS           = 0x00000400;   // swf 6+
-    public static final int MOUSE_RELEASE         = 0x00000800;   // swf 6+
+    public static final int LOAD = 0x00000001;
+    public static final int ENTER_FRAME = 0x00000002;
+    public static final int UNLOAD = 0x00000004;
+    public static final int MOUSE_MOVE = 0x00000008;
+    public static final int MOUSE_DOWN = 0x00000010;
+    public static final int MOUSE_UP = 0x00000020;
+    public static final int KEY_DOWN = 0x00000040;
+    public static final int KEY_UP = 0x00000080;
+    public static final int DATA = 0x00000100;
+    public static final int INITIALIZE = 0x00000200;   // swf 6+
+    public static final int MOUSE_PRESS = 0x00000400;   // swf 6+
+    public static final int MOUSE_RELEASE = 0x00000800;   // swf 6+
     public static final int MOUSE_RELEASE_OUTSIDE = 0x00001000;   // swf 6+
-    public static final int MOUSE_ROLLOVER        = 0x00002000;   // swf 6+
-    public static final int MOUSE_ROLLOUT         = 0x00004000;   // swf 6+
-    public static final int MOUSE_DRAGOVER        = 0x00008000;   // swf 6+
-    public static final int MOUSE_DRAGOUT         = 0x00010000;   // swf 6+
-    public static final int KEY_PRESS             = 0x00020000;   // swf 6+
+    public static final int MOUSE_ROLLOVER = 0x00002000;   // swf 6+
+    public static final int MOUSE_ROLLOUT = 0x00004000;   // swf 6+
+    public static final int MOUSE_DRAGOVER = 0x00008000;   // swf 6+
+    public static final int MOUSE_DRAGOUT = 0x00010000;   // swf 6+
+    public static final int KEY_PRESS = 0x00020000;   // swf 6+
 
     private int flags;          // events
     private int keyCode;        // key code if key_press
     private Program program;    // program to be executed
 
-    public ClipAction() {}
+    public ClipAction() {
+    }
 
     /**
      * Creates clip actions
@@ -151,11 +152,13 @@ public class ClipAction extends FlashItem {
     public void write( FlashOutput fob ) {
         int version = fob.getFlashFile().getVersion();
 
-        if( version > 5 ) fob.writeDWord(flags);
-        else fob.writeWord(flags);
+        if( version>5 )
+            fob.writeDWord(flags);
+        else
+            fob.writeWord(flags);
 
         if( (flags&KEY_PRESS) != 0 ) {
-            fob.writeDWord(program.getLength()+1);
+            fob.writeDWord(program.getLength() + 1);
             fob.writeByte(keyCode);
         } else {
             fob.writeDWord(program.getLength());
@@ -165,8 +168,8 @@ public class ClipAction extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"    ClipAction: flags=0x"+Util.d2h(flags)+", keyCode="+keyCode );
-        program.printContent(out, indent+"        ");
+        out.println(indent + "    ClipAction: flags=0x" + Util.d2h(flags) + ", keyCode=" + keyCode);
+        program.printContent(out, indent + "        ");
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {

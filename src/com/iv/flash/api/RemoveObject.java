@@ -50,8 +50,9 @@
 
 package com.iv.flash.api;
 
-import com.iv.flash.parser.*;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
+
 import java.io.PrintStream;
 
 /**
@@ -68,7 +69,8 @@ public final class RemoveObject extends FlashObject {
     public FlashDef def;
     public int depth;
 
-    public RemoveObject() {}
+    public RemoveObject() {
+    }
 
     public RemoveObject( int depth ) {
         this.depth = depth;
@@ -104,27 +106,27 @@ public final class RemoveObject extends FlashObject {
 
     public void write( FlashOutput fob ) {
         if( def != null ) {
-            fob.writeTag( Tag.REMOVEOBJECT, 4 );
-            fob.writeDefID( def );
+            fob.writeTag(Tag.REMOVEOBJECT, 4);
+            fob.writeDefID(def);
             fob.writeWord(depth);
         } else {
-            fob.writeTag( Tag.REMOVEOBJECT2, 2 );
+            fob.writeTag(Tag.REMOVEOBJECT2, 2);
             fob.writeWord(depth);
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"RemoveObject: depth="+depth+((def==null)?"":(" id="+def.getID())) );
+        out.println(indent + "RemoveObject: depth=" + depth + ((def == null)? "": (" id=" + def.getID())));
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((RemoveObject)item).def = copier.copy(def);
-        ((RemoveObject)item).depth = depth;
+        super.copyInto(item, copier);
+        ((RemoveObject) item).def = copier.copy(def);
+        ((RemoveObject) item).depth = depth;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new RemoveObject(), copier );
+        return copyInto(new RemoveObject(), copier);
     }
 }

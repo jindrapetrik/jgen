@@ -50,10 +50,9 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
-import java.util.*;
+import com.iv.flash.api.FlashDef;
 
-import com.iv.flash.api.*;
+import java.util.Enumeration;
 
 /**
  * Simple unsynchronized hashtable with integer keys.
@@ -83,7 +82,7 @@ public final class IVMap {
      * @param def    flash definition to add
      */
     public void add( FlashDef def ) {
-        put( def.getID(), def );
+        put(def.getID(), def);
     }
 
     /**
@@ -93,11 +92,11 @@ public final class IVMap {
      * @param def    flash definition to add
      */
     public void put( int key, FlashDef def ) {
-        int probe = key % length;
-        MyNode newNode = new MyNode( key, def );
+        int probe = key%length;
+        MyNode newNode = new MyNode(key, def);
         newNode.next = buckets[probe];
         buckets[probe] = newNode;
-        if( size++ > limit ) expand();
+        if( size++>limit ) expand();
     }
 
     /**
@@ -131,19 +130,21 @@ public final class IVMap {
         return new Enumeration() {
             int cur = 0;
             MyNode node = null;
+
             public boolean hasMoreElements() {
                 while( node == null ) {
-                    if( cur >= length ) return false;
+                    if( cur>=length ) return false;
                     node = buckets[cur++];
-                 }
-                 return true;
-             }
-             public Object nextElement() {
-                 if( !hasMoreElements() ) return null;
-                 Object value = node.value;
-                 node = node.next;
-                 return value;
-             }
+                }
+                return true;
+            }
+
+            public Object nextElement() {
+                if( !hasMoreElements() ) return null;
+                Object value = node.value;
+                node = node.next;
+                return value;
+            }
         };
     }
 
@@ -158,14 +159,14 @@ public final class IVMap {
     }
 
     protected void expand() {
-        length = length*2+1;
+        length = length*2 + 1;
         MyNode[] new_bucket = new MyNode[length];
-        for( int i=buckets.length; --i>=0; ) {
+        for( int i = buckets.length; --i>=0; ) {
             MyNode node = buckets[i];
             while( node != null ) {
                 MyNode cnode = node;
                 node = node.next;
-                int probe = cnode.key % length;
+                int probe = cnode.key%length;
                 cnode.next = new_bucket[probe];
                 new_bucket[probe] = cnode;
             }
@@ -175,12 +176,14 @@ public final class IVMap {
     }
 
     static class MyNode {
+
         public int key;
         public FlashDef value;
         public MyNode next;
 
         public MyNode( int key, FlashDef value ) {
-            this.key = key;;
+            this.key = key;
+            ;
             this.value = value;
         }
     }

@@ -55,17 +55,17 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.shape.*;
+import com.iv.flash.api.shape.LineStyle;
+import com.iv.flash.api.shape.Shape;
 import com.iv.flash.api.text.*;
+import com.iv.flash.context.Context;
 import com.iv.flash.util.*;
 
-import com.iv.flash.context.Context;
-import java.io.*;
-import java.text.*;
-import java.util.*;
-import java.awt.geom.*;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
+import java.util.StringTokenizer;
 
 /**
  * Insert Table command
@@ -73,20 +73,20 @@ import java.awt.geom.*;
  */
 public class TableCommand extends GenericCommand {
 
-    protected String  datasource;       // datasource
-    protected String  halign;           // left, center, right
-    protected String  valign;           // top, center, bottom
-    protected int     rows, cols;       // number of rows and columns
-    protected double  contentscale;     // auto, fixed, half, double
-    protected String  defsym;           // default symbol name
-    protected String  labelformat;      // Arial, Times, Courier, name of the font
-    protected double  labelscale;       // auto, fixed, half, double
-    protected int     labelsize;        // size of label text
+    protected String datasource;       // datasource
+    protected String halign;           // left, center, right
+    protected String valign;           // top, center, bottom
+    protected int rows, cols;       // number of rows and columns
+    protected double contentscale;     // auto, fixed, half, double
+    protected String defsym;           // default symbol name
+    protected String labelformat;      // Arial, Times, Courier, name of the font
+    protected double labelscale;       // auto, fixed, half, double
+    protected int labelsize;        // size of label text
     protected boolean borders;          // true, false
     protected AlphaColor bordercolor;   // border color
-    protected int     borderthickness;  // thickness of border in twips
-    protected String  mediafile;        // external symbol file
-    protected String  instancename;     // instancename
+    protected int borderthickness;  // thickness of border in twips
+    protected String mediafile;        // external symbol file
+    protected String instancename;     // instancename
     protected String[] rlabels;         // labels for rows
     protected String[] clabels;         // labels for columns
 
@@ -95,14 +95,15 @@ public class TableCommand extends GenericCommand {
     protected int winWidth;
     protected int winHeight;
 
-    public TableCommand() {}
+    public TableCommand() {
+    }
 
-    protected String[] parseLabels( String s ) {
+    protected static String[] parseLabels( String s ) {
         if( s == null || s.length() == 0 ) return null;
         StringTokenizer st = new StringTokenizer(s, ",\t\n \r");
         IVVector v = new IVVector();
         while( st.hasMoreTokens() ) {
-            v.addElement( st.nextToken() );
+            v.addElement(st.nextToken());
         }
         String[] rs = new String[v.size()];
         v.copyInto(rs);
@@ -111,39 +112,39 @@ public class TableCommand extends GenericCommand {
 
     protected double parseLabelSizing( String s ) {
         try {
-            labelsize = Integer.parseInt(s) * 20;
+            labelsize = Integer.parseInt(s)*20;
             return 1.0;
         } catch( NumberFormatException e ) {
-            labelsize = 18 * 20;
+            labelsize = 18*20;
             return parseSizing(s);
         }
     }
 
-    protected double parseSizing( String s ) {
-        if( s.equalsIgnoreCase("fixed")  ) return 1.0;
-        if( s.equalsIgnoreCase("auto")   ) return -1.0;
-        if( s.equalsIgnoreCase("half")   ) return 0.5;
+    protected static double parseSizing( String s ) {
+        if( s.equalsIgnoreCase("fixed") ) return 1.0;
+        if( s.equalsIgnoreCase("auto") ) return -1.0;
+        if( s.equalsIgnoreCase("half") ) return 0.5;
         if( s.equalsIgnoreCase("double") ) return 2.0;
         return Util.toDouble(s, -1.0);
     }
 
-    protected void initParms( Context context ) throws IVException {
-        datasource      = getParameter( context, "datasource", "" );
-        halign          = getParameter( context, "halign" );
-        valign          = getParameter( context, "valign" );
-        rows            = getIntParameter( context, "rows", 0 );
-        cols            = getIntParameter( context, "cols", 0 );
-        contentscale    = parseSizing( getParameter( context, "sizing" ) );
-        defsym          = getParameter( context, "defsym" );
-        labelformat     = getParameter( context, "labelformat" );
-        labelscale      = parseLabelSizing( getParameter( context, "labelsizing" ) );
-        rlabels         = parseLabels( getParameter( context, "rlabels" ) );
-        clabels         = parseLabels( getParameter( context, "clabels" ) );
-        mediafile       = getParameter( context, "mediafile" );
-        borders         = getBoolParameter( context, "borders", true );
-        bordercolor     = getColorParameter( context, "bordercolor", AlphaColor.black );
-        borderthickness = borders? getIntParameter( context, "borderthickness", 20 ): 0;
-        instancename = getParameter( context, "instancename" );
+    protected void initParms( Context context ) {
+        datasource = getParameter(context, "datasource", "");
+        halign = getParameter(context, "halign");
+        valign = getParameter(context, "valign");
+        rows = getIntParameter(context, "rows", 0);
+        cols = getIntParameter(context, "cols", 0);
+        contentscale = parseSizing(getParameter(context, "sizing"));
+        defsym = getParameter(context, "defsym");
+        labelformat = getParameter(context, "labelformat");
+        labelscale = parseLabelSizing(getParameter(context, "labelsizing"));
+        rlabels = parseLabels(getParameter(context, "rlabels"));
+        clabels = parseLabels(getParameter(context, "clabels"));
+        mediafile = getParameter(context, "mediafile");
+        borders = getBoolParameter(context, "borders", true);
+        bordercolor = getColorParameter(context, "bordercolor", AlphaColor.black);
+        borderthickness = borders? getIntParameter(context, "borderthickness", 20): 0;
+        instancename = getParameter(context, "instancename");
     }
 
     protected Instance putSymbolInCell( Frame frame, FlashDef sym, Rectangle2D rect, int layer, double scale, boolean prop ) {
@@ -152,11 +153,11 @@ public class TableCommand extends GenericCommand {
         Rectangle2D bounds = sym.getBounds();
         double x = bounds.getX();
         double y = bounds.getY();
-        if( scale < 0.0 ) {
+        if( scale<0.0 ) {
             double xk = cellWidth/bounds.getWidth();
             double yk = cellHeight/bounds.getHeight();
             if( prop ) {
-                double k = Math.min(xk,yk);
+                double k = Math.min(xk, yk);
                 scaleX = scaleY = k;
             } else {
                 scaleX = xk;
@@ -169,42 +170,42 @@ public class TableCommand extends GenericCommand {
         //AffineTransform m = AffineTransform.getTranslateInstance(translateX,translateY);
         //m.scale(scaleX, scaleY);
         //m.translate(-x,-y);
-        AffineTransform m = new AffineTransform(scaleX, 0, 0, scaleY, translateX-scaleX*x, translateY-scaleY*y);
+        AffineTransform m = new AffineTransform(scaleX, 0, 0, scaleY, translateX - scaleX*x, translateY - scaleY*y);
 
         return frame.addInstance(sym, layer, m, null);
     }
 
     protected Rectangle2D getCellRect( int col, int row ) {
-        int xmin = borderthickness+(cellWidth+borderthickness)*col;
-        int ymin = borderthickness+(cellHeight+borderthickness)*row;
+        int xmin = borderthickness + (cellWidth + borderthickness)*col;
+        int ymin = borderthickness + (cellHeight + borderthickness)*row;
 
-        return GeomHelper.newRectangle(xmin,ymin,cellWidth,cellHeight);
+        return GeomHelper.newRectangle(xmin, ymin, cellWidth, cellHeight);
     }
 
     protected Script makeTable( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
 
         String[][] data;
         try {
-            UrlDataSource ds = new UrlDataSource(datasource,file);
+            UrlDataSource ds = new UrlDataSource(datasource, file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
+            throw new IVException(Resource.ERRDATAREAD, new Object[]{datasource, getCommandName()}, e);
         }
 
-        if( data.length < 1 ) {
-            throw new IVException( Resource.INVALDATASOURCE, new Object[] {datasource, getCommandName()} );
+        if( data.length<1 ) {
+            throw new IVException(Resource.INVALDATASOURCE, new Object[]{datasource, getCommandName()});
         }
 
         Instance mainInst = getInstance();
-        Rectangle2D winBounds = GeomHelper.getTransformedSize( mainInst.matrix,
-            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) ); // mask of the list
+        Rectangle2D winBounds = GeomHelper.getTransformedSize(mainInst.matrix,
+                                                              GeomHelper.newRectangle(-1024, -1024, 2048, 2048)); // mask of the list
         winWidth = (int) winBounds.getWidth();
         winHeight = (int) winBounds.getHeight();
 
-        int clipIdx = findColumn( "clip", data );
+        int clipIdx = findColumn("clip", data);
 
-        if( rows <= 0 || cols <= 0 ) {
-            throw new IVException( Resource.ROWSORCOLS, new Object[] {getCommandName()} );
+        if( rows<=0 || cols<=0 ) {
+            throw new IVException(Resource.ROWSORCOLS, new Object[]{getCommandName()});
         }
 
         boolean isLabels = rlabels != null || clabels != null;
@@ -212,15 +213,14 @@ public class TableCommand extends GenericCommand {
             // loading symbol file
             if( mediafile != null ) {
                 try {
-                    file.addExternalFile( mediafile, true );
+                    file.addExternalFile(mediafile, true);
                 } catch( IVException e ) {
-                    Log.log( e );
+                    Log.log(e);
                 }
             }
             // load default symbol file
             file.getDefaultSymbolFile();
         }
-
 
         Script tableScript = new Script(1);
         Frame frame = tableScript.newFrame();
@@ -231,33 +231,33 @@ public class TableCommand extends GenericCommand {
         if( clabels != null ) totalRows++;
 
         // calculate cell width and height
-        cellWidth  = (winWidth-borderthickness*(totalCols+1)) / totalCols;
-        cellHeight = (winHeight-borderthickness*(totalRows+1)) / totalRows;
+        cellWidth = (winWidth - borderthickness*(totalCols + 1))/totalCols;
+        cellHeight = (winHeight - borderthickness*(totalRows + 1))/totalRows;
 
-        if( cellWidth <= 0 || cellHeight <= 0 ) {
-            Log.logRB( Resource.BORDERTOOTHICK );
+        if( cellWidth<=0 || cellHeight<=0 ) {
+            Log.logRB(Resource.BORDERTOOTHICK);
         }
 
         // buidl grid cells
         Rectangle2D[][] cellRects = new Rectangle2D[totalCols][totalRows];
-        for( int c=0; c<totalCols; c++ ) {
-            for( int r=0; r<totalRows; r++ ) {
-                cellRects[c][r] = getCellRect( c, r );
+        for( int c = 0; c<totalCols; c++ ) {
+            for( int r = 0; r<totalRows; r++ ) {
+                cellRects[c][r] = getCellRect(c, r);
             }
         }
         // draw grid (borders)
         if( borders ) {
             Shape shape = new Shape();
-            int fullColor = shape.addLineStyle( new LineStyle(25, bordercolor) );
-            int reducedColor = shape.addLineStyle( new LineStyle(25, bordercolor.getReducedColor()) );
+            int fullColor = shape.addLineStyle(new LineStyle(25, bordercolor));
+            int reducedColor = shape.addLineStyle(new LineStyle(25, bordercolor.getReducedColor()));
             // draw cells with full color
             shape.setLineStyle(fullColor);
-            for( int c=0; c<totalCols; c++ ) {
-                for( int r=0; r<totalRows; r++ ) {
+            for( int c = 0; c<totalCols; c++ ) {
+                for( int r = 0; r<totalRows; r++ ) {
                     Rectangle2D rect = cellRects[c][r];
-                    shape.movePenTo((int)rect.getMinX(), (int)rect.getMaxY());
-                    shape.drawLineTo((int)rect.getMinX(), (int)rect.getMinY());
-                    shape.drawLineTo((int)rect.getMaxX(), (int)rect.getMinY());
+                    shape.movePenTo((int) rect.getMinX(), (int) rect.getMaxY());
+                    shape.drawLineTo((int) rect.getMinX(), (int) rect.getMinY());
+                    shape.drawLineTo((int) rect.getMaxX(), (int) rect.getMinY());
                 }
             }
             // draw main table with full color
@@ -267,12 +267,12 @@ public class TableCommand extends GenericCommand {
 
             // draw cells with reduced color
             shape.setLineStyle(reducedColor);
-            for( int c=0; c<totalCols; c++ ) {
-                for( int r=0; r<totalRows; r++ ) {
+            for( int c = 0; c<totalCols; c++ ) {
+                for( int r = 0; r<totalRows; r++ ) {
                     Rectangle2D rect = cellRects[c][r];
-                    shape.movePenTo((int)rect.getMaxX(), (int)rect.getMinY());
-                    shape.drawLineTo((int)rect.getMaxX(), (int)rect.getMaxY());
-                    shape.drawLineTo((int)rect.getMinX(), (int)rect.getMaxY());
+                    shape.movePenTo((int) rect.getMaxX(), (int) rect.getMinY());
+                    shape.drawLineTo((int) rect.getMaxX(), (int) rect.getMaxY());
+                    shape.drawLineTo((int) rect.getMinX(), (int) rect.getMaxY());
                 }
             }
             // draw main table with reduced color
@@ -282,7 +282,7 @@ public class TableCommand extends GenericCommand {
 
             // add shape to frame
             frame.addInstance(shape, 2, null, null);
-            shape.setBounds( 0, 0, winWidth, winHeight );
+            shape.setBounds(0, 0, winWidth, winHeight);
         }
 
         Script defSymbol = null;
@@ -294,14 +294,15 @@ public class TableCommand extends GenericCommand {
         if( isLabels ) {
             if( labelformat == null ) labelformat = "Arial";
             // map generator font names to font names from DefaultSymbolFile
-            if( labelformat.equals( "Times" ) ) labelformat = "Times New Roman";
-            else if( labelformat.equals( "Courier" ) ) labelformat = "Courier New";
+            if( labelformat.equals("Times") )
+                labelformat = "Times New Roman";
+            else if( labelformat.equals("Courier") ) labelformat = "Courier New";
 
-            labelFont = getFont( file, labelformat );
+            labelFont = getFont(file, labelformat);
         }
 
         if( clipIdx == -1 && defSymbol == null ) {
-            throw new IVException( Resource.CLIPORDEFSYM );
+            throw new IVException(Resource.CLIPORDEFSYM);
         }
 
         int col = 0, row = 0;
@@ -313,31 +314,31 @@ public class TableCommand extends GenericCommand {
         if( labelFont != null ) {
             if( rlabels != null ) {
                 int nLabels = Math.min(totalRows, rlabels.length);
-                for( int i=0; i<nLabels; i++ ) {
+                for( int i = 0; i<nLabels; i++ ) {
                     String label = rlabels[i];
-                    Rectangle2D r = cellRects[0][i+rbase];
-                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight() );
-                    ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
-                    putSymbolInCell( frame, text, r, layer++, labelscale, true );
+                    Rectangle2D r = cellRects[0][i + rbase];
+                    Text text = newText(file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight());
+                    ((TextItem) text.getTextItems().elementAt(0)).align = 2; // center
+                    putSymbolInCell(frame, text, r, layer++, labelscale, true);
                 }
                 col++;
             }
             if( clabels != null ) {
                 int nLabels = Math.min(totalCols, clabels.length);
-                for( int i=0; i<nLabels; i++ ) {
+                for( int i = 0; i<nLabels; i++ ) {
                     String label = clabels[i];
-                    Rectangle2D r = cellRects[i+cbase][0];
-                    Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight() );
-                    ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
-                    putSymbolInCell( frame, text, r, layer++, labelscale, true );
+                    Rectangle2D r = cellRects[i + cbase][0];
+                    Text text = newText(file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight());
+                    ((TextItem) text.getTextItems().elementAt(0)).align = 2; // center
+                    putSymbolInCell(frame, text, r, layer++, labelscale, true);
                 }
                 row++;
             }
         }
 
         // process datasource
-        for( int r=1; r<data.length; r++ ) {
-            Context myContext = makeContext( context, data, r );
+        for( int r = 1; r<data.length; r++ ) {
+            Context myContext = makeContext(context, data, r);
             Script template;
             if( defSymbol != null ) {
                 template = defSymbol;
@@ -345,11 +346,11 @@ public class TableCommand extends GenericCommand {
                 String clipName = data[r][clipIdx];
                 template = file.getScript(clipName);
                 if( template == null ) {
-                    throw new IVException( Resource.CMDSCRIPTNOTFOUND, new Object[] {clipName, getCommandName()} );
+                    throw new IVException(Resource.CMDSCRIPTNOTFOUND, new Object[]{clipName, getCommandName()});
                 }
             }
             Script myScript = template.copyScript();
-            file.processScript( myScript, myContext );
+            file.processScript(myScript, myContext);
 
             Instance myInst = putSymbolInCell(frame, myScript, cellRects[col][row], layer++, contentscale, true);
 
@@ -360,25 +361,25 @@ public class TableCommand extends GenericCommand {
                 double height = bounds.getHeight();
 
                 if( halign.equalsIgnoreCase("right") ) {
-                    translateX = cellWidth-width;
+                    translateX = cellWidth - width;
                 } else if( halign.equalsIgnoreCase("center") ) {
-                    translateX = (cellWidth-width)/2;
+                    translateX = (cellWidth - width)/2;
                 }
 
                 if( valign.equalsIgnoreCase("bottom") ) {
-                    translateY = cellHeight-height;
+                    translateY = cellHeight - height;
                 } else if( valign.equalsIgnoreCase("center") ) {
-                    translateY = (cellHeight-height)/2;
+                    translateY = (cellHeight - height)/2;
                 }
 
-                myInst.matrix.preConcatenate(AffineTransform.getTranslateInstance(translateX,translateY));
+                myInst.matrix.preConcatenate(AffineTransform.getTranslateInstance(translateX, translateY));
             }
 
             col++;
-            if( col >= totalCols ) {
+            if( col>=totalCols ) {
                 row++;
                 col = cbase;
-                if( row >= totalRows ) break;
+                if( row>=totalRows ) break;
             }
 
         }
@@ -387,18 +388,18 @@ public class TableCommand extends GenericCommand {
     }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        initParms( context );
+        initParms(context);
 
-        Script tableScript = makeTable( file, context, parent, frameNum );
+        Script tableScript = makeTable(file, context, parent, frameNum);
 
-        GeomHelper.deScaleMatrix( getInstance().matrix );
+        GeomHelper.deScaleMatrix(getInstance().matrix);
         getInstance().matrix.translate(-winWidth/2, -winHeight/2);
 
         if( instancename != null ) {
             getInstance().name = instancename;
         }
 
-        getInstance().setScript( tableScript );
+        getInstance().setScript(tableScript);
         addMask(parent, frameNum, getInstance(), winWidth, winHeight);
     }
 

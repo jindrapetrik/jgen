@@ -50,12 +50,11 @@
 
 package com.iv.flash.api;
 
-import java.io.PrintStream;
+import com.iv.flash.context.Context;
+import com.iv.flash.util.*;
 
 import java.awt.geom.Rectangle2D;
-
-import com.iv.flash.util.*;
-import com.iv.flash.context.Context;
+import java.io.PrintStream;
 
 /**
  * Abstract base class for flash objects which can be placed on Flash timeline (usually tags) and generated back
@@ -76,7 +75,7 @@ public abstract class FlashObject extends FlashItem {
      *
      * @see #isConstant
      */
-    private byte isConstant = (byte)0;
+    private byte isConstant = (byte) 0;
 
     /**
      * True if this object is already processed
@@ -100,14 +99,16 @@ public abstract class FlashObject extends FlashItem {
      *
      * @param dc     collector of dependent objects
      */
-    public void collectDeps( DepsCollector dc ) {}
+    public void collectDeps( DepsCollector dc ) {
+    }
 
     /**
      * Collects all possible fonts this object uses (if any)
      *
      * @param fc     fonts collector
      */
-    public void collectFonts( FontsCollector fc ) {}
+    public void collectFonts( FontsCollector fc ) {
+    }
 
     /**
      * Generates this object to FlashOutput, but first generates all dependencies<br>
@@ -128,19 +129,19 @@ public abstract class FlashObject extends FlashItem {
         //Object id = this instanceof FlashDef?(Object)new Integer(((FlashDef)this).getID()):(Object)this;
         //System.out.println( "FlashObject.generate: ID="+id );
         dc.startCollect();
-        collectDeps( dc );
+        collectDeps(dc);
         IVVector collected = dc.getCollected();
         //System.out.println( "generate collected:" );
-        for( int i=0; i<collected.size(); i++ ) {
+        for( int i = 0; i<collected.size(); i++ ) {
             FlashObject d = (FlashObject) collected.elementAt(i);
             if( !dc.isGenerated(d) ) {
                 dc.addGenerated(d);
-                d.generate( fob, dc );
+                d.generate(fob, dc);
             }
         }
         dc.endCollect();
         //System.out.println( "FlashObject.write: ID="+id );
-        write( fob );
+        write(fob);
     }
 
     /**
@@ -190,7 +191,7 @@ public abstract class FlashObject extends FlashItem {
     }
 
     protected void setConstant( boolean is_const ) {
-        isConstant = is_const? (byte)1: (byte)2;
+        isConstant = is_const? (byte) 1: (byte) 2;
     }
 
     /**
@@ -202,10 +203,10 @@ public abstract class FlashObject extends FlashItem {
      * @see #isConstant
      */
     public boolean isConstant() {
-        if( isConstant == (byte)0 ) {
-            isConstant = _isConstant()? (byte)1: (byte)2;
+        if( isConstant == (byte) 0 ) {
+            isConstant = _isConstant()? (byte) 1: (byte) 2;
         }
-        return isConstant == (byte)1;
+        return isConstant == (byte) 1;
     }
 
     /**
@@ -222,15 +223,17 @@ public abstract class FlashObject extends FlashItem {
     public void printContent( PrintStream out, String indent ) {
         int tag = getTag();
         String name;
-        if( tag >= Tag.tagNames.length || tag < 0 ) name = "Unknown";
-        else name = Tag.tagNames[tag];
-        out.println( indent+"Tag: 0x"+Util.b2h(getTag())+" '"+name+"'" );
+        if( tag>=Tag.tagNames.length || tag<0 )
+            name = "Unknown";
+        else
+            name = Tag.tagNames[tag];
+        out.println(indent + "Tag: 0x" + Util.b2h(getTag()) + " '" + name + "'");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((FlashObject)item).isConstant = isConstant;
-        ((FlashObject)item).isProcessed = isProcessed;
+        super.copyInto(item, copier);
+        ((FlashObject) item).isConstant = isConstant;
+        ((FlashObject) item).isProcessed = isProcessed;
         return item;
     }
 

@@ -50,14 +50,15 @@
 
 package com.iv.flash.xml.apache;
 
-import com.iv.flash.xml.apache.functions.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.XMLContext;
+import com.iv.flash.xml.XMLFactory;
+import com.iv.flash.xml.XPathProcessor;
+import com.iv.flash.xml.apache.functions.FuncSerialize;
+import com.iv.flash.xml.apache.functions.FuncSerialize1;
+import org.w3c.dom.Node;
 
-import com.iv.flash.xml.*;
-import com.iv.flash.context.*;
-
-import org.w3c.dom.*;
 import javax.xml.parsers.*;
-import javax.xml.transform.TransformerException;
 
 /**
  * XML Factory

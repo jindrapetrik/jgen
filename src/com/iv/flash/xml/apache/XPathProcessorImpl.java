@@ -50,13 +50,14 @@
 
 package com.iv.flash.xml.apache;
 
-import com.iv.flash.xml.*;
+import com.iv.flash.xml.XPathProcessor;
+import org.apache.xpath.XPathContext;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
-import java.util.*;
 import javax.xml.transform.TransformerException;
-
-import org.w3c.dom.*;
-import org.apache.xpath.*;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 /**
  * XPath processor
@@ -75,22 +76,25 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return result of xpath execution - iterator on nodes
      * @exception Exception
      */
-    public Iterator selectNodeList(String expr, Node node) throws TransformerException {
+    public Iterator selectNodeList( String expr, Node node ) throws TransformerException {
         //final NodeList list = XPathAPI.selectNodeList(node, expr);
         final NodeList list = XPathHelper.selectNodeList(new XPathContext(), node, expr);
         final int n = list.getLength();
         return new Iterator() {
-                int cur = 0;
-                public boolean hasNext() {
-                    return cur < n;
-                }
-                public Object next() {
-                    if( !hasNext() ) throw new NoSuchElementException();
-                    return list.item(cur++);
-                }
-                public void remove() {
-                }
-            };
+            int cur = 0;
+
+            public boolean hasNext() {
+                return cur<n;
+            }
+
+            public Object next() {
+                if( !hasNext() ) throw new NoSuchElementException();
+                return list.item(cur++);
+            }
+
+            public void remove() {
+            }
+        };
     }
 
     /**
@@ -101,7 +105,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return xml node
      * @exception Exception
      */
-    public Node selectSingleNode(String expr, Node node) throws TransformerException {
+    public Node selectSingleNode( String expr, Node node ) throws TransformerException {
         //return XPathAPI.selectSingleNode(node, expr);
         return XPathHelper.selectSingleNode(new XPathContext(), node, expr);
     }

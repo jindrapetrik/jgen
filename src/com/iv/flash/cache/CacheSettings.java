@@ -50,8 +50,6 @@
 
 package com.iv.flash.cache;
 
-import java.util.*;
-
 public final class CacheSettings {
 
     private int maxSize = 0;
@@ -63,19 +61,44 @@ public final class CacheSettings {
     public CacheSettings() {
     }
 
-    public int getMaxSize() { return maxSize; }
-    public void setMaxSize( int maxSize ) { this.maxSize = maxSize; }
+    public int getMaxSize() {
+        return maxSize;
+    }
 
-    public long getDefaultExpire() { return defaultExpire; }
-    public void setDefaultExpire( long defaultExpire ) { this.defaultExpire = defaultExpire; }
+    public void setMaxSize( int maxSize ) {
+        this.maxSize = maxSize;
+    }
 
-    public boolean isRecycle() { return recycle; }
-    public void setRecycle( boolean r ) { this.recycle = r; }
+    public long getDefaultExpire() {
+        return defaultExpire;
+    }
 
-    public boolean isForce() { return force; }
-    public void setForce( boolean f ) { this.force = f; }
+    public void setDefaultExpire( long defaultExpire ) {
+        this.defaultExpire = defaultExpire;
+    }
 
-    public boolean isCheckModifiedSince() { return this.checkModifiedSince; }
-    public void setCheckModifiedSince( boolean c ) { this.checkModifiedSince = c; }
+    public boolean isRecycle() {
+        return recycle;
+    }
+
+    public void setRecycle( boolean r ) {
+        this.recycle = r;
+    }
+
+    public boolean isForce() {
+        return force;
+    }
+
+    public void setForce( boolean f ) {
+        this.force = f;
+    }
+
+    public boolean isCheckModifiedSince() {
+        return this.checkModifiedSince;
+    }
+
+    public void setCheckModifiedSince( boolean c ) {
+        this.checkModifiedSince = c;
+    }
 
 }

@@ -50,13 +50,13 @@
 
 package com.iv.flash;
 
-import java.io.*;
-import java.util.*;
-
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.StandardContext;
 import com.iv.flash.util.*;
-import com.iv.flash.context.*;
+
+import java.io.*;
+import java.util.Hashtable;
 
 /**
  * @deprecated It is now prefered to use the API directly since it has gotten
@@ -113,7 +113,7 @@ public final class GenUtil {
      * @version 1.0
      */
     public static Object parse( String name ) throws IVException, FileNotFoundException {
-        return FlashFile.parse( name );
+        return FlashFile.parse(name);
     }
 
     /**
@@ -128,7 +128,7 @@ public final class GenUtil {
      */
     public static void process( Object file, Hashtable parms ) throws IVException {
         Context context = new StandardContext(parms);
-        ((FlashFile)file).processFile(context);
+        ((FlashFile) file).processFile(context);
     }
 
     /**
@@ -140,7 +140,7 @@ public final class GenUtil {
      * @version 1.0
      */
     public static InputStream generate( Object file ) throws IVException {
-        FlashOutput fout = ((FlashFile)file).generate();
+        FlashOutput fout = ((FlashFile) file).generate();
         return new ByteArrayInputStream(fout.getBuf(), 0, fout.getSize());
     }
 

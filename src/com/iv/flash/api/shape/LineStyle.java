@@ -50,9 +50,12 @@
 
 package com.iv.flash.api.shape;
 
-import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.api.Color;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
+
 import java.io.PrintStream;
 
 /**
@@ -74,7 +77,8 @@ public final class LineStyle extends FlashItem {
     private int width;              // width of this line style
     private Color color;            // color of this line style
 
-    public LineStyle() {}
+    public LineStyle() {
+    }
 
     /**
      * Creates line style of specified color and width
@@ -83,8 +87,8 @@ public final class LineStyle extends FlashItem {
      * @param color  line color
      */
     public LineStyle( int width, Color color ) {
-        setWidth( width );
-        setColor( color );
+        setWidth(width);
+        setColor(color);
     }
 
     /**
@@ -140,17 +144,17 @@ public final class LineStyle extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.print( indent+"LineStyle: width="+width+" color=" );
+        out.print(indent + "LineStyle: width=" + width + " color=");
         color.printContent(out, "");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((LineStyle)item).width = width;
-        ((LineStyle)item).color = (Color) color.getCopy(copier);
+        ((LineStyle) item).width = width;
+        ((LineStyle) item).color = (Color) color.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new LineStyle(), copier );
+        return copyInto(new LineStyle(), copier);
     }
 }

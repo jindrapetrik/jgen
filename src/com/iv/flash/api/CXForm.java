@@ -50,9 +50,10 @@
 
 package com.iv.flash.api;
 
-import java.io.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * Class defines a simple transform that can be applied to the color space of a graphic object.<BR>
@@ -105,7 +106,8 @@ public final class CXForm extends FlashItem {
     private int aMul;
     private boolean withAlpha;
 
-    public CXForm() {}
+    public CXForm() {
+    }
 
     /**
      * Creates color transformation
@@ -116,54 +118,66 @@ public final class CXForm extends FlashItem {
         this.withAlpha = withAlpha;
     }
 
-    public int getRedAdd()   {
+    public int getRedAdd() {
         return rAdd;
     }
+
     public int getGreenAdd() {
         return gAdd;
     }
-    public int getBlueAdd()  {
+
+    public int getBlueAdd() {
         return bAdd;
     }
+
     public int getAlphaAdd() {
         return aAdd;
     }
 
-    public int getRedMul()   {
+    public int getRedMul() {
         return rMul;
     }
+
     public int getGreenMul() {
         return gMul;
     }
-    public int getBlueMul()  {
+
+    public int getBlueMul() {
         return bMul;
     }
+
     public int getAlphaMul() {
         return aMul;
     }
 
-    public void setRedAdd( int v )   {
+    public void setRedAdd( int v ) {
         rAdd = v;
     }
+
     public void setGreenAdd( int v ) {
         gAdd = v;
     }
-    public void setBlueAdd( int v )  {
+
+    public void setBlueAdd( int v ) {
         bAdd = v;
     }
+
     public void setAlphaAdd( int v ) {
         aAdd = v;
     }
 
-    public void setRedMul( int v )   {
+    public void setRedMul( int v ) {
         rMul = v;
     }
+
     public void setGreenMul( int v ) {
         gMul = v;
     }
-    public void setBlueMul( int v )  {
+
+    public void setBlueMul( int v ) {
         bMul = v;
     }
+
     public void setAlphaMul( int v ) {
         aMul = v;
     }
@@ -191,8 +205,8 @@ public final class CXForm extends FlashItem {
      */
     public static CXForm newBrightness( double f, boolean withAlpha ) {
         CXForm cx = newIdentity(withAlpha);
-        if( f < 0.0 ) {
-            int ff = (int) ((1.0+f)*256.0);
+        if( f<0.0 ) {
+            int ff = (int) ((1.0 + f)*256.0);
             cx.setRedMul(ff);
             cx.setGreenMul(ff);
             cx.setBlueMul(ff);
@@ -201,7 +215,7 @@ public final class CXForm extends FlashItem {
             cx.setRedAdd(ff);
             cx.setGreenAdd(ff);
             cx.setBlueAdd(ff);
-            ff = 256-ff;
+            ff = 256 - ff;
             cx.setRedMul(ff);
             cx.setGreenMul(ff);
             cx.setBlueMul(ff);
@@ -216,7 +230,7 @@ public final class CXForm extends FlashItem {
      * @return default transformation
      */
     public static CXForm newIdentity( boolean withAlpha ) {
-        CXForm cx = new CXForm( withAlpha );
+        CXForm cx = new CXForm(withAlpha);
         cx.initDefault();
         return cx;
     }
@@ -251,17 +265,17 @@ public final class CXForm extends FlashItem {
         if( c1 == c2 ) return c1;
         if( t == 0.0 ) return c1;
         if( t == 1.0 ) return c2;
-        double t1 = 1.0-t;
+        double t1 = 1.0 - t;
         CXForm n = new CXForm();
-        n.withAlpha = c1.withAlpha||c2.withAlpha;
-        n.rAdd = (int) (c1.rAdd*t1+c2.rAdd*t);
-        n.gAdd = (int) (c1.gAdd*t1+c2.gAdd*t);
-        n.bAdd = (int) (c1.bAdd*t1+c2.bAdd*t);
-        n.aAdd = (int) (c1.aAdd*t1+c2.aAdd*t);
-        n.rMul = (int) (c1.rMul*t1+c2.rMul*t);
-        n.gMul = (int) (c1.gMul*t1+c2.gMul*t);
-        n.bMul = (int) (c1.bMul*t1+c2.bMul*t);
-        n.aMul = (int) (c1.aMul*t1+c2.aMul*t);
+        n.withAlpha = c1.withAlpha || c2.withAlpha;
+        n.rAdd = (int) (c1.rAdd*t1 + c2.rAdd*t);
+        n.gAdd = (int) (c1.gAdd*t1 + c2.gAdd*t);
+        n.bAdd = (int) (c1.bAdd*t1 + c2.bAdd*t);
+        n.aAdd = (int) (c1.aAdd*t1 + c2.aAdd*t);
+        n.rMul = (int) (c1.rMul*t1 + c2.rMul*t);
+        n.gMul = (int) (c1.gMul*t1 + c2.gMul*t);
+        n.bMul = (int) (c1.bMul*t1 + c2.bMul*t);
+        n.aMul = (int) (c1.aMul*t1 + c2.aMul*t);
         return n;
 
     }
@@ -273,10 +287,10 @@ public final class CXForm extends FlashItem {
      * @return new transformed color
      */
     public AlphaColor transform( AlphaColor color ) {
-        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256)+rAdd, 255));
-        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256)+gAdd, 255));
-        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256)+bAdd, 255));
-        int a = Math.max(0, Math.min(((color.getAlpha()*aMul)/256)+aAdd, 255));
+        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256) + rAdd, 255));
+        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256) + gAdd, 255));
+        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256) + bAdd, 255));
+        int a = Math.max(0, Math.min(((color.getAlpha()*aMul)/256) + aAdd, 255));
 
         return new AlphaColor(r, g, b, a);
     }
@@ -288,9 +302,9 @@ public final class CXForm extends FlashItem {
      * @return new transformed color
      */
     public AlphaColor transformColor( AlphaColor color ) {
-        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256)+rAdd, 255));
-        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256)+gAdd, 255));
-        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256)+bAdd, 255));
+        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256) + rAdd, 255));
+        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256) + gAdd, 255));
+        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256) + bAdd, 255));
 
         return new AlphaColor(r, g, b, 255);
     }
@@ -304,9 +318,9 @@ public final class CXForm extends FlashItem {
     public Color transform( Color color ) {
         if( color instanceof AlphaColor ) return transform((AlphaColor) color);
 
-        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256)+rAdd, 255));
-        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256)+gAdd, 255));
-        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256)+bAdd, 255));
+        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256) + rAdd, 255));
+        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256) + gAdd, 255));
+        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256) + bAdd, 255));
 
         return new Color(r, g, b);
     }
@@ -327,8 +341,10 @@ public final class CXForm extends FlashItem {
             f.rMul = p.getSBits(nBits);
             f.gMul = p.getSBits(nBits);
             f.bMul = p.getSBits(nBits);
-            if( withAlpha ) f.aMul = p.getSBits(nBits);
-            else f.aMul = 256;
+            if( withAlpha )
+                f.aMul = p.getSBits(nBits);
+            else
+                f.aMul = 256;
         } else {
             f.rMul = f.gMul = f.bMul = f.aMul = 256;
         }
@@ -336,8 +352,10 @@ public final class CXForm extends FlashItem {
             f.rAdd = p.getSBits(nBits);
             f.gAdd = p.getSBits(nBits);
             f.bAdd = p.getSBits(nBits);
-            if( withAlpha ) f.aAdd = p.getSBits(nBits);
-            else f.aAdd = 0;
+            if( withAlpha )
+                f.aAdd = p.getSBits(nBits);
+            else
+                f.aAdd = 0;
         } else {
             f.rAdd = f.gAdd = f.bAdd = f.aAdd = 0;
         }
@@ -346,8 +364,10 @@ public final class CXForm extends FlashItem {
 
     public void write( FlashOutput fob ) {
         fob.initBits();
-        if( withAlpha ) writeWithAlpha( fob );
-        else writeNoAlpha( fob );
+        if( withAlpha )
+            writeWithAlpha(fob);
+        else
+            writeNoAlpha(fob);
         fob.flushBits();
     }
 
@@ -358,13 +378,13 @@ public final class CXForm extends FlashItem {
         if( hasAdd && hasMul ) {
             int max1 = Util.getMax(rAdd, gAdd, bAdd, aAdd);
             int max2 = Util.getMax(rMul, gMul, bMul, aMul);
-            nBits = Util.getMinBitsS( Util.getMax(max1, max2) );
+            nBits = Util.getMinBitsS(Util.getMax(max1, max2));
             fob.writeBits(0x3, 2);
         } else if( hasAdd ) {
-            nBits = Util.getMinBitsS( Util.getMax(rAdd, gAdd, bAdd, aAdd) );
+            nBits = Util.getMinBitsS(Util.getMax(rAdd, gAdd, bAdd, aAdd));
             fob.writeBits(0x2, 2);
         } else if( hasMul ) {
-            nBits = Util.getMinBitsS( Util.getMax(rMul, gMul, bMul, aMul) );
+            nBits = Util.getMinBitsS(Util.getMax(rMul, gMul, bMul, aMul));
             fob.writeBits(0x1, 2);
         } else {
             nBits = 0;
@@ -392,13 +412,13 @@ public final class CXForm extends FlashItem {
         if( hasAdd && hasMul ) {
             int max1 = Util.getMax(rAdd, gAdd, bAdd);
             int max2 = Util.getMax(rMul, gMul, bMul);
-            nBits = Util.getMinBitsS( Util.getMax(max1, max2) );
+            nBits = Util.getMinBitsS(Util.getMax(max1, max2));
             fob.writeBits(0x3, 2);
         } else if( hasAdd ) {
-            nBits = Util.getMinBitsS( Util.getMax(rAdd, gAdd, bAdd) );
+            nBits = Util.getMinBitsS(Util.getMax(rAdd, gAdd, bAdd));
             fob.writeBits(0x2, 2);
         } else if( hasMul ) {
-            nBits = Util.getMinBitsS( Util.getMax(rMul, gMul, bMul) );
+            nBits = Util.getMinBitsS(Util.getMax(rMul, gMul, bMul));
             fob.writeBits(0x1, 2);
         } else {
             nBits = 0;
@@ -418,27 +438,27 @@ public final class CXForm extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"CXForm: withAlpha="+withAlpha );
-        out.println( indent+"    Add: |0x"+Util.b2h(rAdd)+",0x"+Util.b2h(gAdd)+",0x"+Util.b2h(bAdd)+",0x"+Util.b2h(aAdd)+"|" );
-        out.println( indent+"    Mul: |0x"+Util.w2h(rMul)+",0x"+Util.w2h(gMul)+",0x"+Util.w2h(bMul)+",0x"+Util.w2h(aMul)+"|" );
+        out.println(indent + "CXForm: withAlpha=" + withAlpha);
+        out.println(indent + "    Add: |0x" + Util.b2h(rAdd) + ",0x" + Util.b2h(gAdd) + ",0x" + Util.b2h(bAdd) + ",0x" + Util.b2h(aAdd) + "|");
+        out.println(indent + "    Mul: |0x" + Util.w2h(rMul) + ",0x" + Util.w2h(gMul) + ",0x" + Util.w2h(bMul) + ",0x" + Util.w2h(aMul) + "|");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((CXForm)item).rAdd  = rAdd;
-        ((CXForm)item).gAdd  = gAdd;
-        ((CXForm)item).bAdd  = bAdd;
-        ((CXForm)item).aAdd  = aAdd;
-        ((CXForm)item).rMul = rMul;
-        ((CXForm)item).gMul = gMul;
-        ((CXForm)item).bMul = bMul;
-        ((CXForm)item).aMul = aMul;
-        ((CXForm)item).withAlpha = withAlpha;
+        super.copyInto(item, copier);
+        ((CXForm) item).rAdd = rAdd;
+        ((CXForm) item).gAdd = gAdd;
+        ((CXForm) item).bAdd = bAdd;
+        ((CXForm) item).aAdd = aAdd;
+        ((CXForm) item).rMul = rMul;
+        ((CXForm) item).gMul = gMul;
+        ((CXForm) item).bMul = bMul;
+        ((CXForm) item).aMul = aMul;
+        ((CXForm) item).withAlpha = withAlpha;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new CXForm(), copier );
+        return copyInto(new CXForm(), copier);
     }
 }
 

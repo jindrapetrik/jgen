@@ -50,18 +50,20 @@
 
 package com.iv.flash.api.shape;
 
-import java.awt.geom.*;
-import java.io.PrintStream;
-
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 public class LazyMorphShape extends LazyShape {
 
     public Rectangle2D endBounds;
 
-    public LazyMorphShape() {}
+    public LazyMorphShape() {
+    }
 
     private static void extractBitmaps( Parser p, LazyMorphShape shape ) {
         int pos = p.getPos();
@@ -75,7 +77,7 @@ public class LazyMorphShape extends LazyShape {
         }
 
         // Get each of the fill style.
-        for( int i=0; i<nFills; i++ ) {
+        for( int i = 0; i<nFills; i++ ) {
             int fillStyle = p.getUByte();
             if( (fillStyle&0x10) != 0 ) { // gradient
                 p.skipMatrix();
@@ -83,14 +85,14 @@ public class LazyMorphShape extends LazyShape {
                 // Get the number of colors.
                 int nColors = p.getUByte();
                 // Get each of the colors.
-                for( int j=0; j<nColors; j++ ) {
+                for( int j = 0; j<nColors; j++ ) {
                     p.skip(1); // ratio
                     AlphaColor.skip(p);
                     p.skip(1); // ratio
                     AlphaColor.skip(p);
                 }
             } else if( (fillStyle&0x40) != 0 ) { // bitmap
-                int id_pos = p.getPos()-pos;
+                int id_pos = p.getPos() - pos;
                 int id = p.getUWord();
                 FlashDef def = p.getDef(id);
                 //System.out.println( "MORPHSHAPE: bitmap found: ID="+id+", def="+def );
@@ -112,32 +114,32 @@ public class LazyMorphShape extends LazyShape {
         } else {
             LazyMorphShape shape = new LazyMorphShape();
             shape.tagCode = p.getTagCode();
-            shape.setID( p.getUWord() );
+            shape.setID(p.getUWord());
             shape.bounds = p.getRect();
             shape.endBounds = p.getRect();
             // skip the data
-            shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
-            extractBitmaps( p, shape );
+            shape.data = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
+            extractBitmaps(p, shape);
             return shape;
         }
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( tagCode,
-            2 +
-            GeomHelper.getSize(bounds) +
-            GeomHelper.getSize(endBounds) +
-            data.length()
+        fob.writeTag(tagCode,
+                     2 +
+                     GeomHelper.getSize(bounds) +
+                     GeomHelper.getSize(endBounds) +
+                     data.length()
         );
-        fob.writeDefID( this );
+        fob.writeDefID(this);
         fob.write(bounds);
         fob.write(endBounds);
         int pos = fob.getPos();
-        data.write( fob );
+        data.write(fob);
         if( bitmaps != null ) {
-            for( int i=0; i<bitmaps.size(); i++ ) {
+            for( int i = 0; i<bitmaps.size(); i++ ) {
                 BitmapRef ref = (BitmapRef) bitmaps.elementAt(i);
-                fob.writeWordAt( fob.getDefID(ref.bitmap), pos+ref.offset );
+                fob.writeWordAt(fob.getDefID(ref.bitmap), pos + ref.offset);
             }
         }
     }
@@ -148,31 +150,31 @@ public class LazyMorphShape extends LazyShape {
 
     public Rectangle2D getBounds() {
         Rectangle2D dst = GeomHelper.newRectangle();
-        Rectangle2D.union( bounds, endBounds, dst );
+        Rectangle2D.union(bounds, endBounds, dst);
         return dst;
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"LazyMorphShape: id="+getID()+", name='"+getName()+"'" );
-        out.println( indent+"   "+bounds );
-        out.println( indent+"   "+endBounds );
+        out.println(indent + "LazyMorphShape: id=" + getID() + ", name='" + getName() + "'");
+        out.println(indent + "   " + bounds);
+        out.println(indent + "   " + endBounds);
         if( bitmaps != null ) {
-            out.print( indent+"    bitmaps used: " );
-            for( int i=0; i<bitmaps.size(); i++ ) {
+            out.print(indent + "    bitmaps used: ");
+            for( int i = 0; i<bitmaps.size(); i++ ) {
                 BitmapRef ref = (BitmapRef) bitmaps.elementAt(i);
-                out.print( "id["+i+"]="+ref.bitmap.getID()+" " );
+                out.print("id[" + i + "]=" + ref.bitmap.getID() + " ");
             }
             out.println();
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((LazyMorphShape)item).endBounds = (Rectangle2D) endBounds.clone();
+        super.copyInto(item, copier);
+        ((LazyMorphShape) item).endBounds = (Rectangle2D) endBounds.clone();
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new LazyMorphShape(), copier );
+        return copyInto(new LazyMorphShape(), copier);
     }
 }

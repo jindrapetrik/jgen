@@ -50,19 +50,20 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.api.Script;
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
 
 public class AddExternalMediaCommand extends GenericCommand {
 
-    public AddExternalMediaCommand() {}
+    public AddExternalMediaCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        String mediafile = getParameter( context, "mediafile" );
-        boolean cache = getBoolParameter( context, "cache", false );
-        file.addExternalFile( mediafile, cache );
+        String mediafile = getParameter(context, "mediafile");
+        boolean cache = getBoolParameter(context, "cache", false);
+        file.addExternalFile(mediafile, cache);
     }
 
     public boolean isGlobal() {

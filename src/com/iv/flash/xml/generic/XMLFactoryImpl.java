@@ -50,12 +50,13 @@
 
 package com.iv.flash.xml.generic;
 
-import com.iv.flash.context.*;
-import com.iv.flash.xml.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.XMLContext;
+import com.iv.flash.xml.XMLFactory;
+import com.iv.flash.xml.XPathProcessor;
+import org.w3c.dom.Node;
 
-import org.w3c.dom.*;
 import javax.xml.parsers.*;
-import javax.xml.transform.TransformerException;
 
 /**
  * XML Factory

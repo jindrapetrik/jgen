@@ -50,11 +50,12 @@
 
 package com.iv.flash.api.button;
 
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.sound.*;
+import com.iv.flash.api.sound.SoundInfo;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * This object is attached to Button. It does not live standalone.
@@ -65,7 +66,8 @@ public class ButtonSound extends FlashObject {
     protected FlashDef[] sounds = new FlashDef[4];
     protected SoundInfo[] soundInfos = new SoundInfo[4];
 
-    public ButtonSound() {}
+    public ButtonSound() {
+    }
 
     public int getTag() {
         return Tag.DEFINEBUTTONSOUND;
@@ -77,64 +79,64 @@ public class ButtonSound extends FlashObject {
 
     public static ButtonSound parse( Parser p ) {
         ButtonSound o = new ButtonSound();
-        o.button = (Button) p.getDef( p.getUWord() );
-        for( int i=0; i<o.sounds.length; i++ ) {
+        o.button = (Button) p.getDef(p.getUWord());
+        for( int i = 0; i<o.sounds.length; i++ ) {
             int id = p.getUWord();
             if( id != 0 ) {
-                o.sounds[i] = p.getDef( id );
+                o.sounds[i] = p.getDef(id);
                 o.soundInfos[i] = SoundInfo.parse(p);
             } else {
                 o.sounds[i] = null;
             }
         }
-        o.button.setButtonSound( o );
+        o.button.setButtonSound(o);
         return o;
     }
 
     public void write( FlashOutput fob ) {
         int pos = fob.getPos();
         fob.skip(6);
-        fob.writeDefID( button );
-        for( int i=0; i<sounds.length; i++ ) {
+        fob.writeDefID(button);
+        for( int i = 0; i<sounds.length; i++ ) {
             if( sounds[i] != null ) {
-                fob.writeDefID( sounds[i] );
-                soundInfos[i].write( fob );
+                fob.writeDefID(sounds[i]);
+                soundInfos[i].write(fob);
             } else {
                 fob.writeWord(0);
             }
         }
-        fob.writeLongTagAt(getTag(), fob.getPos()-pos-6, pos);
+        fob.writeLongTagAt(getTag(), fob.getPos() - pos - 6, pos);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ButtonSound:" );
+        out.println(indent + "ButtonSound:");
     }
 
     public void collectDeps( DepsCollector dc ) {
         //    dc.addDep(button);
-        for( int i=0; i<sounds.length; i++ ) {
-            if( sounds[i] != null ) dc.addDep( sounds[i] );
+        for( int i = 0; i<sounds.length; i++ ) {
+            if( sounds[i] != null ) dc.addDep(sounds[i]);
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
+        super.copyInto(item, copier);
         FlashDef[] _sounds = new FlashDef[4];
         SoundInfo[] _infos = new SoundInfo[4];
-        for( int i=0; i<sounds.length; i++ ) {
+        for( int i = 0; i<sounds.length; i++ ) {
             if( sounds[i] != null ) {
-                _sounds[i] = copier.copy( sounds[i] );
-                _infos[i] = (SoundInfo) soundInfos[i].getCopy( copier );
+                _sounds[i] = copier.copy(sounds[i]);
+                _infos[i] = (SoundInfo) soundInfos[i].getCopy(copier);
             }
         }
-        ((ButtonSound)item).sounds = _sounds;
-        ((ButtonSound)item).soundInfos = _infos;
+        ((ButtonSound) item).sounds = _sounds;
+        ((ButtonSound) item).soundInfos = _infos;
         // there is no need to copy button, this object is always attached to Button
         //    ((ButtonCXForm)item).button = (Button) copier.copy(button);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ButtonSound(), copier );
+        return copyInto(new ButtonSound(), copier);
     }
 }

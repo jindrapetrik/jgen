@@ -50,16 +50,10 @@
 
 package com.iv.flash.xml.apache.functions;
 
-import org.w3c.dom.*;
-
-import org.apache.xpath.functions.*;
-import org.apache.xpath.objects.*;
-import org.apache.xpath.*;
-import org.apache.xml.serialize.*;
-
-import java.io.*;
-
-
+import org.apache.xpath.XPathContext;
+import org.apache.xpath.functions.Function3Args;
+import org.apache.xpath.objects.XObject;
+import org.w3c.dom.Node;
 
 /**
  * Serialize specified node
@@ -74,7 +68,7 @@ public class FuncSerialize1 extends Function3Args {
      *
      * @throws javax.xml.transform.TransformerException
      */
-    public XObject execute(XPathContext xctxt) throws javax.xml.transform.TransformerException {
+    public XObject execute( XPathContext xctxt ) throws javax.xml.transform.TransformerException {
 
         Node node = getArg0().execute(xctxt).nodeset().nextNode();
         String method = getArg1().execute(xctxt).str();

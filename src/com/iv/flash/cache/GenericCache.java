@@ -50,9 +50,6 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
 import java.util.*;
 
 public abstract class GenericCache {
@@ -76,25 +73,26 @@ public abstract class GenericCache {
 
     protected synchronized boolean addItem( CacheItem item ) {
         //Log.debug("adding item to cache: "+getClass().getName()+", cachesize="+cacheSize+", key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
-        if( !checkCacheSize( item.getSize() ) ) {
+        if( !checkCacheSize(item.getSize()) ) {
             //Log.debug("  ... failed. cachesize="+cacheSize);
             return false;
         }
-        cache.put( item.getKey(), item );
+        cache.put(item.getKey(), item);
         cacheSize += item.getSize();
         //Log.debug("  ... succeed. cachesize="+cacheSize);
         return true;
     }
 
     protected synchronized CacheItem getItem( Object key ) {
-        CacheItem item = (CacheItem) cache.get( key );
+        CacheItem item = (CacheItem) cache.get(key);
         if( item == null ) return null;
-        if( !isModified( item ) &&
-            System.currentTimeMillis() <= item.getExpireAfter()
-          ) return item;
+        if( !isModified(item) &&
+                System.currentTimeMillis()<=item.getExpireAfter()
+        )
+            return item;
 
         // modified or expired - remove from the cache
-        removeItem( item );
+        removeItem(item);
         return null;
     }
 
@@ -106,10 +104,10 @@ public abstract class GenericCache {
      * Returns true if there is enough place
      */
     protected boolean checkCacheSize( int size ) {
-        if( cacheSize + size <= settings.getMaxSize() ) return true;
+        if( cacheSize + size<=settings.getMaxSize() ) return true;
         if( !settings.isRecycle() ) return false;
-        recycle( size );
-        return cacheSize + size <= settings.getMaxSize();
+        recycle(size);
+        return cacheSize + size<=settings.getMaxSize();
     }
 
     /**
@@ -120,21 +118,21 @@ public abstract class GenericCache {
         //Log.log( Resource.STR, "Recycling cache("+cacheSize+")" );
 
         // sort list in ascending order, so older elements come first
-        ArrayList l = new ArrayList( cache.values() );
-        Collections.sort( l, new Comparator() {
-                public int compare( Object o1, Object o2 ) {
-                    return (int) (((CacheItem)o1).getCacheTime() - ((CacheItem)o2).getCacheTime());
-                }
+        ArrayList l = new ArrayList(cache.values());
+        Collections.sort(l, new Comparator() {
+            public int compare( Object o1, Object o2 ) {
+                return (int) (((CacheItem) o1).getCacheTime() - ((CacheItem) o2).getCacheTime());
             }
+        }
         );
 
         // recycle cache and remove stale objects at the same time
         long now = System.currentTimeMillis();
-        for( int i=0; i<l.size(); i++ ) {
+        for( int i = 0; i<l.size(); i++ ) {
             CacheItem item = (CacheItem) l.get(i);
-            if( size > 0 || now > item.getExpireAfter() ) {
+            if( size>0 || now>item.getExpireAfter() ) {
                 size -= item.getSize();
-                removeItem( item );
+                removeItem(item);
             }
         }
         //Log.log( Resource.STR, "Recycling cache("+cacheSize+") DONE" );
@@ -142,7 +140,7 @@ public abstract class GenericCache {
 
     protected synchronized void removeItem( CacheItem item ) {
         cacheSize -= item.getSize();
-        cache.remove( item.getKey() );
+        cache.remove(item.getKey());
     }
 
 }

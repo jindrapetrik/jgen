@@ -50,11 +50,10 @@
 
 package com.iv.flash.url;
 
-import java.io.*;
-import java.net.*;
+import com.iv.flash.api.FlashFile;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
 
+import java.io.*;
 
 /**
  * This class is implementation of IVUrl for local files
@@ -74,8 +73,8 @@ public class FileUrl extends IVUrl {
      */
     public FileUrl( String absolutePath ) throws IVException {
         int idx = absolutePath.lastIndexOf('#');
-        if( idx >= 0 ) {
-            ref = absolutePath.substring(idx+1);
+        if( idx>=0 ) {
+            ref = absolutePath.substring(idx + 1);
             absolutePath = absolutePath.substring(0, idx);
         }
         absolutePath = parseFilePath(absolutePath);
@@ -104,8 +103,8 @@ public class FileUrl extends IVUrl {
      */
     public FileUrl( String surl, FlashFile flashFile ) throws IVException {
         int idx = surl.lastIndexOf('#');
-        if( idx >= 0 ) {
-            ref = surl.substring(idx+1);
+        if( idx>=0 ) {
+            ref = surl.substring(idx + 1);
             surl = surl.substring(0, idx);
         }
         String fileurl = parseFilePath(surl);
@@ -115,18 +114,18 @@ public class FileUrl extends IVUrl {
         check();
     }
 
-    private String parseFilePath( String s ) throws IVException {
+    private String parseFilePath( String s ) {
         int idx = s.indexOf('?');
-        if( idx >= 0 ) {
+        if( idx>=0 ) {
             parse(s, idx);
-            s = s.substring(0,idx);
+            s = s.substring(0, idx);
         }
         return Util.translatePath(s);
     }
 
     private void check() throws IVException {
         if( !file.exists() || !file.isFile() )
-            throw new IVException( Resource.FILENOTFOUND, new Object[] {file.getAbsolutePath()} );
+            throw new IVException(Resource.FILENOTFOUND, new Object[]{file.getAbsolutePath()});
     }
 
     public String getName() {

@@ -50,36 +50,37 @@
 
 package com.iv.flash.commands;
 
-import java.awt.geom.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Resource;
+
+import java.awt.geom.Rectangle2D;
 
 public class InsertMovieClipCommand extends GenericCommand {
 
-    public InsertMovieClipCommand() {}
+    public InsertMovieClipCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        boolean scale = getBoolParameter( context, "scale", false );
-        String name = getParameter( context, "name", "" );
-        String instancename = getParameter( context, "instancename" );
+        boolean scale = getBoolParameter(context, "scale", false);
+        String name = getParameter(context, "name", "");
+        String instancename = getParameter(context, "instancename");
 
         Script script = file.getScript(name);
         if( script == null ) {
-            throw new IVException( Resource.CMDSCRIPTNOTFOUND, new Object[] {name, getCommandName()} );
+            throw new IVException(Resource.CMDSCRIPTNOTFOUND, new Object[]{name, getCommandName()});
         }
         script = script.copyScript();
         file.processScript(script, context);
 
         Instance inst = getInstance();
-        inst.setScript( script );
+        inst.setScript(script);
         if( scale ) {
             Rectangle2D bounds = script.getBounds();
-            double width  = bounds.getWidth();
+            double width = bounds.getWidth();
             double height = bounds.getHeight();
-            inst.matrix.scale( 2048.0/width, 2048.0/height );
+            inst.matrix.scale(2048.0/width, 2048.0/height);
             //inst.matrix.translate(-bounds.getX(), -bounds.getY());
         }
 

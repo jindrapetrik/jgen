@@ -50,11 +50,11 @@
 
 package com.iv.flash.api;
 
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
-import com.iv.flash.commands.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * QuickTime movie tag
@@ -65,7 +65,8 @@ public class QTMovie extends FlashDef {
 
     private String url;
 
-    public QTMovie() {}
+    public QTMovie() {
+    }
 
     public int getTag() {
         return Tag.DEFINEMOVIE;
@@ -81,19 +82,19 @@ public class QTMovie extends FlashDef {
 
     public static QTMovie parse( Parser p ) {
         QTMovie o = new QTMovie();
-        o.setID( p.getUWord() );
-        o.setUrl( p.getStringEncoded() );
+        o.setID(p.getUWord());
+        o.setUrl(p.getStringEncoded());
         return o;
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( getTag(), 2+url.length()+1 );
-        fob.writeDefID( this );
+        fob.writeTag(getTag(), 2 + url.length() + 1);
+        fob.writeDefID(this);
         fob.writeStringZEncoded(url);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"DefineQTMovie:" );
+        out.println(indent + "DefineQTMovie:");
     }
 
     protected boolean _isConstant() {
@@ -105,12 +106,12 @@ public class QTMovie extends FlashDef {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((QTMovie)item).url = url;
+        super.copyInto(item, copier);
+        ((QTMovie) item).url = url;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new QTMovie(), copier );
+        return copyInto(new QTMovie(), copier);
     }
 }

@@ -50,16 +50,17 @@
 
 package com.iv.flash.api.image;
 
-import java.io.*;
-import java.awt.image.*;
-import java.awt.geom.*;
-import java.util.zip.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.gif.GifConverter;
+import com.iv.flash.gif.GifException;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.url.IVUrl;
 import com.iv.flash.util.*;
-import com.iv.flash.gif.*;
-import com.iv.flash.url.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
-import com.sun.image.codec.jpeg.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
+import java.io.PrintStream;
 
 public class LLBitmap extends Bitmap {
 
@@ -73,7 +74,7 @@ public class LLBitmap extends Bitmap {
 
     public static Bitmap parse( Parser p ) {
         LLBitmap o = new LLBitmap();
-        o.setID( p.getUWord() );
+        o.setID(p.getUWord());
         o.tagCode = p.getTagCode();
         o.format = p.getUByte();
         int width = p.getUWord();
@@ -83,22 +84,22 @@ public class LLBitmap extends Bitmap {
         if( o.format == 3 ) {
             o.colorTableSize = p.getUByte();
         }
-        o.zlibData = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+        o.zlibData = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
         return o;
     }
 
     public void write( FlashOutput fob ) {
 
-        int tagSize = 2+1+4+((colorTableSize>=0&&format==3)?1:0)+zlibData.length();
+        int tagSize = 2 + 1 + 4 + ((colorTableSize>=0 && format == 3)? 1: 0) + zlibData.length();
         // always write long tag?
-        fob.writeLongTag( tagCode, tagSize );
+        fob.writeLongTag(tagCode, tagSize);
         fob.writeDefID(this);
         fob.writeByte(format);
         fob.writeWord(getWidth());
         fob.writeWord(getHeight());
         // the colorTableSize should not be written if the color table is empty !
         if( colorTableSize>=0 && format == 3 ) {
-            fob.writeByte( colorTableSize );
+            fob.writeByte(colorTableSize);
         }
         zlibData.write(fob);
     }
@@ -110,28 +111,30 @@ public class LLBitmap extends Bitmap {
     public Rectangle2D getBounds() {
         return bounds;
     }
+
     public void setBounds( Rectangle2D rect ) {
         this.bounds = rect;
     }
 
     public void setWidth( int width ) {
         if( bounds == null ) bounds = GeomHelper.newRectangle();
-        bounds.setFrame( 0, 0, width, getHeight() );
+        bounds.setFrame(0, 0, width, getHeight());
     }
 
     public void setHeight( int height ) {
         if( bounds == null ) bounds = GeomHelper.newRectangle();
-        bounds.setFrame( 0, 0, getWidth(), height );
+        bounds.setFrame(0, 0, getWidth(), height);
     }
 
-    public void setDimensions( int width, int height) {
+    public void setDimensions( int width, int height ) {
         if( bounds == null ) bounds = GeomHelper.newRectangle();
-        bounds.setFrame( 0, 0, width, height);
+        bounds.setFrame(0, 0, width, height);
     }
 
     public int getFormat() {
         return format;
     }
+
     public void setFormat( int format ) {
         this.format = format;
     }
@@ -139,6 +142,7 @@ public class LLBitmap extends Bitmap {
     public int getColorTableSize() {
         return colorTableSize;
     }
+
     public void setColorTableSize( int colorTableSize ) {
         this.colorTableSize = colorTableSize;
     }
@@ -146,6 +150,7 @@ public class LLBitmap extends Bitmap {
     public DataMarker getZLibData() {
         return zlibData;
     }
+
     public void setZLibData( DataMarker data ) {
         this.zlibData = data;
     }
@@ -163,15 +168,13 @@ public class LLBitmap extends Bitmap {
     }
 
     public static LLBitmap newGIFBitmap( String fileName )
-    throws IVException, IOException
-    {
-        return newGIFBitmap( IVUrl.newUrl(fileName) );
+            throws IVException, IOException {
+        return newGIFBitmap(IVUrl.newUrl(fileName));
     }
 
     public static LLBitmap newGIFBitmap( IVUrl url )
-    throws IVException, IOException
-    {
-        return newGIFBitmap( Util.readUrl(url) );
+            throws IVException, IOException {
+        return newGIFBitmap(Util.readUrl(url));
     }
 
     public static LLBitmap newGIFBitmap( FlashBuffer fob ) throws IVException {
@@ -194,15 +197,13 @@ public class LLBitmap extends Bitmap {
     }
 
     public static LLBitmap newPNGBitmap( String fileName )
-    throws IVException, IOException
-    {
-        return newPNGBitmap( IVUrl.newUrl(fileName) );
+            throws IVException, IOException {
+        return newPNGBitmap(IVUrl.newUrl(fileName));
     }
 
     public static LLBitmap newPNGBitmap( IVUrl url )
-    throws IVException, IOException
-    {
-        return newPNGBitmap( Util.readUrl(url) );
+            throws IVException, IOException {
+        return newPNGBitmap(Util.readUrl(url));
     }
 
     public static LLBitmap newPNGBitmap( FlashBuffer fob ) throws IVException {
@@ -223,9 +224,9 @@ public class LLBitmap extends Bitmap {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"LossLessBitmap("+Tag.tagNames[tagCode]+"): id="+getID()+" name='"+getName()+"'");
-        out.print( indent+"  format="+(format==3?"8 bit":(format==4?"16 bit":"32 bit")) );
-        out.println( ", colorTableSize="+colorTableSize+", width="+getWidth()+", height="+getHeight() );
+        out.println(indent + "LossLessBitmap(" + Tag.tagNames[tagCode] + "): id=" + getID() + " name='" + getName() + "'");
+        out.print(indent + "  format=" + (format == 3? "8 bit": (format == 4? "16 bit": "32 bit")));
+        out.println(", colorTableSize=" + colorTableSize + ", width=" + getWidth() + ", height=" + getHeight());
 
         // print zlib data info
 /*        try {
@@ -247,16 +248,16 @@ public class LLBitmap extends Bitmap {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((LLBitmap)item).zlibData = (DataMarker) zlibData.getCopy();
-        ((LLBitmap)item).bounds = (Rectangle2D) bounds.clone();
-        ((LLBitmap)item).format = format;
-        ((LLBitmap)item).colorTableSize = colorTableSize;
+        super.copyInto(item, copier);
+        ((LLBitmap) item).zlibData = (DataMarker) zlibData.getCopy();
+        ((LLBitmap) item).bounds = (Rectangle2D) bounds.clone();
+        ((LLBitmap) item).format = format;
+        ((LLBitmap) item).colorTableSize = colorTableSize;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new LLBitmap(), copier );
+        return copyInto(new LLBitmap(), copier);
     }
 
 /*

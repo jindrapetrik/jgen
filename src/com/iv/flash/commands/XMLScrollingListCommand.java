@@ -50,48 +50,45 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.action.*;
-import com.iv.flash.util.*;
-
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
+
+import java.awt.geom.AffineTransform;
 
 public class XMLScrollingListCommand extends GeneralXMLListCommand {
 
-    public XMLScrollingListCommand() {}
+    public XMLScrollingListCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        initParms( context );
+        initParms(context);
 
-        int stepsize = getIntParameter( context, "stepsize", 4 ) * 20;
+        int stepsize = getIntParameter(context, "stepsize", 4)*20;
 
-        Script listScript = makeList( file, context, parent, frameNum );
+        Script listScript = makeList(file, context, parent, frameNum);
 
         Script myScript = getInstance().copyScript();
         Frame firstFrame = myScript.newFrame();
-        firstFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents" );
+        firstFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents");
 
-        if( stepsize > 0 ) {
-            if ( orient == ORIENT_VERT ) {
+        if( stepsize>0 ) {
+            if( orient == ORIENT_VERT ) {
                 listSize -= winHeight;
-            } else if ( orient == ORIENT_HORIZ ) {
+            } else if( orient == ORIENT_HORIZ ) {
                 listSize -= winWidth;
             }
             int scrollFrames = listSize/stepsize;
             int current = 0;
 
-            for( int i=0; i<scrollFrames; i++ ) {
+            for( int i = 0; i<scrollFrames; i++ ) {
                 Frame scrollFrame = myScript.newFrame();
                 AffineTransform matrix;
                 current -= stepsize;
-                if ( orient == ORIENT_VERT ) {
-                    matrix = AffineTransform.getTranslateInstance(0,current);
-                } else if ( orient == ORIENT_HORIZ ) {
-                    matrix = AffineTransform.getTranslateInstance(current,0);
+                if( orient == ORIENT_VERT ) {
+                    matrix = AffineTransform.getTranslateInstance(0, current);
+                } else if( orient == ORIENT_HORIZ ) {
+                    matrix = AffineTransform.getTranslateInstance(current, 0);
                 } else {
                     // ????
                     matrix = new AffineTransform();
@@ -103,7 +100,7 @@ public class XMLScrollingListCommand extends GeneralXMLListCommand {
         firstFrame.addStopAction();
         myScript.getLastFrame().addStopAction();
 
-        addMask( parent, frameNum );
+        addMask(parent, frameNum);
     }
 
 }

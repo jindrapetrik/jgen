@@ -50,13 +50,12 @@
 
 package com.iv.flash;
 
-import java.io.*;
-import java.util.*;
-
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.StandardContext;
 import com.iv.flash.util.*;
-import com.iv.flash.context.*;
+
+import java.io.*;
 
 /**
  * Command-line (offline) generator
@@ -64,7 +63,7 @@ import com.iv.flash.context.*;
 public final class RaceTest {
 
     public static FlashFile parse( String name ) throws IVException, FileNotFoundException {
-        return FlashFile.parse( name );
+        return FlashFile.parse(name);
     }
 
     public static void process( FlashFile file, Context context ) throws IVException {
@@ -76,24 +75,24 @@ public final class RaceTest {
     }
 
     public static void help() {
-        System.err.println( "JGenerator Race Condition Test Version "+Util.getVersion() );
-        System.err.println( "Copyright (c) Dmitry Skavish, 2000. All rights reserved." );
-        System.err.println( "" );
-        System.err.println( "Usage: racetest [options] <filename.swt>" );
-        System.err.println( "" );
-        System.err.println( "Options:" );
-        System.err.println( "    -help                  displays usage text" );
-        System.err.println( "    -param <name> <value>  specifies a named parameter" );
-        System.err.println( "    -threads <num>         number of created threads (50 default)" );
-        System.err.println( "    -iters <num>           number of iterations in each thread (1 default)" );
-        System.err.println( "    -verbose               verbose output" );
-        System.err.println( "    -save                  save output" );
-        System.err.println( "" );
+        System.err.println("JGenerator Race Condition Test Version " + Util.getVersion());
+        System.err.println("Copyright (c) Dmitry Skavish, 2000. All rights reserved.");
+        System.err.println("");
+        System.err.println("Usage: racetest [options] <filename.swt>");
+        System.err.println("");
+        System.err.println("Options:");
+        System.err.println("    -help                  displays usage text");
+        System.err.println("    -param <name> <value>  specifies a named parameter");
+        System.err.println("    -threads <num>         number of created threads (50 default)");
+        System.err.println("    -iters <num>           number of iterations in each thread (1 default)");
+        System.err.println("    -verbose               verbose output");
+        System.err.println("    -save                  save output");
+        System.err.println("");
         System.exit(1);
     }
 
     public static void err( String msg ) {
-        System.err.println( msg );
+        System.err.println(msg);
         help();
     }
 
@@ -110,40 +109,40 @@ public final class RaceTest {
         boolean save = false;
         StandardContext context = new StandardContext();
         // parse options
-        int l = args.length-1;
-        for( int i=0; i<=l; i++ ) {
+        int l = args.length - 1;
+        for( int i = 0; i<=l; i++ ) {
             if( args[i].equals("-help") ) {
                 help();
             } else if( args[i].equals("-param") ) {
-                if( i+2 > l ) err( "Error declaring parameter" );
+                if( i + 2>l ) err("Error declaring parameter");
                 String name = args[++i];
                 String value = args[++i];
-                if( value.charAt(0) == '"' && value.charAt( value.length()-1 ) == '"' ) {
-                    value = value.substring(1, value.length()-1);
+                if( value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"' ) {
+                    value = value.substring(1, value.length() - 1);
                 }
                 context.setValue(name, value);
             } else if( args[i].equals("-threads") ) {
-                if( i+1 > l ) err( "Number of threads is not specified" );
-                threads = Util.toInt( args[++i], 50 );
+                if( i + 1>l ) err("Number of threads is not specified");
+                threads = Util.toInt(args[++i], 50);
             } else if( args[i].equals("-iters") ) {
-                if( i+1 > l ) err( "Number of iterations is not specified" );
-                iters = Util.toInt( args[++i], 1 );
+                if( i + 1>l ) err("Number of iterations is not specified");
+                iters = Util.toInt(args[++i], 1);
             } else if( args[i].equals("-verbose") ) {
                 verbose = true;
             } else if( args[i].equals("-save") ) {
                 save = true;
             } else {
                 inFileName = args[i];
-                if( i != l ) err( "Too many parameters" );
+                if( i != l ) err("Too many parameters");
             }
         }
 
-        if( inFileName == null ) err( "Input file is not specified" );
+        if( inFileName == null ) err("Input file is not specified");
         if( outFileName == null ) {
             if( inFileName.endsWith(".swt") ) {
-                outFileName = inFileName.substring(0, inFileName.length()-3)+"swf";
+                outFileName = inFileName.substring(0, inFileName.length() - 3) + "swf";
             } else {
-                outFileName = inFileName+".swf";
+                outFileName = inFileName + ".swf";
             }
         }
 
@@ -153,14 +152,18 @@ public final class RaceTest {
         final int myIters = iters;
         final FlashOutput[] fobs = new FlashOutput[threads];
         FlashFile file2 = null;
-        try { file2 = parse( myFileName ); } catch( Exception e ) { Log.log(e); }
+        try {
+            file2 = parse(myFileName);
+        } catch( Exception e ) {
+            Log.log(e);
+        }
         final FlashFile file1 = file2;
-        for( int i=0; i<threads; i++ ) {
+        for( int i = 0; i<threads; i++ ) {
             final int ii = i;
             Thread st = new Thread() {
                 public void run() {
-                    for( int j=0; j<myIters; j++ ) {
-                        fobs[ii] = process( file1, myContext, ii, myVerbose );
+                    for( int j = 0; j<myIters; j++ ) {
+                        fobs[ii] = process(file1, myContext, ii, myVerbose);
 //                        fobs[ii] = process( myFileName, myContext, ii, myVerbose );
                     }
                 }
@@ -169,30 +172,30 @@ public final class RaceTest {
         }
 
         // compare all fobs
-        if( verbose ) System.out.println( "Comparing fobs ... " );
+        if( verbose ) System.out.println("Comparing fobs ... ");
         boolean f = true;
-        FlashOutput fob = getFob( fobs, 0 );
-        for( int i=1; i<threads; i++ ) {
-            FlashOutput fb = getFob( fobs, i );
-            if( !compare( fob, fb ) ) {
-                if( verbose ) System.out.println( "#0 and #"+i+" are not equal" );
+        FlashOutput fob = getFob(fobs, 0);
+        for( int i = 1; i<threads; i++ ) {
+            FlashOutput fb = getFob(fobs, i);
+            if( !compare(fob, fb) ) {
+                if( verbose ) System.out.println("#0 and #" + i + " are not equal");
                 f = false;
             } else {
-                if( verbose ) System.out.println( "#0 and #"+i+" are equal" );
+                if( verbose ) System.out.println("#0 and #" + i + " are equal");
             }
         }
         if( f ) {
-            System.out.println( "Comparing ok" );
+            System.out.println("Comparing ok");
         } else {
-            System.out.println( "Comparing failed" );
+            System.out.println("Comparing failed");
         }
         if( save ) {
-            System.out.println( "Saving ..." );
-            for( int i=0; i<threads; i++ ) {
-                FlashOutput fb = getFob( fobs, i );
+            System.out.println("Saving ...");
+            for( int i = 0; i<threads; i++ ) {
+                FlashOutput fb = getFob(fobs, i);
                 try {
-                    BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( i+"_"+outFileName ) );
-                    bos.write( fb.getBuf(), 0, fb.getSize() );
+                    BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(i + "_" + outFileName));
+                    bos.write(fb.getBuf(), 0, fb.getSize());
                     bos.close();
                 } catch( Exception e ) {
                     Log.log(e);
@@ -203,43 +206,43 @@ public final class RaceTest {
     }
 
     private static FlashOutput process( FlashFile file1, Context myContext, int ii, boolean v ) {
-         try {
-             long startTime = System.currentTimeMillis();
-             if( v ) System.out.println( "Copying thread #"+ii );
-             FlashFile file = file1.copyFile();
-             if( v ) System.out.println( "Processing thread #"+ii );
-             process(file,myContext);
-             if( v ) System.out.println( "Generating thread #"+ii );
-             FlashOutput fob = generate(file);
-             if( v ) System.out.println( "Done thread #"+ii+" processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
-             return fob;
-         } catch( IVException e ) {
-             Log.log(e);
-         } catch( RuntimeException e ) {
-             Log.logRB(Resource.UNKNOWNERROR, e);
-         }
-         return null;
+        try {
+            long startTime = System.currentTimeMillis();
+            if( v ) System.out.println("Copying thread #" + ii);
+            FlashFile file = file1.copyFile();
+            if( v ) System.out.println("Processing thread #" + ii);
+            process(file, myContext);
+            if( v ) System.out.println("Generating thread #" + ii);
+            FlashOutput fob = generate(file);
+            if( v ) System.out.println("Done thread #" + ii + " processing time is: " + (System.currentTimeMillis() - startTime) + "ms");
+            return fob;
+        } catch( IVException e ) {
+            Log.log(e);
+        } catch( RuntimeException e ) {
+            Log.logRB(Resource.UNKNOWNERROR, e);
+        }
+        return null;
     }
 
     private static FlashOutput process( String myFileName, Context myContext, int ii, boolean v ) {
-         try {
-             long startTime = System.currentTimeMillis();
-             if( v ) System.out.println( "Parsing thread #"+ii );
-             FlashFile file = parse( myFileName );
-             if( v ) System.out.println( "Processing thread #"+ii );
-             process(file,myContext);
-             if( v ) System.out.println( "Generating thread #"+ii );
-             FlashOutput fob = generate(file);
-             if( v ) System.out.println( "Done thread #"+ii+" processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
-             return fob;
-         } catch( FileNotFoundException e ) {
-             Log.logRB( Resource.FILENOTFOUND, new Object[] {myFileName} );
-         } catch( IVException e ) {
-             Log.log(e);
-         } catch( RuntimeException e ) {
-             Log.logRB(Resource.UNKNOWNERROR, e);
-         }
-         return null;
+        try {
+            long startTime = System.currentTimeMillis();
+            if( v ) System.out.println("Parsing thread #" + ii);
+            FlashFile file = parse(myFileName);
+            if( v ) System.out.println("Processing thread #" + ii);
+            process(file, myContext);
+            if( v ) System.out.println("Generating thread #" + ii);
+            FlashOutput fob = generate(file);
+            if( v ) System.out.println("Done thread #" + ii + " processing time is: " + (System.currentTimeMillis() - startTime) + "ms");
+            return fob;
+        } catch( FileNotFoundException e ) {
+            Log.logRB(Resource.FILENOTFOUND, new Object[]{myFileName});
+        } catch( IVException e ) {
+            Log.log(e);
+        } catch( RuntimeException e ) {
+            Log.logRB(Resource.UNKNOWNERROR, e);
+        }
+        return null;
     }
 
     private static boolean compare( FlashOutput fob1, FlashOutput fob2 ) {
@@ -247,7 +250,7 @@ public final class RaceTest {
         if( size != fob2.getSize() ) return false;
         byte[] buf1 = fob1.getBuf();
         byte[] buf2 = fob2.getBuf();
-        for( int i=0; i<size; i++ ) {
+        for( int i = 0; i<size; i++ ) {
             if( buf1[i] != buf2[i] ) return false;
         }
         return true;
@@ -257,7 +260,8 @@ public final class RaceTest {
         while( fobs[i] == null ) {
             try {
                 Thread.sleep(10);
-            } catch( InterruptedException e ) {}
+            } catch( InterruptedException e ) {
+            }
         }
         return fobs[i];
     }

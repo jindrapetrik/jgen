@@ -50,12 +50,14 @@
 
 package com.iv.flash.url;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
+import java.util.Hashtable;
+import java.util.Properties;
 
 /**
  * Implementation of regular url
@@ -82,7 +84,7 @@ public class URLUrl extends IVUrl {
     public String getParameter( String name ) {
         if( parms == null ) {
             try {
-                parse( getName() );
+                parse(getName());
             } catch( IVException e ) {
                 Log.logRB(e);
             }
@@ -107,7 +109,7 @@ public class URLUrl extends IVUrl {
 
     public InputStream getInputStream() throws IOException {
         connect();
-        Log.logRB( Resource.RETRIEVINGCONTENT, new Object[] {getName()} );
+        Log.logRB(Resource.RETRIEVINGCONTENT, new Object[]{getName()});
         return conn.getInputStream();
     }
 
@@ -115,46 +117,43 @@ public class URLUrl extends IVUrl {
         try {
             connect();
         } catch( IOException e ) {
-            Log.logRB( e );
+            Log.logRB(e);
         }
     }
 
     private synchronized void connect() throws IOException {
         long now = System.currentTimeMillis();
-        if( lastConnect == 0 || lastConnect+500 < now ) {
-            Log.logRB( Resource.CONNECTINGTO, new Object[] {getName()} );
+        if( lastConnect == 0 || lastConnect + 500<now ) {
+            Log.logRB(Resource.CONNECTINGTO, new Object[]{getName()});
             String auth = setProxy();
             conn = url.openConnection();
-            if ( auth!=null )
-                conn.setRequestProperty( "Proxy-Authorization", auth );
+            if( auth != null )
+                conn.setRequestProperty("Proxy-Authorization", auth);
             conn.connect();
             lastModified = conn.getLastModified();
             lastConnect = System.currentTimeMillis();
         }
     }
 
-    private String setProxy() {
+    private static String setProxy() {
         String auth = null;
-        String useProxy = PropertyManager.getProperty( "com.iv.flash.http.proxy.enable" );
-        if ( "true".equalsIgnoreCase( useProxy ) )
-        {
-            String proxy = PropertyManager.getProperty( "com.iv.flash.http.proxy.host" );
-            String proxyport = PropertyManager.getProperty( "com.iv.flash.http.proxy.port" );
-            String myUserName = PropertyManager.getProperty( "com.iv.flash.http.proxy.username" );
-            String myPassword = PropertyManager.getProperty( "com.iv.flash.http.proxy.password" );
-            if( proxy != null)
-            {
+        String useProxy = PropertyManager.getProperty("com.iv.flash.http.proxy.enable");
+        if( "true".equalsIgnoreCase(useProxy) ) {
+            String proxy = PropertyManager.getProperty("com.iv.flash.http.proxy.host");
+            String proxyport = PropertyManager.getProperty("com.iv.flash.http.proxy.port");
+            String myUserName = PropertyManager.getProperty("com.iv.flash.http.proxy.username");
+            String myPassword = PropertyManager.getProperty("com.iv.flash.http.proxy.password");
+            if( proxy != null ) {
                 Properties props = System.getProperties();
-                props.put( "proxySet", "true" );
-                props.put( "proxyHost", proxy );
-                if ( proxyport != null )
-                    props.put( "proxyPort", proxyport );
+                props.put("proxySet", "true");
+                props.put("proxyHost", proxy);
+                if( proxyport != null )
+                    props.put("proxyPort", proxyport);
                 else
-                    props.put( "proxyPort", "80" );
-                if ( myUserName!=null && myUserName.trim().length()>0 )
-                {
+                    props.put("proxyPort", "80");
+                if( myUserName != null && myUserName.trim().length()>0 ) {
                     String authString = myUserName + ":" +
-                                        ( ( myPassword!=null && myPassword.trim().length()>0 ) ? myPassword : "" );
+                            ((myPassword != null && myPassword.trim().length()>0)? myPassword: "");
                     auth = "Basic " + new sun.misc.BASE64Encoder().encode(authString.getBytes());
                 }
             }

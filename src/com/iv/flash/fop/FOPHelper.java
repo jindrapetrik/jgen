@@ -50,21 +50,14 @@
 
 package com.iv.flash.fop;
 
-import com.iv.flash.util.*;
+import com.iv.flash.api.Script;
+import org.apache.fop.apps.Driver;
+import org.apache.fop.apps.FOPException;
+import org.xml.sax.InputSource;
 
-import com.iv.flash.api.*;
-
-import org.apache.fop.apps.*;
-import org.apache.fop.messaging.MessageHandler;
-import org.apache.fop.viewer.*;
-
-import org.xml.sax.*;
-import org.apache.xerces.parsers.*;
-
-import java.awt.geom.*;
-import java.io.*;
-import java.net.*;
-import java.util.*;
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
+import java.io.StringReader;
 
 /**
  * FOPHelper
@@ -72,8 +65,8 @@ import java.util.*;
  * @author James Taylor
  */
 
-public class FOPHelper
-{
+public class FOPHelper {
+
     private InputSource foInput;
 
     private String linkHandler;
@@ -88,18 +81,15 @@ public class FOPHelper
      * @param input_source inputsource pointing to the XSLFO file/stream
      */
 
-    public void setXSLFOInputSource( InputSource inputSource )
-    {
+    public void setXSLFOInputSource( InputSource inputSource ) {
         this.foInput = inputSource;
     }
 
-    public void setXSLFOInputSource( String s )
-    {
-        this.foInput = new InputSource( new StringReader( s ) );
+    public void setXSLFOInputSource( String s ) {
+        this.foInput = new InputSource(new StringReader(s));
     }
 
-    public void setLinkHandler( String s )
-    {
+    public void setLinkHandler( String s ) {
         linkHandler = s;
     }
 
@@ -107,19 +97,18 @@ public class FOPHelper
      * Generates the SWF movie from the passed input parameters using FOP.
      */
 
-    public void render() throws IVException, IOException, FOPException
-    {
+    public void render() throws IOException, FOPException {
         SWFRenderer renderer = new SWFRenderer();
 
-        renderer.setLinkHandler( linkHandler );
+        renderer.setLinkHandler(linkHandler);
 
         Driver driver = new Driver();
 
-        driver.addElementMapping( "org.apache.fop.fo.StandardElementMapping" );
+        driver.addElementMapping("org.apache.fop.fo.StandardElementMapping");
         // driver.addElementMapping( "org.apache.fop.svg.SVGElementMapping" );
 
-        driver.setRenderer( renderer );
-        driver.setInputSource( this.foInput );
+        driver.setRenderer(renderer);
+        driver.setInputSource(this.foInput);
 
         driver.run();
 
@@ -127,18 +116,16 @@ public class FOPHelper
 
         this.script = renderer.getScriptBuilder().getScript();
 
-        script.getFrameAt( 0 ).addStopAction();
+        script.getFrameAt(0).addStopAction();
 
         this.maxPageBounds = renderer.getScriptBuilder().getMaxPageBounds();
     }
 
-    public Script getScript()
-    {
+    public Script getScript() {
         return script;
     }
 
-    public Rectangle2D getMaxPageBounds()
-    {
+    public Rectangle2D getMaxPageBounds() {
         return maxPageBounds;
     }
 }

@@ -50,13 +50,12 @@
 
 package com.iv.flash.api.shape;
 
-import java.io.PrintStream;
-import java.awt.geom.*;
-import java.util.*;
-
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+
+import java.awt.geom.*;
+import java.io.PrintStream;
 
 /**
  * Shape records.
@@ -74,7 +73,7 @@ public class ShapeRecords extends FlashItem {
     private int last_y = Integer.MAX_VALUE;
 
     public ShapeRecords() {
-        this( new IVVector() );
+        this(new IVVector());
     }
 
     public ShapeRecords( IVVector shape_records ) {
@@ -100,7 +99,7 @@ public class ShapeRecords extends FlashItem {
      * @param ay     Y anchor point
      */
     public void drawCurveTo( int cx, int cy, int ax, int ay ) {
-        shape_records.addElement( new CurvedEdgeRecord(cx-last_x, cy-last_y, ax-cx, ay-cy) );
+        shape_records.addElement(new CurvedEdgeRecord(cx - last_x, cy - last_y, ax - cx, ay - cy));
         last_x = ax;
         last_y = ay;
     }
@@ -130,9 +129,9 @@ public class ShapeRecords extends FlashItem {
      * @param anchor1 second anchor point
      */
     public void drawCurve( Point2D anchor1, Point2D control, Point2D anchor2 ) {
-        drawCurve( (int) anchor1.getX(), (int) anchor1.getY(),
-                   (int) control.getX(), (int) control.getY(),
-                   (int) anchor2.getX(), (int) anchor2.getY() );
+        drawCurve((int) anchor1.getX(), (int) anchor1.getY(),
+                  (int) control.getX(), (int) control.getY(),
+                  (int) anchor2.getX(), (int) anchor2.getY());
     }
 
     /**
@@ -143,15 +142,15 @@ public class ShapeRecords extends FlashItem {
      * @param y      Y of end of line
      */
     public void drawLineTo( int x, int y ) {
-        int deltaX = x-last_x;
-        int deltaY = y-last_y;
+        int deltaX = x - last_x;
+        int deltaY = y - last_y;
         if( deltaX == 0 ) {
             if( deltaY == 0 ) return;
-            shape_records.addElement( StrightEdgeRecord.newVLine(deltaY) );
+            shape_records.addElement(StrightEdgeRecord.newVLine(deltaY));
         } else if( deltaY == 0 ) {
-            shape_records.addElement( StrightEdgeRecord.newHLine(deltaX) );
+            shape_records.addElement(StrightEdgeRecord.newHLine(deltaX));
         } else {
-            shape_records.addElement( StrightEdgeRecord.newLine(deltaX,deltaY) );
+            shape_records.addElement(StrightEdgeRecord.newLine(deltaX, deltaY));
         }
         last_x = x;
         last_y = y;
@@ -164,7 +163,7 @@ public class ShapeRecords extends FlashItem {
      * @param p1     end of line
      */
     public void drawLineTo( Point2D p1 ) {
-        drawLineTo( (int) p1.getX(), (int) p1.getY() );
+        drawLineTo((int) p1.getX(), (int) p1.getY());
     }
 
     /**
@@ -178,8 +177,8 @@ public class ShapeRecords extends FlashItem {
      * @param y2     Y of the end of the line
      */
     public void drawLine( int x1, int y1, int x2, int y2 ) {
-        movePenTo( x1, y1 );
-        drawLineTo( x2, y2 );
+        movePenTo(x1, y1);
+        drawLineTo(x2, y2);
     }
 
     /**
@@ -191,7 +190,7 @@ public class ShapeRecords extends FlashItem {
      * @param p1     second point
      */
     public void drawLine( Point2D p0, Point2D p1 ) {
-        drawLine( (int) p0.getX(), (int) p0.getY(), (int) p1.getX(), (int) p1.getY() );
+        drawLine((int) p0.getX(), (int) p0.getY(), (int) p1.getX(), (int) p1.getY());
     }
 
     /**
@@ -205,11 +204,11 @@ public class ShapeRecords extends FlashItem {
      * @param height height of the rectangle
      */
     public void drawRectangle( int x, int y, int width, int height ) {
-        movePenTo( x, y );
-        drawLineTo( x+width, y );
-        drawLineTo( x+width, y+height );
-        drawLineTo( x, y+height );
-        drawLineTo( x, y );
+        movePenTo(x, y);
+        drawLineTo(x + width, y);
+        drawLineTo(x + width, y + height);
+        drawLineTo(x, y + height);
+        drawLineTo(x, y);
     }
 
     /**
@@ -220,7 +219,7 @@ public class ShapeRecords extends FlashItem {
      * @param r      specified rectangle
      */
     public void drawRectangle( Rectangle2D r ) {
-        drawRectangle( (int) r.getX(), (int) r.getY(), (int) r.getWidth(), (int) r.getHeight() );
+        drawRectangle((int) r.getX(), (int) r.getY(), (int) r.getWidth(), (int) r.getHeight());
     }
 
     /**
@@ -233,7 +232,7 @@ public class ShapeRecords extends FlashItem {
     public void movePenTo( int x, int y ) {
         if( last_x != x || last_y != y ) {
             StyleChangeRecord sc = getStyleChange();
-            sc.addFlags( StyleChangeRecord.MOVETO );
+            sc.addFlags(StyleChangeRecord.MOVETO);
             sc.setDeltaX(x);
             sc.setDeltaY(y);
             last_x = x;
@@ -248,7 +247,7 @@ public class ShapeRecords extends FlashItem {
      * @param p     new pen position
      */
     public void movePenTo( Point2D p ) {
-        movePenTo( (int) p.getX(), (int) p.getY() );
+        movePenTo((int) p.getX(), (int) p.getY());
     }
 
     /**
@@ -266,7 +265,7 @@ public class ShapeRecords extends FlashItem {
      * @return first pen position
      */
     public Point2D getFirstPos() {
-        for( int i=0; i<shape_records.size(); i++ ) {
+        for( int i = 0; i<shape_records.size(); i++ ) {
             FlashItem item = (FlashItem) shape_records.elementAt(i);
             if( item instanceof StyleChangeRecord ) {
                 StyleChangeRecord sr = (StyleChangeRecord) item;
@@ -275,7 +274,7 @@ public class ShapeRecords extends FlashItem {
             }
 
         }
-        return new Point2D.Double(0,0);
+        return new Point2D.Double(0, 0);
     }
 
     /**
@@ -316,58 +315,63 @@ public class ShapeRecords extends FlashItem {
         int last_move_y = 0;
 
         while( !pi.isDone() ) {
-            int type = pi.currentSegment( coords );
+            int type = pi.currentSegment(coords);
             switch( type ) {
-                case PathIterator.SEG_MOVETO: {
-                    last_move_x = (int) coords[0];
-                    last_move_y = (int) coords[1];
-                    movePenTo( last_move_x, last_move_y );
-                    break;
-                }
-                case PathIterator.SEG_CLOSE: {
-                    drawLineTo( last_move_x, last_move_y );
-                    break;
-                }
-                case PathIterator.SEG_LINETO: {
-                    int x = (int) coords[0];
-                    int y = (int) coords[1];
-                    drawLineTo( x, y );
-                    break;
-                }
-                case PathIterator.SEG_QUADTO: {
-                    int cx = (int) coords[0];
-                    int cy = (int) coords[1];
-                    int ax = (int) coords[2];
-                    int ay = (int) coords[3];
-                    drawCurveTo( cx, cy, ax, ay );
-                    break;
-                }
-                case PathIterator.SEG_CUBICTO: {
-                    double c1x = coords[0];
-                    double c1y = coords[1];
-                    double c2x = coords[2];
-                    double c2y = coords[3];
-                    double ax  = coords[4];
-                    double ay  = coords[5];
-
-                    // construct coefficients of qubic curve
-                    Point2D p0 = new Point2D.Double(last_x, last_y);
-                    Point2D p1 = new Point2D.Double(c1x, c1y);
-                    Point2D p2 = new Point2D.Double(c2x, c2y);
-                    Point2D p3 = new Point2D.Double(ax, ay);
-
-                    // break cubic curve into qudratic ones
-                    Point2D[] quad_curves = GeomHelper.CubicToQudratricBezier(p0, p1, p2, p3);
-
-                    // draw resulting quadratic curves
-                    for( int i=0; i<quad_curves.length; i+=3 ) {
-                        Point2D anchor1 = quad_curves[i];
-                        Point2D control = quad_curves[i+1];
-                        Point2D anchor2 = quad_curves[i+2];
-                        drawCurve(anchor1, control, anchor2);
+                case PathIterator.SEG_MOVETO:
+                    {
+                        last_move_x = (int) coords[0];
+                        last_move_y = (int) coords[1];
+                        movePenTo(last_move_x, last_move_y);
+                        break;
                     }
-                    break;
-                }
+                case PathIterator.SEG_CLOSE:
+                    {
+                        drawLineTo(last_move_x, last_move_y);
+                        break;
+                    }
+                case PathIterator.SEG_LINETO:
+                    {
+                        int x = (int) coords[0];
+                        int y = (int) coords[1];
+                        drawLineTo(x, y);
+                        break;
+                    }
+                case PathIterator.SEG_QUADTO:
+                    {
+                        int cx = (int) coords[0];
+                        int cy = (int) coords[1];
+                        int ax = (int) coords[2];
+                        int ay = (int) coords[3];
+                        drawCurveTo(cx, cy, ax, ay);
+                        break;
+                    }
+                case PathIterator.SEG_CUBICTO:
+                    {
+                        double c1x = coords[0];
+                        double c1y = coords[1];
+                        double c2x = coords[2];
+                        double c2y = coords[3];
+                        double ax = coords[4];
+                        double ay = coords[5];
+
+                        // construct coefficients of qubic curve
+                        Point2D p0 = new Point2D.Double(last_x, last_y);
+                        Point2D p1 = new Point2D.Double(c1x, c1y);
+                        Point2D p2 = new Point2D.Double(c2x, c2y);
+                        Point2D p3 = new Point2D.Double(ax, ay);
+
+                        // break cubic curve into qudratic ones
+                        Point2D[] quad_curves = GeomHelper.CubicToQudratricBezier(p0, p1, p2, p3);
+
+                        // draw resulting quadratic curves
+                        for( int i = 0; i<quad_curves.length; i += 3 ) {
+                            Point2D anchor1 = quad_curves[i];
+                            Point2D control = quad_curves[i + 1];
+                            Point2D anchor2 = quad_curves[i + 2];
+                            drawCurve(anchor1, control, anchor2);
+                        }
+                        break;
+                    }
             }
             pi.next();
         }
@@ -393,8 +397,8 @@ public class ShapeRecords extends FlashItem {
     }
 
     protected StyleChangeRecord getStyleChange() {
-        if( shape_records.size() > 0 ) {
-            FlashItem item = (FlashItem) shape_records.elementAt( shape_records.size()-1 );
+        if( shape_records.size()>0 ) {
+            FlashItem item = (FlashItem) shape_records.elementAt(shape_records.size() - 1);
             if( item instanceof StyleChangeRecord ) return (StyleChangeRecord) item;
         }
         return addStyleChangeRecord();
@@ -409,57 +413,57 @@ public class ShapeRecords extends FlashItem {
 
         // parse shape records
         int nBits = p.getUByte();
-        int nFillBits = (nBits&0xf0)>>4;
+        int nFillBits = (nBits&0xf0) >> 4;
         int nLineBits = nBits&0x0f;
         p.initBits();
-        for(;;) {
+        for( ; ; ) {
             if( p.getBool() ) { // edge record
                 if( p.getBool() ) { // stright edge
-                    int nb = p.getBits(4)+2;
+                    int nb = p.getBits(4) + 2;
                     if( p.getBool() ) { // general line
                         int deltaX = p.getSBits(nb);
                         int deltaY = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newLine(deltaX, deltaY) );
+                        shape_records.addElement(StrightEdgeRecord.newLine(deltaX, deltaY));
                     } else if( p.getBool() ) {  // vertical line
                         int deltaY = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newVLine(deltaY) );
+                        shape_records.addElement(StrightEdgeRecord.newVLine(deltaY));
                     } else {    // horizontal line
                         int deltaX = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newHLine(deltaX) );
+                        shape_records.addElement(StrightEdgeRecord.newHLine(deltaX));
                     }
                 } else { // curved edge
-                    int nb = p.getBits(4)+2;
+                    int nb = p.getBits(4) + 2;
                     int cx = p.getSBits(nb);
                     int cy = p.getSBits(nb);
                     int ax = p.getSBits(nb);
                     int ay = p.getSBits(nb);
-                    shape_records.addElement( new CurvedEdgeRecord(cx, cy, ax, ay) );
+                    shape_records.addElement(new CurvedEdgeRecord(cx, cy, ax, ay));
                 }
             } else { // style-change record (non-edge)
                 int flags = p.getBits(5);
                 if( flags == 0 ) break; // end record
                 StyleChangeRecord scr = new StyleChangeRecord();
-                scr.setFlags( flags );
+                scr.setFlags(flags);
 
-                if( (flags & StyleChangeRecord.MOVETO) != 0 ) {
+                if( (flags&StyleChangeRecord.MOVETO) != 0 ) {
                     int nMoveBits = p.getBits(5);
-                    scr.setDeltaX( p.getSBits(nMoveBits) );
-                    scr.setDeltaY( p.getSBits(nMoveBits) );
+                    scr.setDeltaX(p.getSBits(nMoveBits));
+                    scr.setDeltaY(p.getSBits(nMoveBits));
                 }
 
-                if( (flags & StyleChangeRecord.FILLSTYLE0) != 0 ) {
-                    scr.setFillStyle0( p.getBits(nFillBits) );
+                if( (flags&StyleChangeRecord.FILLSTYLE0) != 0 ) {
+                    scr.setFillStyle0(p.getBits(nFillBits));
                 }
 
-                if( (flags & StyleChangeRecord.FILLSTYLE1) != 0 ) {
-                    scr.setFillStyle1( p.getBits(nFillBits) );
+                if( (flags&StyleChangeRecord.FILLSTYLE1) != 0 ) {
+                    scr.setFillStyle1(p.getBits(nFillBits));
                 }
 
-                if( (flags & StyleChangeRecord.LINESTYLE) != 0 ) {
-                    scr.setLineStyle( p.getBits(nLineBits) );
+                if( (flags&StyleChangeRecord.LINESTYLE) != 0 ) {
+                    scr.setLineStyle(p.getBits(nLineBits));
                 }
 
-                shape_records.addElement( scr );
+                shape_records.addElement(scr);
 
                 if( (flags&0x80) != 0 ) {
                     break;
@@ -493,7 +497,7 @@ public class ShapeRecords extends FlashItem {
      */
     public void write( FlashOutput fob, int nFillBits, int nLineBits ) {
         fob.initBits();
-        for( int i=0; i<shape_records.size(); i++ ) {
+        for( int i = 0; i<shape_records.size(); i++ ) {
             FlashItem item = (FlashItem) shape_records.elementAt(i);
             if( item instanceof StyleChangeRecord ) {
                 StyleChangeRecord scr = (StyleChangeRecord) item;
@@ -505,18 +509,18 @@ public class ShapeRecords extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ShapeRecords:" );
-        shape_records.printContent(out, indent+"    ");
+        out.println(indent + "ShapeRecords:");
+        shape_records.printContent(out, indent + "    ");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((ShapeRecords)item).shape_records = shape_records.getCopy(copier);
+        super.copyInto(item, copier);
+        ((ShapeRecords) item).shape_records = shape_records.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ShapeRecords(null), copier );
+        return copyInto(new ShapeRecords(null), copier);
     }
 }
 

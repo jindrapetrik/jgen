@@ -50,23 +50,23 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.iv.flash.context.Context;
 import com.iv.flash.util.*;
 
-import com.iv.flash.context.Context;
 import java.util.Locale;
 
 public class MovieSetCommand extends GenericCommand {
 
-    public MovieSetCommand() {}
+    public MovieSetCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        String rate = getParameter( context, "rate" );
-        String width = getParameter( context, "width" );
-        String height = getParameter( context, "height" );
-        String color = getParameter( context, "color" );
-        String encoding = getParameter( context, "encoding", "default" );
+        String rate = getParameter(context, "rate");
+        String width = getParameter(context, "width");
+        String height = getParameter(context, "height");
+        String color = getParameter(context, "color");
+        String encoding = getParameter(context, "encoding", "default");
 
         // set frame rate
         if( rate != null ) {
@@ -75,16 +75,16 @@ public class MovieSetCommand extends GenericCommand {
                 f = 12.0;
             } else {
                 f = Util.toDouble(rate, -1);
-                if( f <= 0.0 || f > 120.0 ) {
-                    Log.logRB(Resource.INVALRATEVALUE, new Object[] {rate});
+                if( f<=0.0 || f>120.0 ) {
+                    Log.logRB(Resource.INVALRATEVALUE, new Object[]{rate});
                     f = 12.0;
                 }
             }
-            file.setFrameRate( ((int)f) << 8 );
+            file.setFrameRate(((int) f) << 8);
         }
 
         // set movie width
-        double mywidth  = file.getFrameSize().getWidth();
+        double mywidth = file.getFrameSize().getWidth();
         double myheight = file.getFrameSize().getHeight();
 
         if( width != null ) {
@@ -104,7 +104,7 @@ public class MovieSetCommand extends GenericCommand {
             }
         }
 
-        file.getFrameSize().setFrame( 0, 0, mywidth, myheight );
+        file.getFrameSize().setFrame(0, 0, mywidth, myheight);
 
         // set background color
         if( color != null ) {
@@ -112,9 +112,9 @@ public class MovieSetCommand extends GenericCommand {
             if( isDefault(color) ) {
                 c = AlphaColor.white;
             } else {
-                c = Util.toColor( color, AlphaColor.white );
+                c = Util.toColor(color, AlphaColor.white);
             }
-            parent.setBackgroundColor( new SetBackgroundColor(c) );
+            parent.setBackgroundColor(new SetBackgroundColor(c));
         }
 
         if( isDefault(encoding) ) {

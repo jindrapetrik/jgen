@@ -50,25 +50,20 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
-import com.iv.flash.context.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
 
 public class XMLListCommand extends GeneralXMLListCommand {
 
-    public XMLListCommand() {}
+    public XMLListCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum )
-        throws IVException
-    {
-        initParms( context );
+            throws IVException {
+        initParms(context);
 
-        Script listScript = makeList( file, context, parent, frameNum );
+        Script listScript = makeList(file, context, parent, frameNum);
 
         if( scrollPaneName != null ) {
             // mx scroll pane
@@ -82,7 +77,7 @@ public class XMLListCommand extends GeneralXMLListCommand {
             Frame listFrame = script.newFrame();
             listFrame.addInstance(listScript, 1, null, null, "contents");
 
-            addMask( parent, frameNum );
+            addMask(parent, frameNum);
         }
     }
 

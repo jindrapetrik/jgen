@@ -50,18 +50,21 @@
 
 package com.iv.flash.api;
 
-import java.io.*;
-import java.util.*;
-import java.util.zip.*;
-import java.awt.geom.Rectangle2D;
+import com.iv.flash.api.image.Bitmap;
+import com.iv.flash.api.text.Font;
+import com.iv.flash.api.text.FontDef;
+import com.iv.flash.cache.MediaCache;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.StandardContext;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.url.IVUrl;
 import com.iv.flash.util.*;
-import com.iv.flash.url.*;
 
-import com.iv.flash.cache.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.text.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.context.*;
+import java.awt.geom.Rectangle2D;
+import java.io.*;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.zip.DeflaterOutputStream;
 
 /**
  * Class represents a Flash file (either .swt or .swf)
@@ -97,11 +100,13 @@ public final class FlashFile {
 
     private boolean isCompressed = false;   // true if the file is compressed (flash 6)
 
-    public FlashFile() {}
+    public FlashFile() {
+    }
 
     public String getFileName() {
         return fileName;
     }
+
     public void setFileName( String fileName ) {
         this.fileName = Util.translatePath(fileName);
     }
@@ -109,6 +114,7 @@ public final class FlashFile {
     public String getFileDir() {
         return fileDir;
     }
+
     public void setFileDir( String fileDir ) {
         this.fileDir = Util.translatePath(fileDir);
     }
@@ -119,7 +125,7 @@ public final class FlashFile {
      * @return absolute file name
      */
     public String getFullName() {
-        return new File( fileDir, fileName ).getAbsolutePath();
+        return new File(fileDir, fileName).getAbsolutePath();
     }
 
     public void setVersion( int version ) {
@@ -266,16 +272,16 @@ public final class FlashFile {
         if( !PropertyManager.symCaseSensitive ) name = name.toUpperCase();
         FlashDef def = (FlashDef) defsByName.get(name);
         if( def != null ) return def;
-        if( externalFiles.size() > 0 ) {
+        if( externalFiles.size()>0 ) {
             Enumeration files = externalFiles.elements();
             while( files.hasMoreElements() ) {
                 Object o = files.nextElement();
                 if( o instanceof FlashFile ) {
                     FlashFile file = (FlashFile) o;
-                def = file.getDefFromLibrary( name );
-                if( def != null ) return def;
+                    def = file.getDefFromLibrary(name);
+                    if( def != null ) return def;
+                }
             }
-        }
         }
         return null;
     }
@@ -291,10 +297,10 @@ public final class FlashFile {
     public synchronized FlashFile addExternalFile( String fileName, boolean cache ) throws IVException {
         try {
             Object o = addExternalMedia(fileName, cache);
-            if( o instanceof FlashFile) return (FlashFile) o;
+            if( o instanceof FlashFile ) return (FlashFile) o;
             return null;
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRREADINGFILE, new Object[] {fileName}, e);
+            throw new IVException(Resource.ERRREADINGFILE, new Object[]{fileName}, e);
         }
     }
 
@@ -310,11 +316,11 @@ public final class FlashFile {
         String fileName = url.getName();
 
         // try to retrieve from this file's cache
-        Object media = getExternalMedia( fileName );
+        Object media = getExternalMedia(fileName);
         if( media != null ) return media;
 
-            // try to retrive from media cache
-        media = MediaCache.getMedia( fileName );
+        // try to retrive from media cache
+        media = MediaCache.getMedia(fileName);
 
         if( media == null ) {
             // read the media
@@ -325,21 +331,21 @@ public final class FlashFile {
             int firstByte = fb.getUByte();
             if( firstByte == 'F' || firstByte == 'C' ) {    // check for swf format
                 if( fb.getUByte() == 'W' && fb.getUByte() == 'S' ) {
-                String myEncoding = url.getEncoding();
-                    media = parse(fileName, fb, isFullParsing(), myEncoding!=null?myEncoding:getEncoding());
+                    String myEncoding = url.getEncoding();
+                    media = parse(fileName, fb, isFullParsing(), myEncoding != null? myEncoding: getEncoding());
                 } else {
-                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {fileName} );
+                    throw new IVException(Resource.UNSUPMEDIA, new Object[]{fileName});
                 }
             } else {
                 media = Bitmap.newBitmap(fb);
                 if( media == null ) {
-                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {fileName} );
+                    throw new IVException(Resource.UNSUPMEDIA, new Object[]{fileName});
                 }
             }
 
             // add to media cache depending on url parameters and 'cache' variable
             // 1.5 multiplier is because parsed data are bigger than the original ones (a little bit)
-            MediaCache.addMedia( url, media, (fb.getSize()*3)/2, cache );
+            MediaCache.addMedia(url, media, (fb.getSize()*3)/2, cache);
         }
 
         // add to this file's cache
@@ -367,7 +373,7 @@ public final class FlashFile {
      * @return found media or null
      */
     public Object getExternalMedia( String filename ) {
-        return externalFiles.get( filename );
+        return externalFiles.get(filename);
     }
 
     /**
@@ -377,7 +383,7 @@ public final class FlashFile {
      * @param object media to be added
      */
     public void addExternalMedia( String filename, Object object ) {
-        externalFiles.put( filename, object );
+        externalFiles.put(filename, object);
     }
 
     /**
@@ -411,10 +417,10 @@ public final class FlashFile {
      */
     public synchronized FlashFile getDefaultSymbolFile() {
         if( defaultSymbolFile != null ) return defaultSymbolFile;
-        String fileName = PropertyManager.getProperty("com.iv.flash.defaultSymbolFile","bin/DefaultSymbolFile.swt");
+        String fileName = PropertyManager.getProperty("com.iv.flash.defaultSymbolFile", "bin/DefaultSymbolFile.swt");
         fileName = Util.getSysFile(fileName).getAbsolutePath();
         try {
-            defaultSymbolFile = addExternalFile( fileName, true );
+            defaultSymbolFile = addExternalFile(fileName, true);
             return defaultSymbolFile;
         } catch( IVException e ) {
             Log.log(e);
@@ -432,20 +438,20 @@ public final class FlashFile {
         for( Enumeration e = defsByID.values(); e.hasMoreElements(); ) {
             FlashDef def = (FlashDef) e.nextElement();
             if( def instanceof FontDef ) {
-                Font font = ((FontDef)def).getFont();
+                Font font = ((FontDef) def).getFont();
                 if( font.getFontName().equalsIgnoreCase(name) ) return font;
             }
         }
-        if( externalFiles.size() > 0 ) {
+        if( externalFiles.size()>0 ) {
             Enumeration files = externalFiles.elements();
             while( files.hasMoreElements() ) {
                 Object o = files.nextElement();
                 if( o instanceof FlashFile ) {
                     FlashFile file = (FlashFile) o;
-                Font font = file.getFont( name );
-                if( font != null ) return font;
+                    Font font = file.getFont(name);
+                    if( font != null ) return font;
+                }
             }
-        }
         }
         return null;
     }
@@ -460,7 +466,7 @@ public final class FlashFile {
         Enumeration e = definitions();
         while( e.hasMoreElements() ) {
             FlashDef def = (FlashDef) e.nextElement();
-            if( def instanceof FontDef ) v.addElement( ((FontDef)def).getFont() );
+            if( def instanceof FontDef ) v.addElement(((FontDef) def).getFont());
         }
         return v;
     }
@@ -472,9 +478,9 @@ public final class FlashFile {
      * @return found script or null
      */
     public Script getScript( String name ) {
-        FlashDef def = getDefFromLibrary( name );
+        FlashDef def = getDefFromLibrary(name);
         if( def instanceof Script ) return (Script) def;
-        if ( def == null ) return getScriptInAssets( name );
+        if( def == null ) return getScriptInAssets(name);
         return null;
     }
 
@@ -487,16 +493,16 @@ public final class FlashFile {
     public Script getScriptInAssets( String name ) {
         FlashDef def = getDefInAssets(name.toUpperCase());
         if( def != null && def instanceof Script ) return (Script) def;
-        if( externalFiles.size() > 0 ) {
+        if( externalFiles.size()>0 ) {
             Enumeration files = externalFiles.elements();
             while( files.hasMoreElements() ) {
                 Object o = files.nextElement();
                 if( o instanceof FlashFile ) {
                     FlashFile file = (FlashFile) o;
-                def = file.getScriptInAssets( name );
-                if( def != null ) return (Script) def;
+                    def = file.getScriptInAssets(name);
+                    if( def != null ) return (Script) def;
+                }
             }
-        }
         }
         return null;
     }
@@ -510,9 +516,10 @@ public final class FlashFile {
         return new Enumeration() {
             private Enumeration e = defsByID.values();
             private int names = 0;
+
             public boolean hasMoreElements() {
-                for(;;) {
-                    switch(names) {
+                for( ; ; ) {
+                    switch( names ) {
                         case 0:
                             if( e.hasMoreElements() ) return true;
                             e = defsByName.elements();
@@ -525,6 +532,7 @@ public final class FlashFile {
                     }
                 }
             }
+
             public Object nextElement() {
                 return e.nextElement();
             }
@@ -539,8 +547,8 @@ public final class FlashFile {
      * @exception IVException
      */
     public FlashFile processFile( Context context ) throws IVException {
-        if( !isTemplate() && version < 6 ) return this;
-        processScript( main, new StandardContext( context ) );
+        if( !isTemplate() && version<6 ) return this;
+        processScript(main, new StandardContext(context));
         return this;
     }
 
@@ -567,7 +575,7 @@ public final class FlashFile {
     public FlashObject processObject( FlashObject fobj, Context context ) throws IVException {
         if( fobj.isProcessed() ) return fobj;
         processCount++;
-        if( processCount < 50 ) {
+        if( processCount<50 ) {
             if( context == null ) context = new StandardContext();
             fobj.process(this, context);
         } else {
@@ -588,21 +596,21 @@ public final class FlashFile {
         FlashOutput fob = new FlashOutput(this, getFileSize());
 
         // write signature
-        fob.writeByte( isCompressed?'C':'F' );
-        fob.writeByte( 'W' );
-        fob.writeByte( 'S' );
+        fob.writeByte(isCompressed? 'C': 'F');
+        fob.writeByte('W');
+        fob.writeByte('S');
         // write version
-        fob.writeByte( version );
+        fob.writeByte(version);
         // skip file size
         fob.skip(4);
 
         int filesize;
         if( isCompressed ) {
             FlashOutput b_fob = new FlashOutput(getFileSize());
-            b_fob.write( frameSize );       // write file rect
-            b_fob.writeWord( frameRate );   // write frame rate
-            main.generate( b_fob );         // write main timeline
-            filesize = b_fob.getSize()+8;
+            b_fob.write(frameSize);       // write file rect
+            b_fob.writeWord(frameRate);   // write frame rate
+            main.generate(b_fob);         // write main timeline
+            filesize = b_fob.getSize() + 8;
             try {
                 OutputStream os = new DeflaterOutputStream(fob.getOutputStream());
                 os.write(b_fob.getBuf(), 0, b_fob.getSize());
@@ -611,14 +619,14 @@ public final class FlashFile {
                 throw new IVException(e);
             }
         } else {
-            fob.write( frameSize );         // write file rect
-            fob.writeWord( frameRate );     // write frame rate
-            main.generate( fob );           // write main timeline
+            fob.write(frameSize);         // write file rect
+            fob.writeWord(frameRate);     // write frame rate
+            main.generate(fob);           // write main timeline
             filesize = fob.getSize();
         }
 
         // write file size
-        fob.writeDWordAt( filesize, 4 );
+        fob.writeDWordAt(filesize, 4);
 
         return fob;
     }
@@ -636,18 +644,19 @@ public final class FlashFile {
     }
 
     public static FlashFile parse( String fileName, InputStream is, boolean isFullParsing, String encoding ) throws IVException {
-        FlashFile file = newFlashFileForParse( fileName, isFullParsing, encoding );
+        FlashFile file = newFlashFileForParse(fileName, isFullParsing, encoding);
 
         try {
             Parser parser = new Parser();
-            parser.parseStream( is, file );
+            parser.parseStream(is, file);
             return file;
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRPARSETEMPLATE,  new Object[] {file.getFullName()}, e);
+            throw new IVException(Resource.ERRPARSETEMPLATE, new Object[]{file.getFullName()}, e);
         } finally {
             try {
                 is.close();
-            } catch( Exception ee ) {}
+            } catch( Exception ee ) {
+            }
         }
     }
 
@@ -666,7 +675,7 @@ public final class FlashFile {
     public static FlashFile parse( String fileName, FlashBuffer fb, boolean isFullParsing, String encoding ) throws IVException {
         FlashFile file = newFlashFileForParse(fileName, isFullParsing, encoding);
         Parser parser = new Parser();
-        parser.parseBuffer( fb, file );
+        parser.parseBuffer(fb, file);
         return file;
     }
 
@@ -683,8 +692,7 @@ public final class FlashFile {
     }
 
     public static FlashFile parse( String fileName, boolean isFullParsing, String encoding )
-        throws IVException, FileNotFoundException
-    {
+            throws IVException, FileNotFoundException {
         File file = new File(fileName);
         String path = file.getAbsolutePath();
 
@@ -695,7 +703,7 @@ public final class FlashFile {
         } catch( FileNotFoundException e ) {
             throw e;
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRPARSETEMPLATE, new Object[] {path}, e);
+            throw new IVException(Resource.ERRPARSETEMPLATE, new Object[]{path}, e);
         }
     }
 
@@ -706,10 +714,10 @@ public final class FlashFile {
      */
     public static FlashFile newFlashFile() {
         FlashFile file = new FlashFile();
-        file.setVersion( 5 );
-        file.setFrameSize( GeomHelper.newRectangle(0, 0, 540*20, 400*20) );
-        file.setFrameRate( 12<<8 );
-        file.setFileSize( 100 );    // does not have much sense
+        file.setVersion(5);
+        file.setFrameSize(GeomHelper.newRectangle(0, 0, 540*20, 400*20));
+        file.setFrameRate(12 << 8);
+        file.setFileSize(100);    // does not have much sense
         file.encoding = PropertyManager.defaultEncoding;
 
         return file;
@@ -722,12 +730,12 @@ public final class FlashFile {
      */
     public synchronized FlashFile copyFile() {
         FlashFile file = new FlashFile();
-        file.setFileName( fileName );
-        file.setFileDir( fileDir );
-        file.setVersion( version );
-        file.setFrameSize( (Rectangle2D) frameSize.clone() );
-        file.setFrameRate( frameRate );
-        file.setFileSize( fileSize );
+        file.setFileName(fileName);
+        file.setFileDir(fileDir);
+        file.setVersion(version);
+        file.setFrameSize((Rectangle2D) frameSize.clone());
+        file.setFrameRate(frameRate);
+        file.setFileSize(fileSize);
         file.processCount = processCount;
         file.isTemplate = isTemplate;
         file.isCompressed = isCompressed;
@@ -735,30 +743,30 @@ public final class FlashFile {
 
         // copy main script
         ScriptCopier copier = new ScriptCopier();
-        file.main = (Script) main.getCopy( copier );
+        file.main = (Script) main.getCopy(copier);
 
         // copier now contains all copied definitions
         // copy defsByID
         for( Enumeration e = defsByID.values(); e.hasMoreElements(); ) {
             FlashDef def = (FlashDef) e.nextElement();
-            FlashDef myDef = copier.get( def );
-            if( myDef != null ) file.defsByID.add( myDef );
+            FlashDef myDef = copier.get(def);
+            if( myDef != null ) file.defsByID.add(myDef);
         }
 
         // copy defsByName
         for( Enumeration e = defsByName.keys(); e.hasMoreElements(); ) {
             Object key = e.nextElement();
-            FlashDef def = (FlashDef) defsByName.get( key );
-            FlashDef myDef = copier.get( def );
-            if( myDef != null ) file.defsByName.put( key, myDef );
+            FlashDef def = (FlashDef) defsByName.get(key);
+            FlashDef myDef = copier.get(def);
+            if( myDef != null ) file.defsByName.put(key, myDef);
         }
 
         // copy exportTable
         for( Enumeration e = exportTable.keys(); e.hasMoreElements(); ) {
             Object key = e.nextElement();
             FlashDef def = (FlashDef) exportTable.get(key);
-            FlashDef myDef = copier.get( def );
-            if( myDef != null ) file.exportTable.put( key, myDef );
+            FlashDef myDef = copier.get(def);
+            if( myDef != null ) file.exportTable.put(key, myDef);
         }
 
         // it's enough just to clone external files
@@ -768,28 +776,28 @@ public final class FlashFile {
     }
 
     public void printContent( PrintStream out ) {
-        out.println( "Flash: version="+version+" size="+getFileSize() );
-        out.println( "  frame: ("+frameSize.toString()+")" );
-        out.println( "  frameRate="+(frameRate>>8) );
-        main.printContent( out, "" );
+        out.println("Flash: version=" + version + " size=" + getFileSize());
+        out.println("  frame: (" + frameSize.toString() + ")");
+        out.println("  frameRate=" + (frameRate >> 8));
+        main.printContent(out, "");
     }
 
     private static FlashFile newFlashFileForParse( String fileName, boolean isFullParsing, String encoding ) {
         fileName = Util.translatePath(fileName);
-        int index = fileName.lastIndexOf( Util.fileSeparator );
+        int index = fileName.lastIndexOf(Util.fileSeparator);
         String dir, name;
-        if( index >= 0 ) {
+        if( index>=0 ) {
             dir = fileName.substring(0, index);
-            name = fileName.substring(index+1);
+            name = fileName.substring(index + 1);
         } else {
             dir = "";
             name = fileName;
         }
         FlashFile flashFile = new FlashFile();
-        flashFile.setFileName( name );
-        flashFile.setFileDir( dir );
+        flashFile.setFileName(name);
+        flashFile.setFileDir(dir);
         flashFile.setFullParsing(isFullParsing);
-        flashFile.setEncoding(encoding!=null?encoding:PropertyManager.defaultEncoding);
+        flashFile.setEncoding(encoding != null? encoding: PropertyManager.defaultEncoding);
         return flashFile;
     }
 

@@ -50,11 +50,11 @@
 
 package com.iv.flash.api;
 
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
-import com.iv.flash.commands.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * Class represents ExportAssets tag
@@ -82,7 +82,8 @@ public class ExportAssets extends FlashObject {
     private IVVector defs;          // vector of FlashDef objects (flash definitions)
     private IVVector names;         // vector of names of definitions (from {@link #defs} vector)
 
-    public ExportAssets() {}
+    public ExportAssets() {
+    }
 
     public int getTag() {
         return Tag.EXPORTASSETS;
@@ -110,13 +111,13 @@ public class ExportAssets extends FlashObject {
         int num = p.getUWord();
         o.defs = new IVVector(num);
         o.names = new IVVector(num);
-        for( int i=0; i<num; i++ ) {
-            FlashDef def = p.getDef( p.getUWord() );
+        for( int i = 0; i<num; i++ ) {
+            FlashDef def = p.getDef(p.getUWord());
             String name = p.getStringEncoded();
             // if name starts with jgenerator prefix do not add it, it's our library
             if( !name.startsWith(PropertyManager.mxLibrarySymbolPrefix) ) {
-                o.defs.addElement( def );
-                o.names.addElement( name );
+                o.defs.addElement(def);
+                o.names.addElement(name);
             }
             // add definition to file export table
             // !!! possible problem with apply(), it does not update export table
@@ -127,14 +128,14 @@ public class ExportAssets extends FlashObject {
     }
 
     public void collectDeps( DepsCollector dc ) {
-        for( int i=0; i<defs.size(); i++ ) {
+        for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
             dc.addDep(def);
         }
     }
 
     public void collectFonts( FontsCollector fc ) {
-        for( int i=0; i<defs.size(); i++ ) {
+        for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
             def.collectFonts(fc);
             // I am not sure about this, it has to be checked !!!!!!!!!!
@@ -148,28 +149,28 @@ public class ExportAssets extends FlashObject {
         int tagPos = fob.getPos();
         fob.skip(6);
 
-        fob.writeWord( defs.size() );
-        for( int i=0; i<defs.size(); i++ ) {
+        fob.writeWord(defs.size());
+        for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
             String name = (String) names.elementAt(i);
-            fob.writeDefID( def );
+            fob.writeDefID(def);
             fob.writeStringZEncoded(name);
         }
 
-        fob.writeLongTagAt( getTag(), fob.getPos()-tagPos-6, tagPos );
+        fob.writeLongTagAt(getTag(), fob.getPos() - tagPos - 6, tagPos);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ExportAssets:" );
-        for( int i=0; i<defs.size(); i++ ) {
+        out.println(indent + "ExportAssets:");
+        for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
             String name = (String) names.elementAt(i);
-            out.println(indent+"    name="+name+", defID="+def.getID());
+            out.println(indent + "    name=" + name + ", defID=" + def.getID());
         }
     }
 
     protected boolean _isConstant() {
-        for( int i=0; i<names.size(); i++ ) {
+        for( int i = 0; i<names.size(); i++ ) {
             String name = (String) names.elementAt(i);
             if( Util.hasVar(name) ) return false;
             FlashDef def = (FlashDef) defs.elementAt(i);
@@ -179,7 +180,7 @@ public class ExportAssets extends FlashObject {
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
-        for( int i=0; i<names.size(); i++ ) {
+        for( int i = 0; i<names.size(); i++ ) {
             String name = (String) names.elementAt(i);
             name = context.apply(name);
             names.setElementAt(name, i);
@@ -189,13 +190,13 @@ public class ExportAssets extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((ExportAssets)item).defs = defs.getCopy(copier);
-        ((ExportAssets)item).names = (IVVector) names.clone();
+        super.copyInto(item, copier);
+        ((ExportAssets) item).defs = defs.getCopy(copier);
+        ((ExportAssets) item).names = (IVVector) names.clone();
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ExportAssets(), copier );
+        return copyInto(new ExportAssets(), copier);
     }
 }

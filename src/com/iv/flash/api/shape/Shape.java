@@ -50,13 +50,12 @@
 
 package com.iv.flash.api.shape;
 
-import java.io.PrintStream;
-import java.awt.geom.*;
-import java.util.*;
-
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.awt.geom.*;
+import java.io.PrintStream;
 
 /**
  * Shape.
@@ -109,7 +108,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      * Creates new empty shape (Shape3 - all colors with alpha)
      */
     public Shape() {
-        this( Tag.DEFINESHAPE3 );
+        this(Tag.DEFINESHAPE3);
         newStyleBlock();
     }
 
@@ -140,7 +139,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      * @return index of added fill style in the array
      */
     public int addFillStyle( FillStyle fillStyle ) {
-        return getShapeStyles().addFillStyle( fillStyle );
+        return getShapeStyles().addFillStyle(fillStyle);
     }
 
     /**
@@ -152,7 +151,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      * @return index of added line style in the array
      */
     public int addLineStyle( LineStyle lineStyle ) {
-        return getShapeStyles().addLineStyle( lineStyle );
+        return getShapeStyles().addLineStyle(lineStyle);
     }
 
     /**
@@ -167,9 +166,9 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle0( FillStyle fillStyle ) {
-        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
-        if( fs == -1 ) fs = addFillStyle( fillStyle );
-        setFillStyle0( fs );
+        int fs = getShapeStyles().getFillStyleIndex(fillStyle);
+        if( fs == -1 ) fs = addFillStyle(fillStyle);
+        setFillStyle0(fs);
         return fs;
     }
 
@@ -185,9 +184,9 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle1( FillStyle fillStyle ) {
-        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
-        if( fs == -1 ) fs = addFillStyle( fillStyle );
-        setFillStyle1( fs );
+        int fs = getShapeStyles().getFillStyleIndex(fillStyle);
+        if( fs == -1 ) fs = addFillStyle(fillStyle);
+        setFillStyle1(fs);
         return fs;
     }
 
@@ -203,9 +202,9 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      * @return index of specified linestyle in the shapestyle array
      */
     public int setLineStyle( LineStyle lineStyle ) {
-        int ls = getShapeStyles().getLineStyleIndex( lineStyle );
-        if( ls == -1 ) ls = addLineStyle( lineStyle );
-        setLineStyle( ls );
+        int ls = getShapeStyles().getLineStyleIndex(lineStyle);
+        if( ls == -1 ) ls = addLineStyle(lineStyle);
+        setLineStyle(ls);
         return ls;
     }
 
@@ -216,8 +215,8 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      */
     public void setFillStyle0( int fillStyle ) {
         StyleChangeRecord sc = getStyleChange();
-        sc.addFlags( StyleChangeRecord.FILLSTYLE0 );
-        sc.setFillStyle0( fillStyle );
+        sc.addFlags(StyleChangeRecord.FILLSTYLE0);
+        sc.setFillStyle0(fillStyle);
     }
 
     /**
@@ -227,8 +226,8 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      */
     public void setFillStyle1( int fillStyle ) {
         StyleChangeRecord sc = getStyleChange();
-        sc.addFlags( StyleChangeRecord.FILLSTYLE1 );
-        sc.setFillStyle1( fillStyle );
+        sc.addFlags(StyleChangeRecord.FILLSTYLE1);
+        sc.setFillStyle1(fillStyle);
     }
 
     /**
@@ -238,8 +237,8 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      */
     public void setLineStyle( int lineStyle ) {
         StyleChangeRecord sc = getStyleChange();
-        sc.addFlags( StyleChangeRecord.LINESTYLE );
-        sc.setLineStyle( lineStyle );
+        sc.addFlags(StyleChangeRecord.LINESTYLE);
+        sc.setLineStyle(lineStyle);
     }
 
     /**
@@ -318,8 +317,8 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
         // add this record if there is no such stylechange
         if( style_block != null ) {
             IVVector shape_records = style_block.shapeRecords.getShapeRecords();
-            if( shape_records.size() > 0 ) {
-                Object o = shape_records.elementAt(shape_records.size()-1);
+            if( shape_records.size()>0 ) {
+                Object o = shape_records.elementAt(shape_records.size() - 1);
                 if( o instanceof StyleChangeRecord ) {
                     StyleChangeRecord sr = (StyleChangeRecord) o;
                     sr.addFlags(StyleChangeRecord.NEW_STYLES);
@@ -334,7 +333,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
         style_block = sb;
     }
 
-   /**
+    /**
      * Creates new Shape defined by tag DEFINESHAPE
      *
      * @return new Shape
@@ -385,9 +384,9 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      */
     public static Shape newEmptyShape1() {
         Shape emptyShape = newShape1();
-        emptyShape.setLineStyle( new LineStyle(1, new Color(0,0,0) ) );
-        emptyShape.movePenTo(0,0);
-        emptyShape.setBounds( GeomHelper.newRectangle(0,0,0,0) );
+        emptyShape.setLineStyle(new LineStyle(1, new Color(0, 0, 0)));
+        emptyShape.movePenTo(0, 0);
+        emptyShape.setBounds(GeomHelper.newRectangle(0, 0, 0, 0));
         return emptyShape;
     }
 
@@ -416,8 +415,8 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
     public static Shape parse( Parser p ) {
 
         int tagCode = p.getTagCode();
-        Shape shape = new Shape( tagCode );
-        shape.setID( p.getUWord() );
+        Shape shape = new Shape(tagCode);
+        shape.setID(p.getUWord());
         shape.bounds = p.getRect();
 
         boolean withAlpha = shape.isWithAlpha();
@@ -429,57 +428,57 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
         // parse shape records
         int nBits = p.getUByte();
-        int nFillBits = (nBits&0xf0)>>4;
+        int nFillBits = (nBits&0xf0) >> 4;
         int nLineBits = nBits&0x0f;
         p.initBits();
-        for(;;) {
+        for( ; ; ) {
             if( p.getBool() ) { // edge record
                 if( p.getBool() ) { // stright edge
-                    int nb = p.getBits(4)+2;
+                    int nb = p.getBits(4) + 2;
                     if( p.getBool() ) { // general line
                         int deltaX = p.getSBits(nb);
                         int deltaY = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newLine(deltaX, deltaY) );
+                        shape_records.addElement(StrightEdgeRecord.newLine(deltaX, deltaY));
                     } else if( p.getBool() ) {  // vertical line
                         int deltaY = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newVLine(deltaY) );
+                        shape_records.addElement(StrightEdgeRecord.newVLine(deltaY));
                     } else {    // horizontal line
                         int deltaX = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newHLine(deltaX) );
+                        shape_records.addElement(StrightEdgeRecord.newHLine(deltaX));
                     }
                 } else { // curved edge
-                    int nb = p.getBits(4)+2;
+                    int nb = p.getBits(4) + 2;
                     int cx = p.getSBits(nb);
                     int cy = p.getSBits(nb);
                     int ax = p.getSBits(nb);
                     int ay = p.getSBits(nb);
-                    shape_records.addElement( new CurvedEdgeRecord(cx, cy, ax, ay) );
+                    shape_records.addElement(new CurvedEdgeRecord(cx, cy, ax, ay));
                 }
             } else { // style-change record (non-edge)
                 int flags = p.getBits(5);
                 if( flags == 0 ) break; // end record
                 StyleChangeRecord scr = new StyleChangeRecord();
-                scr.setFlags( flags );
+                scr.setFlags(flags);
 
-                if( (flags & StyleChangeRecord.MOVETO) != 0 ) {
+                if( (flags&StyleChangeRecord.MOVETO) != 0 ) {
                     int nMoveBits = p.getBits(5);
-                    scr.setDeltaX( p.getSBits(nMoveBits) );
-                    scr.setDeltaY( p.getSBits(nMoveBits) );
+                    scr.setDeltaX(p.getSBits(nMoveBits));
+                    scr.setDeltaY(p.getSBits(nMoveBits));
                 }
 
-                if( (flags & StyleChangeRecord.FILLSTYLE0) != 0 ) {
-                    scr.setFillStyle0( p.getBits(nFillBits) );
+                if( (flags&StyleChangeRecord.FILLSTYLE0) != 0 ) {
+                    scr.setFillStyle0(p.getBits(nFillBits));
                 }
 
-                if( (flags & StyleChangeRecord.FILLSTYLE1) != 0 ) {
-                    scr.setFillStyle1( p.getBits(nFillBits) );
+                if( (flags&StyleChangeRecord.FILLSTYLE1) != 0 ) {
+                    scr.setFillStyle1(p.getBits(nFillBits));
                 }
 
-                if( (flags & StyleChangeRecord.LINESTYLE) != 0 ) {
-                    scr.setLineStyle( p.getBits(nLineBits) );
+                if( (flags&StyleChangeRecord.LINESTYLE) != 0 ) {
+                    scr.setLineStyle(p.getBits(nLineBits));
                 }
 
-                if( (flags & StyleChangeRecord.NEW_STYLES) != 0 ) {
+                if( (flags&StyleChangeRecord.NEW_STYLES) != 0 ) {
 
                     // add this style change as first record to new block
                     shape_records.addElement(scr);
@@ -499,7 +498,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
                     // parse new fill and line number of bits
                     nBits = p.getUByte();
-                    nFillBits = (nBits&0xf0)>>4;
+                    nFillBits = (nBits&0xf0) >> 4;
                     nLineBits = nBits&0x0f;
                     p.initBits();
 
@@ -562,7 +561,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
             int nFillBits = shapeStyles.calcNFillBits();
             int nLineBits = shapeStyles.calcNLineBits();
-            fob.writeByte( (nFillBits<<4) | nLineBits );
+            fob.writeByte((nFillBits << 4)|nLineBits);
             shapeRecords.write(fob, nFillBits, nLineBits);
         }
 
@@ -574,11 +573,11 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
         public void printContent( PrintStream out, String indent ) {
             if( prev != null ) {
-                prev.printContent(out, indent );
-                out.println( indent+"    new styleblock:" );
+                prev.printContent(out, indent);
+                out.println(indent + "    new styleblock:");
             }
-            shapeStyles.printContent(out, indent+"        " );
-            shapeRecords.printContent(out, indent+"        " );
+            shapeStyles.printContent(out, indent + "        ");
+            shapeRecords.printContent(out, indent + "        ");
         }
 
         public StyleBlock getCopy( ScriptCopier copier ) {
@@ -587,8 +586,8 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
                 my_prev = prev.getCopy(copier);
             }
             StyleBlock my_block = new StyleBlock(
-                (ShapeStyles) shapeStyles.getCopy(copier),
-                (ShapeRecords) shapeRecords.getCopy(copier)
+                    (ShapeStyles) shapeStyles.getCopy(copier),
+                    (ShapeRecords) shapeRecords.getCopy(copier)
             );
             my_block.prev = my_prev;
             return my_block;
@@ -596,22 +595,22 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
     }
 
     public void write( FlashOutput main ) {
-        FlashOutput fob = new FlashOutput(main,100);
+        FlashOutput fob = new FlashOutput(main, 100);
 
         // set userdata to this shape, so that styles know which color to write
         fob.setUserData(this);
-        fob.write( bounds );
+        fob.write(bounds);
 
         style_block.write(fob);
 
-        main.writeTag( getTag(), 2+fob.getSize() );
-        main.writeDefID( this );
-        main.writeFOB( fob );
+        main.writeTag(getTag(), 2 + fob.getSize());
+        main.writeDefID(this);
+        main.writeFOB(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Shape("+Tag.tagNames[getTag()]+"): id="+getID()+", name='"+getName()+"'" );
-        out.println( indent+"   "+bounds );
+        out.println(indent + "Shape(" + Tag.tagNames[getTag()] + "): id=" + getID() + ", name='" + getName() + "'");
+        out.println(indent + "   " + bounds);
         style_block.printContent(out, indent);
     }
 
@@ -642,19 +641,19 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
      *
      */
     public void setBounds( int x, int y, int width, int height ) {
-        setBounds( GeomHelper.newRectangle(x,y,width,height) );
+        setBounds(GeomHelper.newRectangle(x, y, width, height));
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Shape)item).bounds = (Rectangle2D) bounds.clone();
-        ((Shape)item).style_block = (StyleBlock) style_block.getCopy(copier);
-        ((Shape)item).tagcode = tagcode;
+        super.copyInto(item, copier);
+        ((Shape) item).bounds = (Rectangle2D) bounds.clone();
+        ((Shape) item).style_block = (StyleBlock) style_block.getCopy(copier);
+        ((Shape) item).tagcode = tagcode;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Shape(), copier );
+        return copyInto(new Shape(), copier);
     }
 
     private Shape( int tagcode ) {
@@ -861,15 +860,16 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
 
     private static class Painter {
+
         java.awt.Graphics2D g2;
-        GeneralPath         gp_line;
-        GeneralPath         gp_fill;
-        java.awt.Paint[]    lstyle_paints;
-        java.awt.Stroke[]   lstyle_strokes;
-        java.awt.Paint[]    fstyle_paints;
-        ShapeStyles         ss;
-        int                 line_idx;
-        int                 fill_idx;
+        GeneralPath gp_line;
+        GeneralPath gp_fill;
+        java.awt.Paint[] lstyle_paints;
+        java.awt.Stroke[] lstyle_strokes;
+        java.awt.Paint[] fstyle_paints;
+        ShapeStyles ss;
+        int line_idx;
+        int fill_idx;
 
         Painter( java.awt.Graphics2D g2, GeneralPath gp_fill, GeneralPath gp_line, ShapeStyles ss ) {
             this.g2 = g2;
@@ -885,7 +885,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
         }
 
         void paint_line() {
-            if( line_idx >= 0 && gp_line != null ) {
+            if( line_idx>=0 && gp_line != null ) {
                 java.awt.Paint paint = lstyle_paints[line_idx];
                 java.awt.Stroke stroke = lstyle_strokes[line_idx];
                 if( paint == null ) {
@@ -909,21 +909,23 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
         }
 
         void paint_fill() {
-            if( fill_idx >= 0 && gp_fill != null ) {
+            if( fill_idx>=0 && gp_fill != null ) {
                 java.awt.Paint paint = fstyle_paints[fill_idx];
                 if( paint == null ) {
                     FillStyle fstyle = ss.getFillStyle(fill_idx);
 
                     switch( fstyle.getType() ) {
-                        case FillStyle.SOLID: {
-                            paint = fstyle.getColor().getAWTColor();
-                            break;
-                        }
-                        case FillStyle.LINEAR_GRADIENT: {
-                            Gradient grad = fstyle.getGraduent();
-                            paint = grad.getColors()[0].getAWTColor();
-                            break;
-                        }
+                        case FillStyle.SOLID:
+                            {
+                                paint = fstyle.getColor().getAWTColor();
+                                break;
+                            }
+                        case FillStyle.LINEAR_GRADIENT:
+                            {
+                                Gradient grad = fstyle.getGraduent();
+                                paint = grad.getColors()[0].getAWTColor();
+                                break;
+                            }
                     }
                     fstyle_paints[fill_idx] = paint;
                 }
@@ -957,7 +959,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
         GeneralPath gp_line = null;
         GeneralPath gp_fill = null;
-        for( int blk=blocks.size(); --blk>=0; ) {
+        for( int blk = blocks.size(); --blk>=0; ) {
             sb = (StyleBlock) blocks.elementAt(blk);
             ShapeRecords shaperecords = sb.shapeRecords;
 
@@ -971,7 +973,7 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
             IVVector records = shaperecords.getShapeRecords();
             boolean isGpEmpty = true;
-            for( int r=0; r<records.size(); r++ ) {
+            for( int r = 0; r<records.size(); r++ ) {
                 Object o = records.elementAt(r);
                 if( o instanceof StyleChangeRecord ) {
                     StyleChangeRecord sr = (StyleChangeRecord) o;
@@ -981,15 +983,15 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
 
                     if( (f&(StyleChangeRecord.FILLSTYLE1|StyleChangeRecord.FILLSTYLE0)) != 0 ) {
                         if( !isGpEmpty ) painter.paint_fill();
-                        int idx = sr.getFillStyle0()-1;
-                        if( idx < 0 ) idx = sr.getFillStyle1()-1;
+                        int idx = sr.getFillStyle0() - 1;
+                        if( idx<0 ) idx = sr.getFillStyle1() - 1;
                         painter.fill_idx = idx;
                         isGpEmpty1 = true;
                     }
 
                     if( (f&StyleChangeRecord.LINESTYLE) != 0 ) {
                         if( !isGpEmpty ) painter.paint_line();
-                        painter.line_idx = sr.getLineStyle()-1;
+                        painter.line_idx = sr.getLineStyle() - 1;
                         isGpEmpty1 = true;
                     }
                     isGpEmpty = isGpEmpty1;
@@ -1011,10 +1013,10 @@ public final class Shape extends FlashDef /*implements Drawable*/ {
                     isGpEmpty = false;
                 } else {
                     CurvedEdgeRecord ce = (CurvedEdgeRecord) o;
-                    float xx = x+ce.getControlDeltaX();
-                    float yy = y+ce.getControlDeltaY();
-                    x = xx+ce.getAnchorDeltaX();
-                    y = yy+ce.getAnchorDeltaY();
+                    float xx = x + ce.getControlDeltaX();
+                    float yy = y + ce.getControlDeltaY();
+                    x = xx + ce.getAnchorDeltaX();
+                    y = yy + ce.getAnchorDeltaY();
                     if( isFills ) gp_fill.quadTo(xx, yy, x, y);
                     if( isLines ) gp_line.quadTo(xx, yy, x, y);
                     isGpEmpty = false;

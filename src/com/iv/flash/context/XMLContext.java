@@ -50,17 +50,8 @@
 
 package com.iv.flash.context;
 
-import com.iv.flash.api.*;
-
-
 import com.iv.flash.xml.XMLHelper;
-
-import java.util.*;
-
-import javax.xml.transform.TransformerException;
-
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.NodeIterator;
+import org.w3c.dom.Node;
 
 /**
  * XML context.
@@ -71,8 +62,8 @@ import org.w3c.dom.traversal.NodeIterator;
  * @author James Taylor
  */
 
-public abstract class XMLContext extends GraphContext
-{
+public abstract class XMLContext extends GraphContext {
+
     protected Node node;
 
     /**
@@ -83,7 +74,7 @@ public abstract class XMLContext extends GraphContext
      */
 
     protected XMLContext( Context parent, Node node ) {
-        setParent( parent );
+        setParent(parent);
         this.node = node;
     }
 

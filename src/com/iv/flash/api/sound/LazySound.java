@@ -50,20 +50,22 @@
 
 package com.iv.flash.api.sound;
 
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
-import java.io.PrintStream;
-import com.iv.flash.api.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
 
 public class LazySound extends Sound {
 
     protected DataMarker data;
 
-    public LazySound()  {}
+    public LazySound() {
+    }
 
     public static LazySound parse( Parser p ) {
         LazySound sound = new LazySound();
-        sound.setID( p.getUWord() );
+        sound.setID(p.getUWord());
         p.initBits();       // 02/08/01 by sd
         sound.compressFormat = p.getBits(4);
         sound.rate = p.getBits(2);
@@ -71,20 +73,20 @@ public class LazySound extends Sound {
         sound.isStereo = p.getBool();
         sound.sampleCount = p.getUDWord();
         // skip the data
-        sound.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+        sound.data = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
         return sound;
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( getTag(), 2+1+4+data.length() );
-        fob.writeDefID( this );
+        fob.writeTag(getTag(), 2 + 1 + 4 + data.length());
+        fob.writeDefID(this);
         fob.initBits();
-        fob.writeBits( compressFormat, 4 );
-        fob.writeBits( rate, 2 );
-        fob.writeBool( isSample16bit );
-        fob.writeBool( isStereo );
+        fob.writeBits(compressFormat, 4);
+        fob.writeBits(rate, 2);
+        fob.writeBool(isSample16bit);
+        fob.writeBool(isStereo);
         fob.flushBits();
-        fob.writeDWord( sampleCount );
+        fob.writeDWord(sampleCount);
         data.write(fob);
     }
 
@@ -94,14 +96,14 @@ public class LazySound extends Sound {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
 
-        super.copyInto( item, copier );
+        super.copyInto(item, copier);
 
-        ((LazySound)item).data = (DataMarker) data.getCopy();
+        ((LazySound) item).data = (DataMarker) data.getCopy();
 
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new LazySound(), copier );
+        return copyInto(new LazySound(), copier);
     }
 }

@@ -50,14 +50,12 @@
 
 package com.iv.flash.url;
 
-import java.lang.reflect.*;
-import java.io.*;
-import java.util.*;
-import java.net.*;
-import java.sql.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.js.JSHelper;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.js.*;
+
+import java.io.*;
+import java.util.Enumeration;
 
 /**
  * Implementation of fgjs:// url
@@ -73,13 +71,13 @@ public class JSUrl extends IVUrl {
 
     public JSUrl( String surl, FlashFile flashFile ) throws IVException {
         this.flashFile = flashFile;
-        parse( surl );
+        parse(surl);
     }
 
     protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
-        if( idx >= 0 && idx < 8 ) {
-            throw new IVException(Resource.INVALURL, new Object[] {s});
+        if( idx>=0 && idx<8 ) {
+            throw new IVException(Resource.INVALURL, new Object[]{s});
         }
 
         if( idx == -1 ) {
@@ -93,7 +91,7 @@ public class JSUrl extends IVUrl {
             file = new File(flashFile.getFileDir(), file.getPath());
         fileName = file.getAbsolutePath();
 
-        if( idx >= 0 ) parse(s, idx);
+        if( idx>=0 ) parse(s, idx);
     }
 
     public String getName() {
@@ -103,9 +101,9 @@ public class JSUrl extends IVUrl {
     public InputStream getInputStream() throws IOException {
         FlashBuffer fb = new FlashBuffer(100);
         PrintStream out = new PrintStream(fb.getOutputStream());
-        String[] args = new String[parms!=null?parms.size():0];
+        String[] args = new String[parms != null? parms.size(): 0];
         if( parms != null ) {
-            int i=0;
+            int i = 0;
             for( Enumeration e = parms.keys(); e.hasMoreElements(); ) {
                 args[i++] = (String) e.nextElement();
             }

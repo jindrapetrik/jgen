@@ -50,10 +50,8 @@
 
 package com.iv.flash.xml.apache;
 
-import org.w3c.dom.Node;
-import org.w3c.dom.NamedNodeMap;
-
 import org.apache.xml.utils.PrefixResolver;
+import org.w3c.dom.Node;
 
 /**
  * Prefix resolver, does not actually resolve right now.

@@ -50,10 +50,10 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
-import java.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.text.*;
+import com.iv.flash.api.text.Font;
+
+import java.util.Hashtable;
 
 /**
  * This class is basically a {@link FlashBuffer} which
@@ -109,14 +109,14 @@ public class FlashOutput extends FlashBuffer {
      * @return unique ID
      */
     public int getDefID( FlashDef def ) {
-        return getObjID( def );
+        return getObjID(def);
     }
 
     private synchronized int getObjID( Object key ) {
-        if( main != null ) return main.getObjID( key );
-        Integer id = (Integer) hashTable.get( key );
+        if( main != null ) return main.getObjID(key);
+        Integer id = (Integer) hashTable.get(key);
         if( id != null ) return id.intValue();
-        hashTable.put( key, new Integer(currentID) );
+        hashTable.put(key, new Integer(currentID));
         /*if( key instanceof FlashDef ) {
             FlashDef def = (FlashDef) key;
             System.out.println( "FlashOutput.getDefID: oldID="+def.getID()+", newID="+currentID );
@@ -130,7 +130,7 @@ public class FlashOutput extends FlashBuffer {
      * @param def    flash definiton, ID of which will be written
      */
     public void writeDefID( FlashDef def ) {
-        writeWord( getObjID( def ) );
+        writeWord(getObjID(def));
     }
 
     /**
@@ -139,16 +139,16 @@ public class FlashOutput extends FlashBuffer {
      * @param font    font, ID of which will be written
      */
     public void writeFontID( Font font ) {
-        writeWord( getObjID( font ) );
+        writeWord(getObjID(font));
     }
 
     public void writeJPegTables( FlashItem jt ) {
         if( main != null ) {
-            main.writeJPegTables( jt );
+            main.writeJPegTables(jt);
         } else {
             if( jpegTables != null ) return;
             jpegTables = jt;
-            jt.write( this );
+            jt.write(this);
         }
     }
 

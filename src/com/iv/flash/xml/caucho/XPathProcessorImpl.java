@@ -50,13 +50,13 @@
 
 package com.iv.flash.xml.caucho;
 
-import com.iv.flash.xml.*;
+import com.caucho.xpath.XPath;
+import com.caucho.xpath.XPathException;
+import com.iv.flash.xml.XPathProcessor;
+import org.w3c.dom.Node;
 
-import java.util.Iterator;
-import org.w3c.dom.*;
 import javax.xml.transform.TransformerException;
-
-import com.caucho.xpath.*;
+import java.util.Iterator;
 
 /**
  * XPath processor
@@ -75,7 +75,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return result of xpath execution - iterator on nodes
      * @exception Exception
      */
-    public Iterator selectNodeList(String expr, Node node) throws TransformerException {
+    public Iterator selectNodeList( String expr, Node node ) throws TransformerException {
         try {
             //com.iv.flash.util.Log.info("selectNodeList("+expr+", node="+node.getNodeName()+")");
             return XPath.select(expr, node);
@@ -92,7 +92,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return xml node
      * @exception Exception
      */
-    public Node selectSingleNode(String expr, Node node) throws TransformerException {
+    public Node selectSingleNode( String expr, Node node ) throws TransformerException {
         try {
             //com.iv.flash.util.Log.info("selectSingleNode("+expr+", node="+node.getNodeName()+")");
             Iterator it = XPath.select(expr, node);

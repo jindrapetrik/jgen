@@ -50,9 +50,9 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
-import java.util.*;
-import com.iv.flash.api.*;
+import com.iv.flash.api.FlashDef;
+
+import java.util.Hashtable;
 
 /**
  * This class helps in copying of flash objects.
@@ -75,7 +75,8 @@ public final class ScriptCopier {
 
     private Hashtable hashTable = new Hashtable();
 
-    public ScriptCopier() {}
+    public ScriptCopier() {
+    }
 
     /**
      * Copies the specified object.

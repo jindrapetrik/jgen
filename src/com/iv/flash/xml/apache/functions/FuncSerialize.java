@@ -50,16 +50,17 @@
 
 package com.iv.flash.xml.apache.functions;
 
+import com.iv.flash.util.Log;
+import org.apache.xml.dtm.DTM;
+import org.apache.xml.serialize.*;
+import org.apache.xpath.XPathContext;
+import org.apache.xpath.functions.FunctionDef1Arg;
+import org.apache.xpath.objects.XObject;
+import org.apache.xpath.objects.XString;
 import org.w3c.dom.*;
 
-import org.apache.xpath.functions.*;
-import org.apache.xpath.objects.*;
-import org.apache.xpath.*;
-import org.apache.xml.serialize.*;
-import org.apache.xml.dtm.*;
-
-import java.io.*;
-import com.iv.flash.util.*;
+import java.io.IOException;
+import java.io.StringWriter;
 
 /**
  * Serialize specified node
@@ -74,14 +75,14 @@ public class FuncSerialize extends FunctionDef1Arg {
      *
      * @throws javax.xml.transform.TransformerException
      */
-    public XObject execute(XPathContext xctxt) throws javax.xml.transform.TransformerException {
+    public XObject execute( XPathContext xctxt ) throws javax.xml.transform.TransformerException {
 
         int context = getArg0AsNode(xctxt);
 
         Node node = null;
         if( context != DTM.NULL ) {
             DTM dtm = xctxt.getDTM(context);
-            node =  dtm.getNode(context);
+            node = dtm.getNode(context);
         }
 
         if( node != null ) return serialize(node, Method.XML, 0);
@@ -103,10 +104,10 @@ public class FuncSerialize extends FunctionDef1Arg {
 
             switch( node.getNodeType() ) {
                 case Node.ELEMENT_NODE:
-                    domser.serialize((Element)node);
+                    domser.serialize((Element) node);
                     break;
                 case Node.DOCUMENT_NODE:
-                    domser.serialize((Document)node);
+                    domser.serialize((Document) node);
                     break;
             }
         } catch( IOException e ) {

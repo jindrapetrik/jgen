@@ -50,21 +50,23 @@
 
 package com.iv.flash.parser;
 
-import java.io.*;
-
-import com.iv.flash.api.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.api.FlashObject;
 import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 public final class UnparsedTag extends FlashObject {
 
     private DataMarker marker;
     private int code;
 
-    public UnparsedTag() {}
+    public UnparsedTag() {
+    }
 
     public UnparsedTag( int code, byte[] buffer, int start, int end ) {
         this.code = code;
-        this.marker = new DataMarker( buffer, start, end );
+        this.marker = new DataMarker(buffer, start, end);
     }
 
     // from FlashObject
@@ -73,22 +75,23 @@ public final class UnparsedTag extends FlashObject {
     }
 
     public void write( FlashOutput fob ) {
-        marker.write( fob );
+        marker.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
         super.printContent(out, indent);
-        Util.dump(marker.buffer, marker.start, marker.end-marker.start, out);
+        Util.dump(marker.buffer, marker.start, marker.end - marker.start, out);
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((UnparsedTag)item).marker = marker.getCopy();
-        ((UnparsedTag)item).code   = code;
+        super.copyInto(item, copier);
+        ((UnparsedTag) item).marker = marker.getCopy();
+        ((UnparsedTag) item).code = code;
         return item;
     }
+
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new UnparsedTag(), copier );
+        return copyInto(new UnparsedTag(), copier);
     }
 
 }

@@ -50,9 +50,11 @@
 
 package com.iv.flash.util;
 
-import java.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.api.text.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.api.text.Font;
+import com.iv.flash.api.text.FontDef;
+
+import java.util.Hashtable;
 
 /**
  * This class serves as storage for collecting an flash object's dependencies.<P>
@@ -108,7 +110,7 @@ public final class DepsCollector {
      * @param item   item to be added as generated
      */
     public void addGenerated( FlashItem item ) {
-        allGenerated.put(item,item);
+        allGenerated.put(item, item);
     }
 
     /**
@@ -119,10 +121,10 @@ public final class DepsCollector {
      * @param font   font to collect
      */
     public void addDep( Font font ) {
-        for( int i=0; i<fonts.size(); i++ ) {
+        for( int i = 0; i<fonts.size(); i++ ) {
             FontDef fdef = (FontDef) fonts.elementAt(i);
             if( fdef.getFont() == font ) {
-                addDep( fdef );
+                addDep(fdef);
                 return;
             }
         }
@@ -157,7 +159,7 @@ public final class DepsCollector {
 
     private IVVector getLevel( int num ) {
         IVVector level;
-        if( num >= collected.size() ) {
+        if( num>=collected.size() ) {
             level = new IVVector();
             collected.setElementAt(level, num);
         } else {

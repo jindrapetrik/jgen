@@ -50,10 +50,11 @@
 
 package com.iv.flash.servlet;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-import java.text.*;
+import java.io.PrintWriter;
+import java.io.Serializable;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public class StatUnit implements Serializable {
 
@@ -78,61 +79,61 @@ public class StatUnit implements Serializable {
     }
 
     public void print( PrintWriter p ) {
-        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
-        String startStr = formatter.format( new Date(startTime) );
-        String endStr = endTime == 0? "present": formatter.format( new Date(endTime) );
-        p.print( "Statistics for period from "+startStr+" to "+endStr+"<br>" );
-        p.print( "  Number of requests "+totalRequests+"<br>" );
-        p.print( "  Total size "+totalSize+" bytes<br>" );
-        p.print( "  Total time "+totalTotalTime+"ms<br>" );
-        p.print( "  Max size/file "+maxSize+"/'"+maxFile+"'<br>" );
-        p.print( "  Min size/file "+minSize+"/'"+minFile+"'<br>" );
-        p.print( "  Average size "+getAverageSize()+" bytes<br>" );
-        p.print( "  Average processing time "+getAverageProcessTime()+"ms<br>" );
-        p.print( "  Average total processing time "+getAverageTotalTime()+"ms<br>" );
+        SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss z");
+        String startStr = formatter.format(new Date(startTime));
+        String endStr = endTime == 0? "present": formatter.format(new Date(endTime));
+        p.print("Statistics for period from " + startStr + " to " + endStr + "<br>");
+        p.print("  Number of requests " + totalRequests + "<br>");
+        p.print("  Total size " + totalSize + " bytes<br>");
+        p.print("  Total time " + totalTotalTime + "ms<br>");
+        p.print("  Max size/file " + maxSize + "/'" + maxFile + "'<br>");
+        p.print("  Min size/file " + minSize + "/'" + minFile + "'<br>");
+        p.print("  Average size " + getAverageSize() + " bytes<br>");
+        p.print("  Average processing time " + getAverageProcessTime() + "ms<br>");
+        p.print("  Average total processing time " + getAverageTotalTime() + "ms<br>");
     }
 
     public void printVars( PrintWriter p ) {
-        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
-        String startStr = formatter.format( new Date(startTime) );
+        SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss z");
+        String startStr = formatter.format(new Date(startTime));
         long endTm = endTime == 0? System.currentTimeMillis(): endTime;
-        String endStr = formatter.format( new Date(endTm) );
-        p.print( "&startTime=" + URLEncoder.encode(startStr) );
-        p.print( "&endTime=" + URLEncoder.encode(endStr) );
-        p.print( "&numRequests=" + totalRequests  );
-        p.print( "&totalSize=" + totalSize );
-        p.print( "&totalTime=" + totalTotalTime );
-        p.print( "&maxSize=" + maxSize );
-        p.print( "&maxFile=" + URLEncoder.encode(maxFile) );
-        p.print( "&minSize=" + minSize );
-        p.print( "&minFile=" + URLEncoder.encode(minFile) );
-        p.print( "&averageSize=" + getAverageSize()  );
-        p.print( "&averageProcessTime=" + getAverageProcessTime()  );
-        p.print( "&averageTotalTime=" + getAverageTotalTime() );
+        String endStr = formatter.format(new Date(endTm));
+        p.print("&startTime=" + URLEncoder.encode(startStr));
+        p.print("&endTime=" + URLEncoder.encode(endStr));
+        p.print("&numRequests=" + totalRequests);
+        p.print("&totalSize=" + totalSize);
+        p.print("&totalTime=" + totalTotalTime);
+        p.print("&maxSize=" + maxSize);
+        p.print("&maxFile=" + URLEncoder.encode(maxFile));
+        p.print("&minSize=" + minSize);
+        p.print("&minFile=" + URLEncoder.encode(minFile));
+        p.print("&averageSize=" + getAverageSize());
+        p.print("&averageProcessTime=" + getAverageProcessTime());
+        p.print("&averageTotalTime=" + getAverageTotalTime());
     }
 
     public void printXML( PrintWriter p, boolean current ) {
         if( current ) {
-            p.println( "<stat-block current=\"true\">" );
+            p.println("<stat-block current=\"true\">");
         } else {
-            p.println( "<stat-block>" );
+            p.println("<stat-block>");
         }
-        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
-        String startStr = formatter.format( new Date(startTime) );
+        SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss z");
+        String startStr = formatter.format(new Date(startTime));
         long endTm = endTime == 0? System.currentTimeMillis(): endTime;
-        String endStr = formatter.format( new Date(endTm) );
-        p.println( "<start-time>"+startStr+"</start-time>" );
-        p.println( "<end-time>"+endStr+"</end-time>" );
-        p.println( "<requests-num>"+totalRequests+"</requests-num>" );
-        p.println( "<total-size>"+totalSize+"</total-size>" );
-        p.println( "<total-time>"+totalTotalTime+"</total-time>" );
-        p.println( "<max-size>"+maxSize+"</max-size>" );
-        p.println( "<max-file>"+maxFile+"</max-file>" );
-        p.println( "<min-size>"+minSize+"</min-size>" );
-        p.println( "<min-file>"+minFile+"</min-file>" );
-        p.println( "<average-time>"+getAverageProcessTime()+"</average-time>" );
-        p.println( "<average-size>"+getAverageSize()+"</average-size>" );
-        p.println( "</stat-block>" );
+        String endStr = formatter.format(new Date(endTm));
+        p.println("<start-time>" + startStr + "</start-time>");
+        p.println("<end-time>" + endStr + "</end-time>");
+        p.println("<requests-num>" + totalRequests + "</requests-num>");
+        p.println("<total-size>" + totalSize + "</total-size>");
+        p.println("<total-time>" + totalTotalTime + "</total-time>");
+        p.println("<max-size>" + maxSize + "</max-size>");
+        p.println("<max-file>" + maxFile + "</max-file>");
+        p.println("<min-size>" + minSize + "</min-size>");
+        p.println("<min-file>" + minFile + "</min-file>");
+        p.println("<average-time>" + getAverageProcessTime() + "</average-time>");
+        p.println("<average-size>" + getAverageSize() + "</average-size>");
+        p.println("</stat-block>");
     }
 
     public synchronized void addRequest( String fileName, int size, long processTime, long totalTime ) {
@@ -140,11 +141,11 @@ public class StatUnit implements Serializable {
         totalProcessTime += processTime;
         totalTotalTime += totalTime;
         totalRequests++;
-        if( size > maxSize ) {
+        if( size>maxSize ) {
             maxSize = size;
             maxFile = fileName;
         }
-        if( size < minSize ) {
+        if( size<minSize ) {
             minSize = size;
             minFile = fileName;
         }
@@ -153,26 +154,32 @@ public class StatUnit implements Serializable {
     public void setStartTime( long time ) {
         startTime = time;
     }
+
     public long getStartTime() {
         return startTime;
     }
+
     public void setEndTime( long time ) {
         endTime = time;
     }
+
     public long getEndTime() {
         return endTime;
     }
+
     public int getAverageSize() {
         if( totalRequests == 0 ) return 0;
-        return (int) (totalSize / totalRequests);
+        return (int) (totalSize/totalRequests);
     }
+
     public long getAverageProcessTime() {
         if( totalRequests == 0 ) return 0;
-        return totalProcessTime / totalRequests;
+        return totalProcessTime/totalRequests;
     }
+
     public long getAverageTotalTime() {
         if( totalRequests == 0 ) return 0;
-        return totalTotalTime / totalRequests;
+        return totalTotalTime/totalRequests;
     }
 }
 

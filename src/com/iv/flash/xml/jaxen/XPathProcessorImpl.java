@@ -51,12 +51,12 @@
 package com.iv.flash.xml.jaxen;
 
 import com.iv.flash.xml.XPathProcessor;
-import java.util.Iterator;
-import javax.xml.transform.TransformerException;
 import org.jaxen.JaxenException;
 import org.jaxen.dom.DOMXPath;
 import org.w3c.dom.Node;
 
+import javax.xml.transform.TransformerException;
+import java.util.Iterator;
 
 /**
  * Jaxen XPath processor
@@ -75,11 +75,11 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return result of xpath execution - Iterator on nodes
      * @exception TransformerException
      */
-    public Iterator selectNodeList(String path, Node node) throws TransformerException {
+    public Iterator selectNodeList( String path, Node node ) throws TransformerException {
         try {
             DOMXPath xpath = new DOMXPath(path);
             return xpath.selectNodes(node).iterator();
-        } catch (JaxenException e) {
+        } catch( JaxenException e ) {
             throw new TransformerException(e);
         }
     }
@@ -92,12 +92,12 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @return xml node
      * @exception TransformerException
      */
-    public Node selectSingleNode(String path, Node node) throws TransformerException {
+    public Node selectSingleNode( String path, Node node ) throws TransformerException {
         try {
             DOMXPath xpath = new DOMXPath(path);
-            return (Node)xpath.selectSingleNode(node);
-        } catch (JaxenException e) {
-            throw new TransformerException((Throwable)e);
+            return (Node) xpath.selectSingleNode(node);
+        } catch( JaxenException e ) {
+            throw new TransformerException((Throwable) e);
         }
     }
 }

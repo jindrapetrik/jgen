@@ -50,11 +50,14 @@
 
 package com.iv.flash.url;
 
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Util;
+
 import java.io.*;
-import java.net.*;
-import java.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.Hashtable;
 
 /**
  * Abstract generator url
@@ -84,7 +87,7 @@ public abstract class IVUrl {
      * @exception IVException
      */
     public static IVUrl newUrl( String surl ) throws IVException {
-        return newUrl( surl, null );
+        return newUrl(surl, null);
     }
 
     /**
@@ -96,36 +99,36 @@ public abstract class IVUrl {
      */
     public static IVUrl newUrl( String surl, FlashFile flashFile ) throws IVException {
         if( surl.startsWith("fgjdbc:///") ) {
-            return new JDBCUrl( surl );
+            return new JDBCUrl(surl);
         } else if( surl.startsWith("fgjava:///") ) {
-            return new JavaUrl( surl );
+            return new JavaUrl(surl);
         } else if( surl.startsWith("fgjs:///") ) {
             // return new JSUrl( surl, flashFile );
             try {
                 return (IVUrl) Util.newInstance(
-                                "com.iv.flash.url.JSUrl",
-                                new Class[] {String.class, FlashFile.class},
-                                new Object[] {surl, flashFile});
+                        "com.iv.flash.url.JSUrl",
+                        new Class[]{String.class, FlashFile.class},
+                        new Object[]{surl, flashFile});
             } catch( Exception e ) {
                 throw new IVException(e);
             }
         } else if( surl.startsWith("fgfilter:///") ) {
-            return new FilterUrl( surl, flashFile );
-        } else if ( surl.startsWith("ftp://") || surl.startsWith("fgftp://") ) {
+            return new FilterUrl(surl, flashFile);
+        } else if( surl.startsWith("ftp://") || surl.startsWith("fgftp://") ) {
             try {
                 return (IVUrl) Util.newInstance(
-                               "com.iv.flash.url.FTPUrl",
-                                new Class[] { String.class, Boolean.class },
-                                new Object[] { surl, new Boolean(surl.startsWith("fgftp://")) });
+                        "com.iv.flash.url.FTPUrl",
+                        new Class[]{String.class, Boolean.class},
+                        new Object[]{surl, new Boolean(surl.startsWith("fgftp://"))});
             } catch( Exception e ) {
                 throw new IVException(e);
             }
         } else {
             try {
                 URL url = new URL(surl);
-                return new URLUrl( url );
+                return new URLUrl(url);
             } catch( MalformedURLException e ) {
-                return new FileUrl( surl, flashFile );
+                return new FileUrl(surl, flashFile);
             }
         }
     }
@@ -222,7 +225,7 @@ public abstract class IVUrl {
      */
     protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
-        if( idx >= 0 ) parse(s, idx);
+        if( idx>=0 ) parse(s, idx);
     }
 
     /**
@@ -242,24 +245,25 @@ public abstract class IVUrl {
      * @param data   specified array
      * @return input stream
      */
-    protected InputStream arrayToStream( String[][] data ) {
-        StringBuffer sb = new StringBuffer( data.length*data[0].length*10 );
-        for( int i=0; i<data.length; i++ ) {
+    protected static InputStream arrayToStream( String[][] data ) {
+        StringBuffer sb = new StringBuffer(data.length*data[0].length*10);
+        for( int i = 0; i<data.length; i++ ) {
             int ilen = data[i].length;
-            for( int j=0; j<ilen; j++ ) {
+            for( int j = 0; j<ilen; j++ ) {
                 String s = data[i][j];
-                if( s == null ) sb.append("\"\"");
+                if( s == null )
+                    sb.append("\"\"");
                 else {
                     sb.append("\"");
                     sb.append(s);
                     sb.append("\"");
                 }
-                if( j+1 < ilen ) sb.append(',');
+                if( j + 1<ilen ) sb.append(',');
             }
             sb.append('\n');
         }
-        String str = new String( sb );
-        return new ByteArrayInputStream( str.getBytes() );
+        String str = new String(sb);
+        return new ByteArrayInputStream(str.getBytes());
     }
 
 }

@@ -50,8 +50,7 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.*;
-import java.util.*;
+import java.util.Hashtable;
 
 public final class CommandCache {
 

@@ -50,17 +50,19 @@
 
 package com.iv.flash.api.sound;
 
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 public class StartSound extends FlashObject {
 
     protected FlashDef def;
     protected SoundInfo soundInfo;
 
-    public StartSound() {}
+    public StartSound() {
+    }
 
     public int getTag() {
         return Tag.STARTSOUND;
@@ -70,9 +72,9 @@ public class StartSound extends FlashObject {
 
         StartSound o = new StartSound();
 
-        o.def = p.getDef( p.getUWord() );
+        o.def = p.getDef(p.getUWord());
 
-        o.soundInfo = SoundInfo.parse( p );
+        o.soundInfo = SoundInfo.parse(p);
 
         return o;
 
@@ -95,15 +97,15 @@ public class StartSound extends FlashObject {
 
     public void write( FlashOutput fob ) {
 
-        fob.writeTag( getTag(), 2 + soundInfo.length() );
+        fob.writeTag(getTag(), 2 + soundInfo.length());
 
-        fob.writeDefID( def );
+        fob.writeDefID(def);
 
-        soundInfo.write( fob );
+        soundInfo.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"StartSound:" );
+        out.println(indent + "StartSound:");
     }
 
     public boolean isConstant() {
@@ -111,13 +113,13 @@ public class StartSound extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((StartSound)item).soundInfo = (SoundInfo) soundInfo.getCopy( copier );
-        ((StartSound)item).def = copier.copy(def);
+        super.copyInto(item, copier);
+        ((StartSound) item).soundInfo = (SoundInfo) soundInfo.getCopy(copier);
+        ((StartSound) item).def = copier.copy(def);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new StartSound(), copier );
+        return copyInto(new StartSound(), copier);
     }
 }

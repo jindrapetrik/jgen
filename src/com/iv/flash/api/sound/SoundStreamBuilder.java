@@ -7,15 +7,15 @@
 
 package com.iv.flash.api.sound;
 
-import com.iv.flash.parser.*;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.url.IVUrl;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
 
-import java.io.*;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
-public class SoundStreamBuilder
-{
+public class SoundStreamBuilder {
+
     /** Holds the MP3 samples are read from */
 
     private MP3Helper mp3;
@@ -45,18 +45,16 @@ public class SoundStreamBuilder
 
     /** Create SoundStreamBuilder from url and frame rate */
 
-    public static SoundStreamBuilder newSoundStreamBuilder( IVUrl url, int rate ) throws IOException, IVException
-    {
-        return newSoundStreamBuilder( Util.readUrl( url ), rate );
+    public static SoundStreamBuilder newSoundStreamBuilder( IVUrl url, int rate ) throws IOException, IVException {
+        return newSoundStreamBuilder(Util.readUrl(url), rate);
     }
 
     /** Create a SoundStreamBuilder for the provided buffer and frame rate */
 
-    public static SoundStreamBuilder newSoundStreamBuilder( FlashBuffer fob, int rate ) throws IOException, IVException
-    {
+    public static SoundStreamBuilder newSoundStreamBuilder( FlashBuffer fob, int rate ) throws IOException, IVException {
         SoundStreamBuilder o = new SoundStreamBuilder();
 
-        o.mp3 = new MP3Helper( fob );
+        o.mp3 = new MP3Helper(fob);
         o.frameRate = rate >> 8;
         o.dataSize = fob.getSize();
 
@@ -65,8 +63,7 @@ public class SoundStreamBuilder
 
     /** Get the SoundStreamHead object for this sound */
 
-    public SoundStreamHead getSoundStreamHead() throws IOException, IVException
-    {
+    public SoundStreamHead getSoundStreamHead() throws IOException, IVException {
         SoundStreamHead o = new SoundStreamHead();
 
         firstFrameCache = mp3.nextFrame();
@@ -75,11 +72,16 @@ public class SoundStreamBuilder
 
         // Set the rate from the MP3's frequency
 
-        switch ( mp3.getFrequency() )
-        {
-            case 11025: o.playbackRate = o.streamRate = Sound.RATE_11; break;
-            case 22050: o.playbackRate = o.streamRate = Sound.RATE_22; break;
-            case 44100: o.playbackRate = o.streamRate = Sound.RATE_44; break;
+        switch( mp3.getFrequency() ) {
+            case 11025:
+                o.playbackRate = o.streamRate = Sound.RATE_11;
+                break;
+            case 22050:
+                o.playbackRate = o.streamRate = Sound.RATE_22;
+                break;
+            case 44100:
+                o.playbackRate = o.streamRate = Sound.RATE_44;
+                break;
         }
 
         o.isPlayback16bit = o.isStream16bit = true;
@@ -88,16 +90,15 @@ public class SoundStreamBuilder
 
         // This can only be set once a block has been read
 
-        o.streamSampleCount = idealSamplesPerBlock = ( mp3.getFrequency() / frameRate );
+        o.streamSampleCount = idealSamplesPerBlock = (mp3.getFrequency()/frameRate);
 
         return o;
     }
 
     /** Get the next StreamSoundBlock for this sound */
 
-    public SoundStreamBlock getNextSoundStreamBlock() throws IOException, IVException
-    {
-        byte [] buffer;
+    public SoundStreamBlock getNextSoundStreamBlock() throws IOException, IVException {
+        byte[] buffer;
         int sampleCount = 0;
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -110,16 +111,12 @@ public class SoundStreamBuilder
         // Add frames to the ouput buffer while the average samples per block
         // completed does not exceed the ideal.
 
-        while ( ( samplesCompleted / blocksCompleted ) < idealSamplesPerBlock )
-        {
+        while( (samplesCompleted/blocksCompleted)<idealSamplesPerBlock ) {
             // Get the next frame ( unless one is already cached )
 
-            if ( firstFrameCache == null )
-            {
+            if( firstFrameCache == null ) {
                 buffer = mp3.nextFrame();
-            }
-            else
-            {
+            } else {
                 buffer = firstFrameCache;
 
                 firstFrameCache = null;
@@ -127,14 +124,13 @@ public class SoundStreamBuilder
 
             // End loop prematurely if there are no more frames
 
-            if ( buffer == null )
-            {
+            if( buffer == null ) {
                 break;
             }
 
             // Write the frame to the output buffer
 
-            out.write( buffer, 0, buffer.length );
+            out.write(buffer, 0, buffer.length);
 
             samplesCompleted += mp3.getSamplesPerFrame();
             sampleCount += mp3.getSamplesPerFrame();
@@ -142,8 +138,7 @@ public class SoundStreamBuilder
 
         // If no samples are in the buffer at this point, there must be no more sound
 
-        if ( sampleCount == 0 )
-        {
+        if( sampleCount == 0 ) {
             return null;
         }
 
@@ -154,7 +149,7 @@ public class SoundStreamBuilder
         o.sampleCount = sampleCount;
         o.delaySeek = 0;
 
-        o.data = new DataMarker( out.toByteArray(), 0, out.size() );
+        o.data = new DataMarker(out.toByteArray(), 0, out.size());
 
         return o;
     }

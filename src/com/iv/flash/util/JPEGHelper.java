@@ -50,9 +50,7 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.api.*;
-import com.iv.flash.api.image.*;
-import java.io.*;
+import com.iv.flash.api.image.JPEGBitmap;
 
 /**
  * Simple JPEG scanner helping in extracting image's width and height.
@@ -61,26 +59,26 @@ import java.io.*;
  */
 public class JPEGHelper {
 
-    public static final int M_SOF0  = 0xC0;
-    public static final int M_SOF1  = 0xC1;
-    public static final int M_SOF2  = 0xC2;
-    public static final int M_SOF3  = 0xC3;
-    public static final int M_SOF5  = 0xC5;
-    public static final int M_SOF6  = 0xC6;
-    public static final int M_SOF7  = 0xC7;
-    public static final int M_SOF9  = 0xC9;
+    public static final int M_SOF0 = 0xC0;
+    public static final int M_SOF1 = 0xC1;
+    public static final int M_SOF2 = 0xC2;
+    public static final int M_SOF3 = 0xC3;
+    public static final int M_SOF5 = 0xC5;
+    public static final int M_SOF6 = 0xC6;
+    public static final int M_SOF7 = 0xC7;
+    public static final int M_SOF9 = 0xC9;
     public static final int M_SOF10 = 0xCA;
     public static final int M_SOF11 = 0xCB;
     public static final int M_SOF13 = 0xCD;
     public static final int M_SOF14 = 0xCE;
     public static final int M_SOF15 = 0xCF;
-    public static final int M_SOI   = 0xD8;
-    public static final int M_EOI   = 0xD9;
-    public static final int M_SOS   = 0xDA;
+    public static final int M_SOI = 0xD8;
+    public static final int M_EOI = 0xD9;
+    public static final int M_SOS = 0xDA;
     public static final int M_APP14 = 0xEE;
 
     public static JPEGBitmap.JPEGInfo getInfo( byte[] b, int p, int end ) {
-        if( Util.getUByte(b[p])!=0xff || Util.getUByte(b[p+1])!=M_SOI ) return null;
+        if( Util.getUByte(b[p]) != 0xff || Util.getUByte(b[p + 1]) != M_SOI ) return null;
 
         JPEGBitmap.JPEGInfo info = new JPEGBitmap.JPEGInfo();
         // Default to progressive
@@ -88,10 +86,10 @@ public class JPEGHelper {
 
         p += 2;   // skip SOI
         // Find SOF0 marker
-        while( p < end ) {
+        while( p<end ) {
             if( Util.getUByte(b[p]) == 0xff ) {
-                int id = Util.getUByte(b[p+1]);
-                int len = Util.getUWord(b[p+3], b[p+2]);
+                int id = Util.getUByte(b[p + 1]);
+                int len = Util.getUWord(b[p + 3], b[p + 2]);
                 switch( id ) {
                     case M_EOI:
                         return info;    // no SOF0
@@ -110,18 +108,19 @@ public class JPEGHelper {
                     case M_SOF2:
                     case M_SOF6:
                     case M_SOF10:
-                    case M_SOF14: {
-                       info.precision = b[p+4];
-                       info.height = Util.getUWord(b[p+6], b[p+5]);
-                       info.width = Util.getUWord(b[p+8], b[p+7]);
-                       info.num_comps = Util.getUByte(b[p+9]);
-                       //compID[0] = GB(fp+10);
-                       //compID[1] = GB(fp+13);
-                       //compID[2] = GB(fp+16);
-                       return info;
-                    }
+                    case M_SOF14:
+                        {
+                            info.precision = b[p + 4];
+                            info.height = Util.getUWord(b[p + 6], b[p + 5]);
+                            info.width = Util.getUWord(b[p + 8], b[p + 7]);
+                            info.num_comps = Util.getUByte(b[p + 9]);
+                            //compID[0] = GB(fp+10);
+                            //compID[1] = GB(fp+13);
+                            //compID[2] = GB(fp+16);
+                            return info;
+                        }
                 }
-                p += len+2;
+                p += len + 2;
             } else {
                 p++;
             }

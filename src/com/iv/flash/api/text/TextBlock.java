@@ -50,7 +50,7 @@
 
 package com.iv.flash.api.text;
 
-import com.iv.flash.util.*;
+import com.iv.flash.util.IVVector;
 
 /**
  * This interface represents block of text.

@@ -68,8 +68,8 @@ public final class Tokenizer {
     }
 
     private boolean skipBlanks() {
-        while( cur < length && line.charAt(cur) == ' ' ) cur++;
-        return cur >= length;
+        while( cur<length && line.charAt(cur) == ' ' ) cur++;
+        return cur>=length;
     }
 
     public String getToken() {
@@ -82,7 +82,7 @@ public final class Tokenizer {
         if( ch == '\"' ) {
             quotes = true;
             start = ++cur;
-            if( cur >= length ) return null;
+            if( cur>=length ) return null;
             ch = line.charAt(cur);
         } else {
             quotes = false;
@@ -90,43 +90,43 @@ public final class Tokenizer {
         }
         int end;
 
-    mainLoop:
-        for(;;) {
-            switch( ch ) {
-                case '\\':
-                    cur++;
-                    if( cur >= length ) {
-                        end = cur;
-                        break mainLoop;
-                    }
+        mainLoop:
+            for( ; ; ) {
+                switch( ch ) {
+                    case '\\':
+                        cur++;
+                        if( cur>=length ) {
+                            end = cur;
+                            break mainLoop;
+                        }
+                        break;
+                    case '\"':
+                        if( quotes ) {
+                            end = cur++;
+                            if( skipBlanks() ) break mainLoop;
+                            if( line.charAt(cur) == ',' ) cur++;
+                            break mainLoop;
+                        }
+                        break;
+                    case ',':
+                        if( !quotes ) {
+                            end = cur++;
+                            break mainLoop;
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                cur++;
+                if( cur>=length ) {
+                    end = cur;
                     break;
-                case '\"':
-                    if( quotes ) {
-                        end = cur++;
-                        if( skipBlanks() ) break mainLoop;
-                        if( line.charAt(cur) == ',' ) cur++;
-                        break mainLoop;
-                    }
-                    break;
-                case ',':
-                    if( !quotes ) {
-                        end = cur++;
-                        break mainLoop;
-                    }
-                    break;
-                default:
-                    break;
+                }
+                ch = line.charAt(cur);
             }
-            cur++;
-            if( cur >= length ) {
-                end = cur;
-                break;
-            }
-            ch = line.charAt(cur);
-        }
 
         // trimming
-        while( start < end && line.charAt(end-1) == ' ' ) end--;
+        while( start<end && line.charAt(end - 1) == ' ' ) end--;
 
         return line.substring(start, end);
     }

@@ -50,10 +50,7 @@
 
 package com.iv.flash.context;
 
-import java.io.*;
-import java.util.*;
-import java.lang.reflect.*;
-import com.iv.flash.util.*;
+import com.iv.flash.util.Util;
 
 /**
  * Abstract generator context<BR>
@@ -101,8 +98,8 @@ public abstract class Context {
      *         or null if there is no parent context.
      */
     protected String getValueFromParent( String expr ) {
-        if ( parent != null ) {
-            return parent.getValue( expr );
+        if( parent != null ) {
+            return parent.getValue(expr);
         } else {
             return null;
         }
@@ -140,32 +137,33 @@ public abstract class Context {
         int extra = 10;
         char[] sa = new char[slen + extra];
 
-        for(;;) {
-            int start1 = start+1;
-            if( start1 < slen && s.charAt(start1) == '{' ) {
+        for( ; ; ) {
+            int start1 = start + 1;
+            if( start1<slen && s.charAt(start1) == '{' ) {
                 // case: {{
                 s.getChars(from, start1, sa, pos);
-                pos += start1-from;
-                from = start1+1;
+                pos += start1 - from;
+                from = start1 + 1;
             } else {
                 int cnt = 1;
                 int end = start1;
                 while( end<slen && cnt>0 ) {
                     char ch = s.charAt(end++);
-                    if( ch == '}' ) cnt--;
+                    if( ch == '}' )
+                        cnt--;
                     else if( ch == '{' ) cnt++;
                 }
                 end--;
-                if( end >= slen ) {
+                if( end>=slen ) {
                     s.getChars(from, start, sa, pos);
-                    pos += start-from;
+                    pos += start - from;
                     break;
                 }
                 s.getChars(from, end, sa, pos);
-                pos += start-from;
+                pos += start - from;
 
                 // get variable name
-                String varName = new String( sa, pos+1, end-start1 );
+                String varName = new String(sa, pos + 1, end - start1);
                 String value = null;
 
                 int varlen = varName.length();
@@ -179,7 +177,7 @@ public abstract class Context {
                         } else {
                             value = cmdexec.executeCommand(this, cmdCall);
                         }
-                    } else if( ch == '#' && varlen > 1 ) { // check for inline javascript, convinient way to use js
+                    } else if( ch == '#' && varlen>1 ) { // check for inline javascript, convinient way to use js
                         String js_text = varName.substring(1);
                         value = Util.executeJSString(this, js_text, null);
                     } else {
@@ -193,11 +191,11 @@ public abstract class Context {
                     int vnlen = varName.length() + 2; // including braces
 
                     //  bug fixed - by yoonforh 2002-05-28 13:39:34
-                    if( vlen > vnlen ) {
+                    if( vlen>vnlen ) {
                         extra -= (vlen - vnlen);
-                        if( extra < 0 ) {
+                        if( extra<0 ) {
                             extra = -extra;
-                            char[] t = new char[sa.length + extra * 2];
+                            char[] t = new char[sa.length + extra*2];
                             System.arraycopy(sa, 0, t, 0, sa.length);
                             sa = t;
                         }
@@ -205,12 +203,12 @@ public abstract class Context {
                     value.getChars(0, vlen, sa, pos);
                     pos += vlen;
                 }
-                from = end+1;
+                from = end + 1;
             }
             start = s.indexOf('{', from);
             if( start == -1 ) {
                 s.getChars(from, slen, sa, pos);
-                pos += slen-from;
+                pos += slen - from;
                 break;
             }
         }

@@ -7,9 +7,10 @@
 
 package com.iv.flash.api.sound;
 
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashDef;
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.util.*;
+
 import java.io.PrintStream;
 
 /**
@@ -19,20 +20,20 @@ import java.io.PrintStream;
  *
  */
 
-public abstract class Sound extends FlashDef
-{
-    public static final int COMPRESS_NONE  = 0;
-    public static final int COMPRESS_ADPCM = 1;
-    public static final int COMPRESS_MP3   = 2;
+public abstract class Sound extends FlashDef {
 
-    public static final String [] compressions = { "None", "ADPCM", "MP3" };
+    public static final int COMPRESS_NONE = 0;
+    public static final int COMPRESS_ADPCM = 1;
+    public static final int COMPRESS_MP3 = 2;
+
+    public static final String[] compressions = {"None", "ADPCM", "MP3"};
 
     public static final int RATE_5_5 = 0;
-    public static final int RATE_11  = 1;
-    public static final int RATE_22  = 2;
-    public static final int RATE_44  = 3;
+    public static final int RATE_11 = 1;
+    public static final int RATE_22 = 2;
+    public static final int RATE_44 = 3;
 
-    public static final int [] rates = { 5500, 11025, 22050, 44100 };
+    public static final int[] rates = {5500, 11025, 22050, 44100};
 
     public int compressFormat;
     public int rate;
@@ -40,18 +41,15 @@ public abstract class Sound extends FlashDef
     public boolean isStereo;
     public int sampleCount;
 
-    public int getTag()
-    {
+    public int getTag() {
         return Tag.DEFINESOUND;
     }
 
-    public void printContent( PrintStream out, String indent )
-    {
-        out.println( indent+"Sound: id="+getID()+", name='"+getName()+"'" );
+    public void printContent( PrintStream out, String indent ) {
+        out.println(indent + "Sound: id=" + getID() + ", name='" + getName() + "'");
     }
 
-    public boolean isConstant()
-    {
+    public boolean isConstant() {
         return true;
     }
 
@@ -60,15 +58,14 @@ public abstract class Sound extends FlashDef
      */
     public abstract int getSize();
 
-    protected FlashItem copyInto( FlashItem item, ScriptCopier copier )
-    {
-        super.copyInto( item, copier );
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        super.copyInto(item, copier);
 
-        ( (Sound) item ).compressFormat = compressFormat;
-        ( (Sound) item ).rate = rate;
-        ( (Sound) item ).isSample16bit = isSample16bit;
-        ( (Sound) item ).isStereo = isStereo;
-        ( (Sound) item ).sampleCount = sampleCount;
+        ((Sound) item).compressFormat = compressFormat;
+        ((Sound) item).rate = rate;
+        ((Sound) item).isSample16bit = isSample16bit;
+        ((Sound) item).isStereo = isStereo;
+        ((Sound) item).sampleCount = sampleCount;
 
         return item;
     }

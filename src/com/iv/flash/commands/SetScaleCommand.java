@@ -50,18 +50,18 @@
 
 package com.iv.flash.commands;
 
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
+
+import java.awt.geom.AffineTransform;
 
 public class SetScaleCommand extends GenericCommand {
 
-    public SetScaleCommand() {}
+    public SetScaleCommand() {
+    }
 
-    private double parseNumber( String num, double def ) {
+    private static double parseNumber( String num, double def ) {
         if( num == null ) return def;
         try {
             return Double.valueOf(num).doubleValue();
@@ -76,22 +76,22 @@ public class SetScaleCommand extends GenericCommand {
         // process corresponding flash def first
         processFlashDef(inst, file, context);
 
-        double xscale  = parseNumber( getParameter( context, "xscale" ),  1.0 );
-        double yscale  = parseNumber( getParameter( context, "yscale" ),  1.0 );
-        double rotate  = parseNumber( getParameter( context, "rotate" ),  0.0 );
-        double xoffset = parseNumber( getParameter( context, "xoffset" ), 0.0 ) * 20.0;
-        double yoffset = parseNumber( getParameter( context, "yoffset" ), 0.0 ) * 20.0;
+        double xscale = parseNumber(getParameter(context, "xscale"), 1.0);
+        double yscale = parseNumber(getParameter(context, "yscale"), 1.0);
+        double rotate = parseNumber(getParameter(context, "rotate"), 0.0);
+        double xoffset = parseNumber(getParameter(context, "xoffset"), 0.0)*20.0;
+        double yoffset = parseNumber(getParameter(context, "yoffset"), 0.0)*20.0;
 
         // M = T x I x S x R,
         // where T: translation, I: instance matrix, S: scaling, R: rotation
 
-        inst.matrix.preConcatenate( AffineTransform.getTranslateInstance( xoffset, yoffset ) );
+        inst.matrix.preConcatenate(AffineTransform.getTranslateInstance(xoffset, yoffset));
 
-        inst.matrix.scale( xscale, yscale );
+        inst.matrix.scale(xscale, yscale);
 
         if( rotate != 0.0 ) {
             double theta = (rotate/180)*Math.PI;
-            inst.matrix.rotate( theta );
+            inst.matrix.rotate(theta);
         }
 
     }

@@ -50,11 +50,10 @@
 
 package com.iv.flash.api.text;
 
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-import java.io.*;
-import java.util.*;
+
+import java.io.PrintStream;
 
 /**
  * TextRecord.
@@ -71,7 +70,8 @@ public final class TextRecord extends FlashItem {
     private int[] indexes;      // indexes of the text in font's codetable
     private int[] advances;     // advance values of the text in TWIXELS!
 
-    public TextRecord() {}
+    public TextRecord() {
+    }
 
     /**
      * Creates text record of zero size and of specified capacity
@@ -79,9 +79,9 @@ public final class TextRecord extends FlashItem {
      * @param maxSize capacity of created text record
      */
     public TextRecord( int maxSize ) {
-        text = new char[ maxSize ];
-        indexes = new int[ maxSize ];
-        advances = new int[ maxSize ];
+        text = new char[maxSize];
+        indexes = new int[maxSize];
+        advances = new int[maxSize];
         size = 0;
     }
 
@@ -89,9 +89,17 @@ public final class TextRecord extends FlashItem {
 //    public void setIndexes( int[] indexes ) { this.indexes = indexes; }
 //    public void setAdvances( int[] advances ) { this.advances = advances; }
 
-    public char[] getText() { return text; }
-    public int[] getIndexes() { return indexes; }
-    public int[] getAdvances() { return advances; }
+    public char[] getText() {
+        return text;
+    }
+
+    public int[] getIndexes() {
+        return indexes;
+    }
+
+    public int[] getAdvances() {
+        return advances;
+    }
 
     /**
      * Returns character at specified index
@@ -178,7 +186,7 @@ public final class TextRecord extends FlashItem {
      */
     public int getWidth() {
         int width = 0;
-        for( int i=0; i<size; i++ ) {
+        for( int i = 0; i<size; i++ ) {
             width += advances[i];
         }
         return width;
@@ -190,7 +198,7 @@ public final class TextRecord extends FlashItem {
      * @param font   font to update from
      */
     public void updateIndexes( Font font ) {
-        for( int i=0; i<size; i++ ) {
+        for( int i = 0; i<size; i++ ) {
             char ch = text[i];
             //System.out.print( "text["+i+"]='"+ch+"'" );
             int idx = font.getIndex(ch);
@@ -225,7 +233,7 @@ public final class TextRecord extends FlashItem {
      */
     public void add( char ch, int index, int advance ) {
         text[size] = ch;
-        add( index, advance );
+        add(index, advance);
     }
 
     /**
@@ -238,11 +246,11 @@ public final class TextRecord extends FlashItem {
     public int trimEnd() {
         int i;
         int w = 0;
-        for( i=size; --i>=0; ) {
+        for( i = size; --i>=0; ) {
             if( !Character.isWhitespace(text[i]) ) break;
             w += advances[i];
         }
-        size = i+1;
+        size = i + 1;
         return w;
     }
 
@@ -256,15 +264,15 @@ public final class TextRecord extends FlashItem {
     public int trimStart() {
         int i;
         int w = 0;
-        for( i=0; i<size; i++ ) {
+        for( i = 0; i<size; i++ ) {
             if( !Character.isWhitespace(text[i]) ) break;
             w += advances[i];
         }
         if( i != 0 ) {
             size -= i;
-            System.arraycopy( text,     i, text,     0, size );
-            System.arraycopy( advances, i, advances, 0, size );
-            System.arraycopy( indexes,  i, indexes,  0, size );
+            System.arraycopy(text, i, text, 0, size);
+            System.arraycopy(advances, i, advances, 0, size);
+            System.arraycopy(indexes, i, indexes, 0, size);
         }
         return w;
     }
@@ -298,10 +306,10 @@ public final class TextRecord extends FlashItem {
      */
     public void write( FlashOutput fob ) {
         int[] nbits = (int[]) fob.getUserData();
-        int nGlyphBits   = nbits[0];
+        int nGlyphBits = nbits[0];
         int nAdvanceBits = nbits[1];
         fob.writeByte(size);
-        for( int k=0; k<size; k++ ) {
+        for( int k = 0; k<size; k++ ) {
             fob.writeBits(indexes[k], nGlyphBits);
             fob.writeBits(advances[k], nAdvanceBits);
         }
@@ -309,9 +317,9 @@ public final class TextRecord extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"TextRecord: nGlyphs="+size );
-        for( int k=0; k<size; k++ ) {
-            out.println( indent+"    char["+k+"]='"+text[k]+"', advance["+k+"]="+advances[k] );
+        out.println(indent + "TextRecord: nGlyphs=" + size);
+        for( int k = 0; k<size; k++ ) {
+            out.println(indent + "    char[" + k + "]='" + text[k] + "', advance[" + k + "]=" + advances[k]);
         }
     }
 
@@ -322,15 +330,15 @@ public final class TextRecord extends FlashItem {
         System.arraycopy(indexes, 0, ind, 0, indexes.length);
         int[] adv = new int[advances.length];
         System.arraycopy(advances, 0, adv, 0, advances.length);
-        ((TextRecord)item).size = size;
-        ((TextRecord)item).text = txt;
-        ((TextRecord)item).indexes = ind;
-        ((TextRecord)item).advances = adv;
+        ((TextRecord) item).size = size;
+        ((TextRecord) item).text = txt;
+        ((TextRecord) item).indexes = ind;
+        ((TextRecord) item).advances = adv;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new TextRecord(), copier );
+        return copyInto(new TextRecord(), copier);
     }
 }
 

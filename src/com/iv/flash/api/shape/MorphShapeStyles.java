@@ -50,9 +50,10 @@
 
 package com.iv.flash.api.shape;
 
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+
 import java.io.PrintStream;
 
 /**
@@ -113,9 +114,9 @@ public final class MorphShapeStyles extends FlashItem {
      * @return index of specified fillstyle or -1
      */
     public int getFillStyleIndex( MorphFillStyle fs ) {
-        for( int i=0; i<fillStyles.size(); i++ ) {
+        for( int i = 0; i<fillStyles.size(); i++ ) {
             MorphFillStyle ffs = (MorphFillStyle) fillStyles.elementAt(i);
-            if( ffs == fs ) return i+1;
+            if( ffs == fs ) return i + 1;
         }
         return -1;
     }
@@ -127,9 +128,9 @@ public final class MorphShapeStyles extends FlashItem {
      * @return index of specified linestyle or -1
      */
     public int getLineStyleIndex( MorphLineStyle ls ) {
-        for( int i=0; i<lineStyles.size(); i++ ) {
+        for( int i = 0; i<lineStyles.size(); i++ ) {
             MorphLineStyle lls = (MorphLineStyle) lineStyles.elementAt(i);
-            if( lls == ls ) return i+1;
+            if( lls == ls ) return i + 1;
         }
         return -1;
     }
@@ -160,7 +161,7 @@ public final class MorphShapeStyles extends FlashItem {
      * @return maximum number of bits required to hold fillstyles' indexes
      */
     public int calcNFillBits() {
-        return Util.getMinBitsU( fillStyles.size() );
+        return Util.getMinBitsU(fillStyles.size());
     }
 
     /**
@@ -169,12 +170,12 @@ public final class MorphShapeStyles extends FlashItem {
      * @return maximum number of bits required to hold linestyles' indexes
      */
     public int calcNLineBits() {
-        return Util.getMinBitsU( lineStyles.size() );
+        return Util.getMinBitsU(lineStyles.size());
     }
 
     public void collectDeps( DepsCollector dc ) {
         int fillStyleSize = fillStyles.size();
-        for( int i=0; i<fillStyleSize; i++ ) {
+        for( int i = 0; i<fillStyleSize; i++ ) {
             MorphFillStyle fillStyle = (MorphFillStyle) fillStyles.elementAt(i);
             if( fillStyle.getBitmap() != null ) dc.addDep(fillStyle.getBitmap());
         }
@@ -182,7 +183,7 @@ public final class MorphShapeStyles extends FlashItem {
 
     public void write( FlashOutput fob ) {
         int fillStyleSize = fillStyles.size();
-        if( fillStyleSize > 254 ) {
+        if( fillStyleSize>254 ) {
             fob.writeByte(255);
             fob.writeWord(fillStyleSize);
         } else {
@@ -190,7 +191,7 @@ public final class MorphShapeStyles extends FlashItem {
         }
         fillStyles.write(fob);
         int lineStyleSize = lineStyles.size();
-        if( lineStyleSize > 254 ) {
+        if( lineStyleSize>254 ) {
             fob.writeByte(255);
             fob.writeWord(lineStyleSize);
         } else {
@@ -208,8 +209,8 @@ public final class MorphShapeStyles extends FlashItem {
         IVVector fillStyles = new IVVector(nFills);
 
         // Get each of the fill style.
-        for( int i=0; i<nFills; i++ ) {
-            fillStyles.addElement( MorphFillStyle.parse(p) );
+        for( int i = 0; i<nFills; i++ ) {
+            fillStyles.addElement(MorphFillStyle.parse(p));
         }
 
         int nLines = p.getUByte();
@@ -219,27 +220,27 @@ public final class MorphShapeStyles extends FlashItem {
         IVVector lineStyles = new IVVector(nLines);
 
         // Get each of the line styles.
-        for( int i=0; i<nLines; i++ ) {
-            lineStyles.addElement( MorphLineStyle.parse(p) );
+        for( int i = 0; i<nLines; i++ ) {
+            lineStyles.addElement(MorphLineStyle.parse(p));
         }
 
         return new MorphShapeStyles(fillStyles, lineStyles);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"MorphShapeStyles:" );
-        fillStyles.printContent(out, indent+"    ");
-        lineStyles.printContent(out, indent+"    ");
+        out.println(indent + "MorphShapeStyles:");
+        fillStyles.printContent(out, indent + "    ");
+        lineStyles.printContent(out, indent + "    ");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((MorphShapeStyles)item).fillStyles = fillStyles.getCopy(copier);
-        ((MorphShapeStyles)item).lineStyles = lineStyles.getCopy(copier);
+        ((MorphShapeStyles) item).fillStyles = fillStyles.getCopy(copier);
+        ((MorphShapeStyles) item).lineStyles = lineStyles.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new MorphShapeStyles(null, null), copier );
+        return copyInto(new MorphShapeStyles(null, null), copier);
     }
 }
 

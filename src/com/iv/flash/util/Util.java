@@ -50,18 +50,18 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.api.*;
+import com.iv.flash.api.AlphaColor;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.context.Context;
+import com.iv.flash.url.IVUrl;
 
-import com.iv.flash.cache.*;
-import com.iv.flash.url.*;
-import com.iv.flash.context.*;
-
-import java.awt.geom.Rectangle2D;
-import java.awt.geom.AffineTransform;
 import java.io.*;
-import java.net.*;
-import java.util.*;
-import java.lang.reflect.*;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.Hashtable;
+import java.util.StringTokenizer;
 
 /**
  * Utility class.
@@ -93,26 +93,26 @@ public class Util {
 
         // try to figure out install dir from classloader
         if( installDir == null ) {
-            String resource = "/"+Util.class.getName().replace('.','/')+".class";
+            String resource = "/" + Util.class.getName().replace('.', '/') + ".class";
             URL classFileURL = getResource(resource);
             String path = classFileURL.getPath();
-            if( path.startsWith("file:" ) ) {
+            if( path.startsWith("file:") ) {
                 path = path.substring(5);
-                int idx = path.lastIndexOf( "/lib/" );
+                int idx = path.lastIndexOf("/lib/");
                 if( idx != -1 ) {
-                    installDir = path.substring(0,idx);
+                    installDir = path.substring(0, idx);
                 }
             } else {
-                int idx = path.lastIndexOf( "/classes/" );
+                int idx = path.lastIndexOf("/classes/");
                 if( idx != -1 ) {
-                    installDir = path.substring(0,idx);
+                    installDir = path.substring(0, idx);
                 }
             }
         }
 
         if( installDir == null ) installDir = "";
 
-        init( installDir );
+        init(installDir);
     }
 
     /**
@@ -132,9 +132,9 @@ public class Util {
         try {
             String jVersion = System.getProperty("java.version").substring(0, 3);
             javaVersion = toDouble(jVersion, 1.2);
-            fileSeparator = System.getProperty("file.separator","/").charAt(0);
-            pathSeparator = System.getProperty("path.separator",":").charAt(0);
-            lineSeparator = System.getProperty("line.separator","\n");
+            fileSeparator = System.getProperty("file.separator", "/").charAt(0);
+            pathSeparator = System.getProperty("path.separator", ":").charAt(0);
+            lineSeparator = System.getProperty("line.separator", "\n");
         } catch( Throwable e ) {
             Log.error(Resource.get(Resource.CANTLOADSYSPROPS));
         }
@@ -159,8 +159,8 @@ public class Util {
      * @return resource URL
      */
     public static URL getResource( String resource ) {
-        ClassLoader classLoader = null;
-        URL url = null;
+        ClassLoader classLoader;
+        URL url;
 
         try {
             classLoader = Thread.currentThread().getContextClassLoader();
@@ -193,10 +193,10 @@ public class Util {
      * @return true if the specified string is "default"
      */
     public static boolean isDefault( String s ) {
-        return s.equalsIgnoreCase("default")     || s.equalsIgnoreCase("\u30c7\u30d5\u30a9\u30eb\u30c8") ||
-               s.equalsIgnoreCase("Standard")    || s.equalsIgnoreCase("D\u00e9faut")                    ||
-               s.equalsIgnoreCase("Padr\u00e3o") || s.equalsIgnoreCase("Predeterminado")                 ||
-               s.equalsIgnoreCase("Predefinita");
+        return s.equalsIgnoreCase("default") || s.equalsIgnoreCase("\u30c7\u30d5\u30a9\u30eb\u30c8") ||
+                s.equalsIgnoreCase("Standard") || s.equalsIgnoreCase("D\u00e9faut") ||
+                s.equalsIgnoreCase("Padr\u00e3o") || s.equalsIgnoreCase("Predeterminado") ||
+                s.equalsIgnoreCase("Predefinita");
     }
 
     /**
@@ -209,7 +209,7 @@ public class Util {
     public static int toInt( String v, int def ) {
         if( v == null ) return def;
         try {
-            return Integer.valueOf( v ).intValue();
+            return Integer.valueOf(v).intValue();
         } catch( NumberFormatException e ) {
             return def;
         }
@@ -225,7 +225,7 @@ public class Util {
     public static long toLong( String v, long def ) {
         if( v == null ) return def;
         try {
-            return Long.valueOf( v ).longValue();
+            return Long.valueOf(v).longValue();
         } catch( NumberFormatException e ) {
             return def;
         }
@@ -241,7 +241,7 @@ public class Util {
     public static double toDouble( String v, double def ) {
         if( v == null ) return def;
         try {
-            return Double.valueOf( v ).doubleValue();
+            return Double.valueOf(v).doubleValue();
         } catch( NumberFormatException e ) {
             return def;
         }
@@ -270,20 +270,20 @@ public class Util {
         if( v == null || v.length() == 0 ) return def;
         if( v.charAt(0) == '#' ) {
             try {
-                long rgba = Long.parseLong( v.substring(1), 16 );
-                if( v.length() <= 7 ) rgba |= 0xff000000L;  // + alpha
+                long rgba = Long.parseLong(v.substring(1), 16);
+                if( v.length()<=7 ) rgba |= 0xff000000L;  // + alpha
                 //System.out.println( v+"->"+Util.d2h((int)rgba) );
-                return new AlphaColor( (int) rgba );
+                return new AlphaColor((int) rgba);
             } catch( NumberFormatException e ) {
                 return def;
             }
         } else {
-            AlphaColor c = null;
+            AlphaColor c;
             try {
                 int value = (int) Double.parseDouble(v);
                 c = new AlphaColor(value);
                 c.setAlpha(0xFF);
-            } catch (NumberFormatException ex) {
+            } catch( NumberFormatException ex ) {
                 c = AlphaColor.getColor(v);
             }
             if( c == null ) return def;
@@ -309,13 +309,13 @@ public class Util {
 
         if( line == null ) return null;
         int cur = line.indexOf('\\');
-        if( cur < 0 ) return line;
+        if( cur<0 ) return line;
 
         int length = line.length();
-        StringBuffer sb = new StringBuffer( line );
-        sb.setLength( cur++ );
+        StringBuffer sb = new StringBuffer(line);
+        sb.setLength(cur++);
 
-        for(; cur < length; ) {
+        for( ; cur<length; ) {
             char ch = line.charAt(cur);
             switch( ch ) {
                 case 'n':
@@ -326,38 +326,41 @@ public class Util {
                     break;
                 case '0':
                     cur++;
-                    if( cur >= length ) sb.append( 0 );
+                    if( cur>=length )
+                        sb.append(0);
                     else {
                         if( line.charAt(cur) == 'x' || line.charAt(cur) == 'X' ) {
                             // hex
-                            int code = 0;;
-                            for( int l=++cur; cur<length && cur-l<4; cur++ ) {
+                            int code = 0;
+                            ;
+                            for( int l = ++cur; cur<length && cur - l<4; cur++ ) {
                                 char c = line.charAt(cur);
-                                if( c >= '0' && c <= '9' ) {
-                                    code = (code<<4) + (c-'0');
-                                } else if( c >= 'a' && c <= 'f' ) {
-                                    code = (code<<4) + (c-'a'+10);
-                                } else if( c >= 'A' && c <= 'F' ) {
-                                    code = (code<<4) + (c-'A'+10);
+                                if( c>='0' && c<='9' ) {
+                                    code = (code << 4) + (c - '0');
+                                } else if( c>='a' && c<='f' ) {
+                                    code = (code << 4) + (c - 'a' + 10);
+                                } else if( c>='A' && c<='F' ) {
+                                    code = (code << 4) + (c - 'A' + 10);
                                 } else {
                                     break;
                                 }
                             }
                             cur--;
-                            sb.append( (char) code );
+                            sb.append((char) code);
                         } else {
                             // oct
-                            int code = 0;;
-                            for( int l=cur; cur<length && cur-l<6; cur++ ) {
+                            int code = 0;
+                            ;
+                            for( int l = cur; cur<length && cur - l<6; cur++ ) {
                                 char c = line.charAt(cur);
-                                if( c >= '0' && c <= '7' ) {
-                                    code = (code<<3) + (c-'0');
+                                if( c>='0' && c<='7' ) {
+                                    code = (code << 3) + (c - '0');
                                 } else {
                                     break;
                                 }
                             }
                             cur--;
-                            sb.append( (char) code );
+                            sb.append((char) code);
                         }
                     }
                     break;
@@ -366,28 +369,28 @@ public class Util {
                     break;
             }
             cur++;
-            int end = line.indexOf( '\\', cur );
-            if( end < 0 ) {
-                sb.append( line.substring( cur, length) );
+            int end = line.indexOf('\\', cur);
+            if( end<0 ) {
+                sb.append(line.substring(cur, length));
                 break;
             }
-            int l = end-cur;
+            int l = end - cur;
             if( l == 0 ) {
                 cur++;
             } else {
-                sb.append( line.substring( cur, end) );
-                cur = end+1;
+                sb.append(line.substring(cur, end));
+                cur = end + 1;
             }
         }
 
-        return new String( sb );
+        return new String(sb);
     }
 
     /**
      * Converts byte to unsigned byte.
      */
-    public static int getUByte(byte a) {
-        return a & 0xff;
+    public static int getUByte( byte a ) {
+        return a&0xff;
     }
 
     /**
@@ -397,8 +400,8 @@ public class Util {
      * @param b      high byte
      * @return signed word
      */
-    public static int getWord(byte a, byte b) {
-        return (a&0xff) | (b << 8);
+    public static int getWord( byte a, byte b ) {
+        return (a&0xff)|(b << 8);
     }
 
     /**
@@ -408,8 +411,8 @@ public class Util {
      * @param b      high byte
      * @return unsigned word
      */
-    public static int getUWord(byte a, byte b) {
-        return (a&0xff) | ((b&0xff) << 8);
+    public static int getUWord( byte a, byte b ) {
+        return (a&0xff)|((b&0xff) << 8);
     }
 
     /**
@@ -421,8 +424,8 @@ public class Util {
      * @param d      3 byte (high)
      * @return signed dword
      */
-    public static int getDWord(byte a, byte b, byte c, byte d) {
-        return (a&0xff) | ((b&0xff) << 8) | ((c&0xff) << 16) | (d << 24);
+    public static int getDWord( byte a, byte b, byte c, byte d ) {
+        return (a&0xff)|((b&0xff) << 8)|((c&0xff) << 16)|(d << 24);
     }
 
     /**
@@ -434,8 +437,8 @@ public class Util {
      * @param d      3 byte (high)
      * @return unsigned dword
      */
-    public static int getUDWord(byte a, byte b, byte c, byte d) {
-        return (a&0xff) | ((b&0xff) << 8) | ((c&0xff) << 16) | ((d&0xff) << 24);
+    public static int getUDWord( byte a, byte b, byte c, byte d ) {
+        return (a&0xff)|((b&0xff) << 8)|((c&0xff) << 16)|((d&0xff) << 24);
     }
 
     /**
@@ -447,8 +450,8 @@ public class Util {
      */
     public static int getMax( int[] arr, int size ) {
         int max = Integer.MIN_VALUE;
-        for( int i=0; i<size; i++ ) {
-            if( arr[i] > max ) max = arr[i];
+        for( int i = 0; i<size; i++ ) {
+            if( arr[i]>max ) max = arr[i];
         }
         return max;
     }
@@ -460,7 +463,7 @@ public class Util {
      * @return maximim element of the array
      */
     public static int getMax( int[] arr ) {
-        return getMax( arr, arr.length );
+        return getMax(arr, arr.length);
     }
 
     /**
@@ -471,9 +474,9 @@ public class Util {
      * @return maximum of two numbers
      */
     public static int getMax( int a, int b ) {
-        if( a < 0 ) a = -a;
-        if( b < 0 ) b = -b;
-        if( a >= b ) return a;
+        if( a<0 ) a = -a;
+        if( b<0 ) b = -b;
+        if( a>=b ) return a;
         return b;
     }
 
@@ -486,11 +489,11 @@ public class Util {
      * @return maximum of three numbers
      */
     public static int getMax( int a, int b, int c ) {
-        if( a < 0 ) a = -a;
-        if( b < 0 ) b = -b;
-        if( c < 0 ) c = -c;
-        if( a >= b && a >= c ) return a;
-        if( b >= a && b >= c ) return b;
+        if( a<0 ) a = -a;
+        if( b<0 ) b = -b;
+        if( c<0 ) c = -c;
+        if( a>=b && a>=c ) return a;
+        if( b>=a && b>=c ) return b;
         return c;
     }
 
@@ -504,34 +507,34 @@ public class Util {
      * @return maximum of four specified numbers
      */
     public static int getMax( int a, int b, int c, int d ) {
-        if( a < 0 ) a = -a;
-        if( b < 0 ) b = -b;
-        if( c < 0 ) c = -c;
-        if( d < 0 ) d = -d;
+        if( a<0 ) a = -a;
+        if( b<0 ) b = -b;
+        if( c<0 ) c = -c;
+        if( d<0 ) d = -d;
 
-        if( a > b ) {
-            if( a > c ) {
-                if( a > d ) {
+        if( a>b ) {
+            if( a>c ) {
+                if( a>d ) {
                     return a;
                 } else {
                     return d;
                 }
             } else {
-                if( c > d ) {
+                if( c>d ) {
                     return c;
                 } else {
                     return d;
                 }
             }
         } else {
-            if( b > c ) {
-                if( b > d ) {
+            if( b>c ) {
+                if( b>d ) {
                     return b;
                 } else {
                     return d;
                 }
             } else {
-                if( c > d ) {
+                if( c>d ) {
                     return c;
                 } else {
                     return d;
@@ -547,12 +550,12 @@ public class Util {
      * @return number of significant bits for signed integer
      */
     public static int getMinBitsS( int v ) {
-        if( v < 0 ) v = -v;
-        return getMinBitsU( v )+1;
+        if( v<0 ) v = -v;
+        return getMinBitsU(v) + 1;
     }
 
     private static final int[] BITS_LENGTH = {
-    //  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F
+        //  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F
         0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4
     };
 
@@ -564,14 +567,17 @@ public class Util {
      */
     public static int getMinBitsU( int v ) {
         int n = 0;
-        if( (v & ~0xffff) != 0 ) {
-            n+=16; v >>>= 16;
+        if( (v&~0xffff) != 0 ) {
+            n += 16;
+            v >>>= 16;
         }
-        if( (v & ~0x00ff) != 0 ) {
-            n+= 8; v >>>=  8;
+        if( (v&~0x00ff) != 0 ) {
+            n += 8;
+            v >>>= 8;
         }
-        if( (v & ~0x000f) != 0 ) {
-            n+= 4; v >>>=  4;
+        if( (v&~0x000f) != 0 ) {
+            n += 4;
+            v >>>= 4;
         }
         // for( ; v != 0; n++ ) v >>>= 1;
         n += BITS_LENGTH[v];
@@ -583,7 +589,7 @@ public class Util {
      * -------------------------------------------------------------------------- */
 
     private static final double FRACTION_DBL = (double) 0x10000;
-    private static final float  FRACTION_FLT = (float) 0x10000;
+    private static final float FRACTION_FLT = (float) 0x10000;
 
     /**
      * Converts fixed Flash value into double
@@ -592,7 +598,7 @@ public class Util {
      * @return double value
      */
     public static double fixed2double( int value ) {
-        return (double)value / FRACTION_DBL;
+        return (double) value/FRACTION_DBL;
     }
 
     /**
@@ -602,7 +608,7 @@ public class Util {
      * @return float value
      */
     public static float fixed2float( int value ) {
-        return (float)value / FRACTION_FLT;
+        return (float) value/FRACTION_FLT;
     }
 
     /**
@@ -612,7 +618,7 @@ public class Util {
      * @return fixed value
      */
     public static int double2fixed( double value ) {
-        return (int) (value * FRACTION_DBL);
+        return (int) (value*FRACTION_DBL);
     }
 
     /**
@@ -622,7 +628,7 @@ public class Util {
      * @return fixed value
      */
     public static int float2fixed( float value ) {
-        return (int) (value * FRACTION_FLT);
+        return (int) (value*FRACTION_FLT);
     }
 
     /**
@@ -632,7 +638,7 @@ public class Util {
      * @return double value
      */
     public static double twips2double( int value ) {
-        return (double)value / 20.0;
+        return (double) value/20.0;
     }
 
     /**
@@ -642,7 +648,7 @@ public class Util {
      * @return float value
      */
     public static float twips2float( int value ) {
-        return (float)value / 20.0f;
+        return (float) value/20.0f;
     }
 
     /**
@@ -652,7 +658,7 @@ public class Util {
      * @return twips value
      */
     public static int double2twips( double value ) {
-        return (int) (value * 20.0);
+        return (int) (value*20.0);
     }
 
     /**
@@ -662,13 +668,13 @@ public class Util {
      * @return twips value
      */
     public static int float2twips( float value ) {
-        return (int) (value * 20.0f);
+        return (int) (value*20.0f);
     }
 
     private static final char[] digits = {
-        '0' , '1' , '2' , '3' , '4' , '5' ,
-        '6' , '7' , '8' , '9' , 'a' , 'b' ,
-        'c' , 'd' , 'e' , 'f'
+        '0', '1', '2', '3', '4', '5',
+        '6', '7', '8', '9', 'a', 'b',
+        'c', 'd', 'e', 'f'
     };
 
     /**
@@ -679,9 +685,9 @@ public class Util {
      */
     public static String b2h( int v ) {
         char[] r = new char[2];
-        r[0] = digits[ (v&0xf0)>>4 ];
-        r[1] = digits[ (v&0x0f)    ];
-        return new String( r );
+        r[0] = digits[(v&0xf0) >> 4];
+        r[1] = digits[(v&0x0f)];
+        return new String(r);
     }
 
     /**
@@ -692,11 +698,11 @@ public class Util {
      */
     public static String w2h( int v ) {
         char[] r = new char[4];
-        r[0] = digits[ (v&0xf000)>>12 ];
-        r[1] = digits[ (v&0x0f00)>>8  ];
-        r[2] = digits[ (v&0x00f0)>>4  ];
-        r[3] = digits[ (v&0x000f)     ];
-        return new String( r );
+        r[0] = digits[(v&0xf000) >> 12];
+        r[1] = digits[(v&0x0f00) >> 8];
+        r[2] = digits[(v&0x00f0) >> 4];
+        r[3] = digits[(v&0x000f)];
+        return new String(r);
     }
 
     /**
@@ -707,15 +713,15 @@ public class Util {
      */
     public static String d2h( int v ) {
         char[] r = new char[8];
-        r[0] = digits[ (v&0xf0000000)>>>28 ];
-        r[1] = digits[ (v&0x0f000000)>>24 ];
-        r[2] = digits[ (v&0x00f00000)>>20 ];
-        r[3] = digits[ (v&0x000f0000)>>16 ];
-        r[4] = digits[ (v&0x0000f000)>>12 ];
-        r[5] = digits[ (v&0x00000f00)>>8  ];
-        r[6] = digits[ (v&0x000000f0)>>4  ];
-        r[7] = digits[ (v&0x0000000f)     ];
-        return new String( r );
+        r[0] = digits[(v&0xf0000000) >>> 28];
+        r[1] = digits[(v&0x0f000000) >> 24];
+        r[2] = digits[(v&0x00f00000) >> 20];
+        r[3] = digits[(v&0x000f0000) >> 16];
+        r[4] = digits[(v&0x0000f000) >> 12];
+        r[5] = digits[(v&0x00000f00) >> 8];
+        r[6] = digits[(v&0x000000f0) >> 4];
+        r[7] = digits[(v&0x0000000f)];
+        return new String(r);
     }
 
     /**
@@ -731,18 +737,18 @@ public class Util {
 
     private static void _dump( byte[] buffer, int pos, int size, PrintStream out ) {
         if( size == 0 ) return;
-        for( int i=0; i<16; i++ ) {
-            if( i >= size ) {
-                out.print( ".. " );
+        for( int i = 0; i<16; i++ ) {
+            if( i>=size ) {
+                out.print(".. ");
             } else {
-                out.print( b2h(buffer[pos+i])+' ' );
+                out.print(b2h(buffer[pos + i]) + ' ');
             }
         }
-        for( int i=0; i<16; i++ ) {
-            if( i >= size ) {
-                out.print( " " );
+        for( int i = 0; i<16; i++ ) {
+            if( i>=size ) {
+                out.print(" ");
             } else {
-                out.print( toPrint( (char) buffer[pos+i] ) );
+                out.print(toPrint((char) buffer[pos + i]));
             }
         }
     }
@@ -756,14 +762,14 @@ public class Util {
      * @param out    stream to print the dump to
      */
     public static void dump( byte[] buffer, int start, int size, PrintStream out ) {
-        StringBuffer sb = new StringBuffer();
+        //StringBuffer sb = new StringBuffer();
         int pos = 0;
-        for( int i=0; i<size/16; i++ ) {
-            _dump( buffer, start+pos, 16, out );
+        for( int i = 0; i<size/16; i++ ) {
+            _dump(buffer, start + pos, 16, out);
             pos += 16;
             out.println();
         }
-        _dump( buffer, start+pos, size-pos, out );
+        _dump(buffer, start + pos, size - pos, out);
         out.println();
     }
 
@@ -786,10 +792,10 @@ public class Util {
      */
     public static String concatFileNames( String path, String name ) {
         if( path.length() == 0 ) return name;
-        char ch = path.charAt( path.length()-1 );
+        char ch = path.charAt(path.length() - 1);
         if( ch != '\\' && ch != '/' ) path += fileSeparator;
-        if( name.charAt(0) == '/' || name.charAt(0) == '\\' ) return path+name.substring(1);
-        return path+name;
+        if( name.charAt(0) == '/' || name.charAt(0) == '\\' ) return path + name.substring(1);
+        return path + name;
     }
 
     /**
@@ -814,10 +820,10 @@ public class Util {
      * @return jgenerator absolute file
      */
     public static File getSysFile( String name ) {
-        name = translatePath( name );
-        File file = new File( name );
+        name = translatePath(name);
+        File file = new File(name);
         if( file.isAbsolute() ) return file;
-        return new File( installDir, name );
+        return new File(installDir, name);
     }
 
     /**
@@ -846,13 +852,13 @@ public class Util {
     public static URL toURL( File file ) throws MalformedURLException {
         String path = file.getAbsolutePath();
         if( fileSeparator != '/' ) {
-            path = path.replace( fileSeparator, '/' );
+            path = path.replace(fileSeparator, '/');
         }
         if( path.charAt(0) != '/' ) {
-            path = '/'+path;
+            path = '/' + path;
         }
         if( !path.endsWith("/") && file.isDirectory() ) {
-            path = path+'/';
+            path = path + '/';
         }
         return new URL("file", "", path);
     }
@@ -869,11 +875,12 @@ public class Util {
         InputStream is = null;
         try {
             is = url.getInputStream();
-            fob = new FlashBuffer( is );
+            fob = new FlashBuffer(is);
         } finally {
             try {
                 if( is != null ) is.close();
-            } catch( Exception e ) {}
+            } catch( Exception e ) {
+            }
         }
 
         return fob;
@@ -928,9 +935,9 @@ public class Util {
             PrintStream out = new PrintStream(fb.getOutputStream());
             Class clazz = Class.forName("com.iv.flash.js.JSHelper");
             Method exec = clazz.getMethod(method,
-                                    new Class[] {String.class, String[].class,
-                                                 PrintStream.class, Context.class});
-            exec.invoke(null, new Object[] {s, parms, out, context});
+                                          new Class[]{String.class, String[].class,
+                                                      PrintStream.class, Context.class});
+            exec.invoke(null, new Object[]{s, parms, out, context});
             out.flush();
             return fb.toString();
         } catch( Throwable e ) {
@@ -950,9 +957,9 @@ public class Util {
      * @exception IVException
      */
     public static Hashtable parseUrlParms( String s, int idx ) {
-        s = s.substring(idx+1);
+        s = s.substring(idx + 1);
         Hashtable parms = new Hashtable();
-        StringTokenizer st = new StringTokenizer(s,"&");
+        StringTokenizer st = new StringTokenizer(s, "&");
         while( st.hasMoreTokens() ) {
             String token = st.nextToken();
             idx = token.indexOf('=');
@@ -960,7 +967,7 @@ public class Util {
                 parms.put(decodeURLEncoded(token).toLowerCase(), "");
             } else {
                 String name = decodeURLEncoded(token.substring(0, idx)).toLowerCase();
-                String value = decodeURLEncoded(token.substring(idx+1));
+                String value = decodeURLEncoded(token.substring(idx + 1));
                 parms.put(name, value);
             }
         }
@@ -977,14 +984,14 @@ public class Util {
         if( s.indexOf('+')<0 && s.indexOf('%')<0 ) return s;
 
         StringBuffer sb = new StringBuffer(s.length());
-        for( int i=0; i<s.length(); i++ ) {
+        for( int i = 0; i<s.length(); i++ ) {
             char ch = s.charAt(i);
             if( ch == '+' ) {
                 sb.append(' ');
             } else if( ch == '%' ) {
-                ch = (char) Integer.parseInt(s.substring(i+1,i+3), 16);
+                ch = (char) Integer.parseInt(s.substring(i + 1, i + 3), 16);
                 sb.append(ch);
-                i+=2;
+                i += 2;
             } else {
                 sb.append(ch);
             }

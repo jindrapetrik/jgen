@@ -50,16 +50,15 @@
 
 package com.iv.flash.api.text;
 
-import java.io.*;
-import java.util.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
+import com.iv.flash.api.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
 
-import com.iv.flash.api.*;
-import com.iv.flash.api.text.*;
-import com.iv.flash.context.Context;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
+import java.io.UnsupportedEncodingException;
 
 /**
  * This class represent MM Generator undocumented text tag.
@@ -71,8 +70,8 @@ import com.iv.flash.context.Context;
 public final class Text extends FlashDef implements TextBlock {
 
     public static final int PROPERTY_CONTROLLED = 0;
-    public static final int MM_STYLE            = 1;
-    public static final int JG_STYLE            = 2;
+    public static final int MM_STYLE = 1;
+    public static final int JG_STYLE = 2;
 
     private boolean withAlpha;              // true if color of change record has alpha
     private Rectangle2D bounds;             // original bounds of the text
@@ -82,9 +81,10 @@ public final class Text extends FlashDef implements TextBlock {
     private IVVector items = new IVVector();// vector of TextItems
     private TextLayout myLayout;            // layout of this text
 
-    public Text() {}
+    public Text() {
+    }
 
-    public Text( boolean withAlpha )    {
+    public Text( boolean withAlpha ) {
         this.withAlpha = withAlpha;
     }
 
@@ -119,7 +119,7 @@ public final class Text extends FlashDef implements TextBlock {
      */
     public IVVector getTextRecords( Font font ) {
         layout();
-        return myLayout.getTextRecords( font );
+        return myLayout.getTextRecords(font);
     }
 
     /**
@@ -157,36 +157,36 @@ public final class Text extends FlashDef implements TextBlock {
     }
 
     protected void doLayout() {
-        myLayout = new TextLayout(this,genBounds!=null?genBounds:bounds);
+        myLayout = new TextLayout(this, genBounds != null? genBounds: bounds);
         myLayout.layout();
     }
 
     public void collectDeps( DepsCollector dc ) {
-        for( int i=0; i<items.size(); i++ ) {
+        for( int i = 0; i<items.size(); i++ ) {
             TextItem t = (TextItem) items.elementAt(i);
-            if( t.font != null ) dc.addDep( t.font );
+            if( t.font != null ) dc.addDep(t.font);
         }
     }
 
     public void collectFonts( FontsCollector fc ) {
-        for( int i=0; i<items.size(); i++ ) {
+        for( int i = 0; i<items.size(); i++ ) {
             TextItem t = (TextItem) items.elementAt(i);
-            if( t.font != null ) fc.addFont( t.font, this );
+            if( t.font != null ) fc.addFont(t.font, this);
         }
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
         if( myLayout != null ) return;
-        for( int i=0; i<items.size(); i++ ) {
+        for( int i = 0; i<items.size(); i++ ) {
             TextItem t = (TextItem) items.elementAt(i);
-            t.apply( context );
+            t.apply(context);
         }
         // after applying context text bound could be changed, so we need to layout text
         doLayout();
     }
 
     public boolean isConstant() {
-        for( int i=0; i<items.size(); i++ ) {
+        for( int i = 0; i<items.size(); i++ ) {
             TextItem t = (TextItem) items.elementAt(i);
             if( !t.isConstant() ) return false;
         }
@@ -208,7 +208,7 @@ public final class Text extends FlashDef implements TextBlock {
     }
 
     public void setBounds( int x, int y, int width, int height ) {
-        setBounds( GeomHelper.newRectangle(x,y,width,height) );
+        setBounds(GeomHelper.newRectangle(x, y, width, height));
     }
 
     /**
@@ -260,11 +260,11 @@ public final class Text extends FlashDef implements TextBlock {
      */
     public static FlashDef parse( Parser p, boolean withAlpha ) {
         if( !p.getFile().isTemplate() ) {
-            return LazyText.parse( p, withAlpha );
+            return LazyText.parse(p, withAlpha);
         } else {
-            Text text = new Text( withAlpha );
+            Text text = new Text(withAlpha);
             // get id
-            text.setID( p.getUWord() );
+            text.setID(p.getUWord());
             // get bounds and matrix
             text.bounds = p.getRect();
             text.matrix = p.getMatrix();
@@ -286,17 +286,17 @@ public final class Text extends FlashDef implements TextBlock {
 
         TextItem item = new TextItem();
         boolean wasText = false;
-        for(;;) {
+        for( ; ; ) {
             int code = p.getUByte();
             if( code == 0 ) {
-                items.addElement( item );
+                items.addElement(item);
                 break;
             }
             if( (code&0x80) != 0 ) {
                 // control record
                 if( wasText ) {
                     // save text item from previous record
-                    items.addElement( item );
+                    items.addElement(item);
                     item = (TextItem) item.getCopy(null);
                     item.text = null;
                     wasText = false;
@@ -307,7 +307,7 @@ public final class Text extends FlashDef implements TextBlock {
                         item.style = p.getUByte();
                         break;
                     case 1:   // font id
-                        item.font = ((FontDef)p.getDef(p.getUWord())).getFont();
+                        item.font = ((FontDef) p.getDef(p.getUWord())).getFont();
                         break;
                     case 2:   // font height
                         item.height = p.getUWord();
@@ -338,7 +338,7 @@ public final class Text extends FlashDef implements TextBlock {
                         break;
                     default:
                         // there is nothing we can do, so just eat one byte
-                        Log.logRB( Resource.UNKNOWNGENTEXT, new Object[] {Util.b2h(code)} );
+                        Log.logRB(Resource.UNKNOWNGENTEXT, new Object[]{Util.b2h(code)});
                         p.getUByte();
                         break;
                 }
@@ -373,7 +373,7 @@ public final class Text extends FlashDef implements TextBlock {
                     //System.out.println("normal: '"+mystr+"'\n");
                 }
 
-                item.text = item.text == null? mystr: item.text+mystr;
+                item.text = item.text == null? mystr: item.text + mystr;
 
                 p.skip(length);
 
@@ -397,15 +397,15 @@ public final class Text extends FlashDef implements TextBlock {
      */
     public static int gen2DBCSbytes( byte[] buf, int pos, int length, byte[] outbuf ) {
         int size = 0;
-        for( int i=0; i<length; i+=2 ) {
+        for( int i = 0; i<length; i += 2 ) {
             byte hi = buf[pos++];
             byte lo = buf[pos++];
             if( lo == 0 ) {
                 outbuf[size++] = hi;
             } else {
-                outbuf[size+1] = hi;
+                outbuf[size + 1] = hi;
                 outbuf[size] = lo;
-                size+=2;
+                size += 2;
             }
         }
         return size;
@@ -425,13 +425,13 @@ public final class Text extends FlashDef implements TextBlock {
      */
     public static int gen2DBCSchars( byte[] buf, int pos, int length, char[] outbuf ) {
         int size = 0;
-        for( int i=0; i<length; i+=2 ) {
+        for( int i = 0; i<length; i += 2 ) {
             int hi = buf[pos++]&0xff;
             int lo = buf[pos++]&0xff;
             if( lo == 0 ) {
                 outbuf[size++] = (char) hi;
             } else {
-                outbuf[size++] = (char) ((hi<<8) | lo);
+                outbuf[size++] = (char) ((hi << 8)|lo);
             }
         }
         return size;
@@ -443,7 +443,7 @@ public final class Text extends FlashDef implements TextBlock {
 
     public void write( FlashOutput fob, FlashDef def ) {
         int start = fob.getPos();     // save for tag
-        fob.skip( 6 );    // 6 - long tag
+        fob.skip(6);    // 6 - long tag
         fob.writeDefID(def);
 
         layout();
@@ -452,48 +452,48 @@ public final class Text extends FlashDef implements TextBlock {
 
         myLayout.write(fob);
 
-        int size = fob.getPos()-start-6;  // 6 - long tag
+        int size = fob.getPos() - start - 6;  // 6 - long tag
         // we need to generate Tag.DEFINETEXT2 all the time tag because from generator text we get rgba colors
-        fob.writeLongTagAt(Tag.DEFINETEXT2, size, start );
+        fob.writeLongTagAt(Tag.DEFINETEXT2, size, start);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Text: id="+getID() );
-        out.println( indent+"    bounds: "+bounds );
-        out.println( indent+"    genBounds: "+genBounds );
-        out.println( indent+"    "+matrix );
+        out.println(indent + "Text: id=" + getID());
+        out.println(indent + "    bounds: " + bounds);
+        out.println(indent + "    genBounds: " + genBounds);
+        out.println(indent + "    " + matrix);
 
         TextItem last = new TextItem();
-        for( int i=0; i<items.size(); i++ ) {
+        for( int i = 0; i<items.size(); i++ ) {
             TextItem t = (TextItem) items.elementAt(i);
-            out.println( indent+"    TextItem: '"+t.text+"'" );
-            if( t.font        != last.font        ) out.println( indent+"      font  : '"+t.font.getFontName()+"'" );
-            if( t.height      != last.height      ) out.println( indent+"      height: "+t.height );
-            if( t.style       != last.style       ) out.println( indent+"      style : "+t.style );
-            if( t.align       != last.align       ) out.println( indent+"      align : "+t.align );
-            if( t.indent      != last.indent      ) out.println( indent+"      indent: "+t.indent );
-            if( t.linesp      != last.linesp      ) out.println( indent+"      linesp: "+t.linesp );
-            if( t.kerning     != last.kerning     ) out.println( indent+"      kerning: "+t.kerning );
-            if( t.script      != last.script      ) out.println( indent+"      script: "+t.script );
-            if( t.marginleft  != last.marginleft  ) out.println( indent+"      margin left: "+t.marginleft );
-            if( t.marginright != last.marginright ) out.println( indent+"      margin right : "+t.marginright );
-            if( t.color       != last.color       ) t.color.printContent(out, indent+"      ");
+            out.println(indent + "    TextItem: '" + t.text + "'");
+            if( t.font != last.font ) out.println(indent + "      font  : '" + t.font.getFontName() + "'");
+            if( t.height != last.height ) out.println(indent + "      height: " + t.height);
+            if( t.style != last.style ) out.println(indent + "      style : " + t.style);
+            if( t.align != last.align ) out.println(indent + "      align : " + t.align);
+            if( t.indent != last.indent ) out.println(indent + "      indent: " + t.indent);
+            if( t.linesp != last.linesp ) out.println(indent + "      linesp: " + t.linesp);
+            if( t.kerning != last.kerning ) out.println(indent + "      kerning: " + t.kerning);
+            if( t.script != last.script ) out.println(indent + "      script: " + t.script);
+            if( t.marginleft != last.marginleft ) out.println(indent + "      margin left: " + t.marginleft);
+            if( t.marginright != last.marginright ) out.println(indent + "      margin right : " + t.marginright);
+            if( t.color != last.color ) t.color.printContent(out, indent + "      ");
             last = t;
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Text)item).withAlpha = withAlpha;
-        ((Text)item).bounds = (Rectangle2D) bounds.clone();
-        ((Text)item).genBounds = genBounds==null?null:(Rectangle2D)genBounds.clone();
-        ((Text)item).matrix = (AffineTransform) matrix.clone();
-        ((Text)item).items = items.getCopy(copier);
-        ((Text)item).myLayout = myLayout==null?null:myLayout.getCopy(copier);
+        super.copyInto(item, copier);
+        ((Text) item).withAlpha = withAlpha;
+        ((Text) item).bounds = (Rectangle2D) bounds.clone();
+        ((Text) item).genBounds = genBounds == null? null: (Rectangle2D) genBounds.clone();
+        ((Text) item).matrix = (AffineTransform) matrix.clone();
+        ((Text) item).items = items.getCopy(copier);
+        ((Text) item).myLayout = myLayout == null? null: myLayout.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Text(), copier );
+        return copyInto(new Text(), copier);
     }
 }

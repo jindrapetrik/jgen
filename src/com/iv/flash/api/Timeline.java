@@ -50,11 +50,11 @@
 
 package com.iv.flash.api;
 
-import com.iv.flash.util.*;
 import com.iv.flash.context.Context;
-import java.io.*;
-import java.util.*;
-import java.awt.geom.*;
+import com.iv.flash.util.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 /**
  * Flash timeline
@@ -70,13 +70,14 @@ public final class Timeline extends IVVector {
     /**
      * Creates empty timeline
      */
-    public Timeline() {}
+    public Timeline() {
+    }
 
     /**
      * Creates empty timeline of specified capacity
      */
     public Timeline( int capacity ) {
-        super( capacity );
+        super(capacity);
     }
 
     /**
@@ -87,7 +88,7 @@ public final class Timeline extends IVVector {
      * @param data   vector of Frames
      */
     public Timeline( IVVector data ) {
-        super( data );
+        super(data);
     }
 
     /**
@@ -107,7 +108,7 @@ public final class Timeline extends IVVector {
      * @param o      frame to be added
      */
     public void addFrame( Frame o ) {
-        addElement( o );
+        addElement(o);
     }
 
     /**
@@ -127,7 +128,7 @@ public final class Timeline extends IVVector {
      * @return removed frame
      */
     public Frame removeFrameAt( int index ) {
-        return (Frame) removeElementAt( index );
+        return (Frame) removeElementAt(index);
     }
 
     /**
@@ -136,7 +137,7 @@ public final class Timeline extends IVVector {
      * @param o      frame to be removed
      */
     public void removeFrame( Frame o ) {
-        removeElement( o );
+        removeElement(o);
     }
 
     /**
@@ -146,7 +147,7 @@ public final class Timeline extends IVVector {
      * @return frame at specified index
      */
     public Frame getFrameAt( int index ) {
-        return (Frame) elementAt( index );
+        return (Frame) elementAt(index);
     }
 
     /**
@@ -156,7 +157,7 @@ public final class Timeline extends IVVector {
      * @param index  specified index
      */
     public void setFrameAt( Frame o, int index ) {
-        setElementAt( o , index );
+        setElementAt(o, index);
     }
 
     /**
@@ -168,9 +169,9 @@ public final class Timeline extends IVVector {
      * @param num    number of empty frames to insert
      */
     public void insertFrames( int from, int num ) {
-        insertObjects( from, num );
-        for( int i=from; i<from+num; i++ ) {
-            setFrameAt( new Frame(), i );
+        insertObjects(from, num);
+        for( int i = from; i<from + num; i++ ) {
+            setFrameAt(new Frame(), i);
         }
     }
 
@@ -181,7 +182,7 @@ public final class Timeline extends IVVector {
      * @return new inserted frame
      */
     public Frame insertFrame( int index ) {
-        insertFrames( index, 1 );
+        insertFrames(index, 1);
         return getFrameAt(index);
     }
 
@@ -202,7 +203,7 @@ public final class Timeline extends IVVector {
      * @param fob    flash buffer to write to
      */
     public void write( FlashOutput fob ) {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
             fo.write(fob);
         }
@@ -217,42 +218,42 @@ public final class Timeline extends IVVector {
      * @param dc     dependencies collector used when writing
      */
     public void generate( FlashOutput fob, DepsCollector dc ) {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
-            fo.generate( fob, dc );
+            fo.generate(fob, dc);
         }
     }
 
     public void collectDeps( DepsCollector dc ) {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
             fo.collectDeps(dc);
         }
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
             fo.process(file, context);
         }
     }
 
     public void doCommand( FlashFile file, Context context, Script parent ) throws IVException {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
             fo.doCommand(file, context, parent, i);
         }
     }
 
     public void addBounds( Rectangle2D rect ) {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
-            fo.addBounds( rect );
+            fo.addBounds(rect);
         }
     }
 
     public boolean isConstant() {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
             if( !fo.isConstant() ) return false;
         }
@@ -260,23 +261,23 @@ public final class Timeline extends IVVector {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        for( int i=0; i<top; i++ ) {
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
-            out.print( indent+"Frame #"+i );
+            out.print(indent + "Frame #" + i);
             if( fo.getName() != null ) {
-                out.println( " name='"+fo.getName()+"' "+(fo.isAnchor()?"anchor":"") );
+                out.println(" name='" + fo.getName() + "' " + (fo.isAnchor()? "anchor": ""));
             } else {
                 out.println();
             }
-            fo.printContent( out, indent );
+            fo.printContent(out, indent);
         }
     }
 
     public IVVector getCopy( ScriptCopier copier ) {
-        Timeline t = new Timeline( size() );
-        for( int i=0; i<top; i++ ) {
+        Timeline t = new Timeline(size());
+        for( int i = 0; i<top; i++ ) {
             Frame fo = (Frame) objects[i];
-            t.setElementAt( fo.getCopy(copier), i );
+            t.setElementAt(fo.getCopy(copier), i);
         }
         return t;
     }

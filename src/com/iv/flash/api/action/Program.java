@@ -50,12 +50,11 @@
 
 package com.iv.flash.api.action;
 
-import java.io.PrintStream;
-
-import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * Wrapper of ActionScript bytecode.
@@ -70,28 +69,28 @@ import com.iv.flash.context.Context;
 public final class Program extends FlashObject {
 
     // properties
-    public static final int PROP_X            =  0;
-    public static final int PROP_Y            =  1;
-    public static final int PROP_XSCALE       =  2;
-    public static final int PROP_YSCALE       =  3;
-    public static final int PROP_CURRENTFRAME =  4;
-    public static final int PROP_TOTALFRAMES  =  5;
-    public static final int PROP_ALPHA        =  6;
-    public static final int PROP_VISIBLE      =  7;
-    public static final int PROP_WIDTH        =  8;
-    public static final int PROP_HEIGHT       =  9;
-    public static final int PROP_ROTATION     = 10;
-    public static final int PROP_TARGET       = 11;
+    public static final int PROP_X = 0;
+    public static final int PROP_Y = 1;
+    public static final int PROP_XSCALE = 2;
+    public static final int PROP_YSCALE = 3;
+    public static final int PROP_CURRENTFRAME = 4;
+    public static final int PROP_TOTALFRAMES = 5;
+    public static final int PROP_ALPHA = 6;
+    public static final int PROP_VISIBLE = 7;
+    public static final int PROP_WIDTH = 8;
+    public static final int PROP_HEIGHT = 9;
+    public static final int PROP_ROTATION = 10;
+    public static final int PROP_TARGET = 11;
     public static final int PROP_FRAMESLOADED = 12;
-    public static final int PROP_NAME         = 13;
-    public static final int PROP_DROPTARGET   = 14;
-    public static final int PROP_URL          = 15;
-    public static final int PROP_HIGHQUALITY  = 16;
-    public static final int PROP_FOCUSRECT    = 17;
+    public static final int PROP_NAME = 13;
+    public static final int PROP_DROPTARGET = 14;
+    public static final int PROP_URL = 15;
+    public static final int PROP_HIGHQUALITY = 16;
+    public static final int PROP_FOCUSRECT = 17;
     public static final int PROP_SOUNDBUFTIME = 18;
-    public static final int PROP_QUALITY      = 19;
-    public static final int PROP_XMOUSE       = 20;
-    public static final int PROP_YMOUSE       = 21;
+    public static final int PROP_QUALITY = 19;
+    public static final int PROP_XMOUSE = 20;
+    public static final int PROP_YMOUSE = 21;
 
     private FlashBuffer body;
 
@@ -123,10 +122,10 @@ public final class Program extends FlashObject {
      * @param end    end offset in the buffer
      */
     public Program( byte[] buf, int start, int end ) {
-        int bufLength = end-start;
+        int bufLength = end - start;
         byte[] myBuf = new byte[bufLength];
         System.arraycopy(buf, start, myBuf, 0, bufLength);
-        body = new FlashBuffer( myBuf, bufLength );
+        body = new FlashBuffer(myBuf, bufLength);
     }
 
     public int getTag() {
@@ -146,193 +145,201 @@ public final class Program extends FlashObject {
      */
     public void process( FlashFile file, Context context ) throws IVException {
         int[] new_offs = new int[getLength()];
-        FlashBuffer fob = new FlashBuffer(getLength()+10);
+        FlashBuffer fob = new FlashBuffer(getLength() + 10);
 
-        ForwardRef[] forward_refs = new ForwardRef[] { null };
+        ForwardRef[] forward_refs = new ForwardRef[]{null};
         setPos(0);
-    Loop:
-        for(;;) {
-            int curPos = getPos();
-            boolean isFRef = new_offs[curPos] == -1;
-            new_offs[curPos] = fob.getPos();
-            if( isFRef ) resolveForwardReferences(forward_refs, fob);
-            if( curPos >= getBodySize() ) break;
-            int code = getUByte();
-            boolean hasLength = (code&0x80) != 0;
-            int length = hasLength? getUWord(): 0;
-            fob.writeByte(code);
-            int nextPos = getPos()+length;
+        Loop:
+            for( ; ; ) {
+                int curPos = getPos();
+                boolean isFRef = new_offs[curPos] == -1;
+                new_offs[curPos] = fob.getPos();
+                if( isFRef ) resolveForwardReferences(forward_refs, fob);
+                if( curPos>=getBodySize() ) break;
+                int code = getUByte();
+                boolean hasLength = (code&0x80) != 0;
+                int length = hasLength? getUWord(): 0;
+                fob.writeByte(code);
+                int nextPos = getPos() + length;
 
-            switch( code ) {
-                case Actions.None:
-                    setPos(nextPos);
-                    break Loop;
-                case Actions.GotoFrame:
-                    fob.writeWord(2);
-                    fob.writeWord(getUWord());
-                    break;
-                case Actions.GetURL: {
-                    String url = context.apply(getString(file));
-                    String target = context.apply(getString(file));
-                    int off = fob.getPos();
-                    fob.writeWord(0);
-                    int len = fob.writeStringZ(url, file);
-                    len += fob.writeStringZ(target, file);
-                    fob.writeWordAt(len, off);
-                    break;
-                }
-                case Actions.WaitForFrame:
-                    fob.writeWord(3);
-                    fob.writeWord(getUWord());
-                    fob.writeByte(getUByte());
-                    break;
-                case Actions.SetTarget: {
-                    String target = context.apply(getString(file));
-                    int off = fob.getPos();
-                    fob.writeWord(0);
-                    int len = fob.writeStringZ(target, file);
-                    fob.writeWordAt(len, off);
-                    break;
-                }
-                case Actions.GotoLabel: {
-                    String label = context.apply(getString(file));
-                    int off = fob.getPos();
-                    fob.writeWord(0);
-                    int len = fob.writeStringZ(label, file);
-                    fob.writeWordAt(len, off);
-                    break;
-                }
-                case Actions.PushData: {
-                    // quick check whether we have vars or not
-                    int start = getPos();
-                    int l = length;
-                    while( --l >= 0 ) {
-                        if( getUByte() == '{' ) break;
-                    }
-                    // reset position
-                    setPos( start );
-                    if( l <= 0 ) { // no vars
-                        fob.writeWord(length);
-                        body.getTo(fob, length);
-                    } else { // probably some vars, let's parse fair
-                        FlashBuffer fb = new FlashBuffer( length+5 );
-                        while( getPos() < nextPos ) {
-                            int type = getUByte();
-                            fb.writeByte( type );
-                            switch( type ) {
-                                case 0: // string
-                                    fb.writeStringZ(context.apply(getString(file)), file);
-                                    break;
-                                case 1: // float
-                                    fb.writeDWord( getUDWord() );
-                                    break;
-                                case 2: // null
-                                    break;
-                                case 3: // undefined
-                                    break;
-                                case 4: // register
-                                    fb.writeByte( getUByte() );
-                                    break;
-                                case 5: // boolean
-                                    fb.writeByte( getUByte() );
-                                    break;
-                                case 6: // double
-                                    fb.writeDWord( getUDWord() );
-                                    fb.writeDWord( getUDWord() );
-                                    break;
-                                case 7: // int
-                                    fb.writeDWord( getUDWord() );
-                                    break;
-                                case 8: // dictionary lookup 1 byte
-                                    fb.writeByte( getUByte() );
-                                    break;
-                                case 9: // dictionary lookup 2 bytes
-                                    fb.writeWord( getUWord() );
-                                    break;
-                                default:
-                                    // since we don't know what is this it's safer to skip everything
-                                    // it has to be investigated further
-                                    // after this while loop will break !
-                                    body.getTo(fb, nextPos-getPos());
-                                    break;
-                            }
+                switch( code ) {
+                    case Actions.None:
+                        setPos(nextPos);
+                        break Loop;
+                    case Actions.GotoFrame:
+                        fob.writeWord(2);
+                        fob.writeWord(getUWord());
+                        break;
+                    case Actions.GetURL:
+                        {
+                            String url = context.apply(getString(file));
+                            String target = context.apply(getString(file));
+                            int off = fob.getPos();
+                            fob.writeWord(0);
+                            int len = fob.writeStringZ(url, file);
+                            len += fob.writeStringZ(target, file);
+                            fob.writeWordAt(len, off);
+                            break;
                         }
-                        fob.writeWord( fb.getSize() );
-                        fob.writeFOB( fb );
-                    }
-                    break;
+                    case Actions.WaitForFrame:
+                        fob.writeWord(3);
+                        fob.writeWord(getUWord());
+                        fob.writeByte(getUByte());
+                        break;
+                    case Actions.SetTarget:
+                        {
+                            String target = context.apply(getString(file));
+                            int off = fob.getPos();
+                            fob.writeWord(0);
+                            int len = fob.writeStringZ(target, file);
+                            fob.writeWordAt(len, off);
+                            break;
+                        }
+                    case Actions.GotoLabel:
+                        {
+                            String label = context.apply(getString(file));
+                            int off = fob.getPos();
+                            fob.writeWord(0);
+                            int len = fob.writeStringZ(label, file);
+                            fob.writeWordAt(len, off);
+                            break;
+                        }
+                    case Actions.PushData:
+                        {
+                            // quick check whether we have vars or not
+                            int start = getPos();
+                            int l = length;
+                            while( --l>=0 ) {
+                                if( getUByte() == '{' ) break;
+                            }
+                            // reset position
+                            setPos(start);
+                            if( l<=0 ) { // no vars
+                                fob.writeWord(length);
+                                body.getTo(fob, length);
+                            } else { // probably some vars, let's parse fair
+                                FlashBuffer fb = new FlashBuffer(length + 5);
+                                while( getPos()<nextPos ) {
+                                    int type = getUByte();
+                                    fb.writeByte(type);
+                                    switch( type ) {
+                                        case 0: // string
+                                            fb.writeStringZ(context.apply(getString(file)), file);
+                                            break;
+                                        case 1: // float
+                                            fb.writeDWord(getUDWord());
+                                            break;
+                                        case 2: // null
+                                            break;
+                                        case 3: // undefined
+                                            break;
+                                        case 4: // register
+                                            fb.writeByte(getUByte());
+                                            break;
+                                        case 5: // boolean
+                                            fb.writeByte(getUByte());
+                                            break;
+                                        case 6: // double
+                                            fb.writeDWord(getUDWord());
+                                            fb.writeDWord(getUDWord());
+                                            break;
+                                        case 7: // int
+                                            fb.writeDWord(getUDWord());
+                                            break;
+                                        case 8: // dictionary lookup 1 byte
+                                            fb.writeByte(getUByte());
+                                            break;
+                                        case 9: // dictionary lookup 2 bytes
+                                            fb.writeWord(getUWord());
+                                            break;
+                                        default:
+                                            // since we don't know what is this it's safer to skip everything
+                                            // it has to be investigated further
+                                            // after this while loop will break !
+                                            body.getTo(fb, nextPos - getPos());
+                                            break;
+                                    }
+                                }
+                                fob.writeWord(fb.getSize());
+                                fob.writeFOB(fb);
+                            }
+                            break;
+                        }
+                    case Actions.JumpIfTrue:
+                    case Actions.Jump:
+                        {
+                            fob.writeWord(2);
+                            int offset = getWord();
+                            int target_off = getPos() + offset;
+                            if( offset<=0 ) {
+                                int new_off = new_offs[target_off] - (fob.getPos() + 2);  // has to be negative
+                                fob.writeWord(new_off);
+                            } else {
+                                new_offs[target_off] = -1;  // mark this offset as having forward reference (just for optimization)
+                                addForwardRef(forward_refs, new ForwardRef(fob.getPos(), target_off));
+                                fob.skip(2);
+                            }
+                            break;
+                        }
+                    case Actions.GotoExpression:
+                    case Actions.GetURL2:
+                    case Actions.WaitForFrameExpression:
+                        fob.writeWord(1);
+                        fob.writeByte(getUByte());
+                        break;
+                    case Actions.CallFrame:
+                        fob.writeWord(0);
+                        break;
+                    case Actions.ConstantPool:
+                        {
+                            int num = getUWord();
+                            String[] strings = new String[num];
+                            int len = 2;
+                            for( int i = 0; i<num; i++ ) strings[i] = context.apply(getString(file));
+                            int off = fob.getPos();
+                            fob.writeWord(0);
+                            fob.writeWord(num);
+                            for( int i = 0; i<num; i++ ) {
+                                len += fob.writeStringZ(strings[i], file);
+                            }
+                            fob.writeWordAt(len, off);
+                            break;
+                        }
+                    case Actions.With:
+                        {
+                            String with = getString(file);
+                            with = context.apply(with);
+                            int off = fob.getPos();
+                            fob.writeWord(0); //fob.writeWord(with.length()+1);
+                            int len = fob.writeStringZ(with, file);
+                            fob.writeWordAt(len, off);
+                            break;
+                        }
+                        // name (STR), parmsNum (WORD), parms (STR*parmsNum), codeSize (WORD)
+                        // we need to generate correct codesize value
+                    case Actions.DefineFunction:
+                        {
+                            fob.writeWord(length);  // ??? about this length, it may be dangerous
+                            fob.writeStringZ(getString(file), file);
+                            int num = getUWord();
+                            fob.writeWord(num);
+                            for( int i = 0; i<num; i++ ) fob.writeStringZ(getString(file), file);
+                            int codesize = getUWord();
+                            int target_off = getPos() + codesize;
+                            new_offs[target_off] = -1;  // mark this offset as having forward reference (just for optimization)
+                            addForwardRef(forward_refs, new ForwardRef(fob.getPos(), target_off));
+                            fob.skip(2);
+                            break;
+                        }
+                    default:
+                        if( hasLength ) {
+                            fob.writeWord(length);
+                            body.getTo(fob, length);
+                        }
+                        break;
                 }
-                case Actions.JumpIfTrue:
-                case Actions.Jump: {
-                    fob.writeWord(2);
-                    int offset = getWord();
-                    int target_off = getPos()+offset;
-                    if( offset <= 0 ) {
-                        int new_off = new_offs[target_off] - (fob.getPos()+2);  // has to be negative
-                        fob.writeWord(new_off);
-                    } else {
-                        new_offs[target_off] = -1;  // mark this offset as having forward reference (just for optimization)
-                        addForwardRef( forward_refs, new ForwardRef( fob.getPos(), target_off ) );
-                        fob.skip(2);
-                    }
-                    break;
-                }
-                case Actions.GotoExpression:
-                case Actions.GetURL2:
-                case Actions.WaitForFrameExpression:
-                    fob.writeWord(1);
-                    fob.writeByte(getUByte());
-                    break;
-                case Actions.CallFrame:
-                    fob.writeWord(0);
-                    break;
-                case Actions.ConstantPool: {
-                    int num = getUWord();
-                    String[] strings = new String[num];
-                    int len = 2;
-                    for( int i=0; i<num; i++ ) strings[i] = context.apply(getString(file));
-                    int off = fob.getPos();
-                    fob.writeWord(0);
-                    fob.writeWord(num);
-                    for( int i=0; i<num; i++ ) {
-                        len += fob.writeStringZ(strings[i], file);
-                    }
-                    fob.writeWordAt(len, off);
-                    break;
-                }
-                case Actions.With: {
-                    String with = getString(file);
-                    with = context.apply(with);
-                    int off = fob.getPos();
-                    fob.writeWord(0); //fob.writeWord(with.length()+1);
-                    int len = fob.writeStringZ(with, file);
-                    fob.writeWordAt(len, off);
-                    break;
-                }
-                // name (STR), parmsNum (WORD), parms (STR*parmsNum), codeSize (WORD)
-                // we need to generate correct codesize value
-                case Actions.DefineFunction: {
-                    fob.writeWord(length);  // ??? about this length, it may be dangerous
-                    fob.writeStringZ(getString(file), file);
-                    int num = getUWord();
-                    fob.writeWord(num);
-                    for( int i=0; i<num; i++ ) fob.writeStringZ(getString(file), file);
-                    int codesize = getUWord();
-                    int target_off = getPos()+codesize;
-                    new_offs[target_off] = -1;  // mark this offset as having forward reference (just for optimization)
-                    addForwardRef( forward_refs, new ForwardRef( fob.getPos(), target_off ) );
-                    fob.skip(2);
-                    break;
-                }
-                default:
-                    if( hasLength ) {
-                        fob.writeWord(length);
-                        body.getTo(fob, length);
-                    }
-                    break;
+                setPos(nextPos);
             }
-            setPos(nextPos);
-        }
         body = fob;
     }
 
@@ -342,148 +349,155 @@ public final class Program extends FlashObject {
      * @return length of the program
      */
     public int getLength() {
-        return body.getSize()+1;
+        return body.getSize() + 1;
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeFOB( body );
+        fob.writeFOB(body);
         fob.writeByte(0);   // end
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Actions: " );
+        out.println(indent + "Actions: ");
         setPos(0);
 
         String[] cpool = null;
 
-        for(;;) {
+        for( ; ; ) {
             int offset = getPos();
-            if( offset >= getBodySize() ) break;
+            if( offset>=getBodySize() ) break;
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
-            int nextPos = getPos()+length;
+            int nextPos = getPos() + length;
 
-            out.print( indent+"   "+Util.w2h(offset)+": "+Actions.getActionName(code)+"  " );
+            out.print(indent + "   " + Util.w2h(offset) + ": " + Actions.getActionName(code) + "  ");
             switch( code ) {
                 case Actions.None:
                     out.println();
                     setPos(nextPos);
                     return;
                 case Actions.GotoFrame:
-                    out.println( getUWord() );
+                    out.println(getUWord());
                     break;
                 case Actions.GetURL:
-                    out.println( "url='"+getString()+"' target='"+getString()+"'" );
+                    out.println("url='" + getString() + "' target='" + getString() + "'");
                     break;
                 case Actions.WaitForFrame:
-                    out.println( "frame="+getUWord()+" skipcount="+getUByte() );
+                    out.println("frame=" + getUWord() + " skipcount=" + getUByte());
                     break;
                 case Actions.SetTarget:
-                    out.println( "target='"+getString()+"'" );
+                    out.println("target='" + getString() + "'");
                     break;
                 case Actions.GotoLabel:
-                    out.println( "label='"+getString()+"'" );
+                    out.println("label='" + getString() + "'");
                     break;
-                case Actions.PushData: {
-                    out.println( "values: " );
-                    for( int l=length; l>0; ) {
-                        int type = getUByte();
-                        l--;
-                        switch( type ) {
-                            case 0:
-                                String ss = getString();
-                                out.println( indent+"          string='"+ss+"'" );
-                                l-=ss.length()+1;
-                                break;
-                            case 1:
-                                float flt = Float.intBitsToFloat(getUDWord());
-                                out.println( indent+"          float="+flt );
-                                l-=4;
-                                break;
-                            case 2:
-                                out.println( indent+"          NULL" );
-                                break;
-                            case 3:
-                                out.println( indent+"          undefined" );
-                                break;
-                            case 4:
-                                out.println( indent+"          register="+getUByte() );
-                                l--;
-                                break;
-                            case 5:
-                                out.println( indent+"          boolean="+(getUByte()!=0) );
-                                l--;
-                                break;
-                            case 6:
-                                long dbits = ( ((long)getUDWord())<<32 ) | (((long)getUDWord())&0xffffffffL);
-                                double dbl = Double.longBitsToDouble(dbits);
-                                out.println( indent+"          double="+dbl );
-                                l-=8;
-                                break;
-                            case 7:
-                                int ival = getUDWord();
-                                out.println( indent+"          int="+ival+" (hex: "+Util.d2h(ival)+")" );
-                                l-=4;
-                                break;
-                            case 8: {
-                                int idx = getUByte();
-                                String val = cpool!=null&&idx<cpool.length? cpool[idx]: "<<<error>>>";
-                                out.println( indent+"          pool_index="+idx+" -> "+val );
-                                l--;
-                                break;
-                            }
-                            case 9: {
-                                int idx = getUWord();
-                                String val = cpool!=null&&idx<cpool.length? cpool[idx]: "<<<error>>>";
-                                out.println( indent+"          pool_index="+idx+" -> "+val );
-                                l-=2;
-                                break;
+                case Actions.PushData:
+                    {
+                        out.println("values: ");
+                        for( int l = length; l>0; ) {
+                            int type = getUByte();
+                            l--;
+                            switch( type ) {
+                                case 0:
+                                    String ss = getString();
+                                    out.println(indent + "          string='" + ss + "'");
+                                    l -= ss.length() + 1;
+                                    break;
+                                case 1:
+                                    float flt = Float.intBitsToFloat(getUDWord());
+                                    out.println(indent + "          float=" + flt);
+                                    l -= 4;
+                                    break;
+                                case 2:
+                                    out.println(indent + "          NULL");
+                                    break;
+                                case 3:
+                                    out.println(indent + "          undefined");
+                                    break;
+                                case 4:
+                                    out.println(indent + "          register=" + getUByte());
+                                    l--;
+                                    break;
+                                case 5:
+                                    out.println(indent + "          boolean=" + (getUByte() != 0));
+                                    l--;
+                                    break;
+                                case 6:
+                                    long dbits = (((long) getUDWord()) << 32)|(((long) getUDWord())&0xffffffffL);
+                                    double dbl = Double.longBitsToDouble(dbits);
+                                    out.println(indent + "          double=" + dbl);
+                                    l -= 8;
+                                    break;
+                                case 7:
+                                    int ival = getUDWord();
+                                    out.println(indent + "          int=" + ival + " (hex: " + Util.d2h(ival) + ")");
+                                    l -= 4;
+                                    break;
+                                case 8:
+                                    {
+                                        int idx = getUByte();
+                                        String val = cpool != null && idx<cpool.length? cpool[idx]: "<<<error>>>";
+                                        out.println(indent + "          pool_index=" + idx + " -> " + val);
+                                        l--;
+                                        break;
+                                    }
+                                case 9:
+                                    {
+                                        int idx = getUWord();
+                                        String val = cpool != null && idx<cpool.length? cpool[idx]: "<<<error>>>";
+                                        out.println(indent + "          pool_index=" + idx + " -> " + val);
+                                        l -= 2;
+                                        break;
+                                    }
                             }
                         }
+                        break;
                     }
-                    break;
-                }
                 case Actions.JumpIfTrue:
-                case Actions.Jump: {
-                    int off = getWord();
-                    out.println( "offset="+off+" (goto "+Util.w2h(getPos()+off)+")" );
-                    break;
-                }
+                case Actions.Jump:
+                    {
+                        int off = getWord();
+                        out.println("offset=" + off + " (goto " + Util.w2h(getPos() + off) + ")");
+                        break;
+                    }
                 case Actions.GotoExpression:
                 case Actions.GetURL2:
                 case Actions.WaitForFrameExpression:
-                    out.println( "byte="+getUByte() );
+                    out.println("byte=" + getUByte());
                     break;
-                case Actions.ConstantPool: {
-                    int num = getUWord();
-                    cpool = new String[num];
-                    out.println( "constants="+num );
-                    for( int i=0; i<num; i++ ) {
-                        out.println( indent+"          constpool["+i+"]='"+(cpool[i]=getString())+"'" );
+                case Actions.ConstantPool:
+                    {
+                        int num = getUWord();
+                        cpool = new String[num];
+                        out.println("constants=" + num);
+                        for( int i = 0; i<num; i++ ) {
+                            out.println(indent + "          constpool[" + i + "]='" + (cpool[i] = getString()) + "'");
+                        }
+                        break;
                     }
-                    break;
-                }
-                case Actions.StoreRegister: {
-                    int num = getUByte();
-                    out.println("register="+num);
-                    break;
-                }
-                // name (STR), parmsNum (WORD), parms (STR*parmsNum), codeSize (WORD)  /*, code (UI8*codeSize)*/
-                case Actions.DefineFunction: {
-                    String name = getString();
-                    int num = getUWord();
-                    out.print( "function "+name+"( " );
-                    for( int i=0; i<num; i++ ) {
-                        out.print( getString() );
-                        if( i != num-1 ) out.print( ", " );
+                case Actions.StoreRegister:
+                    {
+                        int num = getUByte();
+                        out.println("register=" + num);
+                        break;
                     }
-                    int codesize = getUWord();
-                    out.println( " ) codesize="+codesize+" (until "+Util.w2h(getPos()+codesize)+")" );
-                    break;
-                }
+                    // name (STR), parmsNum (WORD), parms (STR*parmsNum), codeSize (WORD)  /*, code (UI8*codeSize)*/
+                case Actions.DefineFunction:
+                    {
+                        String name = getString();
+                        int num = getUWord();
+                        out.print("function " + name + "( ");
+                        for( int i = 0; i<num; i++ ) {
+                            out.print(getString());
+                            if( i != num - 1 ) out.print(", ");
+                        }
+                        int codesize = getUWord();
+                        out.println(" ) codesize=" + codesize + " (until " + Util.w2h(getPos() + codesize) + ")");
+                        break;
+                    }
                 case Actions.With:
-                    out.println( "withblock='"+getString()+"'" );
+                    out.println("withblock='" + getString() + "'");
                     break;
                 default:
                     // if( hasLength ) body.getSkip( length );  this will be done after switch
@@ -497,9 +511,9 @@ public final class Program extends FlashObject {
     protected boolean _isConstant() {
         setPos(0);
 
-        for(;;) {
+        for( ; ; ) {
             int pos = getPos();
-            if( pos >= getBodySize() ) return true;
+            if( pos>=getBodySize() ) return true;
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
@@ -515,34 +529,36 @@ public final class Program extends FlashObject {
                 case Actions.GotoLabel:
                     if( Util.hasVar(getString()) ) return false;
                     break;
-                case Actions.PushData: {
-                    // quick check whether we have vars or not
-                    int l = length;
-                    while( --l >= 0 ) {
-                        if( getUByte() == '{' ) return false;
-                    }
+                case Actions.PushData:
+                    {
+                        // quick check whether we have vars or not
+                        int l = length;
+                        while( --l>=0 ) {
+                            if( getUByte() == '{' ) return false;
+                        }
 /*                    if( getUByte() == 0 ) {
                         if( Util.hasVar(getString()) ) return false;
                     }*/
-                    break;
-                }
-                case Actions.ConstantPool: {
-                    int num = getUWord();
-                    for( int i=0; i<num; i++ ) {
-                        if( Util.hasVar(getString()) ) return false;
+                        break;
                     }
-                    break;
-                }
+                case Actions.ConstantPool:
+                    {
+                        int num = getUWord();
+                        for( int i = 0; i<num; i++ ) {
+                            if( Util.hasVar(getString()) ) return false;
+                        }
+                        break;
+                    }
                 case Actions.With:
                     if( Util.hasVar(getString()) ) return false;
                     break;
             }
-            setPos( pos+length );
+            setPos(pos + length);
         }
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return new Program( body.getCopy() );
+        return new Program(body.getCopy());
     }
 
     public FlashBuffer body() {
@@ -558,7 +574,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void none() {
-        body.writeByte( Actions.None );
+        body.writeByte(Actions.None);
     }
 
     /**
@@ -566,7 +582,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void nextFrame() {
-        body.writeByte( Actions.NextFrame );
+        body.writeByte(Actions.NextFrame);
     }
 
     /**
@@ -574,7 +590,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void prevFrame() {
-        body.writeByte( Actions.PrevFrame );
+        body.writeByte(Actions.PrevFrame);
     }
 
     /**
@@ -582,7 +598,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void play() {
-        body.writeByte( Actions.Play );
+        body.writeByte(Actions.Play);
     }
 
     /**
@@ -590,7 +606,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void stop() {
-        body.writeByte( Actions.Stop );
+        body.writeByte(Actions.Stop);
     }
 
     /**
@@ -603,7 +619,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void eval() {
-        body.writeByte( Actions.Eval );
+        body.writeByte(Actions.Eval);
     }
 
     /**
@@ -630,7 +646,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void setVar() {
-        body.writeByte( Actions.SetVariable );
+        body.writeByte(Actions.SetVariable);
     }
 
     /**
@@ -638,7 +654,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void toggleQuality() {
-        body.writeByte( Actions.ToggleQuality );
+        body.writeByte(Actions.ToggleQuality);
     }
 
     /**
@@ -646,7 +662,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void stopSounds() {
-        body.writeByte( Actions.StopSounds );
+        body.writeByte(Actions.StopSounds);
     }
 
     /**
@@ -662,7 +678,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void add() {
-        body.writeByte( Actions.Add );
+        body.writeByte(Actions.Add);
     }
 
     /**
@@ -678,7 +694,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void subtract() {
-        body.writeByte( Actions.Subtract );
+        body.writeByte(Actions.Subtract);
     }
 
     /**
@@ -694,7 +710,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void multiply() {
-        body.writeByte( Actions.Multiply );
+        body.writeByte(Actions.Multiply);
     }
 
     /**
@@ -712,7 +728,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void divide() {
-        body.writeByte( Actions.Divide );
+        body.writeByte(Actions.Divide);
     }
 
     /**
@@ -731,7 +747,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void equal() {
-        body.writeByte( Actions.Equal );
+        body.writeByte(Actions.Equal);
     }
 
     /**
@@ -749,7 +765,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void lessThan() {
-        body.writeByte( Actions.LessThan );
+        body.writeByte(Actions.LessThan);
     }
 
     /**
@@ -766,8 +782,9 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void logicalAnd() {
-        body.writeByte( Actions.LogicalAnd );
+        body.writeByte(Actions.LogicalAnd);
     }
+
     /**
      * Performs a logical OR of two numbers.
      * <P>
@@ -782,7 +799,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void logicalOr() {
-        body.writeByte( Actions.LogicalOr );
+        body.writeByte(Actions.LogicalOr);
     }
 
     /**
@@ -805,7 +822,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void logicalNot() {
-        body.writeByte( Actions.LogicalNot );
+        body.writeByte(Actions.LogicalNot);
     }
 
     /**
@@ -823,7 +840,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void stringEqual() {
-        body.writeByte( Actions.StringEqual );
+        body.writeByte(Actions.StringEqual);
     }
 
     /**
@@ -836,7 +853,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void stringLength() {
-        body.writeByte( Actions.StringLength );
+        body.writeByte(Actions.StringLength);
     }
 
     /**
@@ -853,7 +870,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void stringLessThan() {
-        body.writeByte( Actions.StringLessThan );
+        body.writeByte(Actions.StringLessThan);
     }
 
     /**
@@ -871,7 +888,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void subString() {
-        body.writeByte( Actions.SubString );
+        body.writeByte(Actions.SubString);
     }
 
     /**
@@ -885,7 +902,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void addString() {
-        body.writeByte( Actions.StringConcat );
+        body.writeByte(Actions.StringConcat);
     }
 
     /**
@@ -900,7 +917,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void mbLength() {
-        body.writeByte( Actions.MBLength );
+        body.writeByte(Actions.MBLength);
     }
 
     /**
@@ -917,7 +934,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void mbChr() {
-        body.writeByte( Actions.MBChr );
+        body.writeByte(Actions.MBChr);
     }
 
     /**
@@ -934,7 +951,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void mbOrd() {
-        body.writeByte( Actions.MBOrd );
+        body.writeByte(Actions.MBOrd);
     }
 
     /**
@@ -954,7 +971,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void mbSubString() {
-        body.writeByte( Actions.MBSubString );
+        body.writeByte(Actions.MBSubString);
     }
 
     /**
@@ -969,7 +986,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void toInt() {
-        body.writeByte( Actions.Int );
+        body.writeByte(Actions.Int);
     }
 
     /**
@@ -983,7 +1000,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void ord() {
-        body.writeByte( Actions.Ord );
+        body.writeByte(Actions.Ord);
     }
 
     /**
@@ -997,7 +1014,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void chr() {
-        body.writeByte( Actions.Chr );
+        body.writeByte(Actions.Chr);
     }
 
     /**
@@ -1012,7 +1029,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void setTarget() {
-        body.writeByte( Actions.SetTargetExpression );
+        body.writeByte(Actions.SetTargetExpression);
     }
 
     /**
@@ -1027,7 +1044,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void getProperty() {
-        body.writeByte( Actions.GetProperty );
+        body.writeByte(Actions.GetProperty);
     }
 
     /**
@@ -1043,7 +1060,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void setProperty() {
-        body.writeByte( Actions.SetProperty );
+        body.writeByte(Actions.SetProperty);
     }
 
     /**
@@ -1059,7 +1076,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void cloneClip() {
-        body.writeByte( Actions.DuplicateClip );
+        body.writeByte(Actions.DuplicateClip);
     }
 
     /**
@@ -1072,7 +1089,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void removeClip() {
-        body.writeByte( Actions.RemoveClip );
+        body.writeByte(Actions.RemoveClip);
     }
 
     /**
@@ -1096,7 +1113,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void startDrag() {
-        body.writeByte( Actions.StartDragMovie );
+        body.writeByte(Actions.StartDragMovie);
     }
 
     /**
@@ -1108,7 +1125,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void endDrag() {
-        body.writeByte( Actions.StopDragMovie );
+        body.writeByte(Actions.StopDragMovie);
     }
 
     /**
@@ -1122,7 +1139,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void random() {
-        body.writeByte( Actions.Random );
+        body.writeByte(Actions.Random);
     }
 
     /**
@@ -1135,7 +1152,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void getTimer() {
-        body.writeByte( Actions.GetTimer );
+        body.writeByte(Actions.GetTimer);
     }
 
     /**
@@ -1145,7 +1162,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void gotoFrame( int frame ) {
-        body.writeByte( Actions.GotoFrame );
+        body.writeByte(Actions.GotoFrame);
         body.writeWord(2);
         body.writeWord(frame);
     }
@@ -1180,7 +1197,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void getURL( String url, String target, FlashFile file ) {
-        body.writeByte( Actions.GetURL );
+        body.writeByte(Actions.GetURL);
         int off = body.getPos();
         body.writeWord(0);
         int len = body.writeStringZ(url, file);
@@ -1197,7 +1214,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void waitForFrame( int frame, int skip ) {
-        body.writeByte( Actions.WaitForFrame );
+        body.writeByte(Actions.WaitForFrame);
         body.writeWord(3);
         body.writeWord(frame);
         body.writeByte(skip);
@@ -1254,7 +1271,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void setTarget( String target, FlashFile file ) {
-        body.writeByte( Actions.SetTarget );
+        body.writeByte(Actions.SetTarget);
         int off = body.getPos();
         body.writeWord(0);
         int len = body.writeStringZ(target, file);
@@ -1282,7 +1299,7 @@ public final class Program extends FlashObject {
      * @since flash 3
      */
     public void gotoLabel( String label, FlashFile file ) {
-        body.writeByte( Actions.GotoLabel );
+        body.writeByte(Actions.GotoLabel);
         int off = body.getPos();
         body.writeWord(0);
         int len = body.writeStringZ(label, file);
@@ -1305,7 +1322,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void pop() {
-        body.writeByte( Actions.Pop );
+        body.writeByte(Actions.Pop);
     }
 
     /**
@@ -1327,12 +1344,12 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void push( String data, FlashFile file ) {
-        body.writeByte( Actions.PushData );
+        body.writeByte(Actions.PushData);
         int off = body.getPos();
         body.writeWord(0);
         body.writeByte(0);
         int len = body.writeStringZ(data, file);
-        body.writeWordAt(len+1, off);
+        body.writeWordAt(len + 1, off);
     }
 
     /**
@@ -1342,10 +1359,10 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void push( float data ) {
-        body.writeByte( Actions.PushData );
-        body.writeWord(4+1);
+        body.writeByte(Actions.PushData);
+        body.writeWord(4 + 1);
         body.writeByte(1);
-        body.writeDWord( Float.floatToIntBits(data) );
+        body.writeDWord(Float.floatToIntBits(data));
     }
 
     /**
@@ -1355,10 +1372,10 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void push( int data ) {
-        body.writeByte( Actions.PushData );
-        body.writeWord(4+1);
+        body.writeByte(Actions.PushData);
+        body.writeWord(4 + 1);
         body.writeByte(7);
-        body.writeDWord( data );
+        body.writeDWord(data);
     }
 
     /**
@@ -1369,7 +1386,7 @@ public final class Program extends FlashObject {
     public void push( Short const_idx ) {
         body.writeByte(Actions.PushData);
         int idx = const_idx.intValue();
-        if( idx > 255 ) {
+        if( idx>255 ) {
             body.writeWord(3);
             body.writeByte(9);
             body.writeWord(idx);
@@ -1422,31 +1439,31 @@ public final class Program extends FlashObject {
      */
     public void push( Object[] data, FlashFile file ) {
         FlashBuffer fb = new FlashBuffer(40);
-        for( int i=0; i<data.length; i++ ) {
+        for( int i = 0; i<data.length; i++ ) {
             Object o = data[i];
             if( o instanceof String ) {
                 fb.writeByte(0);
-                fb.writeStringZ((String)o, file);
+                fb.writeStringZ((String) o, file);
             } else if( o instanceof Float ) {
                 fb.writeByte(1);
-                fb.writeDWord( Float.floatToIntBits(((Float)o).floatValue()) );
+                fb.writeDWord(Float.floatToIntBits(((Float) o).floatValue()));
             } else if( o instanceof Character ) {
                 fb.writeByte(4);
-                fb.writeByte( (int) (((Character)o).charValue()) );
+                fb.writeByte((int) (((Character) o).charValue()));
             } else if( o instanceof Boolean ) {
                 fb.writeByte(5);
-                fb.writeByte(((Boolean)o).booleanValue()?1:0);
+                fb.writeByte(((Boolean) o).booleanValue()? 1: 0);
             } else if( o instanceof Double ) {
                 fb.writeByte(6);
-                long dbits = Double.doubleToLongBits(((Double)o).doubleValue());
-                fb.writeDWord((int)(dbits>>>32));
-                fb.writeDWord((int)(dbits&0xffffffffL));
+                long dbits = Double.doubleToLongBits(((Double) o).doubleValue());
+                fb.writeDWord((int) (dbits >>> 32));
+                fb.writeDWord((int) (dbits&0xffffffffL));
             } else if( o instanceof Integer ) {
                 fb.writeByte(7);
-                fb.writeDWord(((Integer)o).intValue());
+                fb.writeDWord(((Integer) o).intValue());
             } else if( o instanceof Short || o instanceof Byte ) {
-                int idx = ((Number)o).intValue();
-                if( idx > 255 ) {
+                int idx = ((Number) o).intValue();
+                if( idx>255 ) {
                     fb.writeByte(9);
                     fb.writeWord(idx);
                 } else {
@@ -1508,43 +1525,43 @@ public final class Program extends FlashObject {
             int off = body.getPos();
             body.writeWord(0);
             body.writeByte(0);
-            int len = body.writeStringZ((String)o, file);
-            body.writeWordAt(len+1, off);
+            int len = body.writeStringZ((String) o, file);
+            body.writeWordAt(len + 1, off);
         } else if( o instanceof Float ) {
-            body.writeWord(4+1);
+            body.writeWord(4 + 1);
             body.writeByte(1);
-            body.writeDWord( Float.floatToIntBits(((Float)o).floatValue()) );
+            body.writeDWord(Float.floatToIntBits(((Float) o).floatValue()));
         } else if( o instanceof Character ) {
-            body.writeWord(1+1);
+            body.writeWord(1 + 1);
             body.writeByte(4);
-            body.writeByte( (int) (((Character)o).charValue()) );
+            body.writeByte((int) (((Character) o).charValue()));
         } else if( o instanceof Boolean ) {
-            body.writeWord(1+1);
+            body.writeWord(1 + 1);
             body.writeByte(5);
-            body.writeByte(((Boolean)o).booleanValue()?1:0);
+            body.writeByte(((Boolean) o).booleanValue()? 1: 0);
         } else if( o instanceof Double ) {
-            body.writeWord(8+1);
+            body.writeWord(8 + 1);
             body.writeByte(6);
-            long dbits = Double.doubleToLongBits(((Double)o).doubleValue());
-            body.writeDWord((int)(dbits>>>32));
-            body.writeDWord((int)(dbits&0xffffffffL));
+            long dbits = Double.doubleToLongBits(((Double) o).doubleValue());
+            body.writeDWord((int) (dbits >>> 32));
+            body.writeDWord((int) (dbits&0xffffffffL));
         } else if( o instanceof Integer ) {
-            body.writeWord(4+1);
+            body.writeWord(4 + 1);
             body.writeByte(7);
-            body.writeDWord(((Integer)o).intValue());
+            body.writeDWord(((Integer) o).intValue());
         } else if( o instanceof Short || o instanceof Byte ) {
-            int idx = ((Number)o).intValue();
-            if( idx > 255 ) {
-                body.writeWord(2+1);
+            int idx = ((Number) o).intValue();
+            if( idx>255 ) {
+                body.writeWord(2 + 1);
                 body.writeByte(9);
                 body.writeWord(idx);
             } else {
-                body.writeWord(1+1);
+                body.writeWord(1 + 1);
                 body.writeByte(8);
                 body.writeByte(idx);
             }
         } else if( o == null ) {
-            body.writeWord(0+1);
+            body.writeWord(0 + 1);
             body.writeByte(2);
         }
     }
@@ -1562,7 +1579,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void jump( int offset ) {
-        body.writeByte( Actions.Jump );
+        body.writeByte(Actions.Jump);
         body.writeWord(2);
         body.writeWord(offset);
     }
@@ -1583,7 +1600,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void jumpIfTrue( int offset ) {
-        body.writeByte( Actions.JumpIfTrue );
+        body.writeByte(Actions.JumpIfTrue);
         body.writeWord(2);
         body.writeWord(offset);
     }
@@ -1607,7 +1624,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void callFrame() {
-        body.writeByte( Actions.CallFrame );
+        body.writeByte(Actions.CallFrame);
         body.writeWord(0);
     }
 
@@ -1634,7 +1651,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void getURL( int method ) {
-        body.writeByte( Actions.GetURL2 );
+        body.writeByte(Actions.GetURL2);
         body.writeWord(1);
         body.writeByte(method);
     }
@@ -1686,7 +1703,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void gotoFrameAndStop() {
-        body.writeByte( Actions.GotoExpression );
+        body.writeByte(Actions.GotoExpression);
         body.writeWord(1);
         body.writeByte(0x00);
     }
@@ -1706,7 +1723,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void gotoFrameAndPlay() {
-        body.writeByte( Actions.GotoExpression );
+        body.writeByte(Actions.GotoExpression);
         body.writeWord(1);
         //body.writeByte(0x80);
         body.writeByte(1);      // it seems this one works better
@@ -1726,7 +1743,7 @@ public final class Program extends FlashObject {
      * @since flash 4
      */
     public void waitForFrameAndSkip( int skip ) {
-        body.writeByte( Actions.WaitForFrameExpression );
+        body.writeByte(Actions.WaitForFrameExpression);
         body.writeWord(1);
         body.writeByte(skip);
     }
@@ -1757,7 +1774,7 @@ public final class Program extends FlashObject {
         int off = body.getPos();
         body.writeWord(0);
         body.writeWord(constants.length);
-        for( int i=0; i<constants.length; i++ ) {
+        for( int i = 0; i<constants.length; i++ ) {
             size += body.writeStringZ(constants[i], file);
         }
         body.writeWordAt(size, off);
@@ -1771,14 +1788,14 @@ public final class Program extends FlashObject {
         body.writeByte(Actions.NewObject);
     }
 
-   /**
+    /**
      * Calls a function.
      * Stack state must be [ arguments, argCount, methodName ]
      *
      * @since flash 5
      */
     public void callFunction() {
-        body.writeByte( Actions.CallFunction );
+        body.writeByte(Actions.CallFunction);
     }
 
     /**
@@ -1788,7 +1805,7 @@ public final class Program extends FlashObject {
      * @since flash 5
      */
     public void callMethod() {
-        body.writeByte( Actions.CallMethod );
+        body.writeByte(Actions.CallMethod);
     }
 
     /**
@@ -1798,7 +1815,7 @@ public final class Program extends FlashObject {
      * @since flash 5
      */
     public void getMember() {
-        body.writeByte( Actions.GetMember );
+        body.writeByte(Actions.GetMember);
     }
 
     /**
@@ -1808,23 +1825,25 @@ public final class Program extends FlashObject {
      * @since flash 5
      */
     public void setMember() {
-        body.writeByte( Actions.SetMember );
+        body.writeByte(Actions.SetMember);
     }
 
     /* --------------------------------------------------------------------------------
      * Generating stuff
      * -------------------------------------------------------------------------------- */
     static class ForwardRef {
+
         ForwardRef next;
         int jumpOffset;
         int targetOffset;
+
         ForwardRef( int jumpOffset, int targetOffset ) {
             this.jumpOffset = jumpOffset;
             this.targetOffset = targetOffset;
         }
     }
 
-    private void addForwardRef( ForwardRef[] forward_refs, ForwardRef fref ) {
+    private static void addForwardRef( ForwardRef[] forward_refs, ForwardRef fref ) {
         fref.next = forward_refs[0];
         forward_refs[0] = fref;
     }
@@ -1836,7 +1855,7 @@ public final class Program extends FlashObject {
         int curPos = getPos();
         while( cur != null ) {
             if( cur.targetOffset == curPos ) {
-                fob.writeWordAt( fob.getPos()-cur.jumpOffset-2, cur.jumpOffset );
+                fob.writeWordAt(fob.getPos() - cur.jumpOffset - 2, cur.jumpOffset);
                 cur = cur.next;
                 if( pred == null ) {
                     forward_refs[0] = cur;
@@ -1857,33 +1876,43 @@ public final class Program extends FlashObject {
     protected final String getString( FlashFile file ) {
         return body.getString(file);
     }
+
     protected final String getString() {
         return body.getString();
     }
+
     protected final int getByte() {
         return body.getByte();
     }
+
     protected final int getUByte() {
         return body.getUByte();
     }
+
     protected final int getWord() {
         return body.getWord();
     }
+
     protected final int getUWord() {
         return body.getUWord();
     }
+
     protected final int getDWord() {
         return body.getDWord();
     }
+
     protected final int getUDWord() {
         return body.getUDWord();
     }
+
     protected final int getPos() {
         return body.getPos();
     }
+
     protected final int getBodySize() {
         return body.getSize();
     }
+
     protected final void setPos( int pos ) {
         body.setPos(pos);
     }

@@ -50,20 +50,15 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.util.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
-import com.iv.flash.util.*;
-import com.iv.flash.cache.*;
-import com.iv.flash.url.*;
-
+import com.iv.flash.cache.MediaCache;
 import com.iv.flash.context.Context;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.*;
 
 /**
  * Insert Text generator command<BR>
@@ -72,26 +67,27 @@ import com.iv.flash.context.Context;
  */
 public class InsertTextCommand extends GenericCommand {
 
-    public InsertTextCommand() {}
+    public InsertTextCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        String filename  = getParameter( context, "filename" );
-        String text      = getParameter( context, "text" );
-        boolean mask     = getBoolParameter( context, "mask", false );          // true, false
-        boolean html     = getBoolParameter( context, "html", false );          // true, false
-        String embedset  = getParameter( context, "embedset", "[all]" );
-        AlphaColor color = getColorParameter( context, "fontColor", AlphaColor.red );
-        int fontSize     = getIntParameter( context, "fontSize", 12 ) * 20;
-        String fontType  = getParameter( context, "fontType", "Arial" );
-        String fftFile   = getParameter( context, "fftFilePath" );              // name of fft file
-        boolean bold     = getBoolParameter( context, "bold", false );          // true, false
-        boolean italic   = getBoolParameter( context, "italic", false );        // true, false
-        String alignment = getParameter( context, "alignment", "left" );        // left, right, center, justify
-        double spacing   = getDoubleParameter( context, "letterSpacing", 0.0 ) * 10; // in half pixels
-        int lineSpacing  = getIntParameter( context, "lineSpacing", 0 ) * 20;   // in points
-        int transparency = getIntParameter( context, "transparency", 100 );     // 0-100
-        boolean cache   = getBoolParameter( context, "cache", false );
-        String instancename = getParameter( context, "instancename" );
+        String filename = getParameter(context, "filename");
+        String text = getParameter(context, "text");
+        boolean mask = getBoolParameter(context, "mask", false);          // true, false
+        //boolean html     = getBoolParameter( context, "html", false );          // true, false
+        //String embedset  = getParameter( context, "embedset", "[all]" );
+        AlphaColor color = getColorParameter(context, "fontColor", AlphaColor.red);
+        int fontSize = getIntParameter(context, "fontSize", 12)*20;
+        String fontType = getParameter(context, "fontType", "Arial");
+        String fftFile = getParameter(context, "fftFilePath");              // name of fft file
+        boolean bold = getBoolParameter(context, "bold", false);          // true, false
+        boolean italic = getBoolParameter(context, "italic", false);        // true, false
+        String alignment = getParameter(context, "alignment", "left");        // left, right, center, justify
+        double spacing = getDoubleParameter(context, "letterSpacing", 0.0)*10; // in half pixels
+        int lineSpacing = getIntParameter(context, "lineSpacing", 0)*20;   // in points
+        int transparency = getIntParameter(context, "transparency", 100);     // 0-100
+        boolean cache = getBoolParameter(context, "cache", false);
+        String instancename = getParameter(context, "instancename");
 
         Instance inst = getInstance();
 
@@ -100,13 +96,13 @@ public class InsertTextCommand extends GenericCommand {
         // -----------------------------------------------------------
         if( text == null ) {
             if( filename == null ) {
-                throw new IVException( Resource.NOTEXT );
+                throw new IVException(Resource.NOTEXT);
             }
             IVUrl url = IVUrl.newUrl(filename, file);
 
             // check in cache first
             if( cache ) {
-                text = (String) MediaCache.getMedia( url );
+                text = (String) MediaCache.getMedia(url);
             }
 
             if( text == null ) {
@@ -122,18 +118,19 @@ public class InsertTextCommand extends GenericCommand {
                     }
                     text = sb.toString();
                 } catch( IOException e ) {
-                    throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
+                    throw new IVException(Resource.ERRCMDFILEREAD, new Object[]{url.getName(), getCommandName()}, e);
                 } finally {
                     try {
                         if( reader != null ) reader.close();
-                    } catch( IOException e ) {}
+                    } catch( IOException e ) {
+                    }
                 }
                 MediaCache.addMedia(url, text, text.length(), cache);
             }
         } else {
-            String encoding = file.getEncoding()!=null?file.getEncoding():PropertyManager.defaultEncoding;
+            String encoding = file.getEncoding() != null? file.getEncoding(): PropertyManager.defaultEncoding;
             try {
-                text = encoding!=null? new String(text.getBytes(), encoding): text;
+                text = encoding != null? new String(text.getBytes(), encoding): text;
             } catch( UnsupportedEncodingException e ) {
                 Log.log(e);
             }
@@ -143,51 +140,54 @@ public class InsertTextCommand extends GenericCommand {
         // get the font (it's a little bit ugly, needs to be changed!!!)
         // ---------------------------------------------------------------
         if( fftFile == null ) {
-            fftFile = fontType.replace( ' ', 'G' )+".fft";
-            if( italic ) fftFile = "I"+fftFile;
-            if( bold ) fftFile = "B"+fftFile;
+            fftFile = fontType.replace(' ', 'G') + ".fft";
+            if( italic ) fftFile = "I" + fftFile;
+            if( bold ) fftFile = "B" + fftFile;
         }
 
-        fftFile = Util.translatePath( fftFile );
-        File fontFile = new File( fftFile );
+        fftFile = Util.translatePath(fftFile);
+        File fontFile = new File(fftFile);
         if( !fontFile.exists() ) {
-            fftFile = Util.concatFileNames( PropertyManager.fontPath, fftFile );
-            fontFile = new File( Util.getInstallDir(), fftFile );
+            fftFile = Util.concatFileNames(PropertyManager.fontPath, fftFile);
+            fontFile = new File(Util.getInstallDir(), fftFile);
         }
         fftFile = fontFile.getAbsolutePath();
 
-        Font font = FontDef.load( fftFile, file );
+        Font font = FontDef.load(fftFile, file);
 
         // create text block and set parameters
         Text t_block = Text.newText();
-        color.setAlpha( (transparency * 255)/100 );
-        TextItem t_item = new TextItem( text, font, fontSize, color );
+        color.setAlpha((transparency*255)/100);
+        TextItem t_item = new TextItem(text, font, fontSize, color);
 
-        if( alignment.equals("left") ) t_item.align = 0;
-        else if( alignment.equals("right") ) t_item.align = 1;
-        else if( alignment.equals("center") ) t_item.align = 2;
+        if( alignment.equals("left") )
+            t_item.align = 0;
+        else if( alignment.equals("right") )
+            t_item.align = 1;
+        else if( alignment.equals("center") )
+            t_item.align = 2;
         else if( alignment.equals("justify") ) t_item.align = 3;
 
         t_item.kerning = (int) spacing;
         t_item.linesp = lineSpacing;
 
-        t_block.addTextItem( t_item );
+        t_block.addTextItem(t_item);
 
         // calculate text bounds
-        Rectangle2D winBounds = GeomHelper.getTransformedSize( inst.matrix,
-            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) );
+        Rectangle2D winBounds = GeomHelper.getTransformedSize(inst.matrix,
+                                                              GeomHelper.newRectangle(-1024, -1024, 2048, 2048));
         int winWidth = (int) winBounds.getWidth();
         int winHeight = (int) winBounds.getHeight();
 
-        t_block.setBounds( GeomHelper.newRectangle(0,0,winWidth,winHeight) );
+        t_block.setBounds(GeomHelper.newRectangle(0, 0, winWidth, winHeight));
 
-        GeomHelper.deScaleMatrix( inst.matrix );
-        inst.matrix.translate( -winWidth/2, -winHeight/2 );
+        GeomHelper.deScaleMatrix(inst.matrix);
+        inst.matrix.translate(-winWidth/2, -winHeight/2);
 
         // copy script and add the text there
         Script script = inst.copyScript();
         Frame textFrame = script.newFrame();
-        Instance textInst = textFrame.addInstance( t_block, 1, null, null );
+        Instance textInst = textFrame.addInstance(t_block, 1, null, null);
 
         // add mask
         if( mask ) {

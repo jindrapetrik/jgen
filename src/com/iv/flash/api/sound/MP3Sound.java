@@ -7,12 +7,12 @@
 
 package com.iv.flash.api.sound;
 
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.url.IVUrl;
 import com.iv.flash.util.*;
-import com.iv.flash.url.*;
-import com.iv.flash.api.*;
 
-import java.io.*;
+import java.io.IOException;
 
 /**
  * A sound whoose SOUNDDATA is in mp3 format
@@ -21,36 +21,33 @@ import java.io.*;
  *
  */
 
-public class MP3Sound extends Sound
-{
+public class MP3Sound extends Sound {
+
     public int delaySeek;
     public DataMarker data;
 
     /** Create MP3Sound from url */
 
-    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException
-    {
-        return newMP3Sound( Util.readUrl( url ) );
+    public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException {
+        return newMP3Sound(Util.readUrl(url));
     }
 
     /** Create MP3Sound from buffer */
 
-    public static MP3Sound newMP3Sound( FlashBuffer fob ) throws IVException, IOException
-    {
-        byte [] buffer;
+    public static MP3Sound newMP3Sound( FlashBuffer fob ) throws IVException, IOException {
+        byte[] buffer;
 
         // MP3Helper will load the MP3 from the url -- FIXME: need to consider the media cache here
 
-        MP3Helper mp3 = new MP3Helper( fob );
+        MP3Helper mp3 = new MP3Helper(fob);
 
         // Read the mp3 frames and put the into an array in memory. Must read
         // before extracting properties.
 
-        FlashBuffer fb = new FlashBuffer( fob.getSize() );
+        FlashBuffer fb = new FlashBuffer(fob.getSize());
 
-        while ( ( buffer = mp3.nextFrame() ) != null )
-        {
-            fb.writeArray( buffer, 0, buffer.length );
+        while( (buffer = mp3.nextFrame()) != null ) {
+            fb.writeArray(buffer, 0, buffer.length);
         }
 
         MP3Sound sound = new MP3Sound();
@@ -59,11 +56,16 @@ public class MP3Sound extends Sound
 
         // Set the rate from the MP3's frequency
 
-        switch ( mp3.getFrequency() )
-        {
-            case 11025: sound.rate = RATE_11; break;
-            case 22050: sound.rate = RATE_22; break;
-            case 44100: sound.rate = RATE_44; break;
+        switch( mp3.getFrequency() ) {
+            case 11025:
+                sound.rate = RATE_11;
+                break;
+            case 22050:
+                sound.rate = RATE_22;
+                break;
+            case 44100:
+                sound.rate = RATE_44;
+                break;
         }
 
         // MP3's are always 16 bit
@@ -84,7 +86,7 @@ public class MP3Sound extends Sound
 
         // Datamarker containing just valid MP3 frames
         // no copying here!
-        sound.data = new DataMarker( fb.getBuf(), 0, fb.getSize() );
+        sound.data = new DataMarker(fb.getBuf(), 0, fb.getSize());
 
         return sound;
     }
@@ -95,45 +97,46 @@ public class MP3Sound extends Sound
 
     /** Write MP3Sound to output buffer */
 
-    public void write( FlashOutput fob )
-    {
-        fob.writeTag( getTag(), 2 + 1 + 4 + 2 + data.length() );
-        fob.writeDefID( this );
+    public void write( FlashOutput fob ) {
+        fob.writeTag(getTag(), 2 + 1 + 4 + 2 + data.length());
+        fob.writeDefID(this);
         fob.initBits();
-        fob.writeBits( compressFormat, 4 );
-        fob.writeBits( rate, 2 );
-        fob.writeBool( isSample16bit );
-        fob.writeBool( isStereo );
+        fob.writeBits(compressFormat, 4);
+        fob.writeBits(rate, 2);
+        fob.writeBool(isSample16bit);
+        fob.writeBool(isStereo);
         fob.flushBits();
-        fob.writeDWord( sampleCount );
-        fob.writeWord( delaySeek );         // Only addition for MP3SOUNDDATA
+        fob.writeDWord(sampleCount);
+        fob.writeWord(delaySeek);         // Only addition for MP3SOUNDDATA
         data.write(fob);
     }
 
     /** Copies this sound into the provided item ( must be an MP3Sound ) */
 
-    protected FlashItem copyInto( FlashItem item, ScriptCopier copier )
-    {
-        super.copyInto( item, copier );
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        super.copyInto(item, copier);
 
-        ( ( MP3Sound ) item ).delaySeek = delaySeek;
-        ( ( MP3Sound ) item ).data = ( DataMarker ) data.getCopy();
+        ((MP3Sound) item).delaySeek = delaySeek;
+        ((MP3Sound) item).data = (DataMarker) data.getCopy();
 
         return item;
     }
 
     /** Duplicates this sound */
 
-    public FlashItem getCopy( ScriptCopier copier )
-    {
-        return copyInto( new MP3Sound(), copier );
+    public FlashItem getCopy( ScriptCopier copier ) {
+        return copyInto(new MP3Sound(), copier);
     }
 
     /** DelaySeek accessor */
 
-    public int getDelaySeek() { return delaySeek; }
+    public int getDelaySeek() {
+        return delaySeek;
+    }
 
     /** DelaySeek mutator */
 
-    public void setDelaySeek( int val ) { delaySeek = val; }
+    public void setDelaySeek( int val ) {
+        delaySeek = val;
+    }
 }

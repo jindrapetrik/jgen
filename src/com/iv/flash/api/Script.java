@@ -55,26 +55,28 @@
 
 package com.iv.flash.api;
 
-import java.io.*;
-import java.util.*;
-import java.awt.geom.Rectangle2D;
-import java.awt.geom.AffineTransform;
-
+import com.iv.flash.api.action.DoAction;
+import com.iv.flash.api.action.InitClipAction;
+import com.iv.flash.api.button.*;
+import com.iv.flash.api.image.JPEGBitmap;
+import com.iv.flash.api.image.LLBitmap;
+import com.iv.flash.api.shape.LazyMorphShape;
+import com.iv.flash.api.shape.LazyShape;
+import com.iv.flash.api.sound.*;
+import com.iv.flash.api.text.*;
+import com.iv.flash.api.video.VideoFrame;
+import com.iv.flash.api.video.VideoStream;
+import com.iv.flash.cache.FontCache;
+import com.iv.flash.commands.GenericCommand;
+import com.iv.flash.commands.MovieSetCommand;
+import com.iv.flash.context.*;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
 
-import com.iv.flash.parser.*;
-import com.iv.flash.commands.*;
-import com.iv.flash.cache.*;
-import com.iv.flash.api.text.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.api.video.*;
-import com.iv.flash.api.sound.*;
-import com.iv.flash.api.shape.*;
-import com.iv.flash.api.action.*;
-import com.iv.flash.api.button.*;
-import com.iv.flash.context.Context;
-import com.iv.flash.context.FakeContext;
-import com.iv.flash.context.StandardContext;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
+import java.util.Hashtable;
 
 /**
  * Flash movie clip
@@ -114,7 +116,8 @@ public final class Script extends FlashDef {
     /**
      * Creates empty script
      */
-    public Script() {}
+    public Script() {
+    }
 
     /**
      * Creates empty script with specified initial capacity
@@ -123,7 +126,7 @@ public final class Script extends FlashDef {
      * @see #Script(int, int)
      */
     public Script( int frameNumber ) {
-        this( 0, frameNumber );
+        this(0, frameNumber);
     }
 
     /**
@@ -137,8 +140,8 @@ public final class Script extends FlashDef {
      * @param frameNumber initial capacity of this script in frames
      */
     public Script( int objID, int frameNumber ) {
-        timeline = new Timeline( frameNumber+1 );
-        setID( objID );
+        timeline = new Timeline(frameNumber + 1);
+        setID(objID);
     }
 
     /**
@@ -156,14 +159,14 @@ public final class Script extends FlashDef {
      * Sets this script to be main
      */
     public void setMain() {
-        setID( -1 );
+        setID(-1);
     }
 
     /**
      * Sets this script to be NOT main script
      */
     public void resetMain() {
-        setID( 0 );
+        setID(0);
     }
 
     /**
@@ -186,21 +189,21 @@ public final class Script extends FlashDef {
      */
     public void generate( FlashOutput fob ) {
         int frameCount = timeline.getFrameCount();
-        fob.writeWord( frameCount );
+        fob.writeWord(frameCount);
 
         // collect fonts and make sure there is only one instance of each font
         FontsCollector fc = new FontsCollector();
-        collectFonts( fc );
+        collectFonts(fc);
 
         // write background color first
-        if( bkgColor != null ) bkgColor.write( fob );
+        if( bkgColor != null ) bkgColor.write(fob);
 
-        mergeFonts( fc.getFonts() );
+        mergeFonts(fc.getFonts());
 
         // generate timeline in right order (definitions first)
         timeline.generate(fob, new DepsCollector(fc));
 
-        Tag.END_TAG.write( fob );
+        Tag.END_TAG.write(fob);
     }
 
     /**
@@ -214,25 +217,25 @@ public final class Script extends FlashDef {
      */
     public void write( FlashOutput fob ) {
         int start = fob.getPos();     // save for length calculating
-        fob.skip( 6 );              // 6 - long tag
-        fob.writeDefID( this );
+        fob.skip(6);              // 6 - long tag
+        fob.writeDefID(this);
         int frameCount = timeline.getFrameCount();
-        fob.writeWord( frameCount );
+        fob.writeWord(frameCount);
 
         // write background color first
-        if( bkgColor != null ) bkgColor.write( fob );
+        if( bkgColor != null ) bkgColor.write(fob);
 
         // write "zero frame"
-        if( zero_frame != null ) zero_frame.write( fob );
+        if( zero_frame != null ) zero_frame.write(fob);
 
         // write timeline
-        timeline.write( fob );
+        timeline.write(fob);
 
         // write end tag
-        Tag.END_TAG.write( fob );
+        Tag.END_TAG.write(fob);
 
-        int size = fob.getPos()-start-6;  // 6 - long tag
-        fob.writeLongTagAt( Tag.DEFINESPRITE, size, start );
+        int size = fob.getPos() - start - 6;  // 6 - long tag
+        fob.writeLongTagAt(Tag.DEFINESPRITE, size, start);
     }
 
     /**
@@ -252,7 +255,7 @@ public final class Script extends FlashDef {
         // number of frames
         int frameNum = p.getUWord();
         // create script
-        Script sc = new Script( objID, frameNum );
+        Script sc = new Script(objID, frameNum);
 
         Timeline tl = sc.getTimeline();
         IVVector tFrame = new IVVector();
@@ -260,175 +263,182 @@ public final class Script extends FlashDef {
         String frameName = null;
         boolean is_anchor = false;
 
-        for(;;) {
+        for( ; ; ) {
             int code = p.getTag();
 
             // check for tag
             switch( code ) {
                 /* Control tags         */
-                case Tag.SHOWFRAME: {
-                    Frame f = new Frame( tFrame );
-                    f.setName( frameName );
-                    f.setAnchor(is_anchor);
-                    frameName = null;
-                    is_anchor = false;
-                    tl.addFrame( f );
-                    tFrame.reset();
-                    break;
-                }
+                case Tag.SHOWFRAME:
+                    {
+                        Frame f = new Frame(tFrame);
+                        f.setName(frameName);
+                        f.setAnchor(is_anchor);
+                        frameName = null;
+                        is_anchor = false;
+                        tl.addFrame(f);
+                        tFrame.reset();
+                        break;
+                    }
                 case Tag.END:
                     return sc;
                 case Tag.PLACEOBJECT:
-                    tFrame.addElement( Instance.parse( p ) );
+                    tFrame.addElement(Instance.parse(p));
                     break;
-                case Tag.PLACEOBJECT2: {
-                    Instance instance = Instance.parse2(p);
-                    GenericCommand cmd = GenericCommand.checkAndParseMX(instance, p);
-                    if( cmd != null && cmd.isGlobal() ) {
-                        sc.addGlobalCommand(cmd);
-                    } else {
-                        tFrame.addElement(instance);
+                case Tag.PLACEOBJECT2:
+                    {
+                        Instance instance = Instance.parse2(p);
+                        GenericCommand cmd = GenericCommand.checkAndParseMX(instance, p);
+                        if( cmd != null && cmd.isGlobal() ) {
+                            sc.addGlobalCommand(cmd);
+                        } else {
+                            tFrame.addElement(instance);
+                        }
+                        break;
                     }
-                    break;
-                }
                 case Tag.REMOVEOBJECT:
-                    tFrame.addElement( RemoveObject.parse( p ) );
+                    tFrame.addElement(RemoveObject.parse(p));
                     break;
                 case Tag.REMOVEOBJECT2:
-                    tFrame.addElement( RemoveObject.parse2( p ) );
+                    tFrame.addElement(RemoveObject.parse2(p));
                     break;
                 case Tag.SETBKGCOLOR:
-                    sc.setBackgroundColor( SetBackgroundColor.parse(p) );
+                    sc.setBackgroundColor(SetBackgroundColor.parse(p));
                     break;
                 case Tag.STARTSOUND:
-                    tFrame.addElement( StartSound.parse(p) );
+                    tFrame.addElement(StartSound.parse(p));
                     break;
                 case Tag.DOACTION:
-                    tFrame.addElement( DoAction.parse(p) );
+                    tFrame.addElement(DoAction.parse(p));
                     break;
                 case Tag.INITCLIPACTION:
-                    tFrame.addElement( InitClipAction.parse(p) );
+                    tFrame.addElement(InitClipAction.parse(p));
                     break;
-                case Tag.TEMPLATECOMMAND: {
-                    GenericCommand cmd = GenericCommand.parse(p);
-                    if( cmd == null ) break;
-                    if( !cmd.isGlobal() ) {
-                        // this is not a global command, search backward for corresponding instance
-                        int j=tl.getFrameCount();
-                        IVVector myFrame = tFrame;
-                        timelineLoop:
-                        for(;;) {
-                            for( int i=myFrame.size(); --i>=0; ) {
-                                Object o = myFrame.elementAt(i);
-                                if( o instanceof Instance ) {
-                                    Instance inst = (Instance) o;
-                                    if( inst.depth != cmd.getDepth() ) continue;
-                                    cmd.setInstance(inst);
-                                    inst.setCommand(cmd);
-                                    break timelineLoop;
+                case Tag.TEMPLATECOMMAND:
+                    {
+                        GenericCommand cmd = GenericCommand.parse(p);
+                        if( cmd == null ) break;
+                        if( !cmd.isGlobal() ) {
+                            // this is not a global command, search backward for corresponding instance
+                            int j = tl.getFrameCount();
+                            IVVector myFrame = tFrame;
+                            timelineLoop:
+                            for( ; ; ) {
+                                for( int i = myFrame.size(); --i>=0; ) {
+                                    Object o = myFrame.elementAt(i);
+                                    if( o instanceof Instance ) {
+                                        Instance inst = (Instance) o;
+                                        if( inst.depth != cmd.getDepth() ) continue;
+                                        cmd.setInstance(inst);
+                                        inst.setCommand(cmd);
+                                        break timelineLoop;
+                                    }
                                 }
+                                if( --j<0 ) break;
+                                myFrame = tl.getFrameAt(j);
                             }
-                            if( --j < 0 ) break;
-                            myFrame = tl.getFrameAt(j);
-                        };
-                        if( j<0 ) {
-                            Log.logRB(Resource.GENCMDERR, new Object[] {cmd.getCommandName()});
+                            ;
+                            if( j<0 ) {
+                                Log.logRB(Resource.GENCMDERR, new Object[]{cmd.getCommandName()});
+                            }
+                        } else {
+                            sc.addGlobalCommand(cmd);
                         }
-                    } else {
-                        sc.addGlobalCommand( cmd );
+                        break;
                     }
-                    break;
-                }
-                /* Info tags            */
+                    /* Info tags            */
                 case Tag.FLASHGENERATOR:
                     p.getFile().setTemplate(true);
                     break;
                 case Tag.PROTECT:
-                    tFrame.addElement( p.newUnknownTag() );
+                    tFrame.addElement(p.newUnknownTag());
                     break;
                 case Tag.SERIALNUMBER:
                     break;
                 case Tag.FRAMELABEL:
                     //Util.dump(p.getBuf(), p.getTagDataPos(), p.getTagEndPos()-p.getTagDataPos(), System.out);
                     frameName = p.getStringEncoded();
-                    if( p.getPos() < p.getTagEndPos() ) {
-                        is_anchor = p.getUByte()==1;
+                    if( p.getPos()<p.getTagEndPos() ) {
+                        is_anchor = p.getUByte() == 1;
                     }
                     break;
-                case Tag.GENERATORTEXT: {
-                    int id = p.getUWord();
-                    Text text = (Text) p.getDef(id);
-                    text.parseGenText(p);
-                    break;
-                }
-                case Tag.NAMECHARACTER: {
-                    int id = p.getUWord();
-                    String name = p.getStringEncoded();
-                    FlashDef def = p.getDef(id);
-                    def.setName(name);
-                    p.addDefToLibrary( name, def );
-                    break;
-                }
+                case Tag.GENERATORTEXT:
+                    {
+                        int id = p.getUWord();
+                        Text text = (Text) p.getDef(id);
+                        text.parseGenText(p);
+                        break;
+                    }
+                case Tag.NAMECHARACTER:
+                    {
+                        int id = p.getUWord();
+                        String name = p.getStringEncoded();
+                        FlashDef def = p.getDef(id);
+                        def.setName(name);
+                        p.addDefToLibrary(name, def);
+                        break;
+                    }
                 case Tag.FREECHARACTER:
-                    tFrame.addElement( FreeCharacter.parse( p ) );
+                    tFrame.addElement(FreeCharacter.parse(p));
                     break;
-                /* Streaming sound tags */
+                    /* Streaming sound tags */
                 case Tag.SOUNDSTREAMHEAD:
                 case Tag.SOUNDSTREAMHEAD2:
-                    tFrame.addElement( SoundStreamHead.parse( p ) );
+                    tFrame.addElement(SoundStreamHead.parse(p));
                     break;
                 case Tag.SOUNDSTREAMBLOCK:
-                    tFrame.addElement( SoundStreamBlock.parse( p ) );
+                    tFrame.addElement(SoundStreamBlock.parse(p));
                     break;
-                /* Definitions tags     */
+                    /* Definitions tags     */
                 case Tag.DEFINESPRITE:
-                    p.addDef( Script.parse( p, false ) );
+                    p.addDef(Script.parse(p, false));
                     break;
                 case Tag.DEFINEMOVIE:
-                    p.addDef( QTMovie.parse(p) );
+                    p.addDef(QTMovie.parse(p));
                     break;
                 case Tag.DEFINESHAPE:
                 case Tag.DEFINESHAPE2:
                 case Tag.DEFINESHAPE3:
-                    p.addDef( LazyShape.parse( p ) );
+                    p.addDef(LazyShape.parse(p));
                     break;
                 case Tag.DEFINEMORPHSHAPE:
-                    p.addDef( LazyMorphShape.parse( p ) );
+                    p.addDef(LazyMorphShape.parse(p));
                     break;
                 case Tag.DEFINESOUND:
-                    p.addDef( LazySound.parse( p ) );
+                    p.addDef(LazySound.parse(p));
                     break;
                 case Tag.DEFINEFONT:
-                    p.addDef( FontDef.parse( p ) );
+                    p.addDef(FontDef.parse(p));
                     break;
                 case Tag.DEFINEFONTINFO:
-                    FontDef.parseFontInfoTag( p );
+                    FontDef.parseFontInfoTag(p);
                     break;
                 case Tag.DEFINEFONTINFO2:
-                    FontDef.parseFontInfoTag2( p );
+                    FontDef.parseFontInfoTag2(p);
                     break;
                 case Tag.DEFINEFONT2:
-                    p.addDef( FontDef.parse2( p ) );
+                    p.addDef(FontDef.parse2(p));
                     break;
-                case Tag.EXTERNALFONT: {
-                    FlashDef def = FontDef.parseExternalFontTag( p );
-                    if( def != null ) p.addDef( def );
-                    break;
-                }
+                case Tag.EXTERNALFONT:
+                    {
+                        FlashDef def = FontDef.parseExternalFontTag(p);
+                        if( def != null ) p.addDef(def);
+                        break;
+                    }
                 case Tag.DEFINETEXT:
-                    p.addDef( Text.parse( p, false ) );
+                    p.addDef(Text.parse(p, false));
                     break;
                 case Tag.DEFINETEXT2:
-                    p.addDef( Text.parse( p, true ) );
+                    p.addDef(Text.parse(p, true));
                     break;
                 case Tag.DEFINEEDITTEXT:
-                    p.addDef( TextField.parse( p ) );
+                    p.addDef(TextField.parse(p));
                     break;
                 case Tag.DEFINEBUTTON:
-                    p.addDef( Button.parse( p ) );
+                    p.addDef(Button.parse(p));
                     break;
                 case Tag.DEFINEBUTTON2:
-                    p.addDef( Button2.parse2( p ) );
+                    p.addDef(Button2.parse2(p));
                     break;
                 case Tag.DEFINEBUTTONCXFORM:
                     ButtonCXForm.parse(p);  // this guy will add itself to a button, we need to do nothing
@@ -439,40 +449,41 @@ public final class Script extends FlashDef {
                 case Tag.DEFINEBITS:
                 case Tag.DEFINEBITSJPEG2:
                 case Tag.DEFINEBITSJPEG3:
-                    p.addDef( JPEGBitmap.parse(p) );
+                    p.addDef(JPEGBitmap.parse(p));
                     break;
                 case Tag.DEFINEBITSLOSSLESS:
                 case Tag.DEFINEBITSLOSSLESS2:
-                    p.addDef( LLBitmap.parse(p) );
+                    p.addDef(LLBitmap.parse(p));
                     break;
                 case Tag.JPEGTABLES:
                     JPEGBitmap.parseJPegTables(p);
                     break;
                     /* Flash 5 tags         */
                 case Tag.ENABLEDEBUGGER:
-                    tFrame.addElement( p.newUnknownTag() );
+                    tFrame.addElement(p.newUnknownTag());
                     break;
-                case Tag.EXPORTASSETS: {
-                    ExportAssets ea = ExportAssets.parse(p);
-                    if( ea != null ) tFrame.addElement(ea);
-                    break;
-                }
+                case Tag.EXPORTASSETS:
+                    {
+                        ExportAssets ea = ExportAssets.parse(p);
+                        if( ea != null ) tFrame.addElement(ea);
+                        break;
+                    }
                 case Tag.IMPORTASSETS:
-                    tFrame.addElement( ImportAssets.parse(p) );
+                    tFrame.addElement(ImportAssets.parse(p));
                     break;
                 case Tag.DEFINEVIDEOSTREAM:
-                    tFrame.addElement( VideoStream.parse(p) );
+                    tFrame.addElement(VideoStream.parse(p));
                     break;
                 case Tag.VIDEOFRAME:
-                    tFrame.addElement( VideoFrame.parse(p) );
+                    tFrame.addElement(VideoFrame.parse(p));
                     break;
                     /* Unknown tags parsed here   */
                 case 777:
-                    tFrame.addElement( p.newUnknownTag() );
+                    tFrame.addElement(p.newUnknownTag());
                     break;
                 default:
-                    Log.logRB(Resource.UNKNOWNTAG, new Object[] {Util.w2h(code)});
-                    tFrame.addElement( p.newUnknownTag() );
+                    Log.logRB(Resource.UNKNOWNTAG, new Object[]{Util.w2h(code)});
+                    tFrame.addElement(p.newUnknownTag());
                     break;
             }
             p.skipLastTag();
@@ -499,7 +510,7 @@ public final class Script extends FlashDef {
 
     protected void addGlobalCommand( GenericCommand cmd ) {
         if( gl_commands == null ) gl_commands = new IVVector();
-        gl_commands.addElement( cmd );
+        gl_commands.addElement(cmd);
     }
 
     /**
@@ -511,7 +522,7 @@ public final class Script extends FlashDef {
      */
     public void removeFileDepGlobalCommands() {
         if( gl_commands == null ) return;
-        for( int i=0; i<gl_commands.size(); i++ ) {
+        for( int i = 0; i<gl_commands.size(); i++ ) {
             GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
             if( cmd instanceof MovieSetCommand /*||*/ ) {
                 gl_commands.removeElementAt(i);
@@ -530,13 +541,13 @@ public final class Script extends FlashDef {
      * @return found Script or null
      */
     public Instance findInstance( String name ) {
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+        for( int i = 0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
-            for( int j=0; j<frame.size(); j++ ) {
+            for( int j = 0; j<frame.size(); j++ ) {
                 FlashObject fo = frame.getFlashObjectAt(j);
                 if( !(fo instanceof Instance) ) continue;
                 Instance inst = (Instance) fo;
-                if( inst.name != null && inst.name.equals( name ) ) return inst;
+                if( inst.name != null && inst.name.equals(name) ) return inst;
                 if( inst.isScript() ) {
                     inst = inst.getScript().findInstance(name);
                     if( inst != null ) return inst;
@@ -554,19 +565,19 @@ public final class Script extends FlashDef {
      * @exception IVException
      */
     public void process( FlashFile file, Context context ) throws IVException {
-        FakeContext fakeContext = null;
+        FakeContext fakeContext;
         Context localContext = null;
 
         // execute global commands (if any)
         if( gl_commands != null ) {
             fakeContext = new FakeContext(context);
-            for( int i=0; i<gl_commands.size(); i++ ) {
+            for( int i = 0; i<gl_commands.size(); i++ ) {
                 GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
                 try {
-                    cmd.doCommand(file, localContext!=null?localContext:fakeContext, this, 0);
+                    cmd.doCommand(file, localContext != null? localContext: fakeContext, this, 0);
                     localContext = fakeContext.getContext();
                 } catch( Exception e ) {
-                    Log.logRB(Resource.ERRDOCMD, new Object[] {file.getFullName(), getName(), "0", cmd.getCommandName()}, e);
+                    Log.logRB(Resource.ERRDOCMD, new Object[]{file.getFullName(), getName(), "0", cmd.getCommandName()}, e);
                 }
             }
         }
@@ -577,10 +588,10 @@ public final class Script extends FlashDef {
         localContext.setParent(context);
 
         // execute generator commands
-        timeline.doCommand( file, localContext, this );
+        timeline.doCommand(file, localContext, this);
 
         // process inner scripts and apply context
-        timeline.process( file, localContext );
+        timeline.process(file, localContext);
     }
 
     /**
@@ -589,7 +600,7 @@ public final class Script extends FlashDef {
      * @return copy of this script
      */
     public Script copyScript() {
-        return (Script) getCopy( new ScriptCopier() );
+        return (Script) getCopy(new ScriptCopier());
     }
 
     /**
@@ -608,10 +619,10 @@ public final class Script extends FlashDef {
         Frame lastFrame = newFrame();
         removeAllInstances(lastFrame);
         Frame firstFrame = scTm.getFrameAt(0);
-        lastFrame.setName( firstFrame.getName() );
-        lastFrame.append( firstFrame );
+        lastFrame.setName(firstFrame.getName());
+        lastFrame.append(firstFrame);
 
-        for( int i=1; i<scTm.getFrameCount(); i++ ) {
+        for( int i = 1; i<scTm.getFrameCount(); i++ ) {
             Frame frame = scTm.getFrameAt(i);
             timeline.addFrame(frame);
         }
@@ -627,7 +638,7 @@ public final class Script extends FlashDef {
      */
     public void removeAllInstances( Frame lastFrame ) {
         IVVector layers = getOccupiedLayers();
-        for( int i=0; i<layers.size(); i++ ) {
+        for( int i = 0; i<layers.size(); i++ ) {
             Instance inst = (Instance) layers.elementAt(i);
             if( inst == null ) continue;
             lastFrame.removeInstance(i);
@@ -644,10 +655,10 @@ public final class Script extends FlashDef {
     public Rectangle2D getBounds() {
         Rectangle2D rect = null;
         IVVector layers = new IVVector();
-        int[] masks  = null;
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+        int[] masks = null;
+        for( int i = 0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
-            for( int k=0; k<frame.size(); k++ ) {
+            for( int k = 0; k<frame.size(); k++ ) {
                 FlashObject fo = frame.getFlashObjectAt(k);
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
@@ -662,40 +673,40 @@ public final class Script extends FlashDef {
                     }
 
                     // check for mask
-                    if( masks!=null && masks.length>layer && masks[layer]!=0 ) continue;
+                    if( masks != null && masks.length>layer && masks[layer] != 0 ) continue;
 
                     if( inst.matrix != null && bounds != null ) {
-                        bounds = GeomHelper.calcBounds( inst.matrix, bounds );
+                        bounds = GeomHelper.calcBounds(inst.matrix, bounds);
                     }
-                    rect = GeomHelper.add( rect, bounds );
+                    rect = GeomHelper.add(rect, bounds);
 
-                    if( inst.clip > 0 ) {
+                    if( inst.clip>0 ) {
                         int clip = inst.clip;
                         if( masks == null ) {
-                            masks = new int[clip+10];
-                        } else if( masks.length <= clip ) {
-                            int[] masks1 = new int[clip+10];
+                            masks = new int[clip + 10];
+                        } else if( masks.length<=clip ) {
+                            int[] masks1 = new int[clip + 10];
                             System.arraycopy(masks, 0, masks1, 0, masks.length);
                             masks = masks1;
                         }
                         masks[layer] = clip;
-                        for( int m=layer+1; m<=clip; m++ ) {
+                        for( int m = layer + 1; m<=clip; m++ ) {
                             masks[m] = -1;
                         }
                     }
                 } else if( fo instanceof RemoveObject ) {
                     RemoveObject ro = (RemoveObject) fo;
                     int layer = ro.depth;
-                    if( masks!=null && masks.length>layer && masks[layer]>0 ) {
+                    if( masks != null && masks.length>layer && masks[layer]>0 ) {
                         // mask is to be removed, clear it
                         int clip = masks[layer];
-                        for( int m=layer; m<=clip; m++ ) {
+                        for( int m = layer; m<=clip; m++ ) {
                             masks[m] = 0;
                         }
                     }
                     layers.setElementAt(null, layer);
                 } else {
-                    rect = GeomHelper.add( rect, fo.getBounds() );
+                    rect = GeomHelper.add(rect, fo.getBounds());
                 }
             }
         }
@@ -721,18 +732,18 @@ public final class Script extends FlashDef {
      */
     public int reserveLayers( int from, int num ) {
         int cnt = timeline.getFrameCount();
-        for( int i=0; i<cnt; i++ ) {
+        for( int i = 0; i<cnt; i++ ) {
             Frame frame = timeline.getFrameAt(i);
             int fsz = frame.size();
-            for( int k=0; k<fsz; k++ ) {
+            for( int k = 0; k<fsz; k++ ) {
                 FlashObject fo = frame.getFlashObjectAt(k);
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
-                    if( inst.depth >= from ) inst.depth += num;
-                    if( inst.clip >= from ) inst.clip += num;
+                    if( inst.depth>=from ) inst.depth += num;
+                    if( inst.clip>=from ) inst.clip += num;
                 } else if( fo instanceof RemoveObject ) {
                     RemoveObject ro = (RemoveObject) fo;
-                    if( ro.depth >= from ) ro.depth += num;
+                    if( ro.depth>=from ) ro.depth += num;
                 }
             }
         }
@@ -746,14 +757,14 @@ public final class Script extends FlashDef {
      */
     public int getMaxDepth() {
         int max = 0;
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+        for( int i = 0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
-            for( int k=0; k<frame.size(); k++ ) {
+            for( int k = 0; k<frame.size(); k++ ) {
                 FlashObject fo = frame.getFlashObjectAt(k);
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
-                    if( inst.depth > max ) max = inst.depth;
-                    if( inst.clip > max ) max = inst.clip;
+                    if( inst.depth>max ) max = inst.depth;
+                    if( inst.clip>max ) max = inst.clip;
                 }
             }
         }
@@ -769,12 +780,11 @@ public final class Script extends FlashDef {
      * @return interpolation of the two specified matrixes
      */
     public static AffineTransform interpolate(
-                double t, AffineTransform startMatrix, AffineTransform endMatrix )
-    {
+            double t, AffineTransform startMatrix, AffineTransform endMatrix ) {
         if( startMatrix == endMatrix ) return startMatrix;
         if( t == 0.0 ) return startMatrix;
         if( t == 1.0 ) return endMatrix;
-        double t1 = 1.0-t;
+        double t1 = 1.0 - t;
         double m00 = startMatrix.getScaleX()*t1 + endMatrix.getScaleX()*t;
         double m11 = startMatrix.getScaleY()*t1 + endMatrix.getScaleY()*t;
         double m01 = startMatrix.getShearX()*t1 + endMatrix.getShearX()*t;
@@ -798,10 +808,9 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addTweening( FlashDef def, int layer,
-                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
-                             int endFrame, AffineTransform endMatrix, CXForm endCXF )
-    {
-        return addTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
+                              int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                              int endFrame, AffineTransform endMatrix, CXForm endCXF ) {
+        return addTweening(def, layer, getFrameAt(startFrame), endFrame - startFrame,
                            startMatrix, startCXF, endMatrix, endCXF);
     }
 
@@ -819,11 +828,10 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer,
-                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
-                             int endFrame, AffineTransform endMatrix, CXForm endCXF, boolean isOut )
-    {
-        return addBiTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
-                           startMatrix, startCXF, endMatrix, endCXF, isOut);
+                                int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                                int endFrame, AffineTransform endMatrix, CXForm endCXF, boolean isOut ) {
+        return addBiTweening(def, layer, getFrameAt(startFrame), endFrame - startFrame,
+                             startMatrix, startCXF, endMatrix, endCXF, isOut);
     }
 
     /**
@@ -842,10 +850,9 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addTweening( FlashDef def, int layer,
-                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
-                             int endFrame, AffineTransform endMatrix, CXForm endCXF, String name )
-    {
-        return addTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
+                              int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                              int endFrame, AffineTransform endMatrix, CXForm endCXF, String name ) {
+        return addTweening(def, layer, getFrameAt(startFrame), endFrame - startFrame,
                            startMatrix, startCXF, endMatrix, endCXF, name);
     }
 
@@ -865,11 +872,10 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer,
-                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
-                             int endFrame, AffineTransform endMatrix, CXForm endCXF, String name, boolean isOut )
-    {
-        return addBiTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
-                           startMatrix, startCXF, endMatrix, endCXF, name, isOut);
+                                int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                                int endFrame, AffineTransform endMatrix, CXForm endCXF, String name, boolean isOut ) {
+        return addBiTweening(def, layer, getFrameAt(startFrame), endFrame - startFrame,
+                             startMatrix, startCXF, endMatrix, endCXF, name, isOut);
     }
 
     /**
@@ -886,9 +892,8 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addTweening( FlashDef def, int layer, Frame frame, int num,
-                             AffineTransform startMatrix, CXForm startCXF,
-                             AffineTransform endMatrix, CXForm endCXF )
-    {
+                              AffineTransform startMatrix, CXForm startCXF,
+                              AffineTransform endMatrix, CXForm endCXF ) {
         return addTweening(def, layer, frame, num, startMatrix, startCXF, endMatrix, endCXF, null);
     }
 
@@ -906,9 +911,8 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer, Frame frame, int num,
-                             AffineTransform startMatrix, CXForm startCXF,
-                             AffineTransform endMatrix, CXForm endCXF, boolean isOut )
-    {
+                                AffineTransform startMatrix, CXForm startCXF,
+                                AffineTransform endMatrix, CXForm endCXF, boolean isOut ) {
         return addBiTweening(def, layer, frame, num, startMatrix, startCXF, endMatrix, endCXF, null, isOut);
     }
 
@@ -927,17 +931,16 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addTweening( FlashDef def, int layer, Frame frame, int num,
-                             AffineTransform startMatrix, CXForm startCXF,
-                             AffineTransform endMatrix, CXForm endCXF, String name )
-    {
+                              AffineTransform startMatrix, CXForm startCXF,
+                              AffineTransform endMatrix, CXForm endCXF, String name ) {
         int startFrame = getFrameIndex(frame);
-        int endFrame = startFrame+num;
+        int endFrame = startFrame + num;
         frame.addInstance(def, layer, startMatrix, startCXF, name);
-        for( int i=1; i<num; i++ ) {
-            double t = (double)i/num;
+        for( int i = 1; i<num; i++ ) {
+            double t = (double) i/num;
             AffineTransform matrix = interpolate(t, startMatrix, endMatrix);
-            CXForm cxform = startCXF!=null? CXForm.interpolate(t, startCXF, endCXF): null;
-            frame = getFrameAt(startFrame+i);
+            CXForm cxform = startCXF != null? CXForm.interpolate(t, startCXF, endCXF): null;
+            frame = getFrameAt(startFrame + i);
             frame.addInstance(layer, matrix, cxform);
         }
         if( startFrame != endFrame ) {
@@ -964,18 +967,17 @@ public final class Script extends FlashDef {
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer, Frame frame, int num,
-                             AffineTransform startMatrix, CXForm startCXF,
-                             AffineTransform endMatrix, CXForm endCXF, String name, boolean isOut )
-    {
+                                AffineTransform startMatrix, CXForm startCXF,
+                                AffineTransform endMatrix, CXForm endCXF, String name, boolean isOut ) {
         int startFrame = getFrameIndex(frame);
-        int endFrame = startFrame+num;
+        int endFrame = startFrame + num;
         frame.addInstance(def, layer, startMatrix, startCXF, name);
-        for( int i=1; i<num; i++ ) {
-            double t = (double)i/num;
+        for( int i = 1; i<num; i++ ) {
+            double t = (double) i/num;
             t = isOut? Math.sqrt(t): t*t;
             AffineTransform matrix = interpolate(t, startMatrix, endMatrix);
-            CXForm cxform = startCXF!=null? CXForm.interpolate(t, startCXF, endCXF): null;
-            frame = getFrameAt(startFrame+i);
+            CXForm cxform = startCXF != null? CXForm.interpolate(t, startCXF, endCXF): null;
+            frame = getFrameAt(startFrame + i);
             frame.addInstance(layer, matrix, cxform);
         }
         if( startFrame != endFrame ) {
@@ -992,16 +994,17 @@ public final class Script extends FlashDef {
      */
     public void fadeOut( int num ) {
         IVVector layers = getOccupiedLayers();
-        int startFrame = getFrameCount()-1;;
+        int startFrame = getFrameCount() - 1;
+        ;
         CXForm startcx = CXForm.newAlpha(256);
         CXForm endcx = CXForm.newAlpha(0);
-        for( int i=0; i<layers.size(); i++ ) {
+        for( int i = 0; i<layers.size(); i++ ) {
             Instance inst = (Instance) layers.elementAt(i);
             if( inst == null ) continue;
-            for( int j=1; j<=num; j++ ) {
-                double t = Math.sqrt((double)j/num);    // bilinear
+            for( int j = 1; j<=num; j++ ) {
+                double t = Math.sqrt((double) j/num);    // bilinear
                 CXForm cxform = CXForm.interpolate(t, startcx, endcx);
-                Frame frame = getFrameAt(startFrame+j);
+                Frame frame = getFrameAt(startFrame + j);
                 frame.addInstance(i, null, cxform);
             }
         }
@@ -1014,9 +1017,9 @@ public final class Script extends FlashDef {
      */
     public IVVector getOccupiedLayers() {
         IVVector layers = new IVVector();
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+        for( int i = 0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
-            for( int k=0; k<frame.size(); k++ ) {
+            for( int k = 0; k<frame.size(); k++ ) {
                 FlashObject fo = frame.getFlashObjectAt(k);
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
@@ -1051,8 +1054,8 @@ public final class Script extends FlashDef {
      * @return frame at specified index
      */
     public Frame getFrameAt( int frameNum ) {
-        if( timeline.getFrameCount() <= frameNum ) {
-            for( int i=timeline.getFrameCount(); i<=frameNum; i++ ) newFrame();
+        if( timeline.getFrameCount()<=frameNum ) {
+            for( int i = timeline.getFrameCount(); i<=frameNum; i++ ) newFrame();
         }
         return timeline.getFrameAt(frameNum);
     }
@@ -1082,7 +1085,7 @@ public final class Script extends FlashDef {
      * @return last frame of this script
      */
     public Frame getLastFrame() {
-        return timeline.getFrameAt( getFrameCount()-1 );
+        return timeline.getFrameAt(getFrameCount() - 1);
     }
 
     public boolean isConstant() {
@@ -1090,23 +1093,23 @@ public final class Script extends FlashDef {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Script)item).zero_frame = zero_frame!=null? zero_frame.getCopy(copier): null;
-        ((Script)item).timeline = (Timeline) timeline.getCopy(copier);
+        super.copyInto(item, copier);
+        ((Script) item).zero_frame = zero_frame != null? zero_frame.getCopy(copier): null;
+        ((Script) item).timeline = (Timeline) timeline.getCopy(copier);
         if( gl_commands != null ) {
-            IVVector v = new IVVector( gl_commands.size() );
-            for( int i=0; i<gl_commands.size(); i++ ) {
+            IVVector v = new IVVector(gl_commands.size());
+            for( int i = 0; i<gl_commands.size(); i++ ) {
                 GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
-                v.addElement( cmd.getCopy(null) );
+                v.addElement(cmd.getCopy(null));
             }
-            ((Script)item).gl_commands = v;
+            ((Script) item).gl_commands = v;
         }
-        ((Script)item).bkgColor = bkgColor!=null? (SetBackgroundColor)bkgColor.getCopy(copier): null;
+        ((Script) item).bkgColor = bkgColor != null? (SetBackgroundColor) bkgColor.getCopy(copier): null;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Script(), copier );
+        return copyInto(new Script(), copier);
     }
 
     public void collectDeps( DepsCollector dc ) {
@@ -1115,11 +1118,11 @@ public final class Script extends FlashDef {
     }
 
     public void collectFonts( FontsCollector fc ) {
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+        for( int i = 0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
-            for( int k=0; k<frame.size(); k++ ) {
+            for( int k = 0; k<frame.size(); k++ ) {
                 FlashObject fo = frame.getFlashObjectAt(k);
-                fo.collectFonts( fc );
+                fo.collectFonts(fc);
             }
         }
     }
@@ -1130,10 +1133,10 @@ public final class Script extends FlashDef {
 
     public void printContent( PrintStream out, String indent ) {
         String id = isMain()? "main": Integer.toString(getID());
-        out.println( indent+"Script: id="+id+" frames="+timeline.getFrameCount()+" name='"+getName()+"'" );
-        if( zero_frame != null ) zero_frame.printContent( out, indent+"    " );
-        timeline.printContent( out, indent+"    " );
-        out.println( indent+"End Script("+id+") name='"+getName()+"'" );
+        out.println(indent + "Script: id=" + id + " frames=" + timeline.getFrameCount() + " name='" + getName() + "'");
+        if( zero_frame != null ) zero_frame.printContent(out, indent + "    ");
+        timeline.printContent(out, indent + "    ");
+        out.println(indent + "End Script(" + id + ") name='" + getName() + "'");
     }
 
     /**
@@ -1141,7 +1144,7 @@ public final class Script extends FlashDef {
      *
      * @param fonts  vector of fonts (FontDefs)
      */
-    protected void mergeFonts( IVVector fonts ) {
+    protected static void mergeFonts( IVVector fonts ) {
         // vector of Object[] {(String)font_key, (IVVector) text_blocks}
         IVVector fonts_blocks = new IVVector();
 
@@ -1149,7 +1152,7 @@ public final class Script extends FlashDef {
         Hashtable fonts_map = new Hashtable();
 
         // iterate all the fonts and merge the same ones
-        for( int i=0; i<fonts.size(); i++ ) {
+        for( int i = 0; i<fonts.size(); i++ ) {
             FontDef fdef = (FontDef) fonts.elementAt(i);
             Font font = fdef.getFont();
             //System.out.println( "Script.mergeFonts: font="+font.fontKey );
@@ -1179,14 +1182,14 @@ public final class Script extends FlashDef {
                     if( font3 == font ) {
                         //System.out.println( "Script.mergeFonts: font3==font" );
                         prev_fdef.setFont(font);
-                        fonts_blocks.addElement(new Object[] {font_prev, prev_fdef.getTextBlocks()});
+                        fonts_blocks.addElement(new Object[]{font_prev, prev_fdef.getTextBlocks()});
                         fonts_map.remove(font.fontKey);
                         fonts_map.put(font.fontKey, fdef);
                         fonts.removeElement(prev_fdef);
                     } else {
                         //System.out.println( "Script.mergeFonts: font3==font_prev" );
                         fdef.setFont(font_prev);
-                        fonts_blocks.addElement(new Object[] {font, fdef.getTextBlocks()});
+                        fonts_blocks.addElement(new Object[]{font, fdef.getTextBlocks()});
                         fonts.removeElement(fdef);
                     }
                     i--;
@@ -1194,16 +1197,16 @@ public final class Script extends FlashDef {
             }
         }
 
-        for( int i=0; i<fonts_blocks.size(); i++ ) {
+        for( int i = 0; i<fonts_blocks.size(); i++ ) {
             Object[] objs = (Object[]) fonts_blocks.elementAt(i);
             Font old_font = (Font) objs[0];
             String fontKey = old_font.fontKey;
             IVVector text_blocks = (IVVector) objs[1];
             FontDef fontDef = (FontDef) fonts_map.get(fontKey);
-            fontDef.addTextBlocks( text_blocks );
+            fontDef.addTextBlocks(text_blocks);
             Font new_font = fontDef.getFont();
             //System.out.println( "updating textblocks for font "+fontKey );
-            for( int j=0; j<text_blocks.size(); j++ ) {
+            for( int j = 0; j<text_blocks.size(); j++ ) {
                 TextBlock tblock = (TextBlock) text_blocks.elementAt(j);
                 tblock.layout();
                 tblock.changeFont(old_font, new_font);

@@ -50,10 +50,11 @@
 
 package com.iv.flash.api.button;
 
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * This object is attached to Button. It does not live standalone.
@@ -63,7 +64,8 @@ public class ButtonCXForm extends FlashObject {
     protected Button button;
     protected CXForm cxform;
 
-    public ButtonCXForm() {}
+    public ButtonCXForm() {
+    }
 
     public int getTag() {
         return Tag.DEFINEBUTTONCXFORM;
@@ -75,7 +77,7 @@ public class ButtonCXForm extends FlashObject {
 
     public static ButtonCXForm parse( Parser p ) {
         ButtonCXForm o = new ButtonCXForm();
-        o.button = (Button) p.getDef( p.getUWord() );
+        o.button = (Button) p.getDef(p.getUWord());
         o.cxform = CXForm.parse(p, false);
         o.button.setButtonCXForm(o);
         return o;
@@ -84,14 +86,14 @@ public class ButtonCXForm extends FlashObject {
     public void write( FlashOutput fob ) {
         int pos = fob.getPos();
         fob.skip(2);
-        fob.writeDefID( button );
+        fob.writeDefID(button);
         cxform.write(fob);
-        fob.writeShortTagAt(getTag(), fob.getPos()-pos-2, pos);
+        fob.writeShortTagAt(getTag(), fob.getPos() - pos - 2, pos);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ButtonCXForm:" );
-        cxform.printContent(out, indent+"    ");
+        out.println(indent + "ButtonCXForm:");
+        cxform.printContent(out, indent + "    ");
     }
 
     /*  public void collectDeps( DepsCollector dc ) {
@@ -103,14 +105,14 @@ public class ButtonCXForm extends FlashObject {
       }*/
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((ButtonCXForm)item).cxform = (CXForm) cxform.getCopy(copier);
+        super.copyInto(item, copier);
+        ((ButtonCXForm) item).cxform = (CXForm) cxform.getCopy(copier);
         // there is no need to copy button, this object is always attached to Button
         //    ((ButtonCXForm)item).button = (Button) copier.copy(button);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ButtonCXForm(), copier );
+        return copyInto(new ButtonCXForm(), copier);
     }
 }

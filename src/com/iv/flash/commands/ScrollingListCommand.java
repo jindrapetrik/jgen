@@ -50,32 +50,29 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.action.*;
-import com.iv.flash.util.*;
-
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
+
+import java.awt.geom.AffineTransform;
 
 public class ScrollingListCommand extends GeneralListCommand {
 
-    public ScrollingListCommand() {}
+    public ScrollingListCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        initParms( context );
+        initParms(context);
 
-        int stepsize = getIntParameter( context, "stepsize", 4 ) * 20;
+        int stepsize = getIntParameter(context, "stepsize", 4)*20;
 
-        Script listScript = makeList( file, context, parent, frameNum );
+        Script listScript = makeList(file, context, parent, frameNum);
 
         Script myScript = getInstance().copyScript();
         Frame firstFrame = myScript.newFrame();
-        firstFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents" );
+        firstFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents");
 
-        if( stepsize > 0 ) {
+        if( stepsize>0 ) {
             if( isVertical ) {
                 listSize -= winHeight;
             } else {
@@ -84,14 +81,14 @@ public class ScrollingListCommand extends GeneralListCommand {
             int scrollFrames = listSize/stepsize;
             int current = 0;
 
-            for( int i=0; i<scrollFrames; i++ ) {
+            for( int i = 0; i<scrollFrames; i++ ) {
                 Frame scrollFrame = myScript.newFrame();
                 AffineTransform matrix;
                 current -= stepsize;
                 if( isVertical ) {
-                    matrix = AffineTransform.getTranslateInstance(0,current);
+                    matrix = AffineTransform.getTranslateInstance(0, current);
                 } else {
-                    matrix = AffineTransform.getTranslateInstance(current,0);
+                    matrix = AffineTransform.getTranslateInstance(current, 0);
                 }
                 scrollFrame.addInstance(1, matrix);
             }
@@ -100,7 +97,7 @@ public class ScrollingListCommand extends GeneralListCommand {
         firstFrame.addStopAction();
         myScript.getLastFrame().addStopAction();
 
-        addMask( parent, frameNum );
+        addMask(parent, frameNum);
     }
 
 }

@@ -50,7 +50,8 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
 
 /**
  * Line reader from BufferedReader

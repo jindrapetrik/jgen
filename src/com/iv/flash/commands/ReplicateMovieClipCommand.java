@@ -50,20 +50,20 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.iv.flash.context.Context;
 import com.iv.flash.util.*;
 
-import com.iv.flash.context.Context;
+import java.io.IOException;
 
 public class ReplicateMovieClipCommand extends GenericCommand {
 
-    public ReplicateMovieClipCommand() {}
+    public ReplicateMovieClipCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        String datasource = getParameter( context, "datasource" );
-        boolean expand = getBoolParameter( context, "expand", true );
+        String datasource = getParameter(context, "datasource");
+        boolean expand = getBoolParameter(context, "expand", true);
 
         Instance inst = getCommandInstance(file, context, parent, frameNum);
         //inst.printContent(System.out, "!");
@@ -72,33 +72,33 @@ public class ReplicateMovieClipCommand extends GenericCommand {
 
         String[][] data;
         try {
-            UrlDataSource ds = new UrlDataSource(datasource,file);
+            UrlDataSource ds = new UrlDataSource(datasource, file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
+            throw new IVException(Resource.ERRDATAREAD, new Object[]{datasource, getCommandName()}, e);
         }
 
-        if( data.length < 1 ) {
-            throw new IVException( Resource.INVALDATASOURCE, new Object[] {datasource, getCommandName()} );
+        if( data.length<1 ) {
+            throw new IVException(Resource.INVALDATASOURCE, new Object[]{datasource, getCommandName()});
         }
 
         Script newScript = new Script(20);
 
         int totalFrames = 0;
-        for( int row=1; row<data.length; row++ ) {
-            Context myContext = makeContext( context, data, row );
+        for( int row = 1; row<data.length; row++ ) {
+            Context myContext = makeContext(context, data, row);
             Script myScript = template.copyScript();
-            file.processScript( myScript, myContext );
+            file.processScript(myScript, myContext);
             totalFrames += myScript.getFrameCount();
             myScript.reserveLayers(1, newScript.getMaxDepth()); // shift all the layers up, this fix some flash player bug
-            newScript.appendScript( myScript );
+            newScript.appendScript(myScript);
         }
 
-        inst.setScript( newScript );
+        inst.setScript(newScript);
 
         if( expand && !isComponent() ) {
             // create new frames if needed
-            parent.getFrameAt(frameNum+totalFrames-1);
+            parent.getFrameAt(frameNum + totalFrames - 1);
         }
     }
 

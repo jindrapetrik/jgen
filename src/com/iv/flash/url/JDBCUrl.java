@@ -50,12 +50,11 @@
 
 package com.iv.flash.url;
 
-import java.io.*;
-import java.util.*;
-import java.net.*;
-import java.sql.*;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.sql.*;
 
 /**
  * Implementation of fgjdbc:// url
@@ -87,24 +86,24 @@ public class JDBCUrl extends IVUrl {
     */
 
     public JDBCUrl( String surl ) throws IVException {
-        parse( surl );
-        driver   = getParameter("driver");
-        url      = getParameter("url");
-        userid   = getParameter("userid");
+        parse(surl);
+        driver = getParameter("driver");
+        url = getParameter("url");
+        userid = getParameter("userid");
         password = getParameter("password");
-        query    = getParameter("query");
+        query = getParameter("query");
         /*  lock     = getParameter("lock");
             cache    = getParameter("cache");
             share    = getParameter("share");
             timeout  = getParameter("timeout");
         */
         if( driver == null || url == null || query == null ) {
-            throw new IVException(Resource.INVALURL, new Object[] {surl});
+            throw new IVException(Resource.INVALURL, new Object[]{surl});
         }
     }
 
     public String getName() {
-        return url+"@"+userid+"/"+query;
+        return url + "@" + userid + "/" + query;
     }
 
     public InputStream getInputStream() throws IOException {
@@ -126,11 +125,11 @@ public class JDBCUrl extends IVUrl {
             throw new IOException("driver not found");
         }
 
-        String[][] data = null;
+        String[][] data;
 
         Connection conn = null;
         try {
-            Log.logRB(Resource.SQLQUERY, new Object[] {driver, url, userid, password, query});
+            Log.logRB(Resource.SQLQUERY, new Object[]{driver, url, userid, password, query});
             if( userid == null ) {
                 conn = DriverManager.getConnection(url);
             } else {
@@ -143,30 +142,30 @@ public class JDBCUrl extends IVUrl {
 
             int numCols = meta.getColumnCount();
             String[] header = new String[numCols];
-            for( int i=0; i<numCols; i++ ) {
-                header[i] = meta.getColumnLabel(i+1);
+            for( int i = 0; i<numCols; i++ ) {
+                header[i] = meta.getColumnLabel(i + 1);
             }
 
             IVVector lines = new IVVector();
             while( rs.next() ) {
                 String[] line = new String[numCols];
-                for( int i=0; i<numCols; i++ ) {
-                    Object o = rs.getObject(i+1);
+                for( int i = 0; i<numCols; i++ ) {
+                    Object o = rs.getObject(i + 1);
                     String s = res2string(o);
                     line[i] = processEscapes? Util.processEscapes(s): s;
                 }
                 lines.addElement(line);
             }
 
-            data = new String[lines.size()+1][];
+            data = new String[lines.size() + 1][];
             data[0] = header;
-            for( int i=0; i<lines.size(); i++ ) {
-                data[i+1] = (String[]) lines.elementAt(i);
+            for( int i = 0; i<lines.size(); i++ ) {
+                data[i + 1] = (String[]) lines.elementAt(i);
             }
 
             return data;
         } catch( Exception e ) {
-            throw new IOException( e.getMessage() );
+            throw new IOException(e.getMessage());
         } finally {
             try {
                 if( conn != null )
@@ -179,7 +178,7 @@ public class JDBCUrl extends IVUrl {
 
     private String res2string( Object o ) {
         if( o == null ) return "";
-        if( o instanceof byte[] ) return new String((byte[])o);
+        if( o instanceof byte[] ) return new String((byte[]) o);
         return o.toString();
     }
 }

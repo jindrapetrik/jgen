@@ -50,20 +50,20 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
 
 public class SetCustomColorCommand extends GenericCommand {
 
-    public SetCustomColorCommand() {}
+    public SetCustomColorCommand() {
+    }
 
-    private int parseNumber( String num, int def, int max ) {
+    private static int parseNumber( String num, int def, int max ) {
         if( num == null ) return def;
         try {
             double d = Double.valueOf(num).doubleValue();
-            if( d < 0 || d > max ) {
+            if( d<0 || d>max ) {
                 return def;
             }
             return (int) d;
@@ -73,7 +73,7 @@ public class SetCustomColorCommand extends GenericCommand {
     }
 
     private int parsePercent( String num ) {
-        int percent = parseNumber( num, 100, 100 );
+        int percent = parseNumber(num, 100, 100);
         return (percent*255)/100;
     }
 
@@ -83,26 +83,26 @@ public class SetCustomColorCommand extends GenericCommand {
         // process corresponding flash def first
         processFlashDef(inst, file, context);
 
-        int percentred   = parsePercent( getParameter( context, "percentred" ) );
-        int percentgreen = parsePercent( getParameter( context, "percentgreen" ) );
-        int percentblue  = parsePercent( getParameter( context, "percentblue" ) );
-        int percentalpha = parsePercent( getParameter( context, "percentalpha" ) );
-        int offsetred    = parseNumber( getParameter( context, "offsetred" ), 0, 255 );
-        int offsetgreen  = parseNumber( getParameter( context, "offsetgreen" ), 0, 255 );
-        int offsetblue   = parseNumber( getParameter( context, "offsetblue" ), 0, 255 );
-        int offsetalpha  = parseNumber( getParameter( context, "offsetalpha" ), 0, 255 );
+        int percentred = parsePercent(getParameter(context, "percentred"));
+        int percentgreen = parsePercent(getParameter(context, "percentgreen"));
+        int percentblue = parsePercent(getParameter(context, "percentblue"));
+        int percentalpha = parsePercent(getParameter(context, "percentalpha"));
+        int offsetred = parseNumber(getParameter(context, "offsetred"), 0, 255);
+        int offsetgreen = parseNumber(getParameter(context, "offsetgreen"), 0, 255);
+        int offsetblue = parseNumber(getParameter(context, "offsetblue"), 0, 255);
+        int offsetalpha = parseNumber(getParameter(context, "offsetalpha"), 0, 255);
 
         CXForm cx = inst.cxform = new CXForm(true);
 
-        cx.setRedMul( percentred );
-        cx.setGreenMul( percentgreen );
-        cx.setBlueMul( percentblue );
-        cx.setAlphaMul( percentalpha );
+        cx.setRedMul(percentred);
+        cx.setGreenMul(percentgreen);
+        cx.setBlueMul(percentblue);
+        cx.setAlphaMul(percentalpha);
 
-        cx.setRedAdd( offsetred );
-        cx.setGreenAdd( offsetgreen );
-        cx.setBlueAdd( offsetblue );
-        cx.setAlphaAdd( offsetalpha );
+        cx.setRedAdd(offsetred);
+        cx.setGreenAdd(offsetgreen);
+        cx.setBlueAdd(offsetblue);
+        cx.setAlphaAdd(offsetalpha);
     }
 
 }

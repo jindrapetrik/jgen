@@ -69,7 +69,7 @@ public class JGExample {
         Log.setLogToConsole();
     }
 
-    public void generate( String filename, FlashFile file ) {
+    public static void generate( String filename, FlashFile file ) {
         try {
             FlashOutput fob = file.generate();
             BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( filename ) );

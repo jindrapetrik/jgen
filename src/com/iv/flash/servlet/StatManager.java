@@ -50,16 +50,11 @@
 
 package com.iv.flash.servlet;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-
-import javax.servlet.*;
-import javax.servlet.http.*;
-
 import com.iv.flash.util.*;
-import com.iv.flash.cache.*;
 
+import java.io.*;
+import java.util.Date;
+import java.util.Vector;
 
 /**
  * Generator servlet statistic
@@ -67,11 +62,13 @@ import com.iv.flash.cache.*;
 public class StatManager {
 
     static class StatDaemon extends Thread {
-        public StatDaemon() {}
+
+        public StatDaemon() {
+        }
 
         public void run() {
-            for(;;) {
-                Date date = new Date( System.currentTimeMillis() );
+            for( ; ; ) {
+                Date date = new Date(System.currentTimeMillis());
                 int day = date.getDay();
                 try {
                     Thread.sleep(1000*60); // sleep for 1 minute
@@ -79,12 +76,12 @@ public class StatManager {
                     continue;
                 }
                 long now = System.currentTimeMillis();
-                today.setEndTime( now );
+                today.setEndTime(now);
                 save();
-                date = new Date( now );
+                date = new Date(now);
                 if( day != date.getDay() ) {
                     synchronized( StatManager.class ) {
-                        today = new StatUnit( now );
+                        today = new StatUnit(now);
                         statistic.addElement(today);
                     }
                 }
@@ -100,9 +97,9 @@ public class StatManager {
 
     private static void save() {
         try {
-            FileOutputStream out = new FileOutputStream( statFileName );
-            ObjectOutputStream p = new ObjectOutputStream( out );
-            p.writeObject( statistic );
+            FileOutputStream out = new FileOutputStream(statFileName);
+            ObjectOutputStream p = new ObjectOutputStream(out);
+            p.writeObject(statistic);
             p.flush();
             out.close();
         } catch( IOException e ) {
@@ -112,8 +109,8 @@ public class StatManager {
 
     private synchronized static void load() {
         try {
-            FileInputStream in = new FileInputStream( statFileName );
-            ObjectInputStream p = new ObjectInputStream( in );
+            FileInputStream in = new FileInputStream(statFileName);
+            ObjectInputStream p = new ObjectInputStream(in);
             statistic = (Vector) p.readObject();
             p.close();
             in.close();
@@ -125,27 +122,27 @@ public class StatManager {
         }
         // find today's stat
         today = null;
-        Date date = new Date( System.currentTimeMillis() );
+        Date date = new Date(System.currentTimeMillis());
         int tday = date.getDay();
-        for( int i=0; i<statistic.size(); i++ ) {
+        for( int i = 0; i<statistic.size(); i++ ) {
             StatUnit unit = (StatUnit) statistic.elementAt(i);
-            date = new Date( unit.getStartTime() );
+            date = new Date(unit.getStartTime());
             if( tday == date.getDay() ) {
                 today = unit;
                 break;
             }
         }
         if( today == null ) {
-            today = new StatUnit( System.currentTimeMillis() );
-            statistic.addElement( today );
+            today = new StatUnit(System.currentTimeMillis());
+            statistic.addElement(today);
         }
     }
 
     public static void init() {
-        sinceStartup = new StatUnit( System.currentTimeMillis() );
-        statFileName = PropertyManager.getProperty("com.iv.flash.statFileName","logs/stat");
+        sinceStartup = new StatUnit(System.currentTimeMillis());
+        statFileName = PropertyManager.getProperty("com.iv.flash.statFileName", "logs/stat");
         if( statFileName != null ) {
-            File statFile = Util.getSysFile( statFileName );
+            File statFile = Util.getSysFile(statFileName);
             statFileName = statFile.getAbsolutePath();
         }
         load();

@@ -50,11 +50,11 @@
 
 package com.iv.flash.url;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-import com.iv.flash.api.*;
+import com.iv.flash.api.FlashFile;
 import com.iv.flash.util.*;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * Buffered url
@@ -76,7 +76,7 @@ public class BufferedUrl extends IVUrl {
      */
     public BufferedUrl( IVUrl url ) throws IOException {
         this.url = url;
-        this.fb = Util.readUrl( url );
+        this.fb = Util.readUrl(url);
     }
 
     /**
@@ -88,7 +88,7 @@ public class BufferedUrl extends IVUrl {
      */
     public BufferedUrl( String surl, FlashFile file ) throws IOException, IVException {
         this.url = IVUrl.newUrl(surl, file);
-        this.fb = Util.readUrl( url );
+        this.fb = Util.readUrl(url);
     }
 
     /**
@@ -105,7 +105,7 @@ public class BufferedUrl extends IVUrl {
     }
 
     public String getName() {
-        return "fgbuffer:///"+hashCode();
+        return "fgbuffer:///" + hashCode();
     }
 
     public InputStream getInputStream() throws IOException {
@@ -113,8 +113,8 @@ public class BufferedUrl extends IVUrl {
     }
 
     public String getParameter( String name ) {
-        if( url == null ) return super.getParameter( name );
-        return url.getParameter( name );
+        if( url == null ) return super.getParameter(name);
+        return url.getParameter(name);
     }
 
     public long lastModified() {

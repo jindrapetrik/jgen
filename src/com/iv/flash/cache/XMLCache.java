@@ -50,12 +50,8 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-import com.iv.flash.url.*;
-import java.util.*;
-import java.io.*;
-
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.Util;
 import org.w3c.dom.Document;
 
 /**
@@ -81,20 +77,20 @@ public class XMLCache extends GenericCache {
      *
      * @param key cache key
      */
-     public static Document getXMLDocument( IVUrl url ) {
-        return getXMLDocument( url.getName() );
-     }
+    public static Document getXMLDocument( IVUrl url ) {
+        return getXMLDocument(url.getName());
+    }
 
     /**
      * Get cached Document
      *
      * @param key cache key
      */
-     public static Document getXMLDocument( String key ) {
-        CacheItem item = instance.getItem( key );
+    public static Document getXMLDocument( String key ) {
+        CacheItem item = instance.getItem(key);
         if( item == null ) return null;
         return (Document) item.getObject();
-     }
+    }
 
     /**
      * Add Document to cache
@@ -106,47 +102,53 @@ public class XMLCache extends GenericCache {
         // check whether we need to cache or not
         long lifespan = getSettings().getDefaultExpire();
         if( !getSettings().isForce() ) {
-            String gxcStr = url.getParameter( "gxc" );
+            String gxcStr = url.getParameter("gxc");
             if( gxcStr != null ) {
                 if( !Util.toBool(gxcStr, false) ) return;
-                String v = url.getParameter( "gxe" );
+                String v = url.getParameter("gxe");
                 if( v != null ) {
-                    lifespan = Util.toLong( v, -1L )*1000L;
+                    lifespan = Util.toLong(v, -1L)*1000L;
                 }
             } else {
                 return;
             }
         }
         long now = System.currentTimeMillis();
-        if( lifespan <= 0 ) {
-            lifespan = Long.MAX_VALUE-now;
+        if( lifespan<=0 ) {
+            lifespan = Long.MAX_VALUE - now;
         }
         long expire = now + lifespan;
-        CacheItem item = new XMLCacheItem( url, doc, now, expire, getSettings().isCheckModifiedSince() );
-        instance.addItem( item );
+        CacheItem item = new XMLCacheItem(url, doc, now, expire, getSettings().isCheckModifiedSince());
+        instance.addItem(item);
     }
 
     protected boolean isModified( CacheItem item ) {
-        if( !getSettings().isCheckModifiedSince() ) return super.isModified( item );
+        if( !getSettings().isCheckModifiedSince() ) return super.isModified(item);
         XMLCacheItem it = (XMLCacheItem) item;
         it.getUrl().refresh();
         return it.lastModified() != it.getUrl().lastModified();
     }
 
     public static class XMLCacheItem extends CacheItem {
+
         private long lastModified = 0;
         private IVUrl url;
 
         public XMLCacheItem( IVUrl url, Document doc, long cacheTime, long expireAfter, boolean isCheckModifiedSince ) {
-            super( url.getName(), doc, 1, cacheTime, expireAfter );
+            super(url.getName(), doc, 1, cacheTime, expireAfter);
             this.url = url;
             if( isCheckModifiedSince ) {
                 this.lastModified = url.lastModified();
             }
         }
 
-        public IVUrl getUrl() { return url; }
-        public long lastModified() { return lastModified; }
+        public IVUrl getUrl() {
+            return url;
+        }
+
+        public long lastModified() {
+            return lastModified;
+        }
     }
 
 }

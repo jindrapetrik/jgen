@@ -50,14 +50,15 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.api.*;
-import java.io.*;
-import java.net.*;
-import java.util.*;
-
 import org.apache.log4j.*;
-import org.apache.log4j.spi.*;
-import org.apache.log4j.helpers.*;
+import org.apache.log4j.helpers.OptionConverter;
+import org.apache.log4j.spi.LoggingEvent;
+
+import java.io.File;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.MissingResourceException;
+import java.util.ResourceBundle;
 
 /**
  * Logger
@@ -156,13 +157,13 @@ public class Log {
      *
      * @deprecated logging system is configured now using log4j configuration file
      */
- /*   public static void setLogToFile() {
-        String fileName = PropertyManager.getProperty("com.iv.flash.logFile", "logs/generator.log");
-        File file = Util.getSysFile(fileName);
-        fileName = file.getAbsolutePath();
-        setLogToFile(fileName);
-    }
-*/
+    /*   public static void setLogToFile() {
+           String fileName = PropertyManager.getProperty("com.iv.flash.logFile", "logs/generator.log");
+           File file = Util.getSysFile(fileName);
+           fileName = file.getAbsolutePath();
+           setLogToFile(fileName);
+       }
+   */
     /**
      * Sets log to the specified file
      *
@@ -209,7 +210,7 @@ public class Log {
 
     public static void log( Throwable t ) {
         if( t instanceof IVException ) {
-            log( (IVException) t );
+            log((IVException) t);
         } else {
             error(t.getLocalizedMessage(), t);
         }
@@ -340,7 +341,7 @@ public class Log {
         logger.warn(msg, t);
     }
 
-     /**
+    /**
      * Checks if a messages specified by given key is enabled under current log level
      *
      * @param key    message key
@@ -349,13 +350,19 @@ public class Log {
     public static Level getMessageLevel( String key ) {
         if( key == null || key.length() == 0 ) return Level.FATAL;
         char ch = key.charAt(0);
-        switch(ch) {
-            case '0': return Level.FATAL;
-            case '1': return Level.ERROR;
-            case '2': return Level.WARN;
-            case '3': return Level.INFO;
-            case '4': return Level.DEBUG;
-            default: return Level.FATAL;
+        switch( ch ) {
+            case '0':
+                return Level.FATAL;
+            case '1':
+                return Level.ERROR;
+            case '2':
+                return Level.WARN;
+            case '3':
+                return Level.INFO;
+            case '4':
+                return Level.DEBUG;
+            default:
+                return Level.FATAL;
         }
     }
 
@@ -380,30 +387,30 @@ public class Log {
     }
 
     /**
-      * Checks if specified message is enabled under current level and logs the message if it is
-      *
-      * @param key    message key
-      * @param parms  optional message parameters
-      * @param t      optional exception
-      */
+     * Checks if specified message is enabled under current level and logs the message if it is
+     *
+     * @param key    message key
+     * @param parms  optional message parameters
+     * @param t      optional exception
+     */
     protected static void _logif( String key, Object[] parms, Throwable t ) {
         _logif(getMessageLevel(key), key, parms, t);
     }
 
     /**
-      * Checks if specified level is enabled and logs the message if it is
-      *
-      * @param level  specified logger level
-      * @param key    message key
-      * @param parms  optional message parameters
-      * @param t      optional exception
-      */
+     * Checks if specified level is enabled and logs the message if it is
+     *
+     * @param level  specified logger level
+     * @param key    message key
+     * @param parms  optional message parameters
+     * @param t      optional exception
+     */
     protected static void _logif( Level level, String key, Object[] parms, Throwable t ) {
         if( !logger.isEnabledFor(level) ) return;
         _log(level, key, parms, t);
     }
 
-   /**
+    /**
      * Logs specified message to current logger
      * <P>
      * This method does not call those methods in Logger which are supposed
@@ -456,10 +463,10 @@ public class Log {
         try {
             msg = rb.getString(key);
         } catch( MissingResourceException e ) {
-            msg = "No resource is associated with key \""+key+"\".";
+            msg = "No resource is associated with key \"" + key + "\".";
             error(msg);
         } catch( Throwable t ) {
-            msg = "Error retrieving resource by key \""+key+"\".";
+            msg = "Error retrieving resource by key \"" + key + "\".";
             error(msg, t);
         }
 

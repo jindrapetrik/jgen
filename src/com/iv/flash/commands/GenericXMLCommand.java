@@ -50,14 +50,9 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
+import com.iv.flash.api.FlashFile;
 import com.iv.flash.context.*;
-
-import java.io.*;
-import java.util.*;
+import com.iv.flash.util.*;
 
 /**
  * Base class for most XML commands
@@ -71,9 +66,9 @@ public class GenericXMLCommand extends GenericCommand {
     /**
      * Init common parameters of xml based commands
      */
-    protected void initParms( Context context ) throws IVException {
-        datasource   = getParameter( context, "datasource" );
-        select       = getParameter( context, "select" );
+    protected void initParms( Context context ) {
+        datasource = getParameter(context, "datasource");
+        select = getParameter(context, "select");
     }
 
     /**
@@ -83,14 +78,12 @@ public class GenericXMLCommand extends GenericCommand {
      * @return found GraphContext or null
      */
 
-    protected GraphContext retrieveGraphContext( Context context )
-    {
-        while ( context != null && ! ( context instanceof GraphContext ) )
-        {
+    protected static GraphContext retrieveGraphContext( Context context ) {
+        while( context != null && !(context instanceof GraphContext) ) {
             context = context.getParent();
         }
 
-        return ( GraphContext ) context;
+        return (GraphContext) context;
     }
 
     /**
@@ -104,23 +97,16 @@ public class GenericXMLCommand extends GenericCommand {
      * @return GraphContext for the command or null
      */
 
-    protected GraphContext getGraphContext( FlashFile file, Context context ) throws IVException
-    {
-        if ( datasource != null )
-        {
-            try
-            {
-                return ( GraphContext )
-                    ContextFactory.createContext( context, datasource, file, false );
+    protected GraphContext getGraphContext( FlashFile file, Context context ) throws IVException {
+        if( datasource != null ) {
+            try {
+                return (GraphContext)
+                        ContextFactory.createContext(context, datasource, file, false);
+            } catch( Exception e ) {
+                throw new IVException(Resource.ERRDATAREAD, new Object[]{datasource, getCommandName()}, e);
             }
-            catch( Exception e )
-            {
-                throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
-            }
-        }
-        else
-        {
-            return retrieveGraphContext( context );
+        } else {
+            return retrieveGraphContext(context);
         }
     }
 
@@ -133,16 +119,12 @@ public class GenericXMLCommand extends GenericCommand {
      * @return result as a string
      */
 
-    protected String evalStringParameter ( Context context, String path, String def )
-    {
-        String rval = context.getValue ( path );
+    protected static String evalStringParameter( Context context, String path, String def ) {
+        String rval = context.getValue(path);
 
-        if ( rval == null )
-        {
+        if( rval == null ) {
             return def;
-        }
-        else
-        {
+        } else {
             return rval;
         }
     }
@@ -156,9 +138,8 @@ public class GenericXMLCommand extends GenericCommand {
      * @return result as boolean
      */
 
-    protected boolean evalBoolParameter ( Context context, String path, boolean def )
-    {
-        return Util.toBool( context.getValue( path ), def );
+    protected static boolean evalBoolParameter( Context context, String path, boolean def ) {
+        return Util.toBool(context.getValue(path), def);
     }
 
     /**
@@ -170,9 +151,8 @@ public class GenericXMLCommand extends GenericCommand {
      * @return result as a int
      */
 
-    protected int evalIntParameter( Context context, String path, int def )
-    {
-        return Util.toInt( context.getValue( path ), def );
+    protected static int evalIntParameter( Context context, String path, int def ) {
+        return Util.toInt(context.getValue(path), def);
     }
 
     /**
@@ -183,9 +163,8 @@ public class GenericXMLCommand extends GenericCommand {
      * @param def default value returned in case of any errors
      * @return result as a double
      */
-    protected double evalDoubleParameter( Context context,  String path, double def )
-    {
-        return Util.toDouble( context.getValue( path ), def );
+    protected static double evalDoubleParameter( Context context, String path, double def ) {
+        return Util.toDouble(context.getValue(path), def);
     }
 }
 

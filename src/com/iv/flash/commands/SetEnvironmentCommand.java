@@ -50,12 +50,13 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.api.Script;
 import com.iv.flash.context.*;
-import java.io.*;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Resource;
+
+import java.io.IOException;
 
 /**
  * Set environment in the following format:<BR>
@@ -71,15 +72,15 @@ public class SetEnvironmentCommand extends GenericCommand {
     }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        String datasource = getParameter( context, "datasource" );
+        String datasource = getParameter(context, "datasource");
 
         if( datasource != null ) {
             try {
                 if( context instanceof FakeContext ) {
 
-                    Context myContext = ContextFactory.createContext( context.getParent(), datasource, file, false );
+                    Context myContext = ContextFactory.createContext(context.getParent(), datasource, file, false);
 
-                    ((FakeContext)context).setContext( myContext );
+                    ((FakeContext) context).setContext(myContext);
 
                 } else {
                     // normally we should not come here, because there may be only one setEnvironment command
@@ -87,17 +88,17 @@ public class SetEnvironmentCommand extends GenericCommand {
                     // so if a context to be read is not StandardContext or if parent context is not StandardContext
                     // then we throw an exception
                     if( !(context instanceof StandardContext) ) {
-                        throw new IVException( Resource.EXPECTSTDCONTEXT );
+                        throw new IVException(Resource.EXPECTSTDCONTEXT);
                     }
 
                     // this will throw an exception if the context to be read is not standard
-                    String[][] data = ContextFactory.readStandardContext( datasource, file );
-                    ContextFactory.setStandardContextData( (StandardContext) context, data );
+                    String[][] data = ContextFactory.readStandardContext(datasource, file);
+                    ContextFactory.setStandardContextData((StandardContext) context, data);
                 }
             } catch( IOException e ) {
-                throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
+                throw new IVException(Resource.ERRDATAREAD, new Object[]{datasource, getCommandName()}, e);
             } catch( Exception e ) {
-                throw new IVException(Resource.INVALDATASOURCE, new Object[] {datasource, getCommandName()}, e);
+                throw new IVException(Resource.INVALDATASOURCE, new Object[]{datasource, getCommandName()}, e);
             }
         }
     }

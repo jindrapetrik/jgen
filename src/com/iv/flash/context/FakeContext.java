@@ -50,9 +50,6 @@
 
 package com.iv.flash.context;
 
-import com.iv.flash.api.*;
-import java.util.*;
-
 /**
  * Fake Generator context.
  * <p>
@@ -69,10 +66,11 @@ public class FakeContext extends Context {
 
     private Context context;    // context which is going to replace this FakeContext
 
-    public FakeContext() {}
+    public FakeContext() {
+    }
 
     public FakeContext( Context parent ) {
-        setParent( parent );
+        setParent(parent);
     }
 
     public String getValue( String name ) {

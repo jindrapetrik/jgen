@@ -50,16 +50,18 @@
 
 package com.iv.flash.commands;
 
-import java.awt.geom.*;
-import java.io.*;
-import java.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.action.*;
+import com.iv.flash.api.action.Program;
 import com.iv.flash.api.button.*;
-import com.iv.flash.api.shape.*;
-import com.iv.flash.commands.*;
-import com.iv.flash.context.*;
+import com.iv.flash.api.shape.FillStyle;
+import com.iv.flash.api.shape.Shape;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.ContextFactory;
 import com.iv.flash.util.*;
+
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
 
 /**
  * TreeMenuCommand JGenerator Object
@@ -71,231 +73,245 @@ import com.iv.flash.util.*;
  */
 public class TreeMenuCommand extends GenericCommand {
 
-    protected int                           itemPad;
-    protected int                           upClipColumn,overClipColumn,numColumn,parentColumn,directionColumn,titleColumn,urlColumn,windowColumn,goToColumn,goToLabelColumn = -1;
-    protected Script                        headerSymbol,footerSymbol;
-    protected String                        dataSource,headerSymbolName,footerSymbolName,instanceName,closeLevel;
+    protected int itemPad;
+    protected int upClipColumn,overClipColumn,numColumn,parentColumn,directionColumn,titleColumn,urlColumn,windowColumn,goToColumn,goToLabelColumn = -1;
+    protected Script headerSymbol,footerSymbol;
+    protected String dataSource,headerSymbolName,footerSymbolName,instanceName,closeLevel;
 
-    protected void initColumnIndexes(String[][] data) {
-        upClipColumn = findColumn("upClip",data);
-        overClipColumn = findColumn("overClip",data);
-        numColumn = findColumn("Num",data);
-        parentColumn = findColumn("Parent",data);
-        directionColumn = findColumn("Direction",data);
-        titleColumn = findColumn("Title",data);
-        urlColumn = findColumn("Url",data);
-        windowColumn = findColumn("Window",data);
-        goToColumn = findColumn("goto",data);
-        goToLabelColumn = findColumn("gotoLabel",data);
-        if(upClipColumn==-1) Log.error("TreeMenuCommand Error\nA upClip column was not specified in the data source.");
-        if(overClipColumn==-1) Log.error("TreeMenuCommand Error\nA overClip column was not specified in the data source.");
-        if(numColumn==-1) Log.error("TreeMenuCommand Error\nA num column was not specified in the data source.");
-        if(parentColumn==-1) Log.error("TreeMenuCommand Error\nA parent column was not specified in the data source.");
-        if(directionColumn==-1) Log.error("TreeMenuCommand Error\nA direction column was not specified in the data source.");
-        if(titleColumn==-1) Log.error("TreeMenuCommand Error\nA title column was not specified in the data source.");
-        if(urlColumn==-1 && goToColumn==-1 && goToColumn==-1) Log.error("TreeMenuCommand Error\nNeither a url or goto or gotoLabel column was not specified in the data source.");
+    protected void initColumnIndexes( String[][] data ) {
+        upClipColumn = findColumn("upClip", data);
+        overClipColumn = findColumn("overClip", data);
+        numColumn = findColumn("Num", data);
+        parentColumn = findColumn("Parent", data);
+        directionColumn = findColumn("Direction", data);
+        titleColumn = findColumn("Title", data);
+        urlColumn = findColumn("Url", data);
+        windowColumn = findColumn("Window", data);
+        goToColumn = findColumn("goto", data);
+        goToLabelColumn = findColumn("gotoLabel", data);
+        if( upClipColumn == -1 ) Log.error("TreeMenuCommand Error\nA upClip column was not specified in the data source.");
+        if( overClipColumn == -1 ) Log.error("TreeMenuCommand Error\nA overClip column was not specified in the data source.");
+        if( numColumn == -1 ) Log.error("TreeMenuCommand Error\nA num column was not specified in the data source.");
+        if( parentColumn == -1 ) Log.error("TreeMenuCommand Error\nA parent column was not specified in the data source.");
+        if( directionColumn == -1 ) Log.error("TreeMenuCommand Error\nA direction column was not specified in the data source.");
+        if( titleColumn == -1 ) Log.error("TreeMenuCommand Error\nA title column was not specified in the data source.");
+        if( urlColumn == -1 && goToColumn == -1 && goToColumn == -1 ) Log.error("TreeMenuCommand Error\nNeither a url or goto or gotoLabel column was not specified in the data source.");
     }
-    protected void initParams(Context context) {
-        dataSource = getParameter(context,"dataSource", "");
-        headerSymbolName = getParameter(context,"headerSymbol", "");
-        footerSymbolName = getParameter(context,"footerSymbol", "");
-        instanceName = getParameter(context,"instanceName", "");
-        closeLevel = getParameter(context,"closeLevel", "All");
-        itemPad = getIntParameter(context,"itemPad",10);
-        if(dataSource.equals("")) Log.error("TreeMenuCommand Error\nA data source was not specified in authoring environment.");
-        if(headerSymbolName.equals("")) Log.error("TreeMenuCommand Error\nA header symbol was not specified in authoring environment.");
-        if(footerSymbolName.equals("")) Log.error("TreeMenuCommand Error\nA footer symbol was not specified in authoring environment.");
-        if(instanceName.equals("")) Log.error("TreeMenuCommand Error\nA instance name was not specified in authoring environment.");
+
+    protected void initParams( Context context ) {
+        dataSource = getParameter(context, "dataSource", "");
+        headerSymbolName = getParameter(context, "headerSymbol", "");
+        footerSymbolName = getParameter(context, "footerSymbol", "");
+        instanceName = getParameter(context, "instanceName", "");
+        closeLevel = getParameter(context, "closeLevel", "All");
+        itemPad = getIntParameter(context, "itemPad", 10);
+        if( dataSource.equals("") ) Log.error("TreeMenuCommand Error\nA data source was not specified in authoring environment.");
+        if( headerSymbolName.equals("") ) Log.error("TreeMenuCommand Error\nA header symbol was not specified in authoring environment.");
+        if( footerSymbolName.equals("") ) Log.error("TreeMenuCommand Error\nA footer symbol was not specified in authoring environment.");
+        if( instanceName.equals("") ) Log.error("TreeMenuCommand Error\nA instance name was not specified in authoring environment.");
     }
-    protected void initSymbols(FlashFile flashFile) {
+
+    protected void initSymbols( FlashFile flashFile ) {
         headerSymbol = flashFile.getScript(headerSymbolName);
         footerSymbol = flashFile.getScript(footerSymbolName);
-        if(headerSymbol==null) Log.error("TreeMenuCommand Error\nCould not get the header script from the flash file.");
-        if(footerSymbol==null) Log.error("TreeMenuCommand Error\nCould not get the footer script from the flash file.");
+        if( headerSymbol == null ) Log.error("TreeMenuCommand Error\nCould not get the header script from the flash file.");
+        if( footerSymbol == null ) Log.error("TreeMenuCommand Error\nCould not get the footer script from the flash file.");
     }
-    public void doCommand (FlashFile flashFile,Context context,Script parentScript,int frameNum) {
+
+    public void doCommand( FlashFile flashFile, Context context, Script parentScript, int frameNum ) {
         initParams(context);
         initSymbols(flashFile);
         String[][] data = null;
         try {
-            UrlDataSource urlDataSource = new UrlDataSource(dataSource,flashFile);
+            UrlDataSource urlDataSource = new UrlDataSource(dataSource, flashFile);
             data = urlDataSource.getData();
-        } catch(IVException ive) {
-            Log.error("TreeMenuCommand Error\nCould not Parse the datasource into a multi-dimensional array because :\n"+ive);
-        } catch(IOException ioe) {
-            Log.error("TreeMenuCommand Error\nCould not Parse the datasource into a multi-dimensional array because :\n"+ioe);
+        } catch( IVException ive ) {
+            Log.error("TreeMenuCommand Error\nCould not Parse the datasource into a multi-dimensional array because :\n" + ive);
+        } catch( IOException ioe ) {
+            Log.error("TreeMenuCommand Error\nCould not Parse the datasource into a multi-dimensional array because :\n" + ioe);
         }
-        if(data==null) Log.error("TreeMenuCommand Error\nThe datasource it empty.");
-        else if(data!=null) {
+        if( data == null )
+            Log.error("TreeMenuCommand Error\nThe datasource it empty.");
+        else {
             initColumnIndexes(data);
-            makeMenu(flashFile,data);
-        } 
+            makeMenu(flashFile, data);
+        }
     }
-    protected void makeMenu(FlashFile flashFile,String[][] data) {
+
+    protected void makeMenu( FlashFile flashFile, String[][] data ) {
         Instance instance = getInstance();                                      // get an instance of the template
         instance.name = instanceName;                                           // set the name of the instance
         Script script = instance.copyScript();                                  // copy the instance's script
-        script.getFrameAt(0).addStopAction();                                   // add a stop action to frame 1        
+        script.getFrameAt(0).addStopAction();                                   // add a stop action to frame 1
         script.newFrame();                                                      // create a new frame so we now have two
-        script.getFrameAt(1).addStopAction();                                   // frame 2 will represent menu open this and all sub menus                                     
+        script.getFrameAt(1).addStopAction();                                   // frame 2 will represent menu open this and all sub menus
         String direction = "up";                                                // direction used for footer and header placement
-        double buttonWidth = 0;
+        double buttonWidth;
         double buttonHeight = 0;
         double y = 0;                                                           // y (vertical) to space out each button
         double x = 0;                                                           // x for later
-        int row = 0;                                                            // row of data represents row in table
+        int row;                                                                // row of data represents row in table
         int menuItem = 0;                                                       // number of items, buttons or menus in this menu
-        if(flashFile.getMainScript().getBounds().getY()<flashFile.getMainScript().getBounds().getHeight()/2) direction = "down";
-        for(row=1;row<data.length;row++) {
-            if(data[row][parentColumn].equals("0")) {                           // get the main menu data and create the main buttons and sub menus
-                Script buttonScript = createButton(flashFile,data,row,menuItem,false);
+        if( flashFile.getMainScript().getBounds().getY()<flashFile.getMainScript().getBounds().getHeight()/2 ) direction = "down";
+        for( row = 1; row<data.length; row++ ) {
+            if( data[row][parentColumn].equals("0") ) {                           // get the main menu data and create the main buttons and sub menus
+                Script buttonScript = createButton(flashFile, data, row, menuItem, false);
                 buttonWidth = buttonScript.getBounds().getWidth();              // get the width before creating and adding a sub menu
                 buttonHeight = buttonScript.getBounds().getHeight();            // get the height before creating and adding a sub menu
-                makeSubMenu(flashFile,data,row,buttonScript,buttonWidth,buttonHeight);
-                script.getFrameAt(1).addInstance(buttonScript,row+1,AffineTransform.getTranslateInstance(x,y),null,"item"+menuItem);
-                if(!closeLevel.equalsIgnoreCase("All")) {
-                    int depth = (row+1)*100;
-                    script.getFrameAt(0).addInstance(createButton(flashFile,data,row,menuItem,true),depth,AffineTransform.getTranslateInstance(x,y),null,"item"+menuItem);
+                makeSubMenu(flashFile, data, row, buttonScript, buttonWidth, buttonHeight);
+                script.getFrameAt(1).addInstance(buttonScript, row + 1, AffineTransform.getTranslateInstance(x, y), null, "item" + menuItem);
+                if( !closeLevel.equalsIgnoreCase("All") ) {
+                    int depth = (row + 1)*100;
+                    script.getFrameAt(0).addInstance(createButton(flashFile, data, row, menuItem, true), depth, AffineTransform.getTranslateInstance(x, y), null, "item" + menuItem);
                     script.getFrameAt(1).removeInstance(depth);
                 }
-                if(data[row][directionColumn].equalsIgnoreCase("down")) {
+                if( data[row][directionColumn].equalsIgnoreCase("down") ) {
                     direction = "down";
-                    y += buttonHeight-itemPad;
+                    y += buttonHeight - itemPad;
                 } else {
                     direction = "up";
-                    y -= buttonHeight-itemPad;
+                    y -= buttonHeight - itemPad;
                 }
                 menuItem++;
             }
         }
         Button2 invisibleButton = createInvisibleButton(script.getBounds());
         Frame frame = frame = script.getFrameAt(1);
-        if(!closeLevel.equalsIgnoreCase("All")) frame = script.getFrameAt(0);
+        if( !closeLevel.equalsIgnoreCase("All") ) frame = script.getFrameAt(0);
         int depth = row*200;
-        if(direction.equals("down")) {
-            script.getFrameAt(1).addInstance(invisibleButton,0,AffineTransform.getTranslateInstance(x,0),null);              // add the invisible button that will close the whole menu
-            addHeader(frame,depth,x,itemPad);
-            addFooter(frame,depth+1,x,y-itemPad);  
+        if( direction.equals("down") ) {
+            script.getFrameAt(1).addInstance(invisibleButton, 0, AffineTransform.getTranslateInstance(x, 0), null);              // add the invisible button that will close the whole menu
+            addHeader(frame, depth, x, itemPad);
+            addFooter(frame, depth + 1, x, y - itemPad);
         } else {
-            script.getFrameAt(1).addInstance(invisibleButton,0,AffineTransform.getTranslateInstance(x,y-buttonHeight),null); // add the invisible button that will close the whole menu
-            addFooter(frame,depth,x,buttonHeight-itemPad);
-            addHeader(frame,depth+1,x,y+buttonHeight-itemPad);
+            script.getFrameAt(1).addInstance(invisibleButton, 0, AffineTransform.getTranslateInstance(x, y - buttonHeight), null); // add the invisible button that will close the whole menu
+            addFooter(frame, depth, x, buttonHeight - itemPad);
+            addHeader(frame, depth + 1, x, y + buttonHeight - itemPad);
         }
     }
-    protected void makeSubMenu(FlashFile flashFile,String[][] data,int row,Script buttonScript,double buttonWidth,double buttonHeight) {
+
+    protected void makeSubMenu( FlashFile flashFile, String[][] data, int row, Script buttonScript, double buttonWidth, double buttonHeight ) {
         String direction = "up";
-        double subButtonWidth = 0;
+        double subButtonWidth;
         double subButtonHeight = 0;
         double subX = buttonWidth;
         double subY = 0;
-        int subRow = 0;
+        int subRow;
         int subMenuItem = 0;
         Frame innerFrame = null;
-        for(subRow=1;subRow<data.length;subRow++) {
-            if(Integer.parseInt(data[subRow][parentColumn])==row) {
-                if(innerFrame==null) {
+        for( subRow = 1; subRow<data.length; subRow++ ) {
+            if( Integer.parseInt(data[subRow][parentColumn]) == row ) {
+                if( innerFrame == null ) {
                     buttonScript.getFrameAt(0).addStopAction();
                     innerFrame = buttonScript.newFrame();
                     innerFrame.addStopAction();
                 }
-                Script subButtonScript = createButton(flashFile,data,subRow,subMenuItem,false);
+                Script subButtonScript = createButton(flashFile, data, subRow, subMenuItem, false);
                 subButtonWidth = subButtonScript.getBounds().getWidth();      // get the width before creating and adding a sub menu
                 subButtonHeight = subButtonScript.getBounds().getHeight();    // get the height before creating and adding a sub menu
-                makeSubMenu(flashFile,data,subRow,subButtonScript,subButtonWidth,subButtonHeight);
-                innerFrame.addInstance(subButtonScript,1,AffineTransform.getTranslateInstance(subX,subY),null,"item"+subMenuItem);
-                if(data[subRow][directionColumn].equalsIgnoreCase("down")) {
+                makeSubMenu(flashFile, data, subRow, subButtonScript, subButtonWidth, subButtonHeight);
+                innerFrame.addInstance(subButtonScript, 1, AffineTransform.getTranslateInstance(subX, subY), null, "item" + subMenuItem);
+                if( data[subRow][directionColumn].equalsIgnoreCase("down") ) {
                     direction = "down";
-                    subY += subButtonHeight-itemPad;
+                    subY += subButtonHeight - itemPad;
                 } else {
                     direction = "up";
-                    subY -= subButtonHeight-itemPad;
+                    subY -= subButtonHeight - itemPad;
                 }
                 subMenuItem++;
             }
         }
-        if(innerFrame!=null) {
-            if(direction.equals("down")) {
-                addHeader(innerFrame,subRow,subX,itemPad);
-                addFooter(innerFrame,subRow,subX,subY-itemPad);
+        if( innerFrame != null ) {
+            if( direction.equals("down") ) {
+                addHeader(innerFrame, subRow, subX, itemPad);
+                addFooter(innerFrame, subRow, subX, subY - itemPad);
             } else {
-                addFooter(innerFrame,subRow,subX,subButtonHeight-itemPad);
-                addHeader(innerFrame,subRow,subX,subY+subButtonHeight-itemPad);
+                addFooter(innerFrame, subRow, subX, subButtonHeight - itemPad);
+                addHeader(innerFrame, subRow, subX, subY + subButtonHeight - itemPad);
             }
         }
     }
-    protected void addFooter(Frame frame,int depth,double x,double y) {
-        frame.addInstance(footerSymbol,depth,AffineTransform.getTranslateInstance(x,y),null);
+
+    protected void addFooter( Frame frame, int depth, double x, double y ) {
+        frame.addInstance(footerSymbol, depth, AffineTransform.getTranslateInstance(x, y), null);
     }
-    protected void addHeader(Frame frame,int depth,double x,double y) {
-        frame.addInstance(headerSymbol,depth,AffineTransform.getTranslateInstance(x,y),null);
+
+    protected void addHeader( Frame frame, int depth, double x, double y ) {
+        frame.addInstance(headerSymbol, depth, AffineTransform.getTranslateInstance(x, y), null);
     }
-    protected Script createButton(FlashFile flashFile,String[][] data,int row,int itemNumber,boolean main_menu) {
+
+    protected Script createButton( FlashFile flashFile, String[][] data, int row, int itemNumber, boolean main_menu ) {
         String name = data[row][titleColumn];
         Script script = new Script(1);
         Frame frame = script.getFrameAt(0);
         Context buttonContext = null;
         try {
-            buttonContext = ContextFactory.createContext(data,row);                             // create a new context
-        } catch(IVException ive) {
-            Log.error("TreeMenuCommand Error\nCould not make new button context because :\n"+ive);
+            buttonContext = ContextFactory.createContext(data, row);                             // create a new context
+        } catch( IVException ive ) {
+            Log.error("TreeMenuCommand Error\nCould not make new button context because :\n" + ive);
         }
         Script upClipScript = flashFile.getScript(data[row][upClipColumn]).copyScript();        // get a copy of the upClip script
         Script overClipScript = flashFile.getScript(data[row][overClipColumn]).copyScript();    // get a copy of the overClip script
         try {
-            flashFile.processScript(upClipScript,buttonContext);
-            flashFile.processScript(overClipScript,buttonContext);
-        } catch(IVException ive) {
-            Log.error("TreeMenuCommand Error\nCould not process new button context because :\n"+ive);
+            flashFile.processScript(upClipScript, buttonContext);
+            flashFile.processScript(overClipScript, buttonContext);
+        } catch( IVException ive ) {
+            Log.error("TreeMenuCommand Error\nCould not process new button context because :\n" + ive);
         }
         Button2 button2 = new Button2();
-        if(main_menu) {
+        if( main_menu ) {
             Program program = new Program();
-            program.setTarget("_root."+instanceName);
+            program.setTarget("_root." + instanceName);
             program.gotoFrame(1);
             button2.addActionCondition(ActionCondition.onRollOver(program));
         } else {
             button2.addActionCondition(onRollOver(itemNumber));
-            button2.addActionCondition(onPress(data,row));
+            button2.addActionCondition(onPress(data, row));
         }
-        button2.addButtonRecord(new ButtonRecord(ButtonRecord.Up,upClipScript,1,AffineTransform.getTranslateInstance(0,0),CXForm.newIdentity(true)));
-        button2.addButtonRecord(new ButtonRecord(ButtonRecord.Over|ButtonRecord.Down,overClipScript,2,AffineTransform.getTranslateInstance(0,0),CXForm.newIdentity(true)));
+        button2.addButtonRecord(new ButtonRecord(ButtonRecord.Up, upClipScript, 1, AffineTransform.getTranslateInstance(0, 0), CXForm.newIdentity(true)));
+        button2.addButtonRecord(new ButtonRecord(ButtonRecord.Over|ButtonRecord.Down, overClipScript, 2, AffineTransform.getTranslateInstance(0, 0), CXForm.newIdentity(true)));
         Shape shape = new Shape();
         shape.setBounds(upClipScript.getBounds());
-        shape.setFillStyle0(FillStyle.newSolid(new Color(0,0,0)));
+        shape.setFillStyle0(FillStyle.newSolid(new Color(0, 0, 0)));
         shape.drawRectangle(upClipScript.getBounds());
-        button2.addButtonRecord(new ButtonRecord(ButtonRecord.HitTest,shape,3,AffineTransform.getTranslateInstance(0,0),CXForm.newIdentity(true)));
+        button2.addButtonRecord(new ButtonRecord(ButtonRecord.HitTest, shape, 3, AffineTransform.getTranslateInstance(0, 0), CXForm.newIdentity(true)));
         button2.setTrackAs(Button2.TrackAsMenu);
-        frame.addInstance(button2,1,AffineTransform.getTranslateInstance(0,0),null,name);
-        return(script);
+        frame.addInstance(button2, 1, AffineTransform.getTranslateInstance(0, 0), null, name);
+        return (script);
     }
-    protected Button2 createInvisibleButton(Rectangle2D rectangle2D) {
+
+    protected static Button2 createInvisibleButton( Rectangle2D rectangle2D ) {
         Button2 button2 = new Button2();
         Program program = new Program();
         program.gotoFrame(0);
         button2.addActionCondition(ActionCondition.onRollOver(program));
         Shape shape = new Shape();
         shape.setBounds(rectangle2D);
-        shape.setFillStyle0(FillStyle.newSolid(new Color(0,0,0)));
+        shape.setFillStyle0(FillStyle.newSolid(new Color(0, 0, 0)));
         shape.drawRectangle(rectangle2D);
-        button2.addButtonRecord(new ButtonRecord(ButtonRecord.HitTest,shape,1,AffineTransform.getTranslateInstance(0,0),CXForm.newIdentity(true)));
+        button2.addButtonRecord(new ButtonRecord(ButtonRecord.HitTest, shape, 1, AffineTransform.getTranslateInstance(0, 0), CXForm.newIdentity(true)));
         button2.setTrackAs(Button2.TrackAsButton);
-        return(button2);
+        return (button2);
     }
-    protected ActionCondition onRollOver(int itemNumber) {
+
+    protected static ActionCondition onRollOver( int itemNumber ) {
         Program program = new Program();
-        program.setTarget("../item"+(itemNumber-1));                            // tell the menu item just before this one to go to frame 1 menu closed
+        program.setTarget("../item" + (itemNumber - 1));                            // tell the menu item just before this one to go to frame 1 menu closed
         program.gotoFrame(0);                                                   // to go to frame 1 menu closed
-        program.setTarget("../item"+(itemNumber+1));                            // tell the menu item just after this one
+        program.setTarget("../item" + (itemNumber + 1));                            // tell the menu item just after this one
         program.gotoFrame(0);                                                   // to go to frame 1 menu closed
         program.setTarget("");                                                  // go back to the timeline this button is on
         program.gotoFrame(1);                                                   // go to frame 2 menu open
-        return(ActionCondition.onRollOver(program));
+        return (ActionCondition.onRollOver(program));
     }
-    protected ActionCondition onPress(String[][] data,int row) {
+
+    protected ActionCondition onPress( String[][] data, int row ) {
         Program program = new Program();
-        if(urlColumn!=-1) program.getURL(data[row][urlColumn],data[row][windowColumn]);
-        else if(goToColumn!=-1) program.gotoFrame(Integer.parseInt(data[row][goToColumn]));
-        else if(goToLabelColumn!=-1) program.gotoLabel(data[row][goToLabelColumn]);
-        return(ActionCondition.onPress(program));
+        if( urlColumn != -1 )
+            program.getURL(data[row][urlColumn], data[row][windowColumn]);
+        else if( goToColumn != -1 )
+            program.gotoFrame(Integer.parseInt(data[row][goToColumn]));
+        else if( goToLabelColumn != -1 ) program.gotoLabel(data[row][goToLabelColumn]);
+        return (ActionCondition.onPress(program));
     }
 }

@@ -50,14 +50,14 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
-import java.util.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.url.BufferedUrl;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.xml.XMLDataSource;
+import com.iv.flash.xml.XMLHelper;
 
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
-import com.iv.flash.xml.*;
-
-import org.w3c.dom.*;
+import java.io.IOException;
+import java.util.StringTokenizer;
 
 /**
  * Helper class for reading any kind of datasources.
@@ -82,23 +82,22 @@ public class DataSourceHelper {
      * @exception IVException
      */
     public static Object readContextData( String surl, FlashFile flashFile )
-        throws IVException, IOException
-    {
+            throws IVException, IOException {
         if( surl == null || surl.length() == 0 ) {
-            throw new IOException( "null datasource" );
+            throw new IOException("null datasource");
         }
 
-        Object dsrc = null;
+        Object dsrc;
 
         if( surl.charAt(0) == '#' ) {
             if( surl.charAt(1) == '<' ) {
                 // xml datasource
                 byte[] bytes = flashFile.getEncoding() != null?
-                                    surl.substring(1).getBytes(flashFile.getEncoding()):
-                                    PropertyManager.defaultEncoding != null?
-                                        surl.substring(1).getBytes(PropertyManager.defaultEncoding):
-                                        surl.substring(1).getBytes();
-                dsrc = new BufferedUrl( new FlashBuffer(bytes) );
+                        surl.substring(1).getBytes(flashFile.getEncoding()):
+                        PropertyManager.defaultEncoding != null?
+                        surl.substring(1).getBytes(PropertyManager.defaultEncoding):
+                        surl.substring(1).getBytes();
+                dsrc = new BufferedUrl(new FlashBuffer(bytes));
             } else {
                 // text datasource
                 dsrc = new NativeLineReader(surl);
@@ -106,12 +105,12 @@ public class DataSourceHelper {
         } else {
             int idx = surl.indexOf(';');
             if( idx == -1 ) {
-                dsrc = new BufferedUrl( surl, flashFile );
+                dsrc = new BufferedUrl(surl, flashFile);
             } else {
                 StringTokenizer st = new StringTokenizer(surl, ";");
                 IVVector urls = new IVVector();
                 while( st.hasMoreTokens() ) {
-                    IVUrl url = IVUrl.newUrl( st.nextToken(), flashFile );
+                    IVUrl url = IVUrl.newUrl(st.nextToken(), flashFile);
                     urls.addElement(url);
                 }
                 dsrc = new MultipleUrlsReader(urls, flashFile);
@@ -121,7 +120,7 @@ public class DataSourceHelper {
         if( dsrc instanceof BufferedUrl ) {
             BufferedUrl burl = (BufferedUrl) dsrc;
             byte[] buf = burl.getFlashBuffer().getBuf();
-            if( !(buf.length > 3 && (buf[0] == '<' || (buf[0] == -1 && buf[1] == -2 && buf[2] == '<'))) ) {
+            if( !(buf.length>3 && (buf[0] == '<' || (buf[0] == -1 && buf[1] == -2 && buf[2] == '<'))) ) {
                 dsrc = Util.getUrlReader(flashFile, burl);
             }
         }
@@ -144,17 +143,16 @@ public class DataSourceHelper {
      * @exception IOException
      */
     public static Object getContextData( String surl, FlashFile flashFile )
-        throws IVException, IOException
-    {
+            throws IVException, IOException {
         Object dsrc = readContextData(surl, flashFile);
 
         if( dsrc instanceof LineReader ) {
-            DataSource ds = new DataSource( (LineReader) dsrc );
+            DataSource ds = new DataSource((LineReader) dsrc);
             String[][] data = ds.getData();
             return data;
         } else {
             try {
-                return XMLHelper.getNode( (IVUrl) dsrc );
+                return XMLHelper.getNode((IVUrl) dsrc);
             } catch( Exception e ) {    // otherwise it requires xml libs to be in classpath
                 if( e instanceof IOException ) throw (IOException) e;
                 throw new IVException(e);

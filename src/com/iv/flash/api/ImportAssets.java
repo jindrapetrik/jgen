@@ -50,11 +50,11 @@
 
 package com.iv.flash.api;
 
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
-import com.iv.flash.commands.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * The ImportAssets tag imports assets from another swf file as a linked asset.
@@ -78,7 +78,8 @@ public class ImportAssets extends FlashObject {
     private IVVector defs;          // imported definitions references (ImportedDef)
     private IVVector names;         // imported definitions names
 
-    public ImportAssets() {}
+    public ImportAssets() {
+    }
 
     public int getTag() {
         return Tag.IMPORTASSETS;
@@ -90,14 +91,14 @@ public class ImportAssets extends FlashObject {
         int num = p.getUWord();
         o.defs = new IVVector(num);
         o.names = new IVVector(num);
-        for( int i=0; i<num; i++ ) {
+        for( int i = 0; i<num; i++ ) {
             int tagID = p.getUWord();
             ImportedDef idef = new ImportedDef();
             idef.setID(tagID);
             p.addDef(idef);
             String name = p.getStringEncoded();
-            o.defs.addElement( idef );
-            o.names.addElement( name );
+            o.defs.addElement(idef);
+            o.names.addElement(name);
         }
         return o;
     }
@@ -114,30 +115,30 @@ public class ImportAssets extends FlashObject {
         fob.skip(6);
 
         fob.writeStringZEncoded(url);
-        fob.writeWord( defs.size() );
-        for( int i=0; i<defs.size(); i++ ) {
+        fob.writeWord(defs.size());
+        for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
             String name = (String) names.elementAt(i);
-            fob.writeDefID( def );
+            fob.writeDefID(def);
             fob.writeStringZEncoded(name);
         }
 
-        fob.writeLongTagAt( getTag(), fob.getPos()-tagPos-6, tagPos );
+        fob.writeLongTagAt(getTag(), fob.getPos() - tagPos - 6, tagPos);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ImportAssets: url="+url );
-        for( int i=0; i<defs.size(); i++ ) {
+        out.println(indent + "ImportAssets: url=" + url);
+        for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
             String name = (String) names.elementAt(i);
-            out.println(indent+"    name="+name+", defID="+def.getID());
+            out.println(indent + "    name=" + name + ", defID=" + def.getID());
         }
 
     }
 
     protected boolean _isConstant() {
         if( Util.hasVar(url) ) return false;
-        for( int i=0; i<names.size(); i++ ) {
+        for( int i = 0; i<names.size(); i++ ) {
             String name = (String) names.elementAt(i);
             if( Util.hasVar(name) ) return false;
         }
@@ -146,7 +147,7 @@ public class ImportAssets extends FlashObject {
 
     public void process( FlashFile file, Context context ) {
         url = context.apply(url);
-        for( int i=0; i<names.size(); i++ ) {
+        for( int i = 0; i<names.size(); i++ ) {
             String name = (String) names.elementAt(i);
             name = context.apply(name);
             names.setElementAt(name, i);
@@ -154,14 +155,14 @@ public class ImportAssets extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((ImportAssets)item).url = url;
-        ((ImportAssets)item).defs = defs.getCopy(copier);
-        ((ImportAssets)item).names = (IVVector) names.clone();
+        super.copyInto(item, copier);
+        ((ImportAssets) item).url = url;
+        ((ImportAssets) item).defs = defs.getCopy(copier);
+        ((ImportAssets) item).names = (IVVector) names.clone();
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ImportAssets(), copier );
+        return copyInto(new ImportAssets(), copier);
     }
 }

@@ -50,9 +50,11 @@
 
 package com.iv.flash.api.video;
 
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashDef;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
+
 import java.io.PrintStream;
 
 /**
@@ -75,7 +77,8 @@ public class VideoStream extends FlashDef {
     private boolean isSmoothing;
     private byte codecID;
 
-    public VideoStream() {}
+    public VideoStream() {
+    }
 
     public int getFramesNum() {
         return this.framesNum;
@@ -132,8 +135,8 @@ public class VideoStream extends FlashDef {
         v.setWidth(p.getUWord());
         v.setHeight(p.getUWord());
         int flags = p.getUByte();
-        v.setDeblocking((flags&0x06)>>1);
-        v.setSmoothing((flags&0x01)!=0);
+        v.setDeblocking((flags&0x06) >> 1);
+        v.setSmoothing((flags&0x01) != 0);
         v.setCodecID(p.getUByte());
         return v;
     }
@@ -143,9 +146,9 @@ public class VideoStream extends FlashDef {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"DefineVideoStream: id="+getID()+", name='"+getName()+"'" );
-        out.println( indent+"    size="+width+"x"+height+", frames="+framesNum );
-        out.println( indent+"    deblocking="+deblocking+", smoothing="+isSmoothing+", codecID="+codecID );
+        out.println(indent + "DefineVideoStream: id=" + getID() + ", name='" + getName() + "'");
+        out.println(indent + "    size=" + width + "x" + height + ", frames=" + framesNum);
+        out.println(indent + "    deblocking=" + deblocking + ", smoothing=" + isSmoothing + ", codecID=" + codecID);
     }
 
     public boolean isConstant() {
@@ -153,13 +156,13 @@ public class VideoStream extends FlashDef {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((VideoStream)item).framesNum = framesNum;
-        ((VideoStream)item).width = width;
-        ((VideoStream)item).height = height;
-        ((VideoStream)item).deblocking = deblocking;
-        ((VideoStream)item).isSmoothing = isSmoothing;
-        ((VideoStream)item).codecID = codecID;
+        super.copyInto(item, copier);
+        ((VideoStream) item).framesNum = framesNum;
+        ((VideoStream) item).width = width;
+        ((VideoStream) item).height = height;
+        ((VideoStream) item).deblocking = deblocking;
+        ((VideoStream) item).isSmoothing = isSmoothing;
+        ((VideoStream) item).codecID = codecID;
         return item;
     }
 
@@ -169,7 +172,7 @@ public class VideoStream extends FlashDef {
         fob.writeWord(framesNum);
         fob.writeWord(width);
         fob.writeWord(height);
-        fob.writeByte( ((deblocking<<1)&0x06) | (isSmoothing?1:0) );
+        fob.writeByte(((deblocking << 1)&0x06)|(isSmoothing? 1: 0));
         fob.writeByte(codecID);
     }
 }

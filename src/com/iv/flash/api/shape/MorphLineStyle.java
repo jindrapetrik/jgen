@@ -50,9 +50,11 @@
 
 package com.iv.flash.api.shape;
 
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
+
 import java.io.PrintStream;
 
 /**
@@ -66,7 +68,8 @@ public final class MorphLineStyle extends FlashItem {
     private LineStyle style_start;
     private LineStyle style_end;
 
-    public MorphLineStyle() {}
+    public MorphLineStyle() {
+    }
 
     /**
      * Creates line style of specified color and width
@@ -74,7 +77,7 @@ public final class MorphLineStyle extends FlashItem {
      */
     public MorphLineStyle( int width_start, Color color_start, int width_end, Color color_end ) {
         style_start = new LineStyle(width_start, color_start);
-        style_end   = new LineStyle(width_end, color_end);
+        style_end = new LineStyle(width_end, color_end);
     }
 
     public MorphLineStyle( LineStyle style_start, LineStyle style_end ) {
@@ -170,20 +173,20 @@ public final class MorphLineStyle extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"MorphLineStyle: start:" );
-        style_start.printContent(out, indent+"     ");
-        out.println( indent+"                end:" );
-        style_end.printContent(out, indent+"     ");
+        out.println(indent + "MorphLineStyle: start:");
+        style_start.printContent(out, indent + "     ");
+        out.println(indent + "                end:");
+        style_end.printContent(out, indent + "     ");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((MorphLineStyle)item).style_start = (LineStyle) style_start.getCopy(copier);
-        ((MorphLineStyle)item).style_end = (LineStyle) style_end.getCopy(copier);
+        ((MorphLineStyle) item).style_start = (LineStyle) style_start.getCopy(copier);
+        ((MorphLineStyle) item).style_end = (LineStyle) style_end.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new MorphLineStyle(), copier );
+        return copyInto(new MorphLineStyle(), copier);
     }
 }
 

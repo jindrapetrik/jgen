@@ -50,13 +50,11 @@
 
 package com.iv.flash.api.shape;
 
-import java.io.PrintStream;
-import java.awt.geom.*;
-import java.util.*;
-
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+
+import java.io.PrintStream;
 
 /**
  * Shape without styles
@@ -70,7 +68,7 @@ public class BareShape extends ShapeRecords {
     }
 
     public BareShape( IVVector records ) {
-        super( records );
+        super(records);
     }
 
     /**
@@ -89,17 +87,17 @@ public class BareShape extends ShapeRecords {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Shape w/o Styles:" );
-        getShapeRecords().printContent(out, indent+"    ");
+        out.println(indent + "Shape w/o Styles:");
+        getShapeRecords().printContent(out, indent + "    ");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
+        super.copyInto(item, copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new BareShape(), copier );
+        return copyInto(new BareShape(), copier);
     }
 
 }

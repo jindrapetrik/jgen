@@ -50,13 +50,16 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.api.*;
-import com.iv.flash.context.*;
+import com.iv.flash.api.AlphaColor;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.context.CommandContext;
+import com.iv.flash.context.Context;
 
+import java.io.File;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.text.SimpleDateFormat;
 import java.util.*;
-import java.text.*;
-import java.io.*;
-import java.lang.reflect.*;
 
 /**
  * Standard executor of context commands.
@@ -110,34 +113,34 @@ public class CommandExecutor {
             Object[] mp;
             try {
                 if( parms == null ) {
-                    m = c.getMethod( name, new Class[] {Context.class} );
+                    m = c.getMethod(name, new Class[]{Context.class});
                     mp = null;
                 } else {
-                    Class[] cmp = new Class[parms.size()+1];
+                    Class[] cmp = new Class[parms.size() + 1];
                     cmp[0] = Context.class;
-                    for( int i=1; i<cmp.length; i++ )
+                    for( int i = 1; i<cmp.length; i++ )
                         cmp[i] = String.class;
-                    m = c.getMethod( name, cmp );
+                    m = c.getMethod(name, cmp);
                     mp = new Object[cmp.length];
                     mp[0] = context;
-                    for( int i=1; i<cmp.length; i++ )
-                        mp[i] = parms.elementAt(i-1);
+                    for( int i = 1; i<cmp.length; i++ )
+                        mp[i] = parms.elementAt(i - 1);
                 }
             } catch( NoSuchMethodException e ) {
-                m = c.getMethod( name, new Class[] {Context.class, Vector.class} );
-                mp = new Object[] {context, parms};
+                m = c.getMethod(name, new Class[]{Context.class, Vector.class});
+                mp = new Object[]{context, parms};
             }
-            Object res = m.invoke( this, mp );
+            Object res = m.invoke(this, mp);
             if( res == null ) return "";
             return res.toString();
         } catch( NoSuchMethodException e ) {
-            Log.logRB(Resource.INLINECMDNOTFOUND, new Object[] {name});
+            Log.logRB(Resource.INLINECMDNOTFOUND, new Object[]{name});
             return "";
         } catch( IllegalAccessException e ) {
-            Log.logRB(Resource.INLINECMDERROR, new Object[] {name}, e);
+            Log.logRB(Resource.INLINECMDERROR, new Object[]{name}, e);
             return "";
         } catch( InvocationTargetException e ) {
-            Log.logRB(Resource.INLINECMDERROR, new Object[] {name}, e);
+            Log.logRB(Resource.INLINECMDERROR, new Object[]{name}, e);
             return "";
         }
     }
@@ -167,7 +170,7 @@ public class CommandExecutor {
      */
     public String date( Context context, String format ) {
         SimpleDateFormat formatter = new SimpleDateFormat(format);
-        return formatter.format( new Date() );
+        return formatter.format(new Date());
     }
 
     /**
@@ -189,7 +192,7 @@ public class CommandExecutor {
     public String substr( Context context, String s, String from ) {
         //System.out.println( "substr('"+s+"', '"+from+"')" );
         try {
-            return s.substring( Util.toInt(from, -1) );
+            return s.substring(Util.toInt(from, -1));
         } catch( Exception e ) {
             Log.logRB(e);
             return "";
@@ -207,7 +210,7 @@ public class CommandExecutor {
     public String substr( Context context, String s, String from, String to ) {
         //System.out.println( "substr('"+s+"', '"+from+"', '"+to+"')" );
         try {
-            return s.substring( Util.toInt(from, -1), Util.toInt(to, -1) );
+            return s.substring(Util.toInt(from, -1), Util.toInt(to, -1));
         } catch( Exception e ) {
             Log.logRB(e);
             return "";
@@ -340,11 +343,11 @@ public class CommandExecutor {
         fileName = file.getAbsolutePath();
 
         Hashtable parms = null;
-        if( idx >= 0 ) parms = Util.parseUrlParms(s, idx);
+        if( idx>=0 ) parms = Util.parseUrlParms(s, idx);
 
-        String[] args = new String[parms!=null?parms.size():0];
+        String[] args = new String[parms != null? parms.size(): 0];
         if( parms != null ) {
-            int i=0;
+            int i = 0;
             for( Enumeration e = parms.keys(); e.hasMoreElements(); ) {
                 args[i++] = (String) e.nextElement();
             }

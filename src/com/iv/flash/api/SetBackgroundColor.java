@@ -50,10 +50,10 @@
 
 package com.iv.flash.api;
 
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
-import com.iv.flash.commands.*;
+
+import java.io.PrintStream;
 
 /**
  * SetBackgroundColor tag
@@ -66,7 +66,8 @@ public class SetBackgroundColor extends FlashObject {
 
     protected Color color;
 
-    public SetBackgroundColor() {}
+    public SetBackgroundColor() {
+    }
 
     public SetBackgroundColor( Color color ) {
         this.color = color;
@@ -91,13 +92,13 @@ public class SetBackgroundColor extends FlashObject {
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( getTag(), 3 );
+        fob.writeTag(getTag(), 3);
         color.writeRGB(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"SetBackgroundColor:" );
-        color.printContent(out, indent+"    ");
+        out.println(indent + "SetBackgroundColor:");
+        color.printContent(out, indent + "    ");
     }
 
     public boolean isConstant() {
@@ -105,12 +106,12 @@ public class SetBackgroundColor extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((SetBackgroundColor)item).color = (Color) color.getCopy(copier);
+        super.copyInto(item, copier);
+        ((SetBackgroundColor) item).color = (Color) color.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new SetBackgroundColor(), copier );
+        return copyInto(new SetBackgroundColor(), copier);
     }
 }

@@ -50,48 +50,50 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
 import com.iv.flash.context.Context;
 import com.iv.flash.context.GraphContext;
-import java.io.*;
-import java.util.*;
+import com.iv.flash.util.IVException;
+
+import java.util.List;
+import java.util.ListIterator;
 
 public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
-    public XMLReplicateMovieClipCommand() {}
+    public XMLReplicateMovieClipCommand() {
+    }
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException
-    {
-        super.initParms( context );
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
+        super.initParms(context);
 
         // parameters
 
-        boolean expand = getBoolParameter( context, "expand", true );
+        boolean expand = getBoolParameter(context, "expand", true);
 
         int order;
-        String sorder = getParameter( context, "order", "none" );
+        String sorder = getParameter(context, "order", "none");
 
-        if ( sorder.equalsIgnoreCase( "descending" ) ) order = -1;
-        else if ( sorder.equalsIgnoreCase( "ascending" ) ) order = 1;
-        else order = 0;
+        if( sorder.equalsIgnoreCase("descending") )
+            order = -1;
+        else if( sorder.equalsIgnoreCase("ascending") )
+            order = 1;
+        else
+            order = 0;
 
-        String sortby = getParameter( context, "sortby", "'none'" );
+        String sortby = getParameter(context, "sortby", "'none'");
 
         // read data and create context
 
-        GraphContext gc = getGraphContext( file, context );
+        GraphContext gc = getGraphContext(file, context);
 
         // select nodes
 
-        List contextList = gc.getValueList( select );
+        List contextList = gc.getValueList(select);
 
         // sort items
 
-        if ( order != 0 )
-        {
-            contextList = GraphContext.sortValueList( contextList, sortby, order == 1 );
+        if( order != 0 ) {
+            contextList = GraphContext.sortValueList(contextList, sortby, order == 1);
         }
 
         Instance inst = getCommandInstance(file, context, parent, frameNum);
@@ -105,26 +107,25 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
         ListIterator iter = contextList.listIterator();
 
         int totalFrames = 0;
-        while( iter.hasNext() )
-        {
-            myContext = ( Context ) iter.next();
+        while( iter.hasNext() ) {
+            myContext = (Context) iter.next();
 
             Script myScript = template.copyScript();
-            file.processScript( myScript, myContext );
+            file.processScript(myScript, myContext);
 
             totalFrames += myScript.getFrameCount();
 
             // shift all the layers up, this fix some flash player bug
             myScript.reserveLayers(1, newScript.getMaxDepth());
 
-            newScript.appendScript( myScript );
+            newScript.appendScript(myScript);
         }
 
-        inst.setScript( newScript );
+        inst.setScript(newScript);
 
         if( expand && !isComponent() ) {
             // create new frames if needed
-            parent.getFrameAt(frameNum+totalFrames-1);
+            parent.getFrameAt(frameNum + totalFrames - 1);
         }
     }
 

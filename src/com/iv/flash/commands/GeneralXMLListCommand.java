@@ -55,15 +55,15 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.GraphContext;
 import com.iv.flash.util.*;
 
-import com.iv.flash.context.*;
-
-import java.io.*;
-import java.util.*;
-import java.awt.geom.*;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.util.List;
+import java.util.ListIterator;
 
 public class GeneralXMLListCommand extends GenericXMLCommand {
 
@@ -71,7 +71,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     public static final int STARTY = 0;     // 20
 
     protected boolean mask;
-    protected String  instancename;
+    protected String instancename;
     protected boolean isFixed;
 
     protected int orient;
@@ -103,91 +103,77 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
     protected int fileWidthAdd;
     protected int fileHeightAdd;
 
-    protected void initParms( Context context ) throws IVException
-    {
-        super.initParms( context );
+    protected void initParms( Context context ) {
+        super.initParms(context);
 
-        mask = getBoolParameter( context, "mask", true );
-        instancename = getParameter( context, "instancename" );
+        mask = getBoolParameter(context, "mask", true);
+        instancename = getParameter(context, "instancename");
 
         // mx stuff
-        scrollPaneName = getParameter( context, "scrollpanename" );
+        scrollPaneName = getParameter(context, "scrollpanename");
         if( scrollPaneName != null && scrollPaneName.length() == 0 ) scrollPaneName = null;
 
-        String sorient = getParameter( context, "orient", "horizontal" );
+        String sorient = getParameter(context, "orient", "horizontal");
 
-        if ( sorient.equalsIgnoreCase( "vertical" ) )
-        {
+        if( sorient.equalsIgnoreCase("vertical") ) {
             orient = ORIENT_VERT;
-        }
-        else if ( sorient.equalsIgnoreCase( "temporal" ) )
-        {
+        } else if( sorient.equalsIgnoreCase("temporal") ) {
             orient = ORIENT_TEMPORAL;
-        }
-        else // default to horizontal
+        } else // default to horizontal
         {
             orient = ORIENT_HORIZ;
         }
 
-        String spacing = getParameter( context, "spacing", "auto" );
+        String spacing = getParameter(context, "spacing", "auto");
 
         isFixed = spacing.equalsIgnoreCase("fixed");
 
-        String sorder = getParameter( context, "order", "none" );
+        String sorder = getParameter(context, "order", "none");
 
-        if ( sorder.equalsIgnoreCase("descending") )
-        {
+        if( sorder.equalsIgnoreCase("descending") ) {
             order = DESCENDING_ORDER;
-        }
-        else if ( sorder.equalsIgnoreCase("ascending") )
-        {
+        } else if( sorder.equalsIgnoreCase("ascending") ) {
             order = ASCENDING_ORDER;
-        }
-        else
-        {
+        } else {
             order = NO_ORDER;
         }
 
-        halign = getParameter( context, "halign", "'left'" );
-        valign = getParameter( context, "valign", "'top'" );
-        itemspace = getParameter( context, "itemspace", "0" );
-        clip = getParameter( context, "clip", "name()" );
-        sortby = getParameter( context, "sortby", "'none'" );
-        itemname = getParameter( context, "itemname", null );
+        halign = getParameter(context, "halign", "'left'");
+        valign = getParameter(context, "valign", "'top'");
+        itemspace = getParameter(context, "itemspace", "0");
+        clip = getParameter(context, "clip", "name()");
+        sortby = getParameter(context, "sortby", "'none'");
+        itemname = getParameter(context, "itemname", null);
 
-        if( (isSetFileSize=getBoolParameter(context, "setfilesize", false)) ) {
+        if( (isSetFileSize = getBoolParameter(context, "setfilesize", false)) ) {
             fileWidthAdd = getIntParameter(context, "filewidthadd", 0)*20;
             fileHeightAdd = getIntParameter(context, "fileheightadd", 0)*20;
         }
     }
 
-    protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException
-    {
-        GraphContext gc = getGraphContext( file, context );
+    protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
+        GraphContext gc = getGraphContext(file, context);
 
-        if ( gc == null )
-        {
-            throw new IVException( Resource.NOGRAPHCONTEXT );
+        if( gc == null ) {
+            throw new IVException(Resource.NOGRAPHCONTEXT);
         }
 
-        List contextList = gc.getValueList( select );
+        List contextList = gc.getValueList(select);
 
-        if ( contextList == null )
-        {
-            throw new IVException( Resource.NOMATCHINGCONTEXTS, new Object[] {select} );
+        if( contextList == null ) {
+            throw new IVException(Resource.NOMATCHINGCONTEXTS, new Object[]{select});
         }
 
         Instance mainInst = getInstance();
-        Rectangle2D winBounds = GeomHelper.getTransformedSize( mainInst.matrix,
-            GeomHelper.newRectangle(-1024, -1024, 2048, 2048) ); // mask of the list
+        Rectangle2D winBounds = GeomHelper.getTransformedSize(mainInst.matrix,
+                                                              GeomHelper.newRectangle(-1024, -1024, 2048, 2048)); // mask of the list
         winWidth = (int) winBounds.getWidth();
         winHeight = (int) winBounds.getHeight();
 
         Script listScript = new Script(1);
         Frame frame = listScript.newFrame();
 
-        if ( orient == ORIENT_TEMPORAL )
-        {
+        if( orient == ORIENT_TEMPORAL ) {
             frame.addStopAction();
         }
 
@@ -195,9 +181,8 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
         // sort items
 
-        if ( order != NO_ORDER )
-        {
-            contextList = GraphContext.sortValueList( contextList, sortby, order == ASCENDING_ORDER );
+        if( order != NO_ORDER ) {
+            contextList = GraphContext.sortValueList(contextList, sortby, order == ASCENDING_ORDER);
         }
 
         // process datasource
@@ -206,37 +191,31 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         ListIterator iter = contextList.listIterator();
         int i = 1;
 
-        while( iter.hasNext() )
-        {
-            myContext = ( Context ) iter.next();
+        while( iter.hasNext() ) {
+            myContext = (Context) iter.next();
 
-            String clipName = evalStringParameter( myContext, clip, "" );
+            String clipName = evalStringParameter(myContext, clip, "");
 
-            Script template = file.getScript( clipName );
+            Script template = file.getScript(clipName);
 
-            if( template == null )
-            {
-                Log.logRB( Resource.CMDSCRIPTNOTFOUND, new Object[] {clipName, getCommandName()} );
-            }
-            else
-            {
+            if( template == null ) {
+                Log.logRB(Resource.CMDSCRIPTNOTFOUND, new Object[]{clipName, getCommandName()});
+            } else {
                 Script script = template.copyScript();
 
-                file.processScript( script, myContext );
+                file.processScript(script, myContext);
 
                 int delta = 0;
 
-                if( itemspace != null )
-                {
-                    delta = getIntParameter( myContext, "itemspace", 0 ) * 20;
+                if( itemspace != null ) {
+                    delta = getIntParameter(myContext, "itemspace", 0)*20;
                 }
 
                 // we will set matrix later
-                Instance scInst = frame.addInstance( script, i, null, null );
+                Instance scInst = frame.addInstance(script, i, null, null);
 
-                if( itemname != null )
-                {
-                    scInst.name = evalStringParameter( myContext, itemname, "item"+i );
+                if( itemname != null ) {
+                    scInst.name = evalStringParameter(myContext, itemname, "item" + i);
                 }
 
                 Rectangle2D bounds = script.getBounds();
@@ -248,64 +227,52 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 int dx = x;
                 int dy = y;
 
-                if ( orient == ORIENT_VERT )
-                {
-                    if ( ! isFixed ) { delta += myHeight; }
+                if( orient == ORIENT_VERT ) {
+                    if( !isFixed ) {
+                        delta += myHeight;
+                    }
                     y += delta;
-                }
-                else if ( orient == ORIENT_HORIZ )
-                {
-                    if ( ! isFixed ) { delta += myWidth; }
+                } else if( orient == ORIENT_HORIZ ) {
+                    if( !isFixed ) {
+                        delta += myWidth;
+                    }
                     x += delta;
-                }
-                else if ( orient == ORIENT_TEMPORAL )
-                {
+                } else if( orient == ORIENT_TEMPORAL ) {
                     frame = listScript.newFrame();
                 }
 
-                String s_halign = getParameter( myContext, halign, "left" );
-                String s_valign = getParameter( myContext, valign, "top" );
+                String s_halign = getParameter(myContext, halign, "left");
+                String s_valign = getParameter(myContext, valign, "top");
 
                 // alignment
 
                 double shiftX, shiftY;
 
-                if ( orient == ORIENT_VERT )
-                {
+                if( orient == ORIENT_VERT ) {
                     shiftX = winWidth;
                     shiftY = myHeight;
-                }
-                else if ( orient == ORIENT_HORIZ )
-                {
+                } else if( orient == ORIENT_HORIZ ) {
                     shiftX = myWidth;
                     shiftY = winHeight;
-                }
-                else
-                {
+                } else {
                     shiftX = 0;
                     shiftY = 0;
                 }
 
-                if ( s_halign.equalsIgnoreCase( "right" ) )
-                {
+                if( s_halign.equalsIgnoreCase("right") ) {
                     dx += shiftX;
-                }
-                else if ( s_halign.equalsIgnoreCase("center") )
-                {
-                    dx += shiftX / 2;
+                } else if( s_halign.equalsIgnoreCase("center") ) {
+                    dx += shiftX/2;
                 }
 
-                if ( s_valign.equalsIgnoreCase("bottom") )
-                {
+                if( s_valign.equalsIgnoreCase("bottom") ) {
                     dy += shiftY;
-                }
-                else if ( s_valign.equalsIgnoreCase("center") )
-                {
-                    dy += shiftY / 2;
+                } else if( s_valign.equalsIgnoreCase("center") ) {
+                    dy += shiftY/2;
                 }
 
                 // set matrix
-                AffineTransform matrix = AffineTransform.getTranslateInstance(dx-myX,dy-myY);
+                AffineTransform matrix = AffineTransform.getTranslateInstance(dx - myX, dy - myY);
                 scInst.matrix = matrix;
             }
 
@@ -314,20 +281,16 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
         // calculate list size in twips
 
-        if( orient == ORIENT_VERT )
-        {
+        if( orient == ORIENT_VERT ) {
             listSize = y - STARTY;
-        }
-        else if ( orient == ORIENT_HORIZ )
-        {
+        } else if( orient == ORIENT_HORIZ ) {
             listSize = x - STARTX;
         }
 
-        GeomHelper.deScaleMatrix( mainInst.matrix );
-        mainInst.matrix.translate( -winWidth/2, -winHeight/2 );
+        GeomHelper.deScaleMatrix(mainInst.matrix);
+        mainInst.matrix.translate(-winWidth/2, -winHeight/2);
 
-        if ( instancename != null )
-        {
+        if( instancename != null ) {
             mainInst.name = instancename;
         }
 

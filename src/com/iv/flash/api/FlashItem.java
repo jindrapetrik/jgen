@@ -50,9 +50,11 @@
 
 package com.iv.flash.api;
 
-import java.io.*;
-import java.lang.reflect.Constructor;
 import com.iv.flash.util.*;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.lang.reflect.Constructor;
 
 /**
  * Abstract base class for all Flash entities
@@ -107,9 +109,9 @@ public abstract class FlashItem {
      */
     public FlashItem getCopy( ScriptCopier copier ) {
         try {
-            Constructor c = getClass().getConstructor( new Class [] {} );
-            FlashItem o = (FlashItem) c.newInstance( new Object[] {} );
-            return copyInto( o, copier );
+            Constructor c = getClass().getConstructor(new Class[]{});
+            FlashItem o = (FlashItem) c.newInstance(new Object[]{});
+            return copyInto(o, copier);
         } catch( Exception e ) {
             return null;
         }

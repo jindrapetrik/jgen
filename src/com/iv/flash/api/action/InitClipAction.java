@@ -50,11 +50,12 @@
 
 package com.iv.flash.api.action;
 
-import java.io.PrintStream;
-import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * InitClipAction tag.
@@ -69,7 +70,8 @@ public class InitClipAction extends FlashObject {
     private Program program;
     private FlashDef def;
 
-    public InitClipAction() {}
+    public InitClipAction() {
+    }
 
     public InitClipAction( FlashDef def, Program program ) {
         this.def = def;
@@ -103,14 +105,14 @@ public class InitClipAction extends FlashObject {
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag(Tag.INITCLIPACTION, program.getLength()+2);
+        fob.writeTag(Tag.INITCLIPACTION, program.getLength() + 2);
         fob.writeDefID(def);
         program.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"InitClipAction: clipID="+def.getID() );
-        program.printContent( out, indent+"   " );
+        out.println(indent + "InitClipAction: clipID=" + def.getID());
+        program.printContent(out, indent + "   ");
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
@@ -128,14 +130,14 @@ public class InitClipAction extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((InitClipAction)item).def = copier.copy(def);
-        ((InitClipAction)item).program = (Program) program.getCopy(copier);
+        super.copyInto(item, copier);
+        ((InitClipAction) item).def = copier.copy(def);
+        ((InitClipAction) item).program = (Program) program.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new InitClipAction(), copier );
+        return copyInto(new InitClipAction(), copier);
     }
 
 }

@@ -61,7 +61,7 @@ public class Reverse implements UrlFilter {
     }
 
     public String[][] filter( String[][] data, Hashtable parms ) {
-        for( int i=1, j=data.length-1; i<j; i++, j-- ) {
+        for( int i = 1, j = data.length - 1; i<j; i++, j-- ) {
             String[] temp = data[i];
             data[i] = data[j];
             data[j] = temp;

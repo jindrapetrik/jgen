@@ -56,28 +56,17 @@
  * Foundation, please see <http://www.apache.org/>.
  */
 
-
 package com.iv.flash.xml.apache;
 
-import java.io.IOException;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-
-import org.w3c.dom.Document;
+import org.apache.xerces.dom.DOMImplementationImpl;
+import org.apache.xerces.parsers.DOMParser;
 import org.w3c.dom.DOMImplementation;
-import org.w3c.dom.DocumentType;
-
-import org.xml.sax.XMLReader;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
-import org.xml.sax.SAXParseException;
-import org.xml.sax.EntityResolver;
-import org.xml.sax.ErrorHandler;
+import org.w3c.dom.Document;
+import org.xml.sax.*;
 import org.xml.sax.helpers.DefaultHandler;
 
-import org.apache.xerces.parsers.DOMParser;
-import org.apache.xerces.dom.DOMImplementationImpl;
+import javax.xml.parsers.*;
+import java.io.IOException;
 
 /**
  * Standard DocumentBuilderImpl from apache.
@@ -110,14 +99,13 @@ public class DocumentBuilderImpl extends DocumentBuilder {
 
     /* Parsers' pool */
     private DOMParser[] parsers = new DOMParser[MAX_PARSERS];
-    private boolean[] locks     = new boolean[MAX_PARSERS];
+    private boolean[] locks = new boolean[MAX_PARSERS];
 
     private boolean namespaceAware = false;
     private boolean validating = false;
 
-    DocumentBuilderImpl(DocumentBuilderFactory dbf)
-        throws ParserConfigurationException
-    {
+    DocumentBuilderImpl( DocumentBuilderFactory dbf )
+            throws ParserConfigurationException {
         this.dbf = dbf;
         this.validating = dbf.isValidating();
         this.namespaceAware = dbf.isNamespaceAware();
@@ -136,7 +124,7 @@ public class DocumentBuilderImpl extends DocumentBuilder {
         return DOMImplementationImpl.getDOMImplementation();
     }
 
-    public Document parse(InputSource is) throws SAXException, IOException {
+    public Document parse( InputSource is ) throws SAXException, IOException {
         if( is == null ) {
             throw new IllegalArgumentException("InputSource cannot be null");
         }
@@ -166,7 +154,7 @@ public class DocumentBuilderImpl extends DocumentBuilder {
     public void setErrorHandler( org.xml.sax.ErrorHandler eh ) {
         // If app passes in a ErrorHandler of null, then ignore all errors
         // and warnings
-        this.eh = (eh == null) ? new DefaultHandler() : eh;
+        this.eh = (eh == null)? new DefaultHandler(): eh;
     }
 
     /**
@@ -184,11 +172,11 @@ public class DocumentBuilderImpl extends DocumentBuilder {
         domParser.setFeature(NAMESPACE_AWARE, namespaceAware);
 
         // Set various parameters obtained from DocumentBuilderFactory
-        domParser.setFeature(XERCES_FEATURE_PREFIX+INCLUDE_IGNORABLE_WHITESPACE,
+        domParser.setFeature(XERCES_FEATURE_PREFIX + INCLUDE_IGNORABLE_WHITESPACE,
                              !dbf.isIgnoringElementContentWhitespace());
-        domParser.setFeature(XERCES_FEATURE_PREFIX+CREATE_ENTITY_REF_NODES_FEATURE,
+        domParser.setFeature(XERCES_FEATURE_PREFIX + CREATE_ENTITY_REF_NODES_FEATURE,
                              !dbf.isExpandEntityReferences());
-        domParser.setFeature(XERCES_FEATURE_PREFIX+CONTINUE_AFTER_FATAL_ERROR, true );
+        domParser.setFeature(XERCES_FEATURE_PREFIX + CONTINUE_AFTER_FATAL_ERROR, true);
 
         // XXX No way to control dbf.isIgnoringComments() or
         // dbf.isCoalescing()
@@ -200,8 +188,8 @@ public class DocumentBuilderImpl extends DocumentBuilder {
     }
 
     private synchronized DOMParser lockDOMParser() throws SAXException {
-        for(;;) {
-            for( int i=0; i<MAX_PARSERS; i++ ) {
+        for( ; ; ) {
+            for( int i = 0; i<MAX_PARSERS; i++ ) {
                 if( !locks[i] ) {
                     if( parsers[i] == null ) {
                         parsers[i] = createDOMParser();
@@ -218,7 +206,7 @@ public class DocumentBuilderImpl extends DocumentBuilder {
     }
 
     private synchronized void releaseDOMParser( DOMParser p ) {
-        for( int i=0; i<MAX_PARSERS; i++ ) {
+        for( int i = 0; i<MAX_PARSERS; i++ ) {
             if( parsers[i] == p ) {
                 locks[i] = false;
                 notify();

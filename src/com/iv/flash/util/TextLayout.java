@@ -50,11 +50,12 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.api.*;
+import com.iv.flash.api.Color;
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.api.text.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 /**
  * This class does simple text layout in a box.
@@ -89,7 +90,8 @@ public final class TextLayout {
         private TextItem lastItem;
         private TextRecord lastRecord;
 
-        public TextLine() {}
+        public TextLine() {
+        }
 
         /**
          * Creates new text record.
@@ -97,16 +99,16 @@ public final class TextLayout {
         public void newRecord() {
             flushLastRecord();
             lastItem = curItem;
-            lastRecord = new TextRecord( MAX_CHARS_IN_LINE );
+            lastRecord = new TextRecord(MAX_CHARS_IN_LINE);
         }
 
         private void flushLastRecord() {
             if( lastRecord != null && lastRecord.getSize() != 0 ) {
                 int size = records.size();
                 if( size%2 == 0 ) { // make sure we add stylechange only after textrecord
-                    records.addElement( getStyleChange( lastItem ) );
+                    records.addElement(getStyleChange(lastItem));
                 }
-                records.addElement( lastRecord );
+                records.addElement(lastRecord);
                 lastRecord = null;
             }
         }
@@ -124,9 +126,9 @@ public final class TextLayout {
             TextStyleChangeRecord ts = new TextStyleChangeRecord();
 
             if( item != null ) {
-                ts.setFont( item.font );
-                ts.setHeight( item.height );
-                ts.setColor( item.color );
+                ts.setFont(item.font);
+                ts.setHeight(item.height);
+                ts.setColor(item.color);
             }
 
             return ts;
@@ -142,10 +144,10 @@ public final class TextLayout {
          * @param adv    advance value of the character
          */
         public void add( char ch, int index, int adv ) {
-            if( lastRecord.getSize() >= MAX_CHARS_IN_LINE ) {
+            if( lastRecord.getSize()>=MAX_CHARS_IN_LINE ) {
                 newRecord();
             }
-            lastRecord.add( ch, index, adv );
+            lastRecord.add(ch, index, adv);
         }
 
         /**
@@ -160,10 +162,10 @@ public final class TextLayout {
 
             int w = 0;
 
-            for( int i=records.size(); --i>0; ) {
+            for( int i = records.size(); --i>0; ) {
                 TextRecord tr = (TextRecord) records.elementAt(i);
                 w += tr.trimEnd();
-                if( tr.getSize() > 0 ) break;
+                if( tr.getSize()>0 ) break;
                 records.removeElementAt(i);     // remove text record
                 records.removeElementAt(--i);   // remove stylechange record
             }
@@ -185,7 +187,7 @@ public final class TextLayout {
 
             TextStyleChangeRecord lastts = null;
 
-            for(;records.size()>0;) {
+            for( ; records.size()>0; ) {
                 TextStyleChangeRecord ts = (TextStyleChangeRecord) records.elementAt(0);
                 if( lastts != null ) {
                     lastts.mergeTo(ts);
@@ -193,7 +195,7 @@ public final class TextLayout {
                 lastts = ts;
                 TextRecord tr = (TextRecord) records.elementAt(1);
                 w += tr.trimStart();
-                if( tr.getSize() > 0 ) break;
+                if( tr.getSize()>0 ) break;
                 records.removeElementAt(1);     // remove text record
                 records.removeElementAt(0);     // remove stylechange record
             }
@@ -214,7 +216,7 @@ public final class TextLayout {
          * Rollbacks current position to the marked one.
          */
         public void rollBack() {
-            lastRecord.setSize( markedPosition );
+            lastRecord.setSize(markedPosition);
         }
 
         /**
@@ -227,7 +229,7 @@ public final class TextLayout {
          */
         public void endLine( int x, int y ) {
             flushLastRecord();
-            if( records.size() > 0 ) {
+            if( records.size()>0 ) {
                 TextStyleChangeRecord ts = (TextStyleChangeRecord) records.elementAt(0);
                 ts.setX(x);
                 ts.setY(y);
@@ -242,10 +244,10 @@ public final class TextLayout {
         public int getMaxAdvance() {
             int max = Integer.MIN_VALUE;
             // iterate over TextRecords only
-            for( int i=1; i<records.size(); i+=2 ) {
+            for( int i = 1; i<records.size(); i += 2 ) {
                 TextRecord tr = (TextRecord) records.elementAt(i);
                 int adv = tr.getMaxAdvance();
-                if( adv > max ) max = adv;
+                if( adv>max ) max = adv;
             }
             if( max == Integer.MIN_VALUE ) return 0;
             return max;
@@ -259,10 +261,10 @@ public final class TextLayout {
         public int getMaxIndex() {
             int max = Integer.MIN_VALUE;
             // iterate over TextRecords only
-            for( int i=1; i<records.size(); i+=2 ) {
+            for( int i = 1; i<records.size(); i += 2 ) {
                 TextRecord tr = (TextRecord) records.elementAt(i);
                 int idx = tr.getMaxIndex();
-                if( idx > max ) max = idx;
+                if( idx>max ) max = idx;
             }
             if( max == Integer.MIN_VALUE ) return 0;
             return max;
@@ -277,7 +279,7 @@ public final class TextLayout {
             if( records.size() == 0 ) return 0;
             TextStyleChangeRecord ts = (TextStyleChangeRecord) records.elementAt(0);
             int width = ts.getX();
-            for( int i=1; i<records.size(); i+=2 ) {
+            for( int i = 1; i<records.size(); i += 2 ) {
                 TextRecord tr = (TextRecord) records.elementAt(i);
                 width += tr.getWidth();
             }
@@ -292,7 +294,7 @@ public final class TextLayout {
         public int getSize() {
             int size = 0;
             // iterate over TextRecords only
-            for( int i=1; i<records.size(); i+=2 ) {
+            for( int i = 1; i<records.size(); i += 2 ) {
                 TextRecord tr = (TextRecord) records.elementAt(i);
                 size += tr.getSize();
             }
@@ -301,8 +303,8 @@ public final class TextLayout {
         }
 
         public void printContent( PrintStream out, String indent ) {
-            out.println( indent+"TextLine: size="+records.size()+" x="+x+" y="+y );
-            records.printContent(out, indent+"   ");
+            out.println(indent + "TextLine: size=" + records.size() + " x=" + x + " y=" + y);
+            records.printContent(out, indent + "   ");
         }
 
         public void write( FlashOutput fob ) {
@@ -310,13 +312,13 @@ public final class TextLayout {
         }
 
         protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-            ((TextLine)item).records = records.getCopy(copier);
+            ((TextLine) item).records = records.getCopy(copier);
             // there is no need to copy lastItem and lastRecord (?)
             return item;
         }
 
         public FlashItem getCopy( ScriptCopier copier ) {
-            return copyInto( new TextLine(), copier );
+            return copyInto(new TextLine(), copier);
         }
     }
 
@@ -341,9 +343,9 @@ public final class TextLayout {
     private void reCalcHeights() {
         Font font = curItem.font;
         int height = curItem.height;
-        max_ascent = (font.ascent * height) / 1024;
+        max_ascent = (font.ascent*height)/1024;
         max_linesp = curItem.linesp;
-        max_descent = (font.descent * height) / 1024 + max_linesp;
+        max_descent = (font.descent*height)/1024 + max_linesp;
     }
 
     private void endLine() {
@@ -365,15 +367,15 @@ public final class TextLayout {
         reCalcHeights();
         curLine = new TextLine();
         line_continued = cont;
-        lines.addElement( curLine );
+        lines.addElement(curLine);
         curLine.newRecord();
         line_width = 0;
         x = curItem.marginleft;
-        line_window = rect_width-(curItem.marginleft+curItem.marginright);
+        line_window = rect_width - (curItem.marginleft + curItem.marginright);
     }
 
     private void newParagraph() {
-        newLine( false );
+        newLine(false);
         line_window -= curItem.indent;
         x += curItem.indent;
     }
@@ -399,12 +401,12 @@ public final class TextLayout {
     public IVVector getTextRecords( Font font ) {
         IVVector trs = new IVVector();
         Font lastFont = null;
-        for( int i=0; i<lines.size(); i++ ) {
+        for( int i = 0; i<lines.size(); i++ ) {
             TextLine line = (TextLine) lines.elementAt(i);
-            for( int k=0; k<line.records.size(); k++ ) {
+            for( int k = 0; k<line.records.size(); k++ ) {
                 Object o = line.records.elementAt(k);
                 if( o instanceof TextStyleChangeRecord ) {
-                    Font f = ((TextStyleChangeRecord)o).getFont();
+                    Font f = ((TextStyleChangeRecord) o).getFont();
                     if( f != null ) lastFont = f;
                 } else {
                     if( lastFont == font ) trs.addElement(o);
@@ -421,10 +423,10 @@ public final class TextLayout {
      */
     public IVVector getAllTextRecords() {
         IVVector trs = new IVVector();
-        for( int i=0; i<lines.size(); i++ ) {
+        for( int i = 0; i<lines.size(); i++ ) {
             TextLine line = (TextLine) lines.elementAt(i);
-            for( int k=0; k<line.records.size(); k++ ) {
-                trs.addElement( line.records.elementAt(k) );
+            for( int k = 0; k<line.records.size(); k++ ) {
+                trs.addElement(line.records.elementAt(k));
             }
         }
         return trs;
@@ -440,7 +442,7 @@ public final class TextLayout {
      * @param new_font new font
      */
     public void changeFont( Font old_font, Font new_font ) {
-        for( int i=0; i<lines.size(); i++ ) {
+        for( int i = 0; i<lines.size(); i++ ) {
             TextLine line = (TextLine) lines.elementAt(i);
             IVVector records = line.records;
             FontDef.changeRecordsFont(records, old_font, new_font);
@@ -461,13 +463,13 @@ public final class TextLayout {
                 if( curLine != null ) {
                     line_width -= curLine.trimEnd();
                 }
-                x += line_window-line_width;
+                x += line_window - line_width;
                 break;
             case 2: // center
                 if( curLine != null ) {
                     line_width -= curLine.trimEnd() + curLine.trimStart();
                 }
-                x += (line_window-line_width)/2;
+                x += (line_window - line_width)/2;
                 break;
             case 3: // justify
                 // ........
@@ -483,17 +485,17 @@ public final class TextLayout {
      * @param items  vector of TextItems
      * @return
      */
-    private void trimEnd( IVVector items ) {
-        for( int i=items.size(); --i>=0; ) {
+    private static void trimEnd( IVVector items ) {
+        for( int i = items.size(); --i>=0; ) {
             TextItem item = (TextItem) items.elementAt(i);
             String t = item.text;
-            int j=t.length();
+            int j = t.length();
             for( ; --j>=0; ) {
                 char ch = t.charAt(j);
                 if( !Character.isWhitespace(ch) ) break;
             }
-            if( j >= 0 ) {
-                item.text = t.substring(0, j+1);
+            if( j>=0 ) {
+                item.text = t.substring(0, j + 1);
                 return;
             } else {
                 items.removeElementAt(i);
@@ -513,19 +515,19 @@ public final class TextLayout {
 
         y = 0;
 
-        if( items.size() > 0 ) {
+        if( items.size()>0 ) {
             curItem = (TextItem) items.elementAt(0);
 
             newParagraph();
 
-            int i=0;
-            for(;;) {
+            int i = 0;
+            for( ; ; ) {
                 Font font = curItem.font;
                 int height = curItem.height;
-                int ascent = (font.ascent * height) / 1024;
-                int descent = (font.descent * height) / 1024 + curItem.linesp;
-                if( ascent > max_ascent ) max_ascent = ascent;
-                if( descent > max_descent ) {
+                int ascent = (font.ascent*height)/1024;
+                int descent = (font.descent*height)/1024 + curItem.linesp;
+                if( ascent>max_ascent ) max_ascent = ascent;
+                if( descent>max_descent ) {
                     max_descent = descent;
                     max_linesp = curItem.linesp;
                 }
@@ -536,10 +538,10 @@ public final class TextLayout {
                 int start_word = 0;
 
                 int text_len = text.length();
-                for( int k=0; k<text_len; k++ ) {
+                for( int k = 0; k<text_len; k++ ) {
                     char ch = text.charAt(k);
                     boolean isWord = isWord(ch);
-                    if( !isNowWord && isWord  ) { // start new word
+                    if( !isNowWord && isWord ) { // start new word
                         curLine.markPosition();
                         word_width = 0;
                         start_word = k;
@@ -549,62 +551,67 @@ public final class TextLayout {
                     }
                     if( ch == '\r' || ch == '\n' ) {
                         alignLine();
-                        if( k == text_len-1 ) endLine();
+                        if( k == text_len - 1 )
+                            endLine();
                         else {
-                            char ch1 = text.charAt(k+1);
+                            char ch1 = text.charAt(k + 1);
                             if( ch != ch1 && (ch1 == '\r' || ch1 == '\n') ) k++;
-                            if( k == text_len-1 ) endLine();
-                            else newParagraph();
+                            if( k == text_len - 1 )
+                                endLine();
+                            else
+                                newParagraph();
                         }
                     } else {
                         int idx = font.getIndex(ch);
                         int ch_adv = font.getAdvanceValue(idx);
-                        if( k != text_len-1 ) ch_adv += font.getKerning(ch, text.charAt(k+1));
-                        int adv = (ch_adv * height) / 1024;
+                        if( k != text_len - 1 ) ch_adv += font.getKerning(ch, text.charAt(k + 1));
+                        int adv = (ch_adv*height)/1024;
                         adv += curItem.kerning;
                         line_width += adv;
                         word_width += adv;
-                        if( line_width <= line_window ) {
-                            curLine.add(ch,idx,adv);
+                        if( line_width<=line_window ) {
+                            curLine.add(ch, idx, adv);
                         } else {
                             if( curLine.getSize() == 0 ) { // even one character does not fit
                                 // if even one character does not fit the window, then expand the window
                                 line_window = line_width;
-                                curLine.add(ch,idx,adv);
+                                curLine.add(ch, idx, adv);
                                 alignLine();
-                                newLine( true );
+                                newLine(true);
                                 isNowWord = false;
                             } else if( isNowWord ) {
-                                if( word_width > line_window ) {
+                                if( word_width>line_window ) {
                                     // split anyway, because the word does not fit the window at all
                                     line_width -= adv;
                                     k--;
                                     alignLine();
-                                    newLine( true );
+                                    newLine(true);
                                 } else {
                                     // rollback the word and send it to the next line
                                     line_width -= word_width;
                                     curLine.rollBack();
-                                    k = start_word-1;
+                                    k = start_word - 1;
                                     alignLine();
-                                    newLine( true );
+                                    newLine(true);
                                     isNowWord = false;
                                 }
                             } else {
                                 line_width -= adv;
                                 k--;
                                 alignLine();
-                                newLine( true );
+                                newLine(true);
                             }
                         }
                     }
                 }
 
                 i++;
-                if( i >= items.size() ) break;
+                if( i>=items.size() ) break;
                 curItem = (TextItem) items.elementAt(i);
-                if( curLine == null ) newParagraph();
-                else curLine.newRecord();
+                if( curLine == null )
+                    newParagraph();
+                else
+                    curLine.newRecord();
             }
             alignLine();
             endLine();
@@ -617,27 +624,27 @@ public final class TextLayout {
 
         // calculate bounds
         int maxX = 0;
-        for( int l=0; l<lines.size(); l++ ) {
+        for( int l = 0; l<lines.size(); l++ ) {
             TextLine line = (TextLine) lines.elementAt(l);
             int max = line.getWidth();
-            if( max > maxX ) maxX = max;
+            if( max>maxX ) maxX = max;
         }
 
         // check what kind of behavior is expected: MMGen or JGen and
         //        create appropriate bounds
         int bs = myText.getBoundsStyle();
         boolean isMMStyle = bs == Text.PROPERTY_CONTROLLED?
-            PropertyManager.textMMStyle:
-            bs == Text.MM_STYLE;
+                PropertyManager.textMMStyle:
+                bs == Text.MM_STYLE;
         if( isMMStyle ) {
             // set bounds to be exactly equal to the text (MMGen style)
             bounds.setFrame(bounds.getMinX(), bounds.getMinY(), maxX, y);
         } else {
             // set bounds to be equal whatever came from the template (JGen style)
-            double width  = bounds.getWidth();
+            double width = bounds.getWidth();
             double height = bounds.getHeight();
-            if( maxX > width ) width = maxX;
-            if( y > height ) height = y;
+            if( maxX>width ) width = maxX;
+            if( y>height ) height = y;
             bounds.setFrame(bounds.getMinX(), bounds.getMinY(), width, height);
         }
 
@@ -646,10 +653,10 @@ public final class TextLayout {
 
     protected int getNGlyphBits() {
         int maxIdx = 0;
-        for( int l=0; l<lines.size(); l++ ) {
+        for( int l = 0; l<lines.size(); l++ ) {
             TextLine line = (TextLine) lines.elementAt(l);
             int max = line.getMaxIndex();
-            if( max > maxIdx ) maxIdx = max;
+            if( max>maxIdx ) maxIdx = max;
         }
 
         return Util.getMinBitsU(maxIdx);
@@ -657,10 +664,10 @@ public final class TextLayout {
 
     protected int getNAdvanceBits() {
         int maxAdv = 0;
-        for( int l=0; l<lines.size(); l++ ) {
+        for( int l = 0; l<lines.size(); l++ ) {
             TextLine line = (TextLine) lines.elementAt(l);
             int max = Math.abs(line.getMaxAdvance());
-            if( max > maxAdv ) maxAdv = max;
+            if( max>maxAdv ) maxAdv = max;
         }
 
         return Util.getMinBitsS(maxAdv);
@@ -671,13 +678,13 @@ public final class TextLayout {
      */
     public void optimize() {
         Font lastFont = null;
-        int  lastHeight = -1;
+        int lastHeight = -1;
         Color lastColor = null;
 
-        for( int k=0; k<lines.size(); k++ ) {
+        for( int k = 0; k<lines.size(); k++ ) {
             TextLine line = (TextLine) lines.elementAt(k);
             IVVector records = line.records;
-            for( int i=0; i<records.size(); i+=2 ) {
+            for( int i = 0; i<records.size(); i += 2 ) {
                 TextStyleChangeRecord ts = (TextStyleChangeRecord) records.elementAt(i);
                 if( lastFont != null && lastFont == ts.getFont() ) {
                     if( lastHeight == ts.getHeight() ) {
@@ -704,9 +711,9 @@ public final class TextLayout {
         fob.writeByte(nGlyphBits);
         fob.writeByte(nAdvanceBits);
         //System.out.println("Layout write: nGlyphBits="+nGlyphBits+", nAdvanceBits="+nAdvanceBits);
-        fob.setUserData( new int[] {nGlyphBits, nAdvanceBits} );
+        fob.setUserData(new int[]{nGlyphBits, nAdvanceBits});
 
-        for( int i=0; i<lines.size(); i++ ) {
+        for( int i = 0; i<lines.size(); i++ ) {
             TextLine line = (TextLine) lines.elementAt(i);
             line.write(fob);
             //line.printContent(System.out, "Layout Write: ");
@@ -715,7 +722,7 @@ public final class TextLayout {
     }
 
     public TextLayout getCopy( ScriptCopier copier ) {
-        TextLayout tl = new TextLayout(myText,bounds);
+        TextLayout tl = new TextLayout(myText, bounds);
         tl.lines = lines.getCopy(copier);
         return tl;
     }
@@ -724,8 +731,8 @@ public final class TextLayout {
         //Text Flow by FX
         //Wrap words at whitespace and '-' only!
 
-        if (ch == '-' )
-          return false;
+        if( ch == '-' )
+            return false;
 
         return !Character.isWhitespace(ch);
     }

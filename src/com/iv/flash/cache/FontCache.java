@@ -50,9 +50,7 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.text.*;
-import com.iv.flash.util.*;
-import java.util.*;
+import com.iv.flash.api.text.Font;
 
 public class FontCache extends GenericCache {
 
@@ -76,10 +74,10 @@ public class FontCache extends GenericCache {
      * @return found font
      */
     public static Font getFont( String fontName ) {
-        CacheItem item = instance.getItem( fontName );
+        CacheItem item = instance.getItem(fontName);
         if( item == null ) return null;
         return (Font) item.getObject();
-     }
+    }
 
     /**
      * Adds font to cache.
@@ -91,8 +89,8 @@ public class FontCache extends GenericCache {
         long now = System.currentTimeMillis();
         long expire = now + Integer.MAX_VALUE*1000L;
         int size = font.getFontSize();
-        CacheItem item = new CacheItem( fontName, font, size, now, expire );
-        font.cached = instance.addItem( item );
+        CacheItem item = new CacheItem(fontName, font, size, now, expire);
+        font.cached = instance.addItem(item);
     }
 
     /**
@@ -101,11 +99,11 @@ public class FontCache extends GenericCache {
      * @param fontName font key
      */
     public static void removeFont( String fontName ) {
-        CacheItem item = instance.getItem( fontName );
+        CacheItem item = instance.getItem(fontName);
         if( item == null ) return;
         Font font = (Font) item.getObject();
         font.cached = false;
-        instance.removeItem( item );
+        instance.removeItem(item);
     }
 
 }

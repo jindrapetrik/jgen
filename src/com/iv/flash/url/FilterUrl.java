@@ -50,15 +50,14 @@
 
 package com.iv.flash.url;
 
-import java.lang.reflect.*;
-import java.io.*;
-import java.util.*;
-import java.net.*;
-import java.sql.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.url.filters.UrlFilter;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
 
-import com.iv.flash.url.filters.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Constructor;
+import java.util.Hashtable;
 
 /**
  * Implementation of fgfilter:// url
@@ -76,28 +75,28 @@ public class FilterUrl extends IVUrl {
 
     public FilterUrl( String surl, FlashFile flashFile ) throws IVException {
         this.flashFile = flashFile;
-        parse( surl );
+        parse(surl);
     }
 
     protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
-        if( idx < 12 ) {
-            throw new IVException(Resource.INVALURL, new Object[] {s});
+        if( idx<12 ) {
+            throw new IVException(Resource.INVALURL, new Object[]{s});
         }
 
         String filterName = s.substring(12, idx);
         try {
-            synchronized(getClass()) {
+            synchronized( getClass() ) {
                 filter = (UrlFilter) filters.get(filterName);
                 if( filter == null ) {
-                    Class clazz = Class.forName("com.iv.flash.url.filters."+filterName);
+                    Class clazz = Class.forName("com.iv.flash.url.filters." + filterName);
                     Constructor constructor = clazz.getConstructor(null);
                     filter = (UrlFilter) constructor.newInstance(null);
                     filters.put(filterName, filter);
                 }
             }
         } catch( Exception e ) {
-            throw new IVException(Resource.INVALURL, new Object[] {s}, e);
+            throw new IVException(Resource.INVALURL, new Object[]{s}, e);
         }
 
         parse(s, idx);
@@ -105,7 +104,7 @@ public class FilterUrl extends IVUrl {
 
     public String getName() {
         String name = filter.getClass().getName();
-        return name.substring( name.lastIndexOf('.')+1 );
+        return name.substring(name.lastIndexOf('.') + 1);
     }
 
     public boolean hasDataReady() {
@@ -116,7 +115,7 @@ public class FilterUrl extends IVUrl {
         String datasource = getParameter("datasource");
         String[][] data;
         try {
-            UrlDataSource ds = new UrlDataSource(datasource,flashFile);
+            UrlDataSource ds = new UrlDataSource(datasource, flashFile);
             data = ds.getData();
         } catch( IVException e ) {
             throw new IOException(e.getLocalizedMessage());

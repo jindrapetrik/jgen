@@ -50,45 +50,50 @@
 
 package com.iv.flash.api.button;
 
-import java.io.PrintStream;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.api.action.Program;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
-import com.iv.flash.api.action.*;
 
 public class Button2 extends Button {
 
-    public static final int TrackAsMenu  = 1;
-    public static final int TrackAsButton  = 0;
+    public static final int TrackAsMenu = 1;
+    public static final int TrackAsButton = 0;
 
     protected int track;
 
-    public Button2() {}
+    public Button2() {
+    }
 
     public int getTag() {
         return Tag.DEFINEBUTTON2;
     }
 
-    public void setTrackAs( int track ) { this.track = track; }
-    public int getTrackAs() { return track; }
+    public void setTrackAs( int track ) {
+        this.track = track;
+    }
+
+    public int getTrackAs() {
+        return track;
+    }
 
     public static Button2 parse2( Parser p ) {
         Button2 o = new Button2();
-        o.setID( p.getUWord() );
+        o.setID(p.getUWord());
         o.track = p.getUByte();
         int actionsOffset = p.getPos();
         int nextOff = p.getUWord();
-        o.parseButtonRecords(p,true);
+        o.parseButtonRecords(p, true);
 
         // parse action conditions
-        while(nextOff>0) {
+        while( nextOff>0 ) {
             actionsOffset += nextOff;
             p.setPos(actionsOffset);
             nextOff = p.getUWord();
-            int endOff = nextOff == 0? p.getTagEndPos(): actionsOffset+nextOff;
+            int endOff = nextOff == 0? p.getTagEndPos(): actionsOffset + nextOff;
             int cond = p.getUWord();
-            Program prog = new Program( p.getBuf(), p.getPos(), endOff );
-            o.addActionCondition( new ActionCondition( cond, prog ) );
+            Program prog = new Program(p.getBuf(), p.getPos(), endOff);
+            o.addActionCondition(new ActionCondition(cond, prog));
         }
 
         return o;
@@ -97,7 +102,7 @@ public class Button2 extends Button {
     public void write( FlashOutput fob ) {
         int pos = fob.getPos();
         fob.skip(6);
-        fob.writeDefID( this );
+        fob.writeDefID(this);
         fob.writeByte(track);
 
         int actionOffsetPos = fob.getPos();
@@ -105,27 +110,27 @@ public class Button2 extends Button {
 
         writeButtonRecords(fob);
 
-        for( int i=0; i<conditions.size(); i++ ) {
+        for( int i = 0; i<conditions.size(); i++ ) {
             ActionCondition ac = (ActionCondition) conditions.elementAt(i);
-            fob.writeWordAt(fob.getPos()-actionOffsetPos, actionOffsetPos);
+            fob.writeWordAt(fob.getPos() - actionOffsetPos, actionOffsetPos);
             actionOffsetPos = fob.getPos();
             fob.writeWord(0);
             ac.write(fob);
         }
 
-        fob.writeLongTagAt(getTag(), fob.getPos()-pos-6, pos);
+        fob.writeLongTagAt(getTag(), fob.getPos() - pos - 6, pos);
 
-        writeExternals( fob );      // 02/08/01 by sd
+        writeExternals(fob);      // 02/08/01 by sd
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Button2)item).track = track;
+        super.copyInto(item, copier);
+        ((Button2) item).track = track;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Button2(), copier );
+        return copyInto(new Button2(), copier);
     }
 }
 

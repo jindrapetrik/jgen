@@ -50,37 +50,38 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-import com.iv.flash.url.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Resource;
+
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
 
 public class InsertMovieFileCommand extends GenericCommand {
 
-    public InsertMovieFileCommand() {}
+    public InsertMovieFileCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        String filename = getParameter( context, "filename", "" );
-        boolean scale = getBoolParameter( context, "scale", false );
-        boolean expand = getBoolParameter( context, "expand", true );
-        boolean cache = getBoolParameter( context, "cache", false );
-        String instancename = getParameter( context, "instancename" );
+        String filename = getParameter(context, "filename", "");
+        boolean scale = getBoolParameter(context, "scale", false);
+        boolean expand = getBoolParameter(context, "expand", true);
+        boolean cache = getBoolParameter(context, "cache", false);
+        String instancename = getParameter(context, "instancename");
 
         Instance inst = getInstance();
 
-        FlashFile flashFile = null;
+        FlashFile flashFile;
         try {
             flashFile = (FlashFile) file.addExternalMedia(filename, cache);
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[]{filename, getCommandName()}, e);
         }
 
         Script script;
-        synchronized(flashFile) {
+        synchronized( flashFile ) {
             script = flashFile.getMainScript();
             script.resetMain();
             if( flashFile.isTemplate() ) {
@@ -90,7 +91,7 @@ public class InsertMovieFileCommand extends GenericCommand {
         }
         if( flashFile.isTemplate() ) file.processScript(script, context);
 
-        inst.setScript( script );
+        inst.setScript(script);
 
         Rectangle2D r = flashFile.getFrameSize();  // script.getBounds();
         double width = r.getWidth();
@@ -108,7 +109,7 @@ public class InsertMovieFileCommand extends GenericCommand {
         translateY = -(scaleY*height)/2;
 
         // M = S * T, where S: scale matrix, T: translation matrix (-w/2, -h/2)
-        inst.matrix.concatenate( new AffineTransform(scaleX,0,0,scaleY,translateX,translateY) );
+        inst.matrix.concatenate(new AffineTransform(scaleX, 0, 0, scaleY, translateX, translateY));
 
         if( instancename != null ) {
             inst.name = instancename;
@@ -118,7 +119,7 @@ public class InsertMovieFileCommand extends GenericCommand {
         if( expand ) {
             // create new frames if needed
             int myTotal = script.getFrameCount();
-            parent.getFrameAt(frameNum+myTotal-1);
+            parent.getFrameAt(frameNum + myTotal - 1);
         }
     }
 

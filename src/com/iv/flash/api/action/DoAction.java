@@ -50,11 +50,12 @@
 
 package com.iv.flash.api.action;
 
-import java.io.PrintStream;
-import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * DoAction tag.
@@ -67,7 +68,8 @@ public class DoAction extends FlashObject {
 
     public Program program;
 
-    public DoAction() {}
+    public DoAction() {
+    }
 
     public DoAction( Program program ) {
         this.program = program;
@@ -97,8 +99,8 @@ public class DoAction extends FlashObject {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"DoAction:" );
-        program.printContent( out, indent+"   " );
+        out.println(indent + "DoAction:");
+        program.printContent(out, indent + "   ");
         //Util.dump(program.body().getBuf(), 0, program.body().getSize(), out);
     }
 
@@ -111,13 +113,13 @@ public class DoAction extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((DoAction)item).program = (Program) program.getCopy(copier);
+        super.copyInto(item, copier);
+        ((DoAction) item).program = (Program) program.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new DoAction(), copier );
+        return copyInto(new DoAction(), copier);
     }
 
 }

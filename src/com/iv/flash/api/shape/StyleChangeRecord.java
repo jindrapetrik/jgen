@@ -50,8 +50,9 @@
 
 package com.iv.flash.api.shape;
 
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+
 import java.io.PrintStream;
 
 /**
@@ -75,10 +76,10 @@ import java.io.PrintStream;
 public final class StyleChangeRecord extends FlashItem {
 
     public static final int NEW_STYLES = 0x10;
-    public static final int LINESTYLE  = 0x08;
+    public static final int LINESTYLE = 0x08;
     public static final int FILLSTYLE1 = 0x04;
     public static final int FILLSTYLE0 = 0x02;
-    public static final int MOVETO     = 0x01;
+    public static final int MOVETO = 0x01;
 
     private int flags;
     private int deltaX;
@@ -87,7 +88,8 @@ public final class StyleChangeRecord extends FlashItem {
     private int fillStyle1;
     private int lineStyle;
 
-    public StyleChangeRecord() {}
+    public StyleChangeRecord() {
+    }
 
     public int getFlags() {
         return flags;
@@ -148,7 +150,7 @@ public final class StyleChangeRecord extends FlashItem {
     public void write( FlashOutput fob, int nFillBits, int nLineBits ) {
         fob.writeBits(flags, 6);
         if( (flags&MOVETO) != 0 ) {
-            int nBits = Util.getMinBitsS( Util.getMax(deltaX, deltaY) );
+            int nBits = Util.getMinBitsS(Util.getMax(deltaX, deltaY));
             fob.writeBits(nBits, 5);
             fob.writeBits(deltaX, nBits);
             fob.writeBits(deltaY, nBits);
@@ -166,33 +168,33 @@ public final class StyleChangeRecord extends FlashItem {
 
     public void printContent( PrintStream out, String indent ) {
         if( (flags&MOVETO) != 0 ) {
-            out.println( indent+"    moveto ("+deltaX+","+deltaY+")" );
+            out.println(indent + "    moveto (" + deltaX + "," + deltaY + ")");
         }
         if( (flags&FILLSTYLE0) != 0 ) {
-            out.println( indent+"    fillStyle0 "+fillStyle0 );
+            out.println(indent + "    fillStyle0 " + fillStyle0);
         }
         if( (flags&FILLSTYLE1) != 0 ) {
-            out.println( indent+"    fillStyle1 "+fillStyle1 );
+            out.println(indent + "    fillStyle1 " + fillStyle1);
         }
         if( (flags&LINESTYLE) != 0 ) {
-            out.println( indent+"    lineStyle "+lineStyle );
+            out.println(indent + "    lineStyle " + lineStyle);
         }
         if( (flags&NEW_STYLES) != 0 ) {
-            out.println( indent+"    newstyles" );
+            out.println(indent + "    newstyles");
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((StyleChangeRecord)item).deltaX = deltaX;
-        ((StyleChangeRecord)item).deltaY = deltaY;
-        ((StyleChangeRecord)item).fillStyle0 = fillStyle0;
-        ((StyleChangeRecord)item).fillStyle1 = fillStyle1;
-        ((StyleChangeRecord)item).lineStyle = lineStyle;
-        ((StyleChangeRecord)item).flags = flags;
+        ((StyleChangeRecord) item).deltaX = deltaX;
+        ((StyleChangeRecord) item).deltaY = deltaY;
+        ((StyleChangeRecord) item).fillStyle0 = fillStyle0;
+        ((StyleChangeRecord) item).fillStyle1 = fillStyle1;
+        ((StyleChangeRecord) item).lineStyle = lineStyle;
+        ((StyleChangeRecord) item).flags = flags;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new StyleChangeRecord(), copier );
+        return copyInto(new StyleChangeRecord(), copier);
     }
 }

@@ -50,8 +50,10 @@
 
 package com.iv.flash.api;
 
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
+
 import java.io.PrintStream;
-import com.iv.flash.util.*;
 
 /**
  * Fake definitions used in {@link ImportAssets} tag
@@ -62,7 +64,8 @@ import com.iv.flash.util.*;
  */
 public class ImportedDef extends FlashDef {
 
-    public ImportedDef() {}
+    public ImportedDef() {
+    }
 
     public int getTag() {
         return -1;
@@ -72,14 +75,15 @@ public class ImportedDef extends FlashDef {
         return true;
     }
 
-    public void write( FlashOutput fob ) {}
+    public void write( FlashOutput fob ) {
+    }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"ImportedDef:" );
+        out.println(indent + "ImportedDef:");
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ImportedDef(), copier );
+        return copyInto(new ImportedDef(), copier);
     }
 
 }

@@ -50,20 +50,19 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-import java.lang.reflect.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.action.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
-import com.iv.flash.util.*;
-
-import com.iv.flash.cache.*;
+import com.iv.flash.cache.CommandCache;
 import com.iv.flash.context.Context;
 import com.iv.flash.context.ContextFactory;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.awt.geom.*;
+import java.io.PrintStream;
+import java.lang.reflect.Constructor;
 
 /**
  * Generic Generator command. All commands have to subclass it.
@@ -71,10 +70,10 @@ import com.iv.flash.context.ContextFactory;
 
 public class GenericCommand extends FlashObject {
 
-    public static final int TYPE_MOVIE      = 0x01;
-    public static final int TYPE_BUTTON     = 0x02;
-    public static final int TYPE_GRAPHICS   = 0x04;
-    public static final int TYPE_GLOBAL     = 0x08;
+    public static final int TYPE_MOVIE = 0x01;
+    public static final int TYPE_BUTTON = 0x02;
+    public static final int TYPE_GRAPHICS = 0x04;
+    public static final int TYPE_GLOBAL = 0x08;
 
     private int type;
     private int depth;
@@ -91,11 +90,11 @@ public class GenericCommand extends FlashObject {
     private static final String MACROMEDIACLASS = "com.macromedia.generator.commands.";
     private static final String MXCOMPONENT_CMDNAME = "JGeneratorCommand";
 
-    public GenericCommand() {}
+    public GenericCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame )
-        throws IVException
-    {
+            throws IVException {
     }
 
     /**
@@ -103,7 +102,7 @@ public class GenericCommand extends FlashObject {
      *
      * @param isComponent boolean
      */
-    public void setIsComponent(boolean isComponent) {
+    public void setIsComponent( boolean isComponent ) {
         this.isComponent = isComponent;
     }
 
@@ -128,7 +127,7 @@ public class GenericCommand extends FlashObject {
     public String getCommandName() {
         String name = getClass().getName();
         int idx = name.lastIndexOf('.');
-        return name.substring(idx+1);
+        return name.substring(idx + 1);
     }
 
     /**
@@ -184,10 +183,10 @@ public class GenericCommand extends FlashObject {
                 IVVector instances = new IVVector();
 
                 Timeline timeline = parent.getTimeline();
-                int maxFrameNum = Math.min(timeline.getFrameCount(), frameNum+1);
-                for( int i=0; i<maxFrameNum; i++ ) {
+                int maxFrameNum = Math.min(timeline.getFrameCount(), frameNum + 1);
+                for( int i = 0; i<maxFrameNum; i++ ) {
                     Frame frame = timeline.getFrameAt(i);
-                    for( int k=0; k<frame.size(); k++ ) {
+                    for( int k = 0; k<frame.size(); k++ ) {
                         FlashObject fo = frame.getFlashObjectAt(k);
                         if( fo instanceof Instance ) {
                             Instance myInst = (Instance) fo;
@@ -210,7 +209,7 @@ public class GenericCommand extends FlashObject {
                 instance.matrix.transform(ptCmd, ptCmd);
 
                 int myDepth = instance.depth;   // depth of this command instance
-                for( int i=myDepth; --i>=0; ) {
+                for( int i = myDepth; --i>=0; ) {
                     Instance myInst = (Instance) instances.elementAt(i);
                     if( myInst == null ) continue;
                     FlashDef def = (FlashDef) defs.elementAt(i);
@@ -231,7 +230,7 @@ public class GenericCommand extends FlashObject {
         }
 
         if( inst == null ) {
-            throw new IVException(Resource.CMDINSTNOTFOUND, new Object[] {getCommandName()});
+            throw new IVException(Resource.CMDINSTNOTFOUND, new Object[]{getCommandName()});
         } else {
             inst.setCommand(this);
         }
@@ -244,7 +243,7 @@ public class GenericCommand extends FlashObject {
     }
 
     public void setParameter( String name, String value ) {
-        for( int i=0; i<names.size(); i++ ) {
+        for( int i = 0; i<names.size(); i++ ) {
             String n = (String) names.elementAt(i);
             if( n.equals(name) ) {
                 values.setElementAt(value, i);
@@ -255,17 +254,16 @@ public class GenericCommand extends FlashObject {
     }
 
     public void addParameter( String name, String value ) {
-        names.addElement( name );
-        values.addElement( value );
+        names.addElement(name);
+        values.addElement(value);
     }
 
     public String getParameter( String name ) {
-        for( int i=0; i<names.size(); i++ ) {
+        for( int i = 0; i<names.size(); i++ ) {
             String n = (String) names.elementAt(i);
-            if( n.equals(name) )
-            {
+            if( n.equals(name) ) {
                 String value = (String) values.elementAt(i);
-                if ( value == null || value.trim().length() == 0 )
+                if( value == null || value.trim().length() == 0 )
                     return null;
                 else
                     return value;
@@ -275,56 +273,56 @@ public class GenericCommand extends FlashObject {
     }
 
     public String getParameter( String name, String defaultValue ) {
-        String res = getParameter( name );
+        String res = getParameter(name);
         if( res != null ) return res;
         return defaultValue;
     }
 
     public boolean getBoolParameter( String name ) {
-        return Util.toBool( getParameter( name ), false );
+        return Util.toBool(getParameter(name), false);
     }
 
     public boolean getBoolParameter( String name, boolean def ) {
-        return Util.toBool( getParameter( name ), def );
+        return Util.toBool(getParameter(name), def);
     }
 
     public String getParameter( Context context, String name, String def ) {
-        return context.apply( getParameter( name, def ) );
+        return context.apply(getParameter(name, def));
     }
 
     public String getParameter( Context context, String name ) {
-        return context.apply( getParameter( name ) );
+        return context.apply(getParameter(name));
     }
 
     public boolean getBoolParameter( Context context, String name, boolean def ) {
-        String v = context.apply( getParameter( name ) );
-        return Util.toBool( v, def );
+        String v = context.apply(getParameter(name));
+        return Util.toBool(v, def);
     }
 
     public AlphaColor getColorParameter( Context context, String name, AlphaColor def ) {
-        String v = context.apply( getParameter( name ) );
-        return Util.toColor( v, def );
+        String v = context.apply(getParameter(name));
+        return Util.toColor(v, def);
     }
 
     public int getIntParameter( Context context, String name, int def ) {
-        String v = context.apply( getParameter( name ) );
-        return Util.toInt( v, def );
+        String v = context.apply(getParameter(name));
+        return Util.toInt(v, def);
     }
 
     public double getDoubleParameter( Context context, String name, double def ) {
-        String v = context.apply( getParameter( name ) );
-        return Util.toDouble( v, def );
+        String v = context.apply(getParameter(name));
+        return Util.toDouble(v, def);
     }
 
-    protected int findColumn( String columnName, String[][] data ) {
-        for( int i=0; i<data[0].length; i++ ) {
+    protected static int findColumn( String columnName, String[][] data ) {
+        for( int i = 0; i<data[0].length; i++ ) {
             String name = data[0][i];
             if( name.equalsIgnoreCase(columnName) ) return i;
         }
         return -1;
     }
 
-    protected boolean isDefault( String s ) {
+    protected static boolean isDefault( String s ) {
         return Util.isDefault(s);
     }
 
@@ -334,11 +332,11 @@ public class GenericCommand extends FlashObject {
      * @param r      rectangle to be used for the shape
      * @return rectangular shape
      */
-    protected Shape getMask( Rectangle2D r ) {
+    protected static Shape getMask( Rectangle2D r ) {
         Shape s = new Shape();
-        s.setFillStyle0( FillStyle.newSolid( AlphaColor.white ) );
-        s.setFillStyle1( 0 );
-        s.setLineStyle( new LineStyle(1, AlphaColor.white) );
+        s.setFillStyle0(FillStyle.newSolid(AlphaColor.white));
+        s.setFillStyle1(0);
+        s.setLineStyle(new LineStyle(1, AlphaColor.white));
         s.drawRectangle(r);
         s.setBounds(r);
         return s;
@@ -368,21 +366,21 @@ public class GenericCommand extends FlashObject {
         //System.out.println( "addMask: frame="+frameNum+", inst.depth="+inst.depth );
         int maskLayer = inst.depth;
         script.reserveLayers(maskLayer, 1);
-        int instLayer = maskLayer+1;
+        int instLayer = maskLayer + 1;
         //System.out.println( "   after reserve: maskLayer="+maskLayer+", new inst.depth="+inst.depth );
         Frame frame = script.getFrameAt(frameNum);
-        Instance maskInst = frame.addInstance( getMask(maskRect), maskLayer,
-            (AffineTransform) (inst.matrix!=null?inst.matrix.clone(): null), null);
+        Instance maskInst = frame.addInstance(getMask(maskRect), maskLayer,
+                                              (AffineTransform) (inst.matrix != null? inst.matrix.clone(): null), null);
         maskInst.clip = instLayer;
 
         // searches when the instance gets removed and if found remove the mask at the same time
         int cnt = script.getFrameCount();
         main:
-        for( int i=frameNum+1; i<cnt; i++ ) {
+        for( int i = frameNum + 1; i<cnt; i++ ) {
             Frame f = script.getFrameAt(i);
             int fsz = f.size();
-            for( int j=0; j<fsz; j++ ) {
-                FlashObject o = (FlashObject) f.getFlashObjectAt(j);
+            for( int j = 0; j<fsz; j++ ) {
+                FlashObject o = f.getFlashObjectAt(j);
                 if( o instanceof Instance ) {
                     Instance inst1 = (Instance) o;
                     if( inst1.depth == instLayer && inst1.isMove && inst1.def != inst.def && inst1.def != null ) {
@@ -402,10 +400,10 @@ public class GenericCommand extends FlashObject {
         }
     }
 
-    protected Font getFont( FlashFile file, String fontName ) {
+    protected static Font getFont( FlashFile file, String fontName ) {
         FlashFile defFile = file.getDefaultSymbolFile();
         if( defFile != null ) {
-            return defFile.getFont( fontName );
+            return defFile.getFont(fontName);
         }
         return null;
     }
@@ -421,7 +419,7 @@ public class GenericCommand extends FlashObject {
      * @param color  text color
      * @return created text
      */
-    protected LazyText newSimpleText( String txt, Font font, int height, AlphaColor color ) {
+    protected static LazyText newSimpleText( String txt, Font font, int height, AlphaColor color ) {
         LazyText text = new LazyText(true);
 
         TextStyleChangeRecord tsr = new TextStyleChangeRecord(font, height, color);
@@ -432,13 +430,13 @@ public class GenericCommand extends FlashObject {
         TextRecord tr = new TextRecord(txt.length());
         int l = txt.length();
         int x = 0;
-        for( int i=0; i<l; i++ ) {
+        for( int i = 0; i<l; i++ ) {
             char ch = txt.charAt(i);
             int idx = font.getIndex(ch);
             if( idx == -1 ) idx = 0;
             int adv = font.getAdvanceValue(idx);
-            if( i < l-1 ) {
-                char ch_next = txt.charAt(i+1);
+            if( i<l - 1 ) {
+                char ch_next = txt.charAt(i + 1);
                 int kern = font.getKerning(ch, ch_next);
                 adv += kern;
             }
@@ -446,39 +444,38 @@ public class GenericCommand extends FlashObject {
             x += adv;
         }
 
-        text.setBounds(GeomHelper.newRectangle(0, 0, x, font.ascent+font.descent));
+        text.setBounds(GeomHelper.newRectangle(0, 0, x, font.ascent + font.descent));
 
         return text;
     }
 
-    protected Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rectangle2D rect ) {
+    protected static Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rectangle2D rect ) {
         Text text = Text.newText();
-        TextItem item = new TextItem( msg, font, size, color );
-        text.addTextItem( item );
-        text.setBounds( rect );
+        TextItem item = new TextItem(msg, font, size, color);
+        text.addTextItem(item);
+        text.setBounds(rect);
         return text;
     }
 
     protected Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, int width, int height ) {
-        return newText( file, msg, font, size, color, GeomHelper.newRectangle(0,0,width,height) );
+        return newText(file, msg, font, size, color, GeomHelper.newRectangle(0, 0, width, height));
     }
 
     protected Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rectangle2D rect ) {
-        Font font = getFont( file, fontName );
+        Font font = getFont(file, fontName);
         if( font == null ) return null;
-        return newText( file, msg, font, size, color, rect );
+        return newText(file, msg, font, size, color, rect);
     }
 
-    protected void processFlashDef( Instance inst, FlashFile file, Context context ) throws IVException {
+    protected static void processFlashDef( Instance inst, FlashFile file, Context context ) throws IVException {
         if( inst.def != null ) {
             file.processObject(inst.def, context);
         }
     }
 
-    protected Context makeContext( Context context, String[][] data, int row )
-        throws IVException
-    {
-        return ContextFactory.createContext( context, data, row );
+    protected static Context makeContext( Context context, String[][] data, int row )
+            throws IVException {
+        return ContextFactory.createContext(context, data, row);
     }
 
     public void setDepth( int depth ) {
@@ -540,12 +537,12 @@ public class GenericCommand extends FlashObject {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Generator Command: "+getClass().getName() );
-        out.println( indent+"  Parameters: " );
-        for( int i=0; i<values.size(); i++ ) {
+        out.println(indent + "Generator Command: " + getClass().getName());
+        out.println(indent + "  Parameters: ");
+        for( int i = 0; i<values.size(); i++ ) {
             String name = (String) names.elementAt(i);
             String value = (String) values.elementAt(i);
-            out.println( indent+"    "+name+"='"+value+"'" );
+            out.println(indent + "    " + name + "='" + value + "'");
         }
     }
 
@@ -566,16 +563,16 @@ public class GenericCommand extends FlashObject {
         sb.append(getClass().getName());
 
         // add parameters
-        for( int i=0; i<names.size(); i++ ) {
+        for( int i = 0; i<names.size(); i++ ) {
             String n = (String) names.elementAt(i);
             String v = (String) values.elementAt(i);
             sb.append(' ');
             sb.append(n);
             sb.append("=\"");
             if( v != null ) {
-                for( int j=0; j<v.length(); j++ ) {
+                for( int j = 0; j<v.length(); j++ ) {
                     char ch = v.charAt(j);
-                    switch(ch) {
+                    switch( ch ) {
                         case '\n':
                             sb.append("/n/r");
                             break;
@@ -593,7 +590,7 @@ public class GenericCommand extends FlashObject {
 
         fob.writeStringZEncoded(sb.toString());
 
-        fob.writeLongTagAt(getTag(), fob.getPos()-tagpos-6, tagpos);
+        fob.writeLongTagAt(getTag(), fob.getPos() - tagpos - 6, tagpos);
     }
 
     public static GenericCommand parse( Parser p ) {
@@ -624,23 +621,23 @@ public class GenericCommand extends FlashObject {
             className = command;
             idx = clen;
         } else {
-            className = command.substring(0,idx);
+            className = command.substring(0, idx);
         }
 
         if( className.startsWith(MACROMEDIACLASS) ) {
-            className = "com.iv.flash.commands."+
-                        className.substring(MACROMEDIACLASS.length());
+            className = "com.iv.flash.commands." +
+                    className.substring(MACROMEDIACLASS.length());
         }
         Class cmdClazz = CommandCache.getCommandClass(className);
         if( cmdClazz == null ) {
-            Log.logRB( Resource.CMDNOTFOUND, new Object[] {className} );
+            Log.logRB(Resource.CMDNOTFOUND, new Object[]{className});
             return null;
         }
-        GenericCommand cmd = null;
+        GenericCommand cmd;
         try {
             cmd = (GenericCommand) cmdClazz.newInstance();
         } catch( Exception e ) {
-            Log.logRB(Resource.CMDNOTCREATED, new Object[] {className}, e);
+            Log.logRB(Resource.CMDNOTCREATED, new Object[]{className}, e);
             return null;
         }
 
@@ -655,48 +652,48 @@ public class GenericCommand extends FlashObject {
          *  commandname name1="value1" name2="value/n/rvalue/n/rvalue\"value\"" name3="value3"
          */
         StringBuffer sb = new StringBuffer();
-        for( ; idx+1<clen; ) {
-            int startName = idx+1;
+        for( ; idx + 1<clen; ) {
+            int startName = idx + 1;
             int endName = command.indexOf('=', startName);
             String name = command.substring(startName, endName);
-            idx = endName+1;
+            idx = endName + 1;
             sb.setLength(0);
             boolean quotes = false;
-        ValueLoop:
-            while( idx < clen ) {
-                char ch = command.charAt(idx);
-                switch( ch ) {
-                    case '\\':
-                        sb.append( command.charAt(idx+1) );
-                        idx += 2;
-                        break;
-                    case '/':
-                        if( clen-idx >= 4 && command.charAt(idx+2)=='/' &&
-                            ( (command.charAt(idx+1)=='n' && command.charAt(idx+3)=='r' ) ||
-                              (command.charAt(idx+1)=='r' && command.charAt(idx+3)=='n' )
-                            )
-                          ) {
-                            sb.append('\n');
-                            idx += 4;
-                        } else {
+            ValueLoop:
+                while( idx<clen ) {
+                    char ch = command.charAt(idx);
+                    switch( ch ) {
+                        case '\\':
+                            sb.append(command.charAt(idx + 1));
+                            idx += 2;
+                            break;
+                        case '/':
+                            if( clen - idx>=4 && command.charAt(idx + 2) == '/' &&
+                                    ((command.charAt(idx + 1) == 'n' && command.charAt(idx + 3) == 'r') ||
+                                    (command.charAt(idx + 1) == 'r' && command.charAt(idx + 3) == 'n')
+                                    )
+                            ) {
+                                sb.append('\n');
+                                idx += 4;
+                            } else {
+                                sb.append(ch);
+                                idx++;
+                            }
+                            break;
+                        case '"':
+                            quotes = !quotes;
+                            idx++;
+                            break;
+                        case ' ':
+                            if( !quotes ) break ValueLoop;
+                        default:
                             sb.append(ch);
                             idx++;
-                        }
-                        break;
-                    case '"':
-                        quotes = !quotes;
-                        idx++;
-                        break;
-                    case ' ':
-                        if( !quotes ) break ValueLoop;
-                    default:
-                        sb.append(ch);
-                        idx++;
-                        break;
+                            break;
+                    }
                 }
-            }
             String value = new String(sb);
-            cmd.addParameter( name, value );
+            cmd.addParameter(name, value);
         }
 
         return cmd;
@@ -717,7 +714,7 @@ public class GenericCommand extends FlashObject {
         GenericCommand cmd = null;
 
         // collect variables
-        for( int i = 0; i < acts.size(); i++ ) {
+        for( int i = 0; i<acts.size(); i++ ) {
             ClipAction action = (ClipAction) acts.elementAt(i);
 
             if( action.getFlags() == ClipAction.INITIALIZE ) {
@@ -734,83 +731,85 @@ public class GenericCommand extends FlashObject {
 
                 // loop to retrieve all the variables
                 mainLoop:
-                for (;;) {
-                    int offset = body.getPos();
+                for( ; ; ) {
+                    //int offset = body.getPos();
                     int code = body.getUByte();
                     boolean hasLength = (code&0x80) != 0;
                     int length = hasLength? body.getUWord(): 0;
-                    int nextPos = body.getPos()+length;
+                    int nextPos = body.getPos() + length;
 
                     switch( code ) {
                         case Actions.None:
                             body.setPos(nextPos);
                             break mainLoop;
-                        case Actions.PushData: {
-                            for( int l=length; l>0; ) {
-                                int type = body.getUByte();
-                                l--;
-                                switch( type ) {
-                                    case 0:
-                                        String ss = body.getString(p.getFile());
-                                        if (name == null)
-                                            name = ss;
-                                        else
-                                            value = ss;
-                                        l-=ss.length()+1;
-                                        break;
-                                    case 1:
-                                        value = new Float(Float.intBitsToFloat(body.getUDWord())).toString();
-                                        l-=4;
-                                        break;
-                                    case 2:
-                                    case 3:
-                                        break;
-                                    case 4:
-                                        l--;
-                                        break;
-                                    case 5:
-                                        value = new Boolean( body.getUByte()!=0 ).toString();
-                                        l--;
-                                        break;
-                                    case 6:
-                                        long dbits = ( ((long)body.getUDWord())<<32 ) | (((long)body.getUDWord())&0xffffffffL);
-                                        value = new Double(Double.longBitsToDouble(dbits)).toString();
-                                        l-=8;
-                                        break;
-                                    case 7:
-                                        value = new Integer(body.getUDWord()).toString();
-                                        l-=4;
-                                        break;
-                                    case 8:
-                                        int index = body.getUByte();
-                                        if ( strings != null && index < strings.length ) {
-                                            if (name == null)
-                                                name = strings[index];
+                        case Actions.PushData:
+                            {
+                                for( int l = length; l>0; ) {
+                                    int type = body.getUByte();
+                                    l--;
+                                    switch( type ) {
+                                        case 0:
+                                            String ss = body.getString(p.getFile());
+                                            if( name == null )
+                                                name = ss;
                                             else
-                                                value = strings[index];
-                                        }
-                                        l--;
-                                        break;
+                                                value = ss;
+                                            l -= ss.length() + 1;
+                                            break;
+                                        case 1:
+                                            value = new Float(Float.intBitsToFloat(body.getUDWord())).toString();
+                                            l -= 4;
+                                            break;
+                                        case 2:
+                                        case 3:
+                                            break;
+                                        case 4:
+                                            l--;
+                                            break;
+                                        case 5:
+                                            value = new Boolean(body.getUByte() != 0).toString();
+                                            l--;
+                                            break;
+                                        case 6:
+                                            long dbits = (((long) body.getUDWord()) << 32)|(((long) body.getUDWord())&0xffffffffL);
+                                            value = new Double(Double.longBitsToDouble(dbits)).toString();
+                                            l -= 8;
+                                            break;
+                                        case 7:
+                                            value = new Integer(body.getUDWord()).toString();
+                                            l -= 4;
+                                            break;
+                                        case 8:
+                                            int index = body.getUByte();
+                                            if( strings != null && index<strings.length ) {
+                                                if( name == null )
+                                                    name = strings[index];
+                                                else
+                                                    value = strings[index];
+                                            }
+                                            l--;
+                                            break;
+                                    }
                                 }
+                                // if this is first action it has to be: push "JGeneratorCommand", otherwise
+                                // this is not our component
+                                if( firstAction && !MXCOMPONENT_CMDNAME.equals(name) )
+                                    break mainLoop;
+                                break;
                             }
-                            // if this is first action it has to be: push "JGeneratorCommand", otherwise
-                            // this is not our component
-                            if( firstAction && !MXCOMPONENT_CMDNAME.equals(name) )
-                                break mainLoop;
-                            break;
-                        }
-                        case Actions.ConstantPool: {
-                            int num = body.getUWord();
-                            strings = new String[num];
-                            for( int j=0; j<num; j++ ) {
-                                strings[j] = body.getString(p.getFile());
+                        case Actions.ConstantPool:
+                            {
+                                int num = body.getUWord();
+                                strings = new String[num];
+                                for( int j = 0; j<num; j++ ) {
+                                    strings[j] = body.getString(p.getFile());
+                                }
+                                // if this is first action it has to have "JGeneratorCommand" in first element,
+                                // otherwise this is not our component
+                                if( firstAction && !MXCOMPONENT_CMDNAME.equals(strings[0]) )
+                                    break mainLoop;
+                                break;
                             }
-                            // if this is first action it has to have "JGeneratorCommand" in first element,
-                            // otherwise this is not our component
-                            if( firstAction && !MXCOMPONENT_CMDNAME.equals(strings[0]) )
-                                break mainLoop;
-                            break;
-                        }
                         case Actions.SetVariable:
                             if( MXCOMPONENT_CMDNAME.equals(name) ) {
                                 // create jgenerator command from its name
@@ -818,7 +817,7 @@ public class GenericCommand extends FlashObject {
 
                                 Class cmdClazz = CommandCache.getCommandClass(className);
                                 if( cmdClazz == null ) {
-                                    Log.logRB( Resource.CMDNOTFOUND, new Object[] {className} );
+                                    Log.logRB(Resource.CMDNOTFOUND, new Object[]{className});
                                     return null;
                                 }
 
@@ -826,12 +825,12 @@ public class GenericCommand extends FlashObject {
                                 try {
                                     cmd = (GenericCommand) cmdClazz.newInstance();
                                 } catch( Exception e ) {
-                                    Log.logRB(Resource.CMDNOTCREATED, new Object[] {className}, e);
+                                    Log.logRB(Resource.CMDNOTCREATED, new Object[]{className}, e);
                                     return null;
                                 }
 
                                 cmd.setDepth(instance.depth);
-                                cmd.setType(cmd.isGlobal()?TYPE_GLOBAL:TYPE_MOVIE);
+                                cmd.setType(cmd.isGlobal()? TYPE_GLOBAL: TYPE_MOVIE);
                                 // indicate we created it from a MX component
                                 cmd.setIsComponent(true);
 
@@ -839,7 +838,7 @@ public class GenericCommand extends FlashObject {
                                 Script script = new Script(1);
                                 instance.def = script;
                                 // we must translate the instance matrix because it is 2048x2048 centered
-                                instance.matrix.translate(1024,1024);
+                                instance.matrix.translate(1024, 1024);
 
                                 // set the command
                                 instance.setCommand(cmd);
@@ -864,7 +863,7 @@ public class GenericCommand extends FlashObject {
             if( cmd != null ) {
                 // this actions represented jgenerator mx component, remove it from list of clipactions
                 acts.removeElementAt(i);
-                instance.actions.setMask( instance.actions.getMask()&~ClipAction.INITIALIZE );
+                instance.actions.setMask(instance.actions.getMask()&~ClipAction.INITIALIZE);
                 break;  // no need for further processing
             }
         }
@@ -879,23 +878,23 @@ public class GenericCommand extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((GenericCommand)item).type = type;
-        ((GenericCommand)item).depth = depth;
-        ((GenericCommand)item).flags = flags;
-        ((GenericCommand)item).frameNum = frameNum;
-        ((GenericCommand)item).instance = instance;
-        ((GenericCommand)item).isComponent = isComponent;
-        ((GenericCommand)item).names = new IVVector(names);
-        ((GenericCommand)item).values = new IVVector(values);
+        super.copyInto(item, copier);
+        ((GenericCommand) item).type = type;
+        ((GenericCommand) item).depth = depth;
+        ((GenericCommand) item).flags = flags;
+        ((GenericCommand) item).frameNum = frameNum;
+        ((GenericCommand) item).instance = instance;
+        ((GenericCommand) item).isComponent = isComponent;
+        ((GenericCommand) item).names = new IVVector(names);
+        ((GenericCommand) item).values = new IVVector(values);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
         try {
-            Constructor c = getClass().getConstructor( new Class [] {} );
-            GenericCommand o = (GenericCommand) c.newInstance( new Object[] {} );
-            return copyInto( o, copier );
+            Constructor c = getClass().getConstructor(new Class[]{});
+            GenericCommand o = (GenericCommand) c.newInstance(new Object[]{});
+            return copyInto(o, copier);
         } catch( Exception e ) {
             Log.log(e);
             return null;

@@ -50,19 +50,20 @@
 
 package com.iv.flash.api.sound;
 
-import java.io.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+
+import java.io.PrintStream;
 
 public final class SoundInfo extends FlashItem {
 
     public static final int SYNC_NO_MULTIPLE = 0x10;
-    public static final int SYNC_STOP        = 0x20;
-    public static final int HAS_ENVELOPE     = 0x08;
-    public static final int HAS_LOOPS        = 0x04;
-    public static final int HAS_OUT_POINT    = 0x02;
-    public static final int HAS_IN_POINT     = 0x01;
+    public static final int SYNC_STOP = 0x20;
+    public static final int HAS_ENVELOPE = 0x08;
+    public static final int HAS_LOOPS = 0x04;
+    public static final int HAS_OUT_POINT = 0x02;
+    public static final int HAS_IN_POINT = 0x01;
 
     private int flags;
     private int inPoint;
@@ -70,25 +71,26 @@ public final class SoundInfo extends FlashItem {
     private int loopCount;
     private IVVector envelopes;
 
-    public SoundInfo() {}
+    public SoundInfo() {
+    }
 
     public static SoundInfo parse( Parser p ) {
         SoundInfo s = new SoundInfo();
         int flags = s.flags = p.getUByte();
-        if( (flags&HAS_IN_POINT)!=0 ) {
+        if( (flags&HAS_IN_POINT) != 0 ) {
             s.inPoint = p.getUDWord();
         }
-        if( (flags&HAS_OUT_POINT)!=0 ) {
+        if( (flags&HAS_OUT_POINT) != 0 ) {
             s.outPoint = p.getUDWord();
         }
-        if( (flags&HAS_LOOPS)!=0 ) {
+        if( (flags&HAS_LOOPS) != 0 ) {
             s.loopCount = p.getUWord();
         }
-        if( (flags&HAS_ENVELOPE)!=0 ) {
+        if( (flags&HAS_ENVELOPE) != 0 ) {
             int nPoints = p.getUByte();
             s.envelopes = new IVVector(nPoints);
-            for( int i=0; i<nPoints; i++ ) {
-                s.envelopes.addElement( SoundEnvelope.parse(p) );
+            for( int i = 0; i<nPoints; i++ ) {
+                s.envelopes.addElement(SoundEnvelope.parse(p));
             }
         }
         return s;
@@ -100,7 +102,7 @@ public final class SoundInfo extends FlashItem {
 
         soundInfo.flags = flags;
 
-        soundInfo.envelopes = new IVVector( 0 );
+        soundInfo.envelopes = new IVVector(0);
 
         return soundInfo;
 
@@ -110,13 +112,21 @@ public final class SoundInfo extends FlashItem {
 
         int length = 1; // Flags
 
-        if ( ( flags & HAS_IN_POINT) != 0 ) { length += 4; }
+        if( (flags&HAS_IN_POINT) != 0 ) {
+            length += 4;
+        }
 
-        if ( ( flags & HAS_OUT_POINT ) != 0 ) { length += 4; }
+        if( (flags&HAS_OUT_POINT) != 0 ) {
+            length += 4;
+        }
 
-        if ( ( flags & HAS_LOOPS ) !=0 ) { length += 2; }
+        if( (flags&HAS_LOOPS) != 0 ) {
+            length += 2;
+        }
 
-        if ( ( flags & HAS_ENVELOPE ) != 0 ) { length += ( 1 + ( 8 * envelopes.size() ) ); }
+        if( (flags&HAS_ENVELOPE) != 0 ) {
+            length += (1 + (8*envelopes.size()));
+        }
 
         return length;
 
@@ -124,16 +134,16 @@ public final class SoundInfo extends FlashItem {
 
     public void write( FlashOutput fob ) {
         fob.writeByte(flags);
-        if( (flags&HAS_IN_POINT)!=0 ) {
+        if( (flags&HAS_IN_POINT) != 0 ) {
             fob.writeDWord(inPoint);
         }
-        if( (flags&HAS_OUT_POINT)!=0 ) {
+        if( (flags&HAS_OUT_POINT) != 0 ) {
             fob.writeDWord(outPoint);
         }
-        if( (flags&HAS_LOOPS)!=0 ) {
+        if( (flags&HAS_LOOPS) != 0 ) {
             fob.writeWord(loopCount);
         }
-        if( (flags&HAS_ENVELOPE)!=0 ) {
+        if( (flags&HAS_ENVELOPE) != 0 ) {
             int nPoints = envelopes.size();
             fob.writeByte(nPoints);
             envelopes.write(fob);
@@ -141,31 +151,34 @@ public final class SoundInfo extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"SoundInfo:" );
+        out.println(indent + "SoundInfo:");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((SoundInfo)item).flags = flags;
-        ((SoundInfo)item).inPoint = inPoint;
-        ((SoundInfo)item).outPoint = outPoint;
-        ((SoundInfo)item).loopCount = loopCount;
-        ((SoundInfo)item).envelopes = envelopes!=null? envelopes.getCopy(copier): null;
+        super.copyInto(item, copier);
+        ((SoundInfo) item).flags = flags;
+        ((SoundInfo) item).inPoint = inPoint;
+        ((SoundInfo) item).outPoint = outPoint;
+        ((SoundInfo) item).loopCount = loopCount;
+        ((SoundInfo) item).envelopes = envelopes != null? envelopes.getCopy(copier): null;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new SoundInfo(), copier );
+        return copyInto(new SoundInfo(), copier);
     }
 
     /**
      * Sound Envelope
      */
     public static class SoundEnvelope extends FlashItem {
+
         public int mark44;
         public int level0;
         public int level1;
-        public SoundEnvelope() {}
+
+        public SoundEnvelope() {
+        }
 
         public static SoundEnvelope parse( Parser p ) {
             SoundEnvelope s = new SoundEnvelope();
@@ -174,21 +187,25 @@ public final class SoundInfo extends FlashItem {
             s.level1 = p.getUWord();
             return s;
         }
+
         public void write( FlashOutput fob ) {
             fob.writeDWord(mark44);
             fob.writeWord(level0);
             fob.writeWord(level1);
         }
-        public void printContent( PrintStream out, String indent ) {}
+
+        public void printContent( PrintStream out, String indent ) {
+        }
 
         protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-            ((SoundEnvelope)item).mark44 = mark44;
-            ((SoundEnvelope)item).level0 = level0;
-            ((SoundEnvelope)item).level1 = level1;
+            ((SoundEnvelope) item).mark44 = mark44;
+            ((SoundEnvelope) item).level0 = level0;
+            ((SoundEnvelope) item).level1 = level1;
             return item;
         }
+
         public FlashItem getCopy( ScriptCopier copier ) {
-            return copyInto( new SoundEnvelope(), copier );
+            return copyInto(new SoundEnvelope(), copier);
         }
     }
 

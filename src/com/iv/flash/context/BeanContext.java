@@ -54,12 +54,7 @@ import org.apache.commons.jexl.Expression;
 import org.apache.commons.jexl.ExpressionFactory;
 import org.apache.commons.jexl.context.HashMapContext;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.ListIterator;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * A Context that provides access to a graph of objects (beans and collections)
@@ -71,8 +66,8 @@ import java.util.Set;
  *
  * @author <a href="james@jamestaylor.org">James Taylor</a>
  */
-public class BeanContext extends GraphContext implements Map
-{
+public class BeanContext extends GraphContext implements Map {
+
     /** Key used to store root object when building a context for a list item */
     public static final String ROOT_ITEM_KEY = "root";
 
@@ -82,8 +77,7 @@ public class BeanContext extends GraphContext implements Map
     /**
      * Creates empty context.
      */
-    public BeanContext()
-    {
+    public BeanContext() {
     }
 
     /**
@@ -92,13 +86,11 @@ public class BeanContext extends GraphContext implements Map
      * @param context parent context
      * @param values Map of initial values to populate context with
      */
-    public BeanContext( Context context, Map values )
-    {
-        setParent( context );
+    public BeanContext( Context context, Map values ) {
+        setParent(context);
 
-        if ( values != null )
-        {
-            this.jexlContext.setVars( values );
+        if( values != null ) {
+            this.jexlContext.setVars(values);
         }
     }
 
@@ -114,19 +106,17 @@ public class BeanContext extends GraphContext implements Map
      *         from the parent or null
      */
 
-    public String getValue( String path )
-    {
+    public String getValue( String path ) {
         // Evaluate path against our context
 
-        Object o = evaluatePath( path );
+        Object o = evaluatePath(path);
 
         // If o is null, that indicates that the path expression did not
         // select an object in the context. This is perfectly acceptable,
         // and we pass the path to the parent context.
 
-        if ( o == null )
-        {
-            return getValueFromParent( path );
+        if( o == null ) {
+            return getValueFromParent(path);
         }
 
         // If o was not null, we return it's string representation, which is
@@ -135,8 +125,7 @@ public class BeanContext extends GraphContext implements Map
         // allow the user to see that something is wrong with the path or
         // context.
 
-        else
-        {
+        else {
             return o.toString();
         }
     }
@@ -156,19 +145,17 @@ public class BeanContext extends GraphContext implements Map
      * @return List of objects (wrapped in BeanContext) selected by path or
      *         result from the parent or null
      */
-    public List getValueList( String path )
-    {
+    public List getValueList( String path ) {
         // Evaluate path against our context
 
-        Object o = evaluatePath( path );
+        Object o = evaluatePath(path);
 
         // If o is null, that indicates that the path expression did not
         // select an object in the context. This is perfectly acceptable,
         // and we pass the path to the parent context.
 
-        if ( o == null )
-        {
-            return getValueListFromParent( path );
+        if( o == null ) {
+            return getValueListFromParent(path);
         }
 
         // If o is a list, we build a list of contexts for each object it
@@ -177,18 +164,14 @@ public class BeanContext extends GraphContext implements Map
 
         ArrayList contextList = new ArrayList();
 
-        if ( o instanceof List )
-        {
-            ListIterator iter = ( ( List ) o ).listIterator();
+        if( o instanceof List ) {
+            ListIterator iter = ((List) o).listIterator();
 
-            while ( iter.hasNext() )
-            {
-                addToContextList( iter.next(), contextList );
+            while( iter.hasNext() ) {
+                addToContextList(iter.next(), contextList);
             }
-        }
-        else
-        {
-            addToContextList( o, contextList );
+        } else {
+            addToContextList(o, contextList);
         }
 
         return contextList;
@@ -200,13 +183,12 @@ public class BeanContext extends GraphContext implements Map
      * @param o Object to add
      * @param contextList List to add context to
      */
-    private void addToContextList( Object o, List contextList )
-    {
-        BeanContext newContext = new BeanContext( this, null );
+    private void addToContextList( Object o, List contextList ) {
+        BeanContext newContext = new BeanContext(this, null);
 
-        newContext.put( ROOT_ITEM_KEY, o );
+        newContext.put(ROOT_ITEM_KEY, o);
 
-        contextList.add( newContext );
+        contextList.add(newContext);
     }
 
     /**
@@ -215,22 +197,18 @@ public class BeanContext extends GraphContext implements Map
      * @param path Expression to evaluate
      * @return Object if found or null
      */
-    private Object evaluatePath( String path )
-    {
-        try
-        {
+    private Object evaluatePath( String path ) {
+        try {
             // Parse the path into a Jexl Expression
 
-            Expression expr = ExpressionFactory.createExpression( path );
+            Expression expr = ExpressionFactory.createExpression(path);
 
             // Execute the expression against our context
 
-            Object o = expr.evaluate( jexlContext );
+            Object o = expr.evaluate(jexlContext);
 
             return o;
-        }
-        catch ( Exception e )
-        {
+        } catch( Exception e ) {
             // Expression could not be parsed or evaluated as Jexl, so return
             // null which will cause the path to be passed up to that parent
 
@@ -240,73 +218,59 @@ public class BeanContext extends GraphContext implements Map
 
     // ------------------------------ interface Map, delegate to HashMapContext
 
-    public int size()
-    {
+    public int size() {
         return jexlContext.size();
     }
 
-    public boolean isEmpty()
-    {
+    public boolean isEmpty() {
         return jexlContext.isEmpty();
     }
 
-    public boolean containsKey( Object key )
-    {
-        return jexlContext.containsKey( key );
+    public boolean containsKey( Object key ) {
+        return jexlContext.containsKey(key);
     }
 
-    public boolean containsValue( Object value )
-    {
-        return jexlContext.containsValue( value );
+    public boolean containsValue( Object value ) {
+        return jexlContext.containsValue(value);
     }
 
-    public Object get( Object key )
-    {
-        return jexlContext.get( key );
+    public Object get( Object key ) {
+        return jexlContext.get(key);
     }
 
-    public Object put( Object key, Object value )
-    {
-        return jexlContext.put( key, value );
+    public Object put( Object key, Object value ) {
+        return jexlContext.put(key, value);
     }
 
-    public Object remove( Object key )
-    {
-        return jexlContext.remove( key );
+    public Object remove( Object key ) {
+        return jexlContext.remove(key);
     }
 
-    public void putAll( Map t )
-    {
-        jexlContext.putAll( t );
+    public void putAll( Map t ) {
+        jexlContext.putAll(t);
     }
 
-    public void clear()
-    {
+    public void clear() {
         jexlContext.clear();
     }
 
-    public Set keySet()
-    {
+    public Set keySet() {
         return jexlContext.keySet();
     }
 
-    public Collection values()
-    {
+    public Collection values() {
         return jexlContext.values();
     }
 
-    public Set entrySet()
-    {
+    public Set entrySet() {
         return jexlContext.entrySet();
     }
 
-    public boolean equals( Object o )
-    {
-        return jexlContext.equals( o );
+    public boolean equals( Object o ) {
+        return jexlContext.equals(o);
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         return jexlContext.hashCode();
     }
 

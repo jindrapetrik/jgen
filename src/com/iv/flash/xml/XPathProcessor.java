@@ -50,9 +50,10 @@
 
 package com.iv.flash.xml;
 
-import java.util.Iterator;
-import org.w3c.dom.*;
+import org.w3c.dom.Node;
+
 import javax.xml.transform.TransformerException;
+import java.util.Iterator;
 
 /**
  * XPath processor

@@ -1,14 +1,14 @@
 package com.iv.flash.gif;
 
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.IOException;
+import java.io.*;
 
-interface GifIO
-{
-  void read(InputStream ins)
-  throws IOException, GifException;
+interface GifIO {
 
-  void write(OutputStream outs)
-  throws IOException, GifException;
-};
+    void read( InputStream ins )
+            throws IOException, GifException;
+
+    void write( OutputStream outs )
+            throws IOException, GifException;
+}
+
+;

@@ -50,30 +50,30 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
 import com.iv.flash.context.Context;
-
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Resource;
 
 public class ReplaceSymbolCommand extends GenericCommand {
 
-    public ReplaceSymbolCommand() {}
+    public ReplaceSymbolCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        boolean replace = getBoolParameter( context, "replace", true );
-        String name = getParameter( context, "name" );
+        boolean replace = getBoolParameter(context, "replace", true);
+        String name = getParameter(context, "name");
 
         if( replace ) {
             Script script = file.getScript(name);
-            if ( script == null ) {
-                throw new IVException( Resource.CMDSCRIPTNOTFOUND, new Object[] {name, getCommandName()} );
+            if( script == null ) {
+                throw new IVException(Resource.CMDSCRIPTNOTFOUND, new Object[]{name, getCommandName()});
             }
             script = script.copyScript();
             file.processScript(script, context);
 
             Instance inst = getCommandInstance(file, context, parent, frameNum);
-            inst.setScript( script );
+            inst.setScript(script);
         }
     }
 

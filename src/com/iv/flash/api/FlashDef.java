@@ -50,8 +50,7 @@
 
 package com.iv.flash.api;
 
-import java.io.PrintStream;
-import com.iv.flash.util.*;
+import com.iv.flash.util.ScriptCopier;
 
 /**
  * Abstract base class for all Flash definitions (characters in macromedia definition)
@@ -106,9 +105,9 @@ public abstract class FlashDef extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((FlashDef)item).id = id;
-        ((FlashDef)item).name = name;
+        super.copyInto(item, copier);
+        ((FlashDef) item).id = id;
+        ((FlashDef) item).name = name;
         return item;
     }
 

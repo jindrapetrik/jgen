@@ -50,54 +50,56 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
 import com.iv.flash.context.Context;
+import com.iv.flash.util.IVException;
+
+import java.awt.geom.AffineTransform;
 
 public class TickerCommand extends GeneralListCommand {
 
-    public TickerCommand() {}
+    public TickerCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        initParms( context );
+        initParms(context);
 
-        int stepsize = getIntParameter( context, "stepsize", 4 ) * 20;
+        int stepsize = getIntParameter(context, "stepsize", 4)*20;
 
-        Script listScript = makeList( file, context, parent, frameNum );
+        Script listScript = makeList(file, context, parent, frameNum);
 
         Script myScript = getInstance().copyScript();
 
-        int scrollFrames = stepsize==0?1:(listSize+Math.abs(stepsize)-1)/Math.abs(stepsize);
+        int scrollFrames = stepsize == 0? 1: (listSize + Math.abs(stepsize) - 1)/Math.abs(stepsize);
 
         int current = 0;
-        for( int i=0; i<scrollFrames; i++ ) {
+        for( int i = 0; i<scrollFrames; i++ ) {
             Frame scrollFrame = myScript.newFrame();
             AffineTransform m;
 
             if( isVertical )
-                m = AffineTransform.getTranslateInstance(0,current);
+                m = AffineTransform.getTranslateInstance(0, current);
             else
-                m = AffineTransform.getTranslateInstance(current,0);
+                m = AffineTransform.getTranslateInstance(current, 0);
 
-            if( i==0 ) scrollFrame.addInstance(listScript, 1, m, null, "contents" );
-            else scrollFrame.addInstance(1, m);
+            if( i == 0 )
+                scrollFrame.addInstance(listScript, 1, m, null, "contents");
+            else
+                scrollFrame.addInstance(1, m);
 
             if( isVertical )
-                m = AffineTransform.getTranslateInstance(0,current+listSize);
+                m = AffineTransform.getTranslateInstance(0, current + listSize);
             else
-                m = AffineTransform.getTranslateInstance(current+listSize,0);
+                m = AffineTransform.getTranslateInstance(current + listSize, 0);
 
-            if( i==0 ) scrollFrame.addInstance(listScript, 2, m, null, "contents2" );
-            else scrollFrame.addInstance(2, m);
+            if( i == 0 )
+                scrollFrame.addInstance(listScript, 2, m, null, "contents2");
+            else
+                scrollFrame.addInstance(2, m);
             current -= stepsize;
         }
 
-        addMask( parent, frameNum );
+        addMask(parent, frameNum);
     }
 
 }

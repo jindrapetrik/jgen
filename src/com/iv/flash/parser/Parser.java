@@ -50,13 +50,12 @@
 
 package com.iv.flash.parser;
 
-import java.io.*;
-import java.util.*;
-import java.util.zip.*;
-
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.zip.InflaterInputStream;
 
 public final class Parser extends FlashBuffer {
 
@@ -78,7 +77,7 @@ public final class Parser extends FlashBuffer {
     public int getTag() {
         tagStartPos = getPos();
         int code = getUWord();
-        int length = code & 0x3f;
+        int length = code&0x3f;
         code = code >> 6;
 
         if( length == 0x3f ) {
@@ -86,9 +85,9 @@ public final class Parser extends FlashBuffer {
         }
 
         tagDataPos = getPos();
-        tagLength  = length;
-        tagCode    = code;
-        tagEndPos  = tagDataPos+length;
+        tagLength = length;
+        tagCode = code;
+        tagEndPos = tagDataPos + length;
         return code;
     }
 
@@ -101,49 +100,53 @@ public final class Parser extends FlashBuffer {
     }
 
     public void addDefToLibrary( String name, FlashDef def ) {
-        file.addDefToLibrary( name, def );
+        file.addDefToLibrary(name, def);
     }
 
     public FlashDef getDefFromLibrary( String name ) {
-        return file.getDefFromLibrary( name );
+        return file.getDefFromLibrary(name);
     }
 
     public int getTagStartPos() {
         return tagStartPos;
     }
+
     public int getTagDataPos() {
         return tagDataPos;
     }
+
     public int getTagLength() {
         return tagLength;
     }
+
     public int getTagEndPos() {
         return tagEndPos;
     }
+
     public int getTagCode() {
         return tagCode;
     }
 
     public byte[] getTempByteBuf( int size ) {
-        if( temp_bufb == null || temp_bufb.length < size ) {
+        if( temp_bufb == null || temp_bufb.length<size ) {
             temp_bufb = new byte[size];
         }
         return temp_bufb;
     }
 
     public char[] getTempCharBuf( int size ) {
-        if( temp_bufc == null || temp_bufc.length < size ) {
+        if( temp_bufc == null || temp_bufc.length<size ) {
             temp_bufc = new char[size];
         }
         return temp_bufc;
     }
 
     public FlashObject newUnknownTag() {
-        return new UnparsedTag( tagCode, getBuf(), tagStartPos, tagEndPos );
+        return new UnparsedTag(tagCode, getBuf(), tagStartPos, tagEndPos);
     }
 
     public void skipLastTag() {
-         setPos( tagEndPos );
+        setPos(tagEndPos);
     }
 
     public FlashFile getFile() {
@@ -166,32 +169,32 @@ public final class Parser extends FlashBuffer {
         byte[] fileHdr = new byte[8];
 
         if( is.read(fileHdr, 0, 8) != 8 ) {
-            throw new IVException( Resource.CANTREADHEADER, new Object[] {file.getFullName()} );
+            throw new IVException(Resource.CANTREADHEADER, new Object[]{file.getFullName()});
         }
 
         if( fileHdr[1] != 'W' || fileHdr[2] != 'S' ) {
-            throw new IVException( Resource.ILLEGALHEADER, new Object[] {file.getFullName()} );
+            throw new IVException(Resource.ILLEGALHEADER, new Object[]{file.getFullName()});
         }
 
         boolean isCompressed = false;
         if( fileHdr[0] == 'C' ) {
             isCompressed = true;
         } else if( fileHdr[0] != 'F' ) {
-            throw new IVException( Resource.ILLEGALHEADER, new Object[] {file.getFullName()} );
+            throw new IVException(Resource.ILLEGALHEADER, new Object[]{file.getFullName()});
         }
 
         // get the file size.
         int fileSize = Util.getUDWord(fileHdr[4], fileHdr[5], fileHdr[6], fileHdr[7]);
 
-        if( fileSize < 21 ) {
-            throw new IVException( Resource.FILETOOSHORT, new Object[] {file.getFullName()} );
+        if( fileSize<21 ) {
+            throw new IVException(Resource.FILETOOSHORT, new Object[]{file.getFullName()});
         }
 
         FlashBuffer fb;
         try {
-            fb = new FlashBuffer(fileSize+8);
+            fb = new FlashBuffer(fileSize + 8);
         } catch( OutOfMemoryError e ) {
-            throw new IVException( Resource.FILETOOBIG, new Object[] {file.getFullName()} );
+            throw new IVException(Resource.FILETOOBIG, new Object[]{file.getFullName()});
         }
 
         fb.writeArray(fileHdr, 0, 8);
@@ -215,27 +218,27 @@ public final class Parser extends FlashBuffer {
         if( fob.getBuf()[0] == 'C' ) {
             isCompressed = true;
         } else if( fob.getBuf()[0] != 'F' ) {
-            throw new IVException( Resource.ILLEGALHEADER, new Object[] {file.getFullName()} );
+            throw new IVException(Resource.ILLEGALHEADER, new Object[]{file.getFullName()});
         }
 
         if( isCompressed ) {  // decompress buffer
             int fileSize = fob.getDWordAt(4);
 
-            if( fileSize < 21 ) {
-                throw new IVException( Resource.FILETOOSHORT, new Object[] {file.getFullName()} );
+            if( fileSize<21 ) {
+                throw new IVException(Resource.FILETOOSHORT, new Object[]{file.getFullName()});
             }
 
             FlashBuffer fb;
             try {
-                fb = new FlashBuffer(fileSize+8);
+                fb = new FlashBuffer(fileSize + 8);
             } catch( OutOfMemoryError e ) {
-                throw new IVException( Resource.FILETOOBIG, new Object[] {file.getFullName()} );
+                throw new IVException(Resource.FILETOOBIG, new Object[]{file.getFullName()});
             }
 
             fb.writeArray(fob.getBuf(), 0, 8);
 
             try {
-                fb.write( new InflaterInputStream(fob.getInputStream(8)) );
+                fb.write(new InflaterInputStream(fob.getInputStream(8)));
             } catch( IOException e ) {
                 throw new IVException(e);
             }
@@ -251,21 +254,21 @@ public final class Parser extends FlashBuffer {
     private void _parseBuffer( FlashBuffer fb, FlashFile file ) throws IVException {
         this.file = file;
 
-        init( fb.getBuf(), 0, fb.getSize() );
+        init(fb.getBuf(), 0, fb.getSize());
 
         // get version
-        file.setVersion( (int) getByteAt(3) );
+        file.setVersion(getByteAt(3));
 
         setPos(8);
 
         // get frame size
-        file.setFrameSize( getRect() );
+        file.setFrameSize(getRect());
 
         // get frame rate
-        file.setFrameRate( getUWord() );
+        file.setFrameRate(getUWord());
 
         // parse main script
-        file.setMainScript( Script.parse( this, true ) );
+        file.setMainScript(Script.parse(this, true));
     }
 
 }

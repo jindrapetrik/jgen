@@ -50,12 +50,14 @@
 
 package com.iv.flash.api.shape;
 
-import java.awt.geom.*;
-import java.io.PrintStream;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.image.*;
+import com.iv.flash.api.image.Bitmap;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
+
+import java.awt.geom.AffineTransform;
+import java.io.PrintStream;
 
 /**
  * FillStyle of MorphShape.
@@ -73,7 +75,8 @@ public final class MorphFillStyle extends FlashItem {
     private MorphGradient gradient;         // gradient of this fillstyle
     private Bitmap bitmap;                  // bitmap of this fillstyle
 
-    public MorphFillStyle() {}
+    public MorphFillStyle() {
+    }
 
     public int getType() {
         return type;
@@ -140,9 +143,9 @@ public final class MorphFillStyle extends FlashItem {
      */
     public static MorphFillStyle newSolid( Color color_start, Color color_end ) {
         MorphFillStyle fs = new MorphFillStyle();
-        fs.setColorStart( color_start );
-        fs.setColorEnd( color_end );
-        fs.setType( FillStyle.SOLID );
+        fs.setColorStart(color_start);
+        fs.setColorEnd(color_end);
+        fs.setType(FillStyle.SOLID);
         return fs;
     }
 
@@ -155,15 +158,14 @@ public final class MorphFillStyle extends FlashItem {
      * @return linear gradient fill
      */
     public static MorphFillStyle newLinearGradient(
-        MorphGradient gradient,
-        AffineTransform matrix_start,
-        AffineTransform matrix_end )
-    {
+            MorphGradient gradient,
+            AffineTransform matrix_start,
+            AffineTransform matrix_end ) {
         MorphFillStyle fs = new MorphFillStyle();
-        fs.setGradient( gradient );
-        fs.setMatrixStart( matrix_start );
-        fs.setMatrixEnd( matrix_end );
-        fs.setType( FillStyle.LINEAR_GRADIENT );
+        fs.setGradient(gradient);
+        fs.setMatrixStart(matrix_start);
+        fs.setMatrixEnd(matrix_end);
+        fs.setType(FillStyle.LINEAR_GRADIENT);
         return fs;
     }
 
@@ -176,15 +178,14 @@ public final class MorphFillStyle extends FlashItem {
      * @return radial gradient fill
      */
     public static MorphFillStyle newRadialGradient(
-        MorphGradient gradient,
-        AffineTransform matrix_start,
-        AffineTransform matrix_end )
-    {
+            MorphGradient gradient,
+            AffineTransform matrix_start,
+            AffineTransform matrix_end ) {
         MorphFillStyle fs = new MorphFillStyle();
-        fs.setGradient( gradient );
-        fs.setMatrixStart( matrix_start );
-        fs.setMatrixEnd( matrix_end );
-        fs.setType( FillStyle.RADIAL_GRADIENT );
+        fs.setGradient(gradient);
+        fs.setMatrixStart(matrix_start);
+        fs.setMatrixEnd(matrix_end);
+        fs.setType(FillStyle.RADIAL_GRADIENT);
         return fs;
     }
 
@@ -197,15 +198,14 @@ public final class MorphFillStyle extends FlashItem {
      * @return tiled bitmap fill
      */
     public static MorphFillStyle newTiledBitmap(
-        Bitmap bitmap,
-        AffineTransform matrix_start,
-        AffineTransform matrix_end )
-    {
+            Bitmap bitmap,
+            AffineTransform matrix_start,
+            AffineTransform matrix_end ) {
         MorphFillStyle fs = new MorphFillStyle();
-        fs.setBitmap( bitmap );
-        fs.setMatrixStart( matrix_start );
-        fs.setMatrixEnd( matrix_end );
-        fs.setType( FillStyle.TILED_BITMAP );
+        fs.setBitmap(bitmap);
+        fs.setMatrixStart(matrix_start);
+        fs.setMatrixEnd(matrix_end);
+        fs.setType(FillStyle.TILED_BITMAP);
         return fs;
     }
 
@@ -218,15 +218,14 @@ public final class MorphFillStyle extends FlashItem {
      * @return clipped bitmap fill
      */
     public static MorphFillStyle newClippedBitmap(
-        Bitmap bitmap,
-        AffineTransform matrix_start,
-        AffineTransform matrix_end )
-    {
+            Bitmap bitmap,
+            AffineTransform matrix_start,
+            AffineTransform matrix_end ) {
         MorphFillStyle fs = new MorphFillStyle();
-        fs.setBitmap( bitmap );
-        fs.setMatrixStart( matrix_start );
-        fs.setMatrixEnd( matrix_end );
-        fs.setType( FillStyle.CLIPPED_BITMAP );
+        fs.setBitmap(bitmap);
+        fs.setMatrixStart(matrix_start);
+        fs.setMatrixEnd(matrix_end);
+        fs.setType(FillStyle.CLIPPED_BITMAP);
         return fs;
     }
 
@@ -298,62 +297,62 @@ public final class MorphFillStyle extends FlashItem {
     public void printContent( PrintStream out, String indent ) {
         switch( type ) {
             case FillStyle.SOLID:
-                out.println( indent+"MorphFillStyle (SOLID):" );
-                color_start.printContent(out, indent+"       ");
-                color_end.printContent(out, indent+"       ");
+                out.println(indent + "MorphFillStyle (SOLID):");
+                color_start.printContent(out, indent + "       ");
+                color_end.printContent(out, indent + "       ");
                 break;
             case FillStyle.LINEAR_GRADIENT:
-                out.println( indent+"MorphFillStyle (LINEAR_GRADIENT):" );
-                out.println( indent+"       "+matrix_start );
-                out.println( indent+"       "+matrix_end );
-                gradient.printContent(out, indent+"       ");
+                out.println(indent + "MorphFillStyle (LINEAR_GRADIENT):");
+                out.println(indent + "       " + matrix_start);
+                out.println(indent + "       " + matrix_end);
+                gradient.printContent(out, indent + "       ");
                 break;
             case FillStyle.RADIAL_GRADIENT:
-                out.println( indent+"FillStyle (RADIAL_GRADIENT):" );
-                out.println( indent+"       "+matrix_start );
-                out.println( indent+"       "+matrix_end );
-                gradient.printContent(out, indent+"       ");
+                out.println(indent + "FillStyle (RADIAL_GRADIENT):");
+                out.println(indent + "       " + matrix_start);
+                out.println(indent + "       " + matrix_end);
+                gradient.printContent(out, indent + "       ");
                 break;
             case FillStyle.TILED_BITMAP:
-                out.println( indent+"FillStyle (TILED_BITMAP):" );
-                out.println( indent+"       "+matrix_start );
-                out.println( indent+"       "+matrix_end );
-                out.println( indent+"    bitmapID="+bitmap.getID() );
+                out.println(indent + "FillStyle (TILED_BITMAP):");
+                out.println(indent + "       " + matrix_start);
+                out.println(indent + "       " + matrix_end);
+                out.println(indent + "    bitmapID=" + bitmap.getID());
                 break;
             case FillStyle.CLIPPED_BITMAP:
-                out.println( indent+"FillStyle (CLIPPED_BITMAP):" );
-                out.println( indent+"       "+matrix_start );
-                out.println( indent+"       "+matrix_end );
-                out.println( indent+"    bitmapID="+bitmap.getID() );
+                out.println(indent + "FillStyle (CLIPPED_BITMAP):");
+                out.println(indent + "       " + matrix_start);
+                out.println(indent + "       " + matrix_end);
+                out.println(indent + "    bitmapID=" + bitmap.getID());
                 break;
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((MorphFillStyle)item).type = type;
+        ((MorphFillStyle) item).type = type;
         switch( type ) {
             case FillStyle.SOLID:
-                ((MorphFillStyle)item).color_start = (Color) color_start.getCopy(copier);
-                ((MorphFillStyle)item).color_end = (Color) color_end.getCopy(copier);
+                ((MorphFillStyle) item).color_start = (Color) color_start.getCopy(copier);
+                ((MorphFillStyle) item).color_end = (Color) color_end.getCopy(copier);
                 break;
             case FillStyle.LINEAR_GRADIENT:
             case FillStyle.RADIAL_GRADIENT:
-                ((MorphFillStyle)item).gradient = (MorphGradient) gradient.getCopy(copier);
-                ((MorphFillStyle)item).matrix_start = (AffineTransform) matrix_start.clone();
-                ((MorphFillStyle)item).matrix_end = (AffineTransform) matrix_end.clone();
+                ((MorphFillStyle) item).gradient = (MorphGradient) gradient.getCopy(copier);
+                ((MorphFillStyle) item).matrix_start = (AffineTransform) matrix_start.clone();
+                ((MorphFillStyle) item).matrix_end = (AffineTransform) matrix_end.clone();
                 break;
             case FillStyle.TILED_BITMAP:
             case FillStyle.CLIPPED_BITMAP:
-                ((MorphFillStyle)item).bitmap = (Bitmap) copier.copy(bitmap);
-                ((MorphFillStyle)item).matrix_start = (AffineTransform) matrix_start.clone();
-                ((MorphFillStyle)item).matrix_end = (AffineTransform) matrix_end.clone();
+                ((MorphFillStyle) item).bitmap = (Bitmap) copier.copy(bitmap);
+                ((MorphFillStyle) item).matrix_start = (AffineTransform) matrix_start.clone();
+                ((MorphFillStyle) item).matrix_end = (AffineTransform) matrix_end.clone();
                 break;
         }
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new MorphFillStyle(), copier );
+        return copyInto(new MorphFillStyle(), copier);
     }
 }
 

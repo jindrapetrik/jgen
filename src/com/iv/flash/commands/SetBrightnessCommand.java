@@ -50,15 +50,14 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
 import com.iv.flash.context.Context;
+import com.iv.flash.util.*;
 
 public class SetBrightnessCommand extends GenericCommand {
 
-    public SetBrightnessCommand() {}
+    public SetBrightnessCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         Instance inst = getCommandInstance(file, context, parent, frameNum);
@@ -66,22 +65,22 @@ public class SetBrightnessCommand extends GenericCommand {
         // process corresponding flash def first
         processFlashDef(inst, file, context);
 
-        String percent = getParameter( context, "percent" );
+        String percent = getParameter(context, "percent");
         double f = 0.0;
 
         if( percent != null ) {
             try {
                 f = Double.valueOf(percent).doubleValue();
-                if( f < -100.0 || f > 100.0 ) {
-                    Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
+                if( f<-100.0 || f>100.0 ) {
+                    Log.logRB(Resource.INVALALPHA, new Object[]{percent, getCommandName()});
                     f = 0.0;
                 }
             } catch( NumberFormatException e ) {
-                Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
+                Log.logRB(Resource.INVALALPHA, new Object[]{percent, getCommandName()});
                 f = 0.0;
             }
         }
-        inst.cxform = CXForm.newBrightness( f/100.0, true);
+        inst.cxform = CXForm.newBrightness(f/100.0, true);
     }
 
 }

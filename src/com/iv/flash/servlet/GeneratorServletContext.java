@@ -50,12 +50,10 @@
 
 package com.iv.flash.servlet;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-
-import javax.servlet.*;
-import javax.servlet.http.*;
+import javax.servlet.ServletConfig;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Hashtable;
 
 /**
  * Generator servlet context<P>
@@ -84,19 +82,18 @@ public class GeneratorServletContext {
     private ServletConfig config;
 
     public static GeneratorServletContext getContext() {
-        return (GeneratorServletContext) contexts.get( Thread.currentThread() );
+        return (GeneratorServletContext) contexts.get(Thread.currentThread());
     }
 
     public static GeneratorServletContext createContext() {
         GeneratorServletContext context = new GeneratorServletContext();
-        contexts.put( Thread.currentThread(), context );
+        contexts.put(Thread.currentThread(), context);
         return context;
     }
 
     public static void destroyContext() {
-        contexts.remove( Thread.currentThread() );
+        contexts.remove(Thread.currentThread());
     }
-
 
     public HttpServletRequest getHttpServletRequest() {
         return request;

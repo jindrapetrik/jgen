@@ -1,71 +1,68 @@
 package com.iv.flash.context;
 
-import com.iv.flash.util.*;
-import com.iv.flash.url.*;
-import com.iv.flash.xml.*;
-
-import org.w3c.dom.Node;
-import java.util.*;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Util;
+import com.iv.flash.xml.XMLHelper;
 import junit.framework.*;
+import org.w3c.dom.Node;
 
-public class XMLContextTest extends TestCase
-{
+import java.util.List;
+import java.util.ListIterator;
+
+public class XMLContextTest extends TestCase {
+
     String xml;
     Node node;
 
-    public void testGetValue() throws IVException, java.io.IOException
-    {
-        XMLContext ctx = XMLContext.newXMLContext( null, node );
+    public void testGetValue() throws IVException, java.io.IOException {
+        XMLContext ctx = XMLContext.newXMLContext(null, node);
 
-        assertEquals( "foo contents", ctx.getValue( "root/foo" ) );
-        assertEquals( "bar contents", ctx.getValue( "root/bar" ) );
+        assertEquals("foo contents", ctx.getValue("root/foo"));
+        assertEquals("bar contents", ctx.getValue("root/bar"));
 
-        assertEquals( "foo attribute", ctx.getValue( "root/foo/@attr" ) );
-        assertEquals( "bar attribute", ctx.getValue( "root/bar/@attr" ) );
+        assertEquals("foo attribute", ctx.getValue("root/foo/@attr"));
+        assertEquals("bar attribute", ctx.getValue("root/bar/@attr"));
 
         // An expression which selects a nodeset should return the first item
         // when a value is expected.
 
-        assertEquals( "item 1 contents", ctx.getValue( "root/list/item" ) );
+        assertEquals("item 1 contents", ctx.getValue("root/list/item"));
     }
 
-    public void testGetValueList() throws IVException, java.io.IOException
-    {
-        XMLContext context = XMLContext.newXMLContext( null, node );
+    public void testGetValueList() throws IVException, java.io.IOException {
+        XMLContext context = XMLContext.newXMLContext(null, node);
 
-        List l = context.getValueList( "root/list/item" );
+        List l = context.getValueList("root/list/item");
 
-        assertEquals( 4, l.size() );
+        assertEquals(4, l.size());
 
         ListIterator iter = l.listIterator();
         XMLContext childContext;
         int itemIndex = 1;
 
-        while( iter.hasNext() )
-        {
-            childContext = ( XMLContext ) iter.next();
+        while( iter.hasNext() ) {
+            childContext = (XMLContext) iter.next();
 
-            assertEquals( "item " + itemIndex + " contents",
-                          childContext.getValue( "." ) );
+            assertEquals("item " + itemIndex + " contents",
+                         childContext.getValue("."));
 
             itemIndex++;
         }
     }
 
-    public void testApply() throws IVException, java.io.IOException
-    {
-        XMLContext ctx = XMLContext.newXMLContext( null, node );
+    public void testApply() throws IVException, java.io.IOException {
+        XMLContext ctx = XMLContext.newXMLContext(null, node);
 
         String initial = "foo: '{root/foo}', bar: '{root/bar}', item: '{root/list/item}'";
         String expected = "foo: 'foo contents', bar: 'bar contents', item: 'item 1 contents'";
 
-        String actual = ctx.apply( initial );
+        String actual = ctx.apply(initial);
 
-        assertEquals( expected, actual );
+        assertEquals(expected, actual);
     }
 
-    public XMLContextTest(java.lang.String testName) throws Exception
-    {
+    public XMLContextTest( java.lang.String testName ) throws Exception {
         super(testName);
 
         // Need to init JGen
@@ -74,18 +71,16 @@ public class XMLContextTest extends TestCase
 
         // And load the test document into a node.
 
-        node = XMLHelper.getNode( IVUrl.newUrl(
-            Util.getInstallDir() + "/test_data/XMLContextTest.xml", null ) );
+        node = XMLHelper.getNode(IVUrl.newUrl(
+                Util.getInstallDir() + "/test_data/XMLContextTest.xml", null));
     }
 
-    public static void main(java.lang.String[] args)
-    {
-        junit.textui.TestRunner.run( suite() );
+    public static void main( java.lang.String[] args ) {
+        junit.textui.TestRunner.run(suite());
     }
 
-    public static Test suite()
-    {
-        TestSuite suite = new TestSuite( XMLContextTest.class );
+    public static Test suite() {
+        TestSuite suite = new TestSuite(XMLContextTest.class);
 
         return suite;
     }

@@ -50,8 +50,9 @@
 
 package com.iv.flash.api;
 
-import com.iv.flash.parser.*;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
+
 import java.io.PrintStream;
 
 /**
@@ -63,7 +64,8 @@ public final class FreeCharacter extends FlashObject {
 
     public FlashDef def;
 
-    public FreeCharacter() {}
+    public FreeCharacter() {
+    }
 
     public FreeCharacter( FlashDef def ) {
         this.def = def;
@@ -80,25 +82,25 @@ public final class FreeCharacter extends FlashObject {
     }
 
     public void collectDeps( DepsCollector dc ) {
-        if( def != null ) dc.addDep( def );
+        if( def != null ) dc.addDep(def);
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( getTag(), 2 );
-        fob.writeDefID( def );
+        fob.writeTag(getTag(), 2);
+        fob.writeDefID(def);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"FreeCharacter: id="+def.getID() );
+        out.println(indent + "FreeCharacter: id=" + def.getID());
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((FreeCharacter)item).def = copier.copy(def);
+        super.copyInto(item, copier);
+        ((FreeCharacter) item).def = copier.copy(def);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new FreeCharacter(), copier );
+        return copyInto(new FreeCharacter(), copier);
     }
 }

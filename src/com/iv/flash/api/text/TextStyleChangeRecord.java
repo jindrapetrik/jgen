@@ -50,11 +50,12 @@
 
 package com.iv.flash.api.text;
 
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
-import com.iv.flash.api.*;
-import java.io.*;
-import java.util.*;
+import com.iv.flash.api.Color;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
+
+import java.io.PrintStream;
 
 /**
  * TextStyleChangeRecord.
@@ -75,7 +76,8 @@ public final class TextStyleChangeRecord extends FlashItem {
     /**
      * Creates empty change record
      */
-    public TextStyleChangeRecord() {}
+    public TextStyleChangeRecord() {
+    }
 
     /**
      * Creates change record of font and color
@@ -101,17 +103,45 @@ public final class TextStyleChangeRecord extends FlashItem {
         this.yOffset = y;
     }
 
-    public void setFont( Font font ) { this.font = font; }
-    public void setColor( Color color ) { this.color = color; }
-    public void setX( int x ) { this.xOffset = x; }
-    public void setY( int y ) { this.yOffset = y; }
-    public void setHeight( int h ) { this.height = h; }
+    public void setFont( Font font ) {
+        this.font = font;
+    }
 
-    public Font getFont() { return font; }
-    public Color getColor() { return color; }
-    public int getX() { return xOffset; }
-    public int getY() { return yOffset; }
-    public int getHeight() { return height; }
+    public void setColor( Color color ) {
+        this.color = color;
+    }
+
+    public void setX( int x ) {
+        this.xOffset = x;
+    }
+
+    public void setY( int y ) {
+        this.yOffset = y;
+    }
+
+    public void setHeight( int h ) {
+        this.height = h;
+    }
+
+    public Font getFont() {
+        return font;
+    }
+
+    public Color getColor() {
+        return color;
+    }
+
+    public int getX() {
+        return xOffset;
+    }
+
+    public int getY() {
+        return yOffset;
+    }
+
+    public int getHeight() {
+        return height;
+    }
 
     /**
      * Merges this record into specified one
@@ -122,24 +152,24 @@ public final class TextStyleChangeRecord extends FlashItem {
      */
     public void mergeTo( TextStyleChangeRecord ts ) {
         if( ts.getFont() == null ) {
-            ts.setFont( font );
-            ts.setHeight( height );
+            ts.setFont(font);
+            ts.setHeight(height);
         }
-        if( ts.getColor() == null ) ts.setColor( color );
-        if( ts.getX() == Integer.MAX_VALUE ) ts.setX( xOffset );
-        if( ts.getY() == Integer.MAX_VALUE ) ts.setY( yOffset );
+        if( ts.getColor() == null ) ts.setColor(color);
+        if( ts.getX() == Integer.MAX_VALUE ) ts.setX(xOffset);
+        if( ts.getY() == Integer.MAX_VALUE ) ts.setY(yOffset);
     }
 
     public void write( FlashOutput fob ) {
         // write control record
         fob.initBits();
-        fob.writeBits( 0x08, 4 );
-        fob.writeBool( font != null );
-        fob.writeBool( color != null );
-        fob.writeBool( yOffset != Integer.MAX_VALUE );
-        fob.writeBool( xOffset != Integer.MAX_VALUE );
+        fob.writeBits(0x08, 4);
+        fob.writeBool(font != null);
+        fob.writeBool(color != null);
+        fob.writeBool(yOffset != Integer.MAX_VALUE);
+        fob.writeBool(xOffset != Integer.MAX_VALUE);
         fob.flushBits();
-        if( font != null ) fob.writeFontID( font );
+        if( font != null ) fob.writeFontID(font);
         if( color != null ) color.write(fob);
         if( xOffset != Integer.MAX_VALUE ) fob.writeWord(xOffset);
         if( yOffset != Integer.MAX_VALUE ) fob.writeWord(yOffset);
@@ -155,24 +185,24 @@ public final class TextStyleChangeRecord extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"TextStyleChangeRecord: " );
-        if( font != null ) out.println( indent+"    font="+font.getFontName()+", height="+height );
-        if( color != null ) color.printContent(out, indent+"    ");
-        if( xOffset != Integer.MAX_VALUE ) out.println( indent+"    xOffset="+xOffset );
-        if( yOffset != Integer.MAX_VALUE ) out.println( indent+"    yOffset="+yOffset );
+        out.println(indent + "TextStyleChangeRecord: ");
+        if( font != null ) out.println(indent + "    font=" + font.getFontName() + ", height=" + height);
+        if( color != null ) color.printContent(out, indent + "    ");
+        if( xOffset != Integer.MAX_VALUE ) out.println(indent + "    xOffset=" + xOffset);
+        if( yOffset != Integer.MAX_VALUE ) out.println(indent + "    yOffset=" + yOffset);
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((TextStyleChangeRecord)item).font = font;
-        ((TextStyleChangeRecord)item).color = color == null? null: (Color) color.getCopy(copier);
-        ((TextStyleChangeRecord)item).xOffset = xOffset;
-        ((TextStyleChangeRecord)item).yOffset = yOffset;
-        ((TextStyleChangeRecord)item).height = height;
+        ((TextStyleChangeRecord) item).font = font;
+        ((TextStyleChangeRecord) item).color = color == null? null: (Color) color.getCopy(copier);
+        ((TextStyleChangeRecord) item).xOffset = xOffset;
+        ((TextStyleChangeRecord) item).yOffset = yOffset;
+        ((TextStyleChangeRecord) item).height = height;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new TextStyleChangeRecord(), copier );
+        return copyInto(new TextStyleChangeRecord(), copier);
     }
 }
 

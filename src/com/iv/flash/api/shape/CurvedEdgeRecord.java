@@ -50,9 +50,10 @@
 
 package com.iv.flash.api.shape;
 
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.util.*;
+
 import java.io.PrintStream;
-import com.iv.flash.api.*;
 
 /**
  * CurveEdge record.
@@ -85,7 +86,8 @@ public final class CurvedEdgeRecord extends FlashItem {
     private int anchorDeltaX;
     private int anchorDeltaY;
 
-    public CurvedEdgeRecord() {}
+    public CurvedEdgeRecord() {
+    }
 
     public CurvedEdgeRecord( int controlDeltaX, int controlDeltaY, int anchorDeltaX, int anchorDeltaY ) {
         setControlDeltaX(controlDeltaX);
@@ -97,6 +99,7 @@ public final class CurvedEdgeRecord extends FlashItem {
     public int getControlDeltaX() {
         return controlDeltaX;
     }
+
     public void setControlDeltaX( int controlDeltaX ) {
         this.controlDeltaX = controlDeltaX;
     }
@@ -104,6 +107,7 @@ public final class CurvedEdgeRecord extends FlashItem {
     public int getControlDeltaY() {
         return controlDeltaY;
     }
+
     public void setControlDeltaY( int controlDeltaY ) {
         this.controlDeltaY = controlDeltaY;
     }
@@ -111,6 +115,7 @@ public final class CurvedEdgeRecord extends FlashItem {
     public int getAnchorDeltaX() {
         return anchorDeltaX;
     }
+
     public void setAnchorDeltaX( int anchorDeltaX ) {
         this.anchorDeltaX = anchorDeltaX;
     }
@@ -118,15 +123,16 @@ public final class CurvedEdgeRecord extends FlashItem {
     public int getAnchorDeltaY() {
         return anchorDeltaY;
     }
+
     public void setAnchorDeltaY( int anchorDeltaY ) {
         this.anchorDeltaY = anchorDeltaY;
     }
 
     public void write( FlashOutput fob ) {
         fob.writeBits(0x2, 2);
-        int nBits = Util.getMinBitsS( Util.getMax(controlDeltaX, controlDeltaY, anchorDeltaX, anchorDeltaY) );
-        if( nBits < 3 ) nBits = 3;
-        fob.writeBits(nBits-2, 4);
+        int nBits = Util.getMinBitsS(Util.getMax(controlDeltaX, controlDeltaY, anchorDeltaX, anchorDeltaY));
+        if( nBits<3 ) nBits = 3;
+        fob.writeBits(nBits - 2, 4);
         fob.writeBits(controlDeltaX, nBits);
         fob.writeBits(controlDeltaY, nBits);
         fob.writeBits(anchorDeltaX, nBits);
@@ -134,18 +140,18 @@ public final class CurvedEdgeRecord extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"    curve ("+controlDeltaX+","+controlDeltaY+","+anchorDeltaX+","+anchorDeltaY+")" );
+        out.println(indent + "    curve (" + controlDeltaX + "," + controlDeltaY + "," + anchorDeltaX + "," + anchorDeltaY + ")");
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((CurvedEdgeRecord)item).controlDeltaX = controlDeltaX;
-        ((CurvedEdgeRecord)item).controlDeltaY = controlDeltaY;
-        ((CurvedEdgeRecord)item).anchorDeltaX = anchorDeltaX;
-        ((CurvedEdgeRecord)item).anchorDeltaY = anchorDeltaY;
+        ((CurvedEdgeRecord) item).controlDeltaX = controlDeltaX;
+        ((CurvedEdgeRecord) item).controlDeltaY = controlDeltaY;
+        ((CurvedEdgeRecord) item).anchorDeltaX = anchorDeltaX;
+        ((CurvedEdgeRecord) item).anchorDeltaY = anchorDeltaY;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new CurvedEdgeRecord(), copier );
+        return copyInto(new CurvedEdgeRecord(), copier);
     }
 }

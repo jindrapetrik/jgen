@@ -50,9 +50,12 @@
 
 package com.iv.flash.api.shape;
 
-import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+import com.iv.flash.api.Color;
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.parser.Parser;
+import com.iv.flash.util.FlashOutput;
+import com.iv.flash.util.ScriptCopier;
+
 import java.io.PrintStream;
 
 /**
@@ -91,7 +94,7 @@ public final class Gradient extends FlashItem {
      */
     public Gradient( int ratio, Color color ) {
         nGrads = 0;
-        addTransition( ratio, color );
+        addTransition(ratio, color);
     }
 
     public Color[] getColors() {
@@ -121,7 +124,7 @@ public final class Gradient extends FlashItem {
     public static Gradient parse( Parser p, boolean withAlpha ) {
         Gradient g = new Gradient();
         int nGrads = p.getUByte();
-        for( int i=0; i<nGrads; i++ ) {
+        for( int i = 0; i<nGrads; i++ ) {
             int ratio = p.getUByte();
             Color color = Color.parse(p, withAlpha);
             g.addTransition(ratio, color);
@@ -132,55 +135,56 @@ public final class Gradient extends FlashItem {
     public void write( FlashOutput fob ) {
         fob.writeByte(nGrads);
         if( fob.getUserData() instanceof Shape ) {
-            if( ((Shape)fob.getUserData()).isWithAlpha() ) {
-                for( int i=0; i<nGrads; i++ ) {
-                    fob.writeByte( ratios[i] );
+            if( ((Shape) fob.getUserData()).isWithAlpha() ) {
+                for( int i = 0; i<nGrads; i++ ) {
+                    fob.writeByte(ratios[i]);
                     colors[i].writeRGBA(fob);
                 }
             } else {
-                for( int i=0; i<nGrads; i++ ) {
-                    fob.writeByte( ratios[i] );
+                for( int i = 0; i<nGrads; i++ ) {
+                    fob.writeByte(ratios[i]);
                     colors[i].writeRGB(fob);
                 }
             }
         } else {
-            for( int i=0; i<nGrads; i++ ) {
-                fob.writeByte( ratios[i] );
+            for( int i = 0; i<nGrads; i++ ) {
+                fob.writeByte(ratios[i]);
                 colors[i].write(fob);
             }
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Gradient: num="+nGrads );
-        for( int i=0; i<nGrads; i++ ) {
-            out.println( indent+"    ratio["+i+"]="+ratios[i] );
-            out.print(   indent+"    color["+i+"]=" ); colors[i].printContent(out, "");
+        out.println(indent + "Gradient: num=" + nGrads);
+        for( int i = 0; i<nGrads; i++ ) {
+            out.println(indent + "    ratio[" + i + "]=" + ratios[i]);
+            out.print(indent + "    color[" + i + "]=");
+            colors[i].printContent(out, "");
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((Gradient)item).nGrads = nGrads;
+        ((Gradient) item).nGrads = nGrads;
         int[] r = new int[8];
         System.arraycopy(ratios, 0, r, 0, 8);
         Color[] c = new Color[8];
-        for( int i=0; i<nGrads; i++ ) {
+        for( int i = 0; i<nGrads; i++ ) {
             c[i] = (Color) colors[i].getCopy(copier);
         }
-        ((Gradient)item).ratios = r;
-        ((Gradient)item).colors = c;
+        ((Gradient) item).ratios = r;
+        ((Gradient) item).colors = c;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Gradient(), copier );
+        return copyInto(new Gradient(), copier);
     }
 
     public boolean equals( Object o ) {
         if( o instanceof Gradient ) {
             Gradient g = (Gradient) o;
             if( g.nGrads == nGrads ) {
-                for( int i=0; i<nGrads; i++ ) {
+                for( int i = 0; i<nGrads; i++ ) {
                     if( g.ratios[i] != ratios[i] ) return false;
                     if( !g.colors[i].equals(colors[i]) ) return false;
                 }

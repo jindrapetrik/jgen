@@ -50,9 +50,12 @@
 
 package com.iv.flash.api.video;
 
-import com.iv.flash.api.*;
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.api.FlashObject;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
+
 import java.io.PrintStream;
 
 /**
@@ -66,7 +69,8 @@ public class VideoFrame extends FlashObject {
     private int sequenceNumber;
     private DataMarker packet;
 
-    public VideoFrame() {}
+    public VideoFrame() {
+    }
 
     public int getSequenceNumber() {
         return this.sequenceNumber;
@@ -94,14 +98,14 @@ public class VideoFrame extends FlashObject {
 
     public static VideoFrame parse( Parser p ) {
         VideoFrame v = new VideoFrame();
-        v.setStream((VideoStream)p.getDef(p.getUWord()));
+        v.setStream((VideoStream) p.getDef(p.getUWord()));
         v.setSequenceNumber(p.getUWord());
         v.setPacketData(new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos()));
         return v;
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag(getTag(), packet.length()+4);
+        fob.writeTag(getTag(), packet.length() + 4);
         fob.writeDefID(stream);
         fob.writeWord(sequenceNumber);
         packet.write(fob);
@@ -116,7 +120,7 @@ public class VideoFrame extends FlashObject {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"VideoFrame: sequenceNumber="+sequenceNumber );
+        out.println(indent + "VideoFrame: sequenceNumber=" + sequenceNumber);
     }
 
     public boolean isConstant() {
@@ -124,10 +128,10 @@ public class VideoFrame extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((VideoFrame)item).stream = (VideoStream) copier.copy(stream);
-        ((VideoFrame)item).sequenceNumber = sequenceNumber;
-        ((VideoFrame)item).packet = packet.getCopy();
+        super.copyInto(item, copier);
+        ((VideoFrame) item).stream = (VideoStream) copier.copy(stream);
+        ((VideoFrame) item).sequenceNumber = sequenceNumber;
+        ((VideoFrame) item).packet = packet.getCopy();
         return item;
     }
 

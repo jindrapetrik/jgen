@@ -50,13 +50,13 @@
 
 package com.iv.flash.api.shape;
 
-import java.io.PrintStream;
-import java.awt.geom.*;
-import java.util.*;
-
-import com.iv.flash.parser.*;
+import com.iv.flash.api.FlashDef;
+import com.iv.flash.api.FlashItem;
+import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+
+import java.awt.geom.*;
+import java.io.PrintStream;
 
 /**
  * MorphShape.
@@ -155,7 +155,7 @@ public final class MorphShape extends FlashDef {
      * @return index of added fill style in the array
      */
     public int addFillStyle( MorphFillStyle fillStyle ) {
-        return getShapeStyles().addFillStyle( fillStyle );
+        return getShapeStyles().addFillStyle(fillStyle);
     }
 
     /**
@@ -165,7 +165,7 @@ public final class MorphShape extends FlashDef {
      * @return index of added line style in the array
      */
     public int addLineStyle( MorphLineStyle lineStyle ) {
-        return getShapeStyles().addLineStyle( lineStyle );
+        return getShapeStyles().addLineStyle(lineStyle);
     }
 
     /**
@@ -178,9 +178,9 @@ public final class MorphShape extends FlashDef {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle0( MorphFillStyle fillStyle ) {
-        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
-        if( fs == -1 ) fs = addFillStyle( fillStyle );
-        setFillStyle0( fs );
+        int fs = getShapeStyles().getFillStyleIndex(fillStyle);
+        if( fs == -1 ) fs = addFillStyle(fillStyle);
+        setFillStyle0(fs);
         return fs;
     }
 
@@ -194,9 +194,9 @@ public final class MorphShape extends FlashDef {
      * @return index of specified fillstyle in the shapestyle array
      */
     public int setFillStyle1( MorphFillStyle fillStyle ) {
-        int fs = getShapeStyles().getFillStyleIndex( fillStyle );
-        if( fs == -1 ) fs = addFillStyle( fillStyle );
-        setFillStyle1( fs );
+        int fs = getShapeStyles().getFillStyleIndex(fillStyle);
+        if( fs == -1 ) fs = addFillStyle(fillStyle);
+        setFillStyle1(fs);
         return fs;
     }
 
@@ -210,9 +210,9 @@ public final class MorphShape extends FlashDef {
      * @return index of specified linestyle in the shapestyle array
      */
     public int setLineStyle( MorphLineStyle lineStyle ) {
-        int ls = getShapeStyles().getLineStyleIndex( lineStyle );
-        if( ls == -1 ) ls = addLineStyle( lineStyle );
-        setLineStyle( ls );
+        int ls = getShapeStyles().getLineStyleIndex(lineStyle);
+        if( ls == -1 ) ls = addLineStyle(lineStyle);
+        setLineStyle(ls);
         return ls;
     }
 
@@ -223,8 +223,8 @@ public final class MorphShape extends FlashDef {
      */
     public void setFillStyle0( int fillStyle ) {
         StyleChangeRecord sc = getStyleChange();
-        sc.addFlags( StyleChangeRecord.FILLSTYLE0 );
-        sc.setFillStyle0( fillStyle );
+        sc.addFlags(StyleChangeRecord.FILLSTYLE0);
+        sc.setFillStyle0(fillStyle);
     }
 
     /**
@@ -234,8 +234,8 @@ public final class MorphShape extends FlashDef {
      */
     public void setFillStyle1( int fillStyle ) {
         StyleChangeRecord sc = getStyleChange();
-        sc.addFlags( StyleChangeRecord.FILLSTYLE1 );
-        sc.setFillStyle1( fillStyle );
+        sc.addFlags(StyleChangeRecord.FILLSTYLE1);
+        sc.setFillStyle1(fillStyle);
     }
 
     /**
@@ -245,8 +245,8 @@ public final class MorphShape extends FlashDef {
      */
     public void setLineStyle( int lineStyle ) {
         StyleChangeRecord sc = getStyleChange();
-        sc.addFlags( StyleChangeRecord.LINESTYLE );
-        sc.setLineStyle( lineStyle );
+        sc.addFlags(StyleChangeRecord.LINESTYLE);
+        sc.setLineStyle(lineStyle);
     }
 
     /**
@@ -331,7 +331,7 @@ public final class MorphShape extends FlashDef {
 
         int tagCode = p.getTagCode();
         MorphShape shape = new MorphShape();
-        shape.setID( p.getUWord() );
+        shape.setID(p.getUWord());
         shape.bounds_start = p.getRect();
         shape.bounds_end = p.getRect();
 
@@ -343,15 +343,15 @@ public final class MorphShape extends FlashDef {
 
         shape.records_start = ShapeRecords.parse(p);
 
-        p.setPos(pos+offset);
+        p.setPos(pos + offset);
 
-        shape.records_end   = ShapeRecords.parse(p);
+        shape.records_end = ShapeRecords.parse(p);
 
         return shape;
     }
 
     public void write( FlashOutput main ) {
-        FlashOutput fob = new FlashOutput(main,200);
+        FlashOutput fob = new FlashOutput(main, 200);
 
         fob.write(bounds_start);
         fob.write(bounds_end);
@@ -363,26 +363,26 @@ public final class MorphShape extends FlashDef {
 
         int nFillBits = shape_styles.calcNFillBits();
         int nLineBits = shape_styles.calcNLineBits();
-        fob.writeByte( (nFillBits<<4) | nLineBits );
+        fob.writeByte((nFillBits << 4)|nLineBits);
         records_start.write(fob, nFillBits, nLineBits);
         fob.writeBits(0, 6);
         fob.flushBits();
 
-        int offset = fob.getPos()-pos;
-        fob.writeDWordAt(offset, pos-4);
+        int offset = fob.getPos() - pos;
+        fob.writeDWordAt(offset, pos - 4);
 
         fob.writeByte(0);   // fill and line style bits
         records_end.write(fob);
 
-        main.writeTag( getTag(), 2+fob.getSize() );
-        main.writeDefID( this );
-        main.writeFOB( fob );
+        main.writeTag(getTag(), 2 + fob.getSize());
+        main.writeDefID(this);
+        main.writeFOB(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println(indent+"MorphShape("+Tag.tagNames[getTag()]+"): id="+getID()+", name='"+getName()+"'");
-        out.println(indent+"   start bounds="+bounds_start);
-        out.println(indent+"   end   bounds="+bounds_end);
+        out.println(indent + "MorphShape(" + Tag.tagNames[getTag()] + "): id=" + getID() + ", name='" + getName() + "'");
+        out.println(indent + "   start bounds=" + bounds_start);
+        out.println(indent + "   end   bounds=" + bounds_end);
         shape_styles.printContent(out, "   ");
         records_start.printContent(out, "   ");
         records_end.printContent(out, "   ");
@@ -399,7 +399,7 @@ public final class MorphShape extends FlashDef {
      */
     public Rectangle2D getBounds() {
         Rectangle2D dst = GeomHelper.newRectangle();
-        Rectangle2D.union( bounds_start, bounds_end, dst );
+        Rectangle2D.union(bounds_start, bounds_end, dst);
         return dst;
     }
 
@@ -444,7 +444,7 @@ public final class MorphShape extends FlashDef {
      *
      */
     public void setBoundsStart( int x, int y, int width, int height ) {
-        setBoundsStart( GeomHelper.newRectangle(x,y,width,height) );
+        setBoundsStart(GeomHelper.newRectangle(x, y, width, height));
     }
 
     /**
@@ -452,21 +452,21 @@ public final class MorphShape extends FlashDef {
      *
      */
     public void setBoundsEnd( int x, int y, int width, int height ) {
-        setBoundsEnd( GeomHelper.newRectangle(x,y,width,height) );
+        setBoundsEnd(GeomHelper.newRectangle(x, y, width, height));
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((MorphShape)item).bounds_start = (Rectangle2D) bounds_start.clone();
-        ((MorphShape)item).bounds_end = (Rectangle2D) bounds_end.clone();
-        ((MorphShape)item).records_start = (ShapeRecords) records_start.getCopy(copier);
-        ((MorphShape)item).records_end = (ShapeRecords) records_end.getCopy(copier);
-        ((MorphShape)item).shape_styles = (MorphShapeStyles) shape_styles.getCopy(copier);
+        super.copyInto(item, copier);
+        ((MorphShape) item).bounds_start = (Rectangle2D) bounds_start.clone();
+        ((MorphShape) item).bounds_end = (Rectangle2D) bounds_end.clone();
+        ((MorphShape) item).records_start = (ShapeRecords) records_start.getCopy(copier);
+        ((MorphShape) item).records_end = (ShapeRecords) records_end.getCopy(copier);
+        ((MorphShape) item).shape_styles = (MorphShapeStyles) shape_styles.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new MorphShape(), copier );
+        return copyInto(new MorphShape(), copier);
     }
 
     /* ----------------------------------------------------------------------------------- */

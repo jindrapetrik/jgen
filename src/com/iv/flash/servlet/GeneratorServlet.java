@@ -50,26 +50,20 @@
 
 package com.iv.flash.servlet;
 
-import java.rmi.RemoteException;
-import java.io.*;
-import java.net.*;
-import java.util.*;
+import com.iv.flash.api.*;
+import com.iv.flash.api.image.Bitmap;
+import com.iv.flash.api.sound.*;
+import com.iv.flash.cache.*;
+import com.iv.flash.context.*;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.*;
 
 import javax.servlet.*;
 import javax.servlet.http.*;
-
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.cache.*;
-
-import com.iv.flash.url.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.api.sound.*;
-import com.iv.flash.context.*;
-
-import org.apache.log4j.*;
-import org.apache.log4j.spi.*;
+import java.io.*;
+import java.net.URLEncoder;
+import java.util.Enumeration;
+import java.util.Vector;
 
 /**
  * Generator servlet
@@ -86,7 +80,7 @@ public class GeneratorServlet extends HttpServlet {
     private boolean createServletContext = false;
 
     public void init( ServletConfig config ) throws ServletException {
-        super.init( config );
+        super.init(config);
 
         // initialize
         String installDir = getInitParameter("com.iv.flash.virtualInstallDir");
@@ -107,15 +101,15 @@ public class GeneratorServlet extends HttpServlet {
         StatManager.init();
 
         // set some control variables
-        createServletContext = PropertyManager.getBoolProperty( "com.iv.flash.servletContext", false );
-        maxThreads = PropertyManager.getIntProperty( "com.iv.flash.maxThreads", 0 );
-        gcAfterJobsCount = PropertyManager.getIntProperty( "com.iv.flash.garbageCollectAfterJobCount", 0 );
-        wrapAssets = PropertyManager.getBoolProperty( "com.iv.flash.wrapAssets", false );
+        createServletContext = PropertyManager.getBoolProperty("com.iv.flash.servletContext", false);
+        maxThreads = PropertyManager.getIntProperty("com.iv.flash.maxThreads", 0);
+        gcAfterJobsCount = PropertyManager.getIntProperty("com.iv.flash.garbageCollectAfterJobCount", 0);
+        wrapAssets = PropertyManager.getBoolProperty("com.iv.flash.wrapAssets", false);
 
         // get name of error template
-        String fileName = PropertyManager.getProperty("com.iv.flash.errorTemplate","bin/error.swt");
+        String fileName = PropertyManager.getProperty("com.iv.flash.errorTemplate", "bin/error.swt");
         if( fileName != null ) {
-            File errFile = Util.getSysFile( fileName );
+            File errFile = Util.getSysFile(fileName);
             if( errFile.exists() ) {
                 errorTemplateName = errFile.getAbsolutePath();
             }
@@ -129,12 +123,11 @@ public class GeneratorServlet extends HttpServlet {
     /**
      * Send error to the client.
      */
-    private void showTextError( String msg, HttpServletResponse res )
-        throws ServletException, IOException
-    {
+    private static void showTextError( String msg, HttpServletResponse res )
+            throws IOException {
         res.setContentType("text/html");
         PrintWriter pw = res.getWriter();
-        pw.print( "<html><body><font color=red>"+msg+"</font></body></html>" );
+        pw.print("<html><body><font color=red>" + msg + "</font></body></html>");
         pw.close();
     }
 
@@ -142,23 +135,22 @@ public class GeneratorServlet extends HttpServlet {
      * Wrap given exception in our error.swt end send to the client
      */
     private void showError( Throwable t, String fileName, HttpServletResponse res )
-        throws ServletException, IOException
-    {
+            throws ServletException, IOException {
         String fullMessage = t.getLocalizedMessage();
 
         if( errorTemplateName == null ) {
-            showTextError( fullMessage, res );
+            showTextError(fullMessage, res);
         } else {
             try {
                 if( fullMessage == null ) fullMessage = t.getClass().getName();
                 StandardContext context = new StandardContext();
-                context.setValue( "bulkErrMessage", fullMessage );
-                context.setValue( "template_name", fileName );
+                context.setValue("bulkErrMessage", fullMessage);
+                context.setValue("template_name", fileName);
                 FlashOutput fob = process(errorTemplateName, context, null);
-                send( fob, res );
+                send(fob, res);
             } catch( Throwable tt ) {
-                Log.log( tt );
-                showTextError( fullMessage, res );
+                Log.log(tt);
+                showTextError(fullMessage, res);
             }
         }
     }
@@ -168,11 +160,11 @@ public class GeneratorServlet extends HttpServlet {
      */
     private Context createServletContext( HttpServletRequest req ) {
         CommandExecutor executor = new OnlineCommandExecutor();
-        CommandContext context = new CommandContext( executor );
+        CommandContext context = new CommandContext(executor);
         Enumeration e = req.getParameterNames();
         while( e.hasMoreElements() ) {
             String name = (String) e.nextElement();
-            String value = Util.processEscapes( req.getParameter(name) );
+            String value = Util.processEscapes(req.getParameter(name));
             context.setValue(name, value);
         }
         return context;
@@ -183,22 +175,19 @@ public class GeneratorServlet extends HttpServlet {
     }
 
     public void doGet( HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
-        doGen( req, res );
+            throws ServletException, IOException {
+        doGen(req, res);
     }
 
     public void doPost( HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
-        doGen( req, res );
+            throws ServletException, IOException {
+        doGen(req, res);
     }
 
     public void doGen( HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
-        if( maxThreads > 0 && currentThreadNum >= maxThreads ) {
-            res.sendError( res.SC_SERVICE_UNAVAILABLE );
+            throws ServletException, IOException {
+        if( maxThreads>0 && currentThreadNum>=maxThreads ) {
+            res.sendError(res.SC_SERVICE_UNAVAILABLE);
             return;
         }
 
@@ -206,24 +195,22 @@ public class GeneratorServlet extends HttpServlet {
             currentThreadNum++;
 
             // create context
-            GeneratorServletContext context = null;
             if( createServletContext ) {
-                context = GeneratorServletContext.createContext();
-                context.setHttpServletRequest( req );
-                context.setHttpServletResponse( res );
-                context.setServletConfig( getServletConfig() );
+                GeneratorServletContext context = GeneratorServletContext.createContext();
+                context.setHttpServletRequest(req);
+                context.setHttpServletResponse(res);
+                context.setServletConfig(getServletConfig());
             }
 
-
-            String fileName = getRequestedFileName( req );
+            String fileName = getRequestedFileName(req);
 
             // check for admin requests
-            if( fileName.endsWith( "__admin__.swt" ) ) {
-                adminRequest( req, res );
+            if( fileName.endsWith("__admin__.swt") ) {
+                adminRequest(req, res);
                 return;
             }
 
-            processTemplate( fileName, req, res );
+            processTemplate(fileName, req, res);
 
         } finally {
             currentThreadNum--;
@@ -232,7 +219,7 @@ public class GeneratorServlet extends HttpServlet {
             if( createServletContext ) GeneratorServletContext.destroyContext();
 
             jobsCountSinceLastGC++;
-            if( gcAfterJobsCount > 0 && jobsCountSinceLastGC >= gcAfterJobsCount ) {
+            if( gcAfterJobsCount>0 && jobsCountSinceLastGC>=gcAfterJobsCount ) {
                 System.runFinalization();
                 System.gc();
                 jobsCountSinceLastGC = 0;
@@ -244,8 +231,7 @@ public class GeneratorServlet extends HttpServlet {
      * Process template
      */
     public void processTemplate( String fileName, HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
+            throws ServletException, IOException {
         long totalTime = System.currentTimeMillis();
         long processTime = totalTime;
 
@@ -261,45 +247,43 @@ public class GeneratorServlet extends HttpServlet {
         Log.debug("cache size="+cache_size);
         */
 
-        Log.logRB(Resource.REQUESTFROM, new Object[] {req.getRemoteHost()});
+        Log.logRB(Resource.REQUESTFROM, new Object[]{req.getRemoteHost()});
 
         // check for request cache parameters
         long lifespan = -1L;
         String key = null;
-        boolean grc = Util.toBool( req.getParameter("grc"), false ); // request cache
+        boolean grc = Util.toBool(req.getParameter("grc"), false); // request cache
         grc = grc || RequestCache.getSettings().isForce();
         if( grc ) {
-            lifespan = Util.toInt( req.getParameter("gre"), -1 )*1000L;
+            lifespan = Util.toInt(req.getParameter("gre"), -1)*1000L;
             // try to retrieve file from cache
-            key = fileName+"?"+req.getQueryString();
-            fob = RequestCache.getRequest( key );
+            key = fileName + "?" + req.getQueryString();
+            fob = RequestCache.getRequest(key);
         }
-
 
         boolean needToCache = grc && fob == null;
 
         // process template
         if( fob == null ) {
             try {
-                Context context = createServletContext( req );
+                Context context = createServletContext(req);
 
                 String encoding = req.getParameter("genc");
 
                 if( wrapAssets &&
-                    (fileName.endsWith( ".jpg.swt" ) ||
-                     fileName.endsWith( ".png.swt" ) ||
-                     fileName.endsWith( ".gif.swt" )) )
-                {
-                    fob = wrapImage( fileName.substring(0, fileName.length()-4), context );
-                } else if( wrapAssets && fileName.endsWith( ".mp3.swt" ) ) {
-                    fob = wrapSound( fileName.substring(0, fileName.length()-4), context );
+                        (fileName.endsWith(".jpg.swt") ||
+                        fileName.endsWith(".png.swt") ||
+                        fileName.endsWith(".gif.swt")) ) {
+                    fob = wrapImage(fileName.substring(0, fileName.length() - 4), context);
+                } else if( wrapAssets && fileName.endsWith(".mp3.swt") ) {
+                    fob = wrapSound(fileName.substring(0, fileName.length() - 4), context);
                 } else {
-                    fob = process( fileName, context, encoding );
+                    fob = process(fileName, context, encoding);
                 }
 
             } catch( FileNotFoundException e ) {
-                Log.logRB(Resource.FILENOTFOUND, new Object[] {fileName});
-                res.sendError( res.SC_NOT_FOUND );
+                Log.logRB(Resource.FILENOTFOUND, new Object[]{fileName});
+                res.sendError(res.SC_NOT_FOUND);
                 return;
             } catch( OutOfMemoryError e ) {
                 // the only known possible problem with memory may be in a caches, so clean them up
@@ -308,36 +292,36 @@ public class GeneratorServlet extends HttpServlet {
                 RequestCache.getInstance().clear();
                 XMLCache.getInstance().clear();
                 System.gc();
-                Log.logRB(Resource.PROCESSERROR, new Object[] {fileName}, e);
+                Log.logRB(Resource.PROCESSERROR, new Object[]{fileName}, e);
                 showError(e, fileName, res);
                 return;
             } catch( Throwable e ) {
-                Log.logRB(Resource.PROCESSERROR, new Object[] {fileName}, e);
+                Log.logRB(Resource.PROCESSERROR, new Object[]{fileName}, e);
                 showError(e, fileName, res);
                 return;
             }
         }
-        processTime = System.currentTimeMillis()-processTime;
+        processTime = System.currentTimeMillis() - processTime;
 
         // cache the result
         if( needToCache ) {
-            RequestCache.addRequest( key, fob, lifespan );
+            RequestCache.addRequest(key, fob, lifespan);
         }
 
         // everything is ok, send movie to the client
         try {
-            send( fob, res );
+            send(fob, res);
         } catch( Throwable t ) {
-            Log.logRB(Resource.SENDERROR, new Object[] {fileName}, t);
+            Log.logRB(Resource.SENDERROR, new Object[]{fileName}, t);
             return;
         }
 
         // log
-        totalTime = System.currentTimeMillis()-totalTime;
-        Log.logRB( Resource.PROCESSREQUEST, new Object[] { fileName, new Integer(fob.getSize()), new Long(processTime), new Long(totalTime) } );
+        totalTime = System.currentTimeMillis() - totalTime;
+        Log.logRB(Resource.PROCESSREQUEST, new Object[]{fileName, new Integer(fob.getSize()), new Long(processTime), new Long(totalTime)});
 
         // generate statistics
-        StatManager.addRequest( fileName, fob.getSize(), processTime, totalTime );
+        StatManager.addRequest(fileName, fob.getSize(), processTime, totalTime);
     }
 
     /**
@@ -355,12 +339,11 @@ public class GeneratorServlet extends HttpServlet {
      * @exception IVException
      * @exception IOException
      */
-    protected FlashOutput process( String fileName, Context context, String encoding )
-        throws IVException, IOException
-    {
+    protected static FlashOutput process( String fileName, Context context, String encoding )
+            throws IVException, IOException {
         FlashFile file = FlashFile.parse(fileName, false, encoding);
 
-        file.processFile( context );
+        file.processFile(context);
 
         return file.generate();
     }
@@ -381,9 +364,8 @@ public class GeneratorServlet extends HttpServlet {
      * @exception IVException
      * @exception IOException
      */
-    protected FlashOutput wrapImage( String fileName, Context context )
-        throws IVException, IOException
-    {
+    protected static FlashOutput wrapImage( String fileName, Context context )
+            throws IVException, IOException {
         IVUrl url = IVUrl.newUrl(fileName);
 
         Bitmap bitmap = (Bitmap) MediaCache.getMedia(url);
@@ -392,22 +374,22 @@ public class GeneratorServlet extends HttpServlet {
         }
         MediaCache.addMedia(url, bitmap, bitmap.getSize(), true);
 
-        int width = Util.toInt(context.getValue("width"), -1) * 20;
-        int height = Util.toInt(context.getValue("height"), -1) * 20;
+        int width = Util.toInt(context.getValue("width"), -1)*20;
+        int height = Util.toInt(context.getValue("height"), -1)*20;
         boolean center = Util.toBool(context.getValue("center"), false);
-        boolean scale = width >= 0 && height >= 0;
+        boolean scale = width>=0 && height>=0;
 
-        Instance inst = bitmap.newInstance( width, height, scale, center );
+        Instance inst = bitmap.newInstance(width, height, scale, center);
 
         Script script = new Script(1);
         script.setMain();
 
-        script.newFrame().addInstance( inst, 1 );
+        script.newFrame().addInstance(inst, 1);
 
         FlashFile file = FlashFile.newFlashFile();
 
-        file.setFrameSize( inst.getBounds() );
-        file.setMainScript( script );
+        file.setFrameSize(inst.getBounds());
+        file.setMainScript(script);
 
         return file.generate();
     }
@@ -424,9 +406,8 @@ public class GeneratorServlet extends HttpServlet {
      * @exception IVException
      * @exception IOException
      */
-    protected FlashOutput wrapSound( String fileName, Context context )
-        throws IVException, IOException
-    {
+    protected static FlashOutput wrapSound( String fileName, Context context )
+            throws IVException, IOException {
         Script script = new Script(1);
         script.setMain();
 
@@ -434,7 +415,7 @@ public class GeneratorServlet extends HttpServlet {
 
         MP3Sound sound = (MP3Sound) MediaCache.getMedia(url);
         if( sound == null ) {
-            sound = MP3Sound.newMP3Sound( url );
+            sound = MP3Sound.newMP3Sound(url);
         }
         MediaCache.addMedia(url, sound, sound.getSize(), true);
 
@@ -442,18 +423,18 @@ public class GeneratorServlet extends HttpServlet {
         int delay = Util.toInt(context.getValue("delay"), 0);
 
         if( delay != 0 ) {
-            sound.setDelaySeek( delay );
+            sound.setDelaySeek(delay);
         }
 
-        SoundInfo soundInfo = SoundInfo.newSoundInfo( 0 );
-        StartSound startSound = StartSound.newStartSound( sound, soundInfo );
+        SoundInfo soundInfo = SoundInfo.newSoundInfo(0);
+        StartSound startSound = StartSound.newStartSound(sound, soundInfo);
 
-        script.newFrame().addFlashObject( startSound );
+        script.newFrame().addFlashObject(startSound);
 
         FlashFile file = FlashFile.newFlashFile();
 
-        file.setFrameSize( GeomHelper.newRectangle(0,0,0,0) );
-        file.setMainScript( script );
+        file.setFrameSize(GeomHelper.newRectangle(0, 0, 0, 0));
+        file.setMainScript(script);
 
         return file.generate();
     }
@@ -466,15 +447,14 @@ public class GeneratorServlet extends HttpServlet {
      * @exception ServletException
      * @exception IOException
      */
-    protected void send( FlashOutput fob, HttpServletResponse res )
-        throws ServletException, IOException
-    {
-        res.setContentLength( fob.getSize() );
-        res.setContentType( "application/x-shockwave-flash" );
+    protected static void send( FlashOutput fob, HttpServletResponse res )
+            throws IOException {
+        res.setContentLength(fob.getSize());
+        res.setContentType("application/x-shockwave-flash");
 
         ServletOutputStream sos = res.getOutputStream();
         try {
-            sos.write( fob.getBuf(), 0, fob.getSize() );
+            sos.write(fob.getBuf(), 0, fob.getSize());
         } finally {
             sos.close();
         }
@@ -484,11 +464,11 @@ public class GeneratorServlet extends HttpServlet {
      * Returns absolute path of requested template
      */
     protected String getRequestedFileName( HttpServletRequest req ) {
-        return getServletContext().getRealPath( req.getServletPath() );
+        return getServletContext().getRealPath(req.getServletPath());
         //return req.getRealPath( req.getServletPath() );
     }
 
-    private void debugInfo( HttpServletRequest req ) {
+    private static void debugInfo( HttpServletRequest req ) {
         //Log.logRB(Resource.STR,"req.getPathInfo()="+req.getPathInfo());
         //Log.logRB(Resource.STR,"req.getPathTranslated()="+req.getPathTranslated());
         //Log.logRB(Resource.STR,"req.getQueryString()="+req.getQueryString());
@@ -521,32 +501,30 @@ public class GeneratorServlet extends HttpServlet {
      * @exception IOException
      */
     public void adminRequest( HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
+            throws ServletException, IOException {
         // very stupid and simple authentication
-        String userName = req.getParameter( "username" );
-        String password = req.getParameter( "password" );
-        String myUserName = PropertyManager.getProperty( "com.iv.flash.adminUserName" );
-        String myPassword = PropertyManager.getProperty( "com.iv.flash.adminPassword" );
+        String userName = req.getParameter("username");
+        String password = req.getParameter("password");
+        String myUserName = PropertyManager.getProperty("com.iv.flash.adminUserName");
+        String myPassword = PropertyManager.getProperty("com.iv.flash.adminPassword");
         if( myUserName == null || myPassword == null ||
-            userName == null || password == null     ||
-            userName.length() == 0 || password.length() == 0 ||
-            !myUserName.equals(userName)             ||
-            !myPassword.equals(password)               )
-        {
-            res.sendError( res.SC_UNAUTHORIZED );
+                userName == null || password == null ||
+                userName.length() == 0 || password.length() == 0 ||
+                !myUserName.equals(userName) ||
+                !myPassword.equals(password) ) {
+            res.sendError(res.SC_UNAUTHORIZED);
             return;
         }
 
         // parse admin request
-        if( req.getParameter( "showHTMLStat" ) != null ) {
-            showHTMLStat( req, res );
-        } else if( req.getParameter( "getCurrentStat" ) != null ) {
-            getCurrentStat( req, res );
-        } else if( req.getParameter( "getServerXMLInfo" ) != null ) {
-            getServerXMLInfo( req, res );
+        if( req.getParameter("showHTMLStat") != null ) {
+            showHTMLStat(req, res);
+        } else if( req.getParameter("getCurrentStat") != null ) {
+            getCurrentStat(req, res);
+        } else if( req.getParameter("getServerXMLInfo") != null ) {
+            getServerXMLInfo(req, res);
         } else {
-            showTextError( "unknown admin request", res );
+            showTextError("unknown admin request", res);
         }
     }
 
@@ -554,18 +532,17 @@ public class GeneratorServlet extends HttpServlet {
      * Get current stat
      */
     public void getCurrentStat( HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
-        res.setContentType( "application/x-www-urlformencoded" );
+            throws IOException {
+        res.setContentType("application/x-www-urlformencoded");
         PrintWriter pw = res.getWriter();
 
-        pw.print( "threadsNum=" + currentThreadNum );
-        pw.print( "&serverInfo=" + URLEncoder.encode(getServletContext().getServerInfo()) );
+        pw.print("threadsNum=" + currentThreadNum);
+        pw.print("&serverInfo=" + URLEncoder.encode(getServletContext().getServerInfo()));
 
         StatUnit sinceStartup = StatManager.getSinceStartup();
         long upTime = System.currentTimeMillis() - sinceStartup.getStartTime();
-        String upTimeStr = (upTime/3600000)+"h+"+((upTime/60000)%60)+"m+"+((upTime/1000)%60)+"s";
-        pw.print( "&upTime=" + upTimeStr );
+        String upTimeStr = (upTime/3600000) + "h+" + ((upTime/60000)%60) + "m+" + ((upTime/1000)%60) + "s";
+        pw.print("&upTime=" + upTimeStr);
         sinceStartup.printVars(pw);
         pw.close();
     }
@@ -574,22 +551,21 @@ public class GeneratorServlet extends HttpServlet {
      * Show HTML stat
      */
     public void showHTMLStat( HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
+            throws IOException {
         res.setContentType("text/html");
         PrintWriter pw = res.getWriter();
-        pw.print( "<html><body>" );
-        pw.print( "Current number of threads running: "+currentThreadNum+"<br>" );
-        pw.print( "<hr>Since startup: " );
+        pw.print("<html><body>");
+        pw.print("Current number of threads running: " + currentThreadNum + "<br>");
+        pw.print("<hr>Since startup: ");
         StatManager.getSinceStartup().print(pw);
         Vector v = StatManager.getStatistic();
-        for( int i=0; i<v.size(); i++ ) {
+        for( int i = 0; i<v.size(); i++ ) {
             pw.print("<hr>");
             StatUnit su = (StatUnit) v.elementAt(i);
             su.print(pw);
         }
         pw.print("<hr>");
-        pw.print( "</body></html>" );
+        pw.print("</body></html>");
         pw.close();
     }
 
@@ -597,49 +573,48 @@ public class GeneratorServlet extends HttpServlet {
      * Get server info in xml format
      */
     public void getServerXMLInfo( HttpServletRequest req, HttpServletResponse res )
-        throws ServletException, IOException
-    {
-        res.setContentType( "text/xml" );
+            throws IOException {
+        res.setContentType("text/xml");
         PrintWriter pw = res.getWriter();
 
-        pw.println( "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" );
-        pw.println( "<!-- generated by JGenerator servlet -->" );
+        pw.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+        pw.println("<!-- generated by JGenerator servlet -->");
         //pw.println( "<!DOCTYPE jgenerator-server SYSTEM \"http://www.flashgap.com/jgenerator-server.dtd\">" );
 
-        pw.println( "<jgenerator-server>" );
+        pw.println("<jgenerator-server>");
 
         StatUnit sinceStartup = StatManager.getSinceStartup();
 
         // print server info
         long upTime = System.currentTimeMillis() - sinceStartup.getStartTime();
-        String upTimeStr = (upTime/3600000)+"h+"+((upTime/60000)%60)+"m+"+((upTime/1000)%60)+"s";
-        pw.println( "<server-info>" );
-        pw.println( "<threads-num>"+currentThreadNum+"</threads-num>" );
-        pw.println( "<uptime>"+upTimeStr+"</uptime>" );
-        pw.println( "<description>"+getServletContext().getServerInfo()+"</description>" );
-        pw.println( "</server-info>" );
+        String upTimeStr = (upTime/3600000) + "h+" + ((upTime/60000)%60) + "m+" + ((upTime/1000)%60) + "s";
+        pw.println("<server-info>");
+        pw.println("<threads-num>" + currentThreadNum + "</threads-num>");
+        pw.println("<uptime>" + upTimeStr + "</uptime>");
+        pw.println("<description>" + getServletContext().getServerInfo() + "</description>");
+        pw.println("</server-info>");
 
         // print statistics
-        pw.println( "<statistics>" );
-        sinceStartup.printXML(pw,true);
+        pw.println("<statistics>");
+        sinceStartup.printXML(pw, true);
         Vector v = StatManager.getStatistic();
-        for( int i=0; i<v.size(); i++ ) {
+        for( int i = 0; i<v.size(); i++ ) {
             StatUnit su = (StatUnit) v.elementAt(i);
-            su.printXML(pw,false);
+            su.printXML(pw, false);
         }
-        pw.println( "</statistics>" );
+        pw.println("</statistics>");
 
         // print properties
-        pw.println( "<properties>" );
+        pw.println("<properties>");
 
 /*        PropertyManager.getIntProperty( "com.iv.flash.maxThreads", 0 );
         PropertyManager.getIntProperty( "com.iv.flash.garbageCollectAfterJobCount", 0 );
         PropertyManager.getBoolProperty( "com.iv.flash.wrapAssets", false );
         PropertyManager.getProperty("com.iv.flash.errorTemplate","bin/error.swt");
 */
-        pw.println( "</properties>" );
+        pw.println("</properties>");
 
-        pw.println( "</jgenerator-server>" );
+        pw.println("</jgenerator-server>");
 
         pw.close();
     }

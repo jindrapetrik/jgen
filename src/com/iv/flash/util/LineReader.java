@@ -50,7 +50,7 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
+import java.io.IOException;
 
 /**
  * Line reader.
@@ -62,5 +62,6 @@ import java.io.*;
 public interface LineReader {
 
     public String readLine() throws IOException;
+
     public void close() throws IOException;
 }

@@ -50,16 +50,11 @@
 
 package com.iv.flash.xml.generic;
 
+import com.iv.flash.context.Context;
+import com.iv.flash.context.XMLContext;
+import org.w3c.dom.Node;
 
-import com.iv.flash.xml.*;
-import com.iv.flash.context.*;
-
-import java.util.*;
-
-import javax.xml.transform.TransformerException;
-
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.NodeIterator;
+import java.util.List;
 
 /**
  * Generic XML context
@@ -89,7 +84,7 @@ public class XMLContextImpl extends XMLContext {
      * @return string representation of result of xpath execution or empty string
      */
     public String getValue( String path ) {
-        return getValueFromParent( path );
+        return getValueFromParent(path);
     }
 
     /**
@@ -101,7 +96,7 @@ public class XMLContextImpl extends XMLContext {
      * @returns list of contexts or null
      */
     public List getValueList( String path ) {
-        return getValueListFromParent( path );
+        return getValueListFromParent(path);
     }
 
 }

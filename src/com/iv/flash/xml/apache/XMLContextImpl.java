@@ -50,21 +50,17 @@
 
 package com.iv.flash.xml.apache;
 
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-
-import com.iv.flash.xml.XMLHelper;
-import com.iv.flash.context.*;
-
-import java.util.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.XMLContext;
+import com.iv.flash.util.Log;
+import org.apache.xpath.XPathContext;
+import org.apache.xpath.objects.XObject;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import javax.xml.transform.TransformerException;
-
-import org.w3c.dom.*;
-import org.w3c.dom.traversal.NodeIterator;
-
-import org.apache.xpath.*;
-import org.apache.xpath.objects.XObject;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Apache XML context
@@ -119,7 +115,7 @@ public class XMLContextImpl extends XMLContext {
         }
 
         //System.out.println("   (node="+node.getNodeName()+") go to parent with "+path+"" );
-        String res = getValueFromParent( path );
+        String res = getValueFromParent(path);
         //System.out.println( "   res from parent='"+res+"'" );
         return res;
     }
@@ -141,13 +137,13 @@ public class XMLContextImpl extends XMLContext {
             NodeList nlist = XPathHelper.selectNodeList(xpathContext, node, path);
 
             int l = nlist.getLength();
-            if( l > 0 ) {
+            if( l>0 ) {
                 ArrayList list = new ArrayList(l);
                 //System.out.println("   items ("+l+"):");
-                for( int i=0; i<l; i++ ) {
+                for( int i = 0; i<l; i++ ) {
                     Node node = nlist.item(i);
                     //System.out.println("     node: "+node.getNodeName());
-                    list.add( new XMLContextImpl( this, node ) );
+                    list.add(new XMLContextImpl(this, node));
                 }
 
                 return list;
@@ -156,14 +152,14 @@ public class XMLContextImpl extends XMLContext {
                 // atomic type. Neither of these suit our purposes ( I think ) so for
                 // now defer to the parent.
 
-                return getValueListFromParent( path );
+                return getValueListFromParent(path);
             }
-        } catch ( TransformerException e ) {
+        } catch( TransformerException e ) {
             // As usual, we don't want to bail just because an exception
             // occurs in a single path evaluation, so log and defer to parent.
 
-            Log.logRB( e );
-            return getValueListFromParent( path );
+            Log.logRB(e);
+            return getValueListFromParent(path);
         }
     }
 

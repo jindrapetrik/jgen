@@ -50,18 +50,21 @@
 
 package com.iv.flash.api.shape;
 
-import java.awt.geom.*;
-import java.io.PrintStream;
-
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.DataMarker;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 public class LazyShape extends FlashDef {
 
     public static class BitmapRef {
+
         public FlashDef bitmap;
         public int offset;
+
         public BitmapRef( FlashDef bitmap, int offset ) {
             this.bitmap = bitmap;
             this.offset = offset;
@@ -73,7 +76,8 @@ public class LazyShape extends FlashDef {
     protected Rectangle2D bounds;
     protected int tagCode;
 
-    public LazyShape() {}
+    public LazyShape() {
+    }
 
     public int getTag() {
         return tagCode;
@@ -87,23 +91,23 @@ public class LazyShape extends FlashDef {
         } else {
             LazyShape shape = new LazyShape();
             shape.tagCode = p.getTagCode();
-            shape.setID( p.getUWord() );
+            shape.setID(p.getUWord());
             shape.bounds = p.getRect();
             // skip the data
-            shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
-            extractBitmaps( p, shape );
+            shape.data = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
+            extractBitmaps(p, shape);
             return shape;
         }
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( tagCode, 2+GeomHelper.getSize(bounds)+data.length() );
-        fob.writeDefID( this );
+        fob.writeTag(tagCode, 2 + GeomHelper.getSize(bounds) + data.length());
+        fob.writeDefID(this);
         fob.write(bounds);
         int pos = fob.getPos();
-        data.write( fob );
+        data.write(fob);
         if( bitmaps != null ) {
-            for( int i=0; i<bitmaps.size(); i++ ) {
+            for( int i = 0; i<bitmaps.size(); i++ ) {
                 BitmapRef ref = (BitmapRef) bitmaps.elementAt(i);
                 int bitmapID;
                 if( ref.bitmap == null ) {  // 02/08/01 by sd
@@ -111,7 +115,7 @@ public class LazyShape extends FlashDef {
                 } else {
                     bitmapID = fob.getDefID(ref.bitmap);
                 }
-                fob.writeWordAt( bitmapID, pos+ref.offset );
+                fob.writeWordAt(bitmapID, pos + ref.offset);
             }
         }
     }
@@ -124,7 +128,7 @@ public class LazyShape extends FlashDef {
         }
 
         // Get each of the fill style.
-        for( int i=0; i<nFills; i++ ) {
+        for( int i = 0; i<nFills; i++ ) {
             int fillStyle = p.getUByte();
             if( (fillStyle&0x10) != 0 ) { // gradient
                 // Get the gradient matrix.
@@ -132,12 +136,12 @@ public class LazyShape extends FlashDef {
                 // Get the number of colors.
                 int nColors = p.getUByte();
                 // Get each of the colors.
-                for( int j=0; j<nColors; j++ ) {
+                for( int j = 0; j<nColors; j++ ) {
                     p.skip(1); // ratio
                     Color.skip(p, withAlpha);
                 }
             } else if( (fillStyle&0x40) != 0 ) { // bitmap
-                int id_pos = p.getPos()-pos;
+                int id_pos = p.getPos() - pos;
                 int id = p.getUWord();  // id may be equal to 0xffff, I don't know what it means
                 FlashDef def = p.getDef(id);
                 shape.addBitmap(def, id_pos);
@@ -152,7 +156,7 @@ public class LazyShape extends FlashDef {
             nLines = p.getUWord();
         }
         // Get each of the line styles.
-        for( int i=0; i<nLines; i++ ) {
+        for( int i = 0; i<nLines; i++ ) {
             p.skip(2);   // width
             Color.skip(p, withAlpha);
         }
@@ -164,47 +168,47 @@ public class LazyShape extends FlashDef {
 
         boolean withAlpha = shape.getTag() == Tag.DEFINESHAPE3;
 
-        parseShapeStyle( p, shape, withAlpha, pos );
+        parseShapeStyle(p, shape, withAlpha, pos);
 
         int nBits = p.getUByte();
-        int nFillBits = (nBits&0xf0)>>4;
+        int nFillBits = (nBits&0xf0) >> 4;
         int nLineBits = nBits&0x0f;
         // parse shape records
         p.initBits();
-        for(;;) {
+        for( ; ; ) {
             if( p.getBool() ) { // edge record
                 if( p.getBool() ) { // stright edge
-                    int nb = p.getBits(4)+2;
+                    int nb = p.getBits(4) + 2;
                     if( p.getBool() ) {
-                        p.skipBits(nb+nb);  // general line
+                        p.skipBits(nb + nb);  // general line
                     } else {
-                        p.skipBits(1+nb);   // horiz or vert line
+                        p.skipBits(1 + nb);   // horiz or vert line
                     }
 
                 } else { // curved edge
-                    int nb = p.getBits(4)+2;
+                    int nb = p.getBits(4) + 2;
                     p.skipBits(nb*4);
                 }
             } else { // non-edge record
                 int flags = p.getBits(5);
                 if( flags == 0 ) break; // end record
-                if( (flags & StyleChangeRecord.MOVETO) != 0 ) {
+                if( (flags&StyleChangeRecord.MOVETO) != 0 ) {
                     int nMoveBits = p.getBits(5);
-                    p.skipBits(nMoveBits+nMoveBits);
+                    p.skipBits(nMoveBits + nMoveBits);
                 }
-                if( (flags & StyleChangeRecord.FILLSTYLE0) != 0 ) {
+                if( (flags&StyleChangeRecord.FILLSTYLE0) != 0 ) {
                     p.skipBits(nFillBits);
                 }
-                if( (flags & StyleChangeRecord.FILLSTYLE1) != 0 ) {
+                if( (flags&StyleChangeRecord.FILLSTYLE1) != 0 ) {
                     p.skipBits(nFillBits);
                 }
-                if( (flags & StyleChangeRecord.LINESTYLE) != 0 ) {
+                if( (flags&StyleChangeRecord.LINESTYLE) != 0 ) {
                     p.skipBits(nLineBits);
                 }
-                if( (flags & StyleChangeRecord.NEW_STYLES) != 0 ) {
-                    parseShapeStyle( p, shape, withAlpha, pos );
+                if( (flags&StyleChangeRecord.NEW_STYLES) != 0 ) {
+                    parseShapeStyle(p, shape, withAlpha, pos);
                     nBits = p.getUByte();
-                    nFillBits = (nBits&0xf0)>>4;
+                    nFillBits = (nBits&0xf0) >> 4;
                     nLineBits = nBits&0x0f;
                     p.initBits();
                 }
@@ -216,13 +220,13 @@ public class LazyShape extends FlashDef {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"LazyShape("+Tag.tagNames[tagCode]+"): id="+getID()+", name='"+getName()+"'" );
-        out.println( indent+"   "+bounds );
+        out.println(indent + "LazyShape(" + Tag.tagNames[tagCode] + "): id=" + getID() + ", name='" + getName() + "'");
+        out.println(indent + "   " + bounds);
         if( bitmaps != null ) {
-            out.print( indent+"    bitmaps used: " );
-            for( int i=0; i<bitmaps.size(); i++ ) {
+            out.print(indent + "    bitmaps used: ");
+            for( int i = 0; i<bitmaps.size(); i++ ) {
                 BitmapRef ref = (BitmapRef) bitmaps.elementAt(i);
-                out.print( "id["+i+"]="+(ref.bitmap!=null?ref.bitmap.getID():0xffff)+" " );
+                out.print("id[" + i + "]=" + (ref.bitmap != null? ref.bitmap.getID(): 0xffff) + " ");
             }
             out.println();
         }
@@ -238,35 +242,35 @@ public class LazyShape extends FlashDef {
 
     public void collectDeps( DepsCollector dc ) {
         if( bitmaps != null ) {
-            for( int i=0; i<bitmaps.size(); i++ ) {
+            for( int i = 0; i<bitmaps.size(); i++ ) {
                 BitmapRef ref = (BitmapRef) bitmaps.elementAt(i);
-                if( ref.bitmap != null ) dc.addDep( ref.bitmap );
+                if( ref.bitmap != null ) dc.addDep(ref.bitmap);
             }
         }
     }
 
     public void addBitmap( FlashDef def, int offset ) {
         if( bitmaps == null ) bitmaps = new IVVector();
-        bitmaps.addElement( new BitmapRef(def, offset) );
+        bitmaps.addElement(new BitmapRef(def, offset));
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((LazyShape)item).data = (DataMarker) data.getCopy();
-        ((LazyShape)item).tagCode = tagCode;
-        ((LazyShape)item).bounds = (Rectangle2D) bounds.clone();
+        super.copyInto(item, copier);
+        ((LazyShape) item).data = (DataMarker) data.getCopy();
+        ((LazyShape) item).tagCode = tagCode;
+        ((LazyShape) item).bounds = (Rectangle2D) bounds.clone();
         if( bitmaps != null ) {
             IVVector v = new IVVector(bitmaps.size());
-            for( int i=0; i<bitmaps.size(); i++ ) {
+            for( int i = 0; i<bitmaps.size(); i++ ) {
                 BitmapRef ref = (BitmapRef) bitmaps.elementAt(i);
-                v.addElement( new BitmapRef( copier.copy(ref.bitmap), ref.offset ) );
+                v.addElement(new BitmapRef(copier.copy(ref.bitmap), ref.offset));
             }
-            ((LazyShape)item).bitmaps = v;
+            ((LazyShape) item).bitmaps = v;
         }
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new LazyShape(), copier );
+        return copyInto(new LazyShape(), copier);
     }
 }

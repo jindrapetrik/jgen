@@ -50,20 +50,17 @@
 
 package com.iv.flash.commands;
 
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.api.shape.*;
-import com.iv.flash.api.text.*;
-import com.iv.flash.util.*;
-import com.iv.flash.cache.*;
-import com.iv.flash.url.*;
-
-import com.iv.flash.fop.*;
+import com.iv.flash.cache.MediaCache;
 import com.iv.flash.context.Context;
+import com.iv.flash.fop.FOPHelper;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.IVException;
+import com.iv.flash.util.Resource;
+
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 import java.io.*;
-import java.util.*;
-import java.awt.geom.*;
 
 /**
  * Insert Text generator command<BR>
@@ -71,130 +68,110 @@ import java.awt.geom.*;
  * @author James Taylor
  */
 
-public class FOPCommand extends GenericCommand
-{
-    public FOPCommand() {}
+public class FOPCommand extends GenericCommand {
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
-    {
-        String filename  = getParameter( context, "filename" );
-        boolean cache = getBoolParameter( context, "cache", false );
-        boolean scale = getBoolParameter( context, "scale", true );
-        boolean maintainAspectRatio = getBoolParameter( context, "maintainAspectRatio", true );
-        String linkHandler = getParameter( context, "linkhandler", null );
-        String instancename = getParameter( context, "instancename" );
+    public FOPCommand() {
+    }
+
+    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+        String filename = getParameter(context, "filename");
+        boolean cache = getBoolParameter(context, "cache", false);
+        boolean scale = getBoolParameter(context, "scale", true);
+        boolean maintainAspectRatio = getBoolParameter(context, "maintainAspectRatio", true);
+        String linkHandler = getParameter(context, "linkhandler", null);
+        String instancename = getParameter(context, "instancename");
 
         Instance inst = getInstance();
 
-        if( filename == null )
-        {
-            throw new IVException( Resource.NOTEXT );
+        if( filename == null ) {
+            throw new IVException(Resource.NOTEXT);
         }
 
         String text = null;
 
-        IVUrl url = IVUrl.newUrl( filename, file );
+        IVUrl url = IVUrl.newUrl(filename, file);
 
         // check in cache first
 
-        if( cache )
-        {
-            text = ( String ) MediaCache.getMedia( url );
+        if( cache ) {
+            text = (String) MediaCache.getMedia(url);
         }
 
-        if( text == null )
-        {
+        if( text == null ) {
             InputStream is = null;
 
-            try
-            {
+            try {
                 is = url.getInputStream();
-                BufferedReader reader = new BufferedReader( new InputStreamReader(is) );
+                BufferedReader reader = new BufferedReader(new InputStreamReader(is));
                 StringBuffer sb = new StringBuffer(100);
                 String s = reader.readLine();
 
-                while( s != null )
-                {
-                    sb.append( s );
-                    sb.append( '\n' );
+                while( s != null ) {
+                    sb.append(s);
+                    sb.append('\n');
                     s = reader.readLine();
                 }
 
                 text = sb.toString();
 
-            }
-            catch( IOException e )
-            {
-                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
-            }
-            finally
-            {
-                try
-                {
-                    if ( is != null ) is.close();
+                MediaCache.addMedia(url, text, text.length(), cache);
+            } catch( IOException e ) {
+                throw new IVException(Resource.ERRCMDFILEREAD, new Object[]{url.getName(), getCommandName()}, e);
+            } finally {
+                try {
+                    if( is != null ) is.close();
+                } catch( IOException e ) {
                 }
-                catch( IOException e ) {}
             }
 
-            MediaCache.addMedia( url, text, text.length(), cache );
         }
 
-        try
-        {
+        try {
             FOPHelper fopHelper = new FOPHelper();
 
-            fopHelper.setXSLFOInputSource( text );
+            fopHelper.setXSLFOInputSource(text);
 
-            if ( linkHandler != null )
-            {
-                fopHelper.setLinkHandler( linkHandler );
+            if( linkHandler != null ) {
+                fopHelper.setLinkHandler(linkHandler);
             }
 
             fopHelper.render();
 
             Script script = fopHelper.getScript();
 
-            inst.setScript( script );
+            inst.setScript(script);
 
-            if ( scale )
-            {
+            if( scale ) {
                 Rectangle2D rect = fopHelper.getMaxPageBounds();
                 AffineTransform m = inst.matrix;
 
                 double width = rect.getWidth();
                 double height = rect.getHeight();
 
-                double widthFactor = ( m.getScaleX() / width );
-                double heightFactor = ( m.getScaleY() / height );
+                double widthFactor = (m.getScaleX()/width);
+                double heightFactor = (m.getScaleY()/height);
 
-                if ( maintainAspectRatio )
-                {
-                    if ( widthFactor < heightFactor )
-                    {
+                if( maintainAspectRatio ) {
+                    if( widthFactor<heightFactor ) {
                         heightFactor = widthFactor;
-                    }
-                    else
-                    {
+                    } else {
                         widthFactor = heightFactor;
                     }
                 }
 
-                double scaleX = 2048.0 * widthFactor;
-                double scaleY = 2048.0 * heightFactor;
-                inst.matrix = new AffineTransform( scaleX, 0, 0, scaleY,
-                    m.getTranslateX() - ( scaleX * width ) / 2,
-                    m.getTranslateY() - ( scaleY * height ) / 2
+                double scaleX = 2048.0*widthFactor;
+                double scaleY = 2048.0*heightFactor;
+                inst.matrix = new AffineTransform(scaleX, 0, 0, scaleY,
+                                                  m.getTranslateX() - (scaleX*width)/2,
+                                                  m.getTranslateY() - (scaleY*height)/2
                 );
 
             }
-        }
-        catch ( Exception e )
-        {
-            throw new IVException( e );
+        } catch( Exception e ) {
+            throw new IVException(e);
         }
 
-        if ( instancename != null )
-        {
+        if( instancename != null ) {
             inst.name = instancename;
         }
     }

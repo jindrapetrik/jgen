@@ -50,10 +50,12 @@
 
 package com.iv.flash.api.text;
 
-import com.iv.flash.util.*;
-import com.iv.flash.api.*;
+import com.iv.flash.api.Color;
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.context.Context;
-import java.io.*;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * This class contains info for one text style run
@@ -72,17 +74,18 @@ public final class TextItem extends FlashItem {
     public Font font = null;      // font
     public Color color = null;    // color
     public int height;            // font height
-    public int style  = 0;        // 0x01 - bold, 0x02 - italic
-    public int align  = 0;        // 0-left, 1-right, 2-center, 3-justify
+    public int style = 0;        // 0x01 - bold, 0x02 - italic
+    public int align = 0;        // 0-left, 1-right, 2-center, 3-justify
     public int indent = 0;        // indentation
-    public int marginleft  = 0;   // margin left
+    public int marginleft = 0;   // margin left
     public int marginright = 0;   // margin right
     public int linesp = 0;        // line space
     public int kerning = 0;       // kerning
     public int script = 0;        // 0-normal, 1-superscript, 2-subscript
     public String text;           // text
 
-    public TextItem() {}
+    public TextItem() {
+    }
 
     public TextItem( String text, Font font, int height, Color color ) {
         this.text = text;
@@ -93,7 +96,7 @@ public final class TextItem extends FlashItem {
 
     public void apply( Context context ) {
         text = context.apply(text);
-        text = text.replace( (char) 9, ' ' );
+        text = text.replace((char) 9, ' ');
     }
 
     public boolean isConstant() {
@@ -103,7 +106,6 @@ public final class TextItem extends FlashItem {
     public void write( FlashOutput fob ) {
         // ......
     }
-
 
     public void printContent( PrintStream out, String indent ) {
         // ......
@@ -127,7 +129,7 @@ public final class TextItem extends FlashItem {
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new TextItem(), copier );
+        return copyInto(new TextItem(), copier);
     }
 
 }

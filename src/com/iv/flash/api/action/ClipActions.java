@@ -50,11 +50,13 @@
 
 package com.iv.flash.api.action;
 
-import java.io.PrintStream;
-import com.iv.flash.util.*;
-import com.iv.flash.parser.*;
-import com.iv.flash.api.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.api.FlashItem;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.io.PrintStream;
 
 /**
  * Collection of clip actions {link ClipAction}
@@ -67,7 +69,8 @@ public class ClipActions extends FlashItem {
     private int mask;           // mask of handlers
     private IVVector clip_actions;  // vector of ClipAction
 
-    public ClipActions() {}
+    public ClipActions() {
+    }
 
     public void setPrefix( int prefix ) {
         this.prefix = prefix;
@@ -104,7 +107,7 @@ public class ClipActions extends FlashItem {
         if( clip_actions == null ) {
             clip_actions = new IVVector();
         }
-        clip_actions.addElement( action );
+        clip_actions.addElement(action);
     }
 
     /**
@@ -122,7 +125,7 @@ public class ClipActions extends FlashItem {
         a.prefix = p.getUWord();
         int version = p.getFile().getVersion();
         a.mask = version>5? p.getUDWord(): p.getUWord();
-        for(;;) {
+        for( ; ; ) {
             int flags = version>5? p.getUDWord(): p.getUWord();
             if( flags == 0 ) break;
             int length = p.getUDWord();
@@ -134,40 +137,44 @@ public class ClipActions extends FlashItem {
             //System.out.println("length="+length+", keyCode="+keyCode);
             int start = p.getPos();
             int end = start + length;
-            Program program = new Program( p.getBuf(), start, end );
+            Program program = new Program(p.getBuf(), start, end);
             a.clip_actions.addElement(new ClipAction(flags, program, keyCode));
-            p.setPos( end );
+            p.setPos(end);
         }
         return a;
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeWord( prefix );
+        fob.writeWord(prefix);
         int version = fob.getFlashFile().getVersion();
 
-        if( version > 5 ) fob.writeDWord(mask);
-        else fob.writeWord( mask );
+        if( version>5 )
+            fob.writeDWord(mask);
+        else
+            fob.writeWord(mask);
 
-        clip_actions.write( fob );
+        clip_actions.write(fob);
 
-        if( version > 5 ) fob.writeDWord( 0 );
-        else fob.writeWord( 0 );
+        if( version>5 )
+            fob.writeDWord(0);
+        else
+            fob.writeWord(0);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Clip Actions: mask=0x"+Util.d2h(mask)+" count="+clip_actions.size() );
-        clip_actions.printContent( out, indent+"    " );
+        out.println(indent + "Clip Actions: mask=0x" + Util.d2h(mask) + " count=" + clip_actions.size());
+        clip_actions.printContent(out, indent + "    ");
     }
 
     public void process( FlashFile file, Context context ) throws IVException {
-        for( int i=0; i<clip_actions.size(); i++ ) {
+        for( int i = 0; i<clip_actions.size(); i++ ) {
             ClipAction a = (ClipAction) clip_actions.elementAt(i);
             a.process(file, context);
         }
     }
 
     public boolean isConstant() {
-        for( int i=0; i<clip_actions.size(); i++ ) {
+        for( int i = 0; i<clip_actions.size(); i++ ) {
             ClipAction a = (ClipAction) clip_actions.elementAt(i);
             if( !a.isConstant() ) return false;
         }
@@ -175,15 +182,15 @@ public class ClipActions extends FlashItem {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((ClipActions)item).prefix = prefix;
-        ((ClipActions)item).mask = mask;
-        ((ClipActions)item).clip_actions = clip_actions.getCopy( copier );
+        super.copyInto(item, copier);
+        ((ClipActions) item).prefix = prefix;
+        ((ClipActions) item).mask = mask;
+        ((ClipActions) item).clip_actions = clip_actions.getCopy(copier);
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ClipActions(), copier );
+        return copyInto(new ClipActions(), copier);
     }
 
 }

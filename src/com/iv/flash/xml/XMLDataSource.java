@@ -50,15 +50,14 @@
 
 package com.iv.flash.xml;
 
-import java.io.*;
-import java.util.*;
-
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.IVException;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
-import com.iv.flash.util.*;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 
 /**
  * XML datasource.
@@ -71,20 +70,21 @@ public class XMLDataSource {
 
     private Node node;
 
-    public XMLDataSource() {}
+    public XMLDataSource() {
+    }
 
     public XMLDataSource( String surl, FlashFile flashFile ) throws IVException, IOException, SAXException {
         if( surl == null || surl.length() == 0 ) {
-            throw new IOException( "null datasource" );
+            throw new IOException("null datasource");
         }
 
         if( surl.charAt(0) == '#' || surl.charAt(0) == '=' ) {
             byte[] bytes = flashFile.getEncoding() != null? surl.substring(1).getBytes(flashFile.getEncoding()):
-                                                            surl.substring(1).getBytes();
-            node = XMLHelper.parse( new ByteArrayInputStream( bytes ) );
+                    surl.substring(1).getBytes();
+            node = XMLHelper.parse(new ByteArrayInputStream(bytes));
         } else {
-            IVUrl url = IVUrl.newUrl( surl, flashFile );
-            node = XMLHelper.getNode( url );
+            IVUrl url = IVUrl.newUrl(surl, flashFile);
+            node = XMLHelper.getNode(url);
         }
     }
 

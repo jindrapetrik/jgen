@@ -50,13 +50,14 @@
 
 package com.iv.flash.xml;
 
-import com.iv.flash.context.*;
-
-import com.iv.flash.util.*;
+import com.iv.flash.context.Context;
+import com.iv.flash.context.XMLContext;
+import com.iv.flash.util.Log;
+import com.iv.flash.util.PropertyManager;
+import org.w3c.dom.Node;
 
 import javax.xml.parsers.*;
-import java.lang.reflect.*;
-import org.w3c.dom.Node;
+import java.lang.reflect.Constructor;
 
 /**
  * XML Factory
@@ -117,7 +118,7 @@ public abstract class XMLFactory {
                 docFactory = DocumentBuilderFactory.newInstance();
             } catch( Exception e ) {
             }
-            if (docFactory == null) {
+            if( docFactory == null ) {
                 try {
                     Class clazz = Class.forName("com.iv.flash.xml.apache.DocumentBuilderFactoryImpl");
                     docFactory = (DocumentBuilderFactory) clazz.newInstance();
@@ -127,7 +128,7 @@ public abstract class XMLFactory {
             }
         }
 
-        if (docFactory != null) {
+        if( docFactory != null ) {
 
             String name = docFactory.getClass().getName();
             if( name.startsWith("org.apache.xerces") ) {
@@ -148,7 +149,7 @@ public abstract class XMLFactory {
 
             // Use XML factory if specified
             String xmlFactoryName = PropertyManager.getProperty("com.iv.flash.XMLFactory", null);
-            if (xmlFactoryName != null) {
+            if( xmlFactoryName != null ) {
                 try {
                     instance = constructFactory(xmlFactoryName, docFactory);
                 } catch( Exception e ) {
@@ -175,10 +176,10 @@ public abstract class XMLFactory {
         }
     }
 
-    private static XMLFactory constructFactory(String factoryName, DocumentBuilderFactory docFactory) throws Exception {
+    private static XMLFactory constructFactory( String factoryName, DocumentBuilderFactory docFactory ) throws Exception {
         Class factory = Class.forName(factoryName);
-        Constructor constr = factory.getConstructor(new Class[] {DocumentBuilderFactory.class});
-        return (XMLFactory) constr.newInstance(new Object[] {docFactory});
+        Constructor constr = factory.getConstructor(new Class[]{DocumentBuilderFactory.class});
+        return (XMLFactory) constr.newInstance(new Object[]{docFactory});
     }
 }
 

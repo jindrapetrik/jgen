@@ -50,14 +50,14 @@
 
 package com.iv.flash.context;
 
-import com.iv.flash.api.*;
+import com.iv.flash.api.FlashFile;
+import com.iv.flash.url.IVUrl;
 import com.iv.flash.util.*;
-import com.iv.flash.url.*;
-import com.iv.flash.xml.*;
-
+import com.iv.flash.xml.XMLHelper;
 import org.w3c.dom.Node;
-import java.io.*;
-import java.util.*;
+
+import java.io.IOException;
+import java.util.Map;
 
 /**
  * Factory class for creating various types of context from other objects.
@@ -65,8 +65,8 @@ import java.util.*;
  * @author James Taylor
  */
 
-public abstract class ContextFactory
-{
+public abstract class ContextFactory {
+
     // Standard Contexts
 
     /**
@@ -78,9 +78,8 @@ public abstract class ContextFactory
      * @exception IVException
      * @see #createContext(Context,String[][],int)
      */
-    public static Context createContext( String[][] data, int row ) throws IVException
-    {
-        return createContext( null, data, row );
+    public static Context createContext( String[][] data, int row ) throws IVException {
+        return createContext(null, data, row);
     }
 
     /**
@@ -102,11 +101,10 @@ public abstract class ContextFactory
      * @return StandardContext with parent
      * @exception IVException
      */
-    public static Context createContext( Context parent, String[][] data, int row ) throws IVException
-    {
-        StandardContext context = new StandardContext( parent );
+    public static Context createContext( Context parent, String[][] data, int row ) throws IVException {
+        StandardContext context = new StandardContext(parent);
 
-        setStandardContextData( context, data, row );
+        setStandardContextData(context, data, row);
 
         return context;
     }
@@ -119,9 +117,8 @@ public abstract class ContextFactory
      * @exception IVException
      * @see #createContext(Context,String[][])
      */
-    public static Context createContext( String[][] data ) throws IVException
-    {
-        return createContext( null, data );
+    public static Context createContext( String[][] data ) throws IVException {
+        return createContext(null, data);
     }
 
     /**
@@ -142,20 +139,18 @@ public abstract class ContextFactory
      * @return StandardContext with parent
      * @exception IVException
      */
-    public static Context createContext( Context parent, String[][] data ) throws IVException
-    {
-        StandardContext context = new StandardContext( parent );
+    public static Context createContext( Context parent, String[][] data ) throws IVException {
+        StandardContext context = new StandardContext(parent);
 
-        setStandardContextData( context, data );
+        setStandardContextData(context, data);
 
         return context;
     }
 
     // XML Contexts
 
-    public static Context createContext( Node n )
-    {
-        return createContext( null, n );
+    public static Context createContext( Node n ) {
+        return createContext(null, n);
     }
 
     public static Context createContext( Context parent, Node n ) {
@@ -164,14 +159,12 @@ public abstract class ContextFactory
 
     // Bean Contexts
 
-    public static Context createContext( Map o )
-    {
-        return createContext( null, o );
+    public static Context createContext( Map o ) {
+        return createContext(null, o);
     }
 
-    public static Context createContext( Context parent, Map o )
-    {
-        return new BeanContext( parent, o );
+    public static Context createContext( Context parent, Map o ) {
+        return new BeanContext(parent, o);
     }
 
     /**
@@ -187,8 +180,7 @@ public abstract class ContextFactory
      * @exception java.io.IOException
      */
     public static Object readContext( String surl,
-                                      FlashFile flashFile ) throws IVException, java.io.IOException
-    {
+                                      FlashFile flashFile ) throws IVException, java.io.IOException {
         return DataSourceHelper.readContextData(surl, flashFile);
     }
 
@@ -205,14 +197,13 @@ public abstract class ContextFactory
      * @exception java.io.IOException
      */
     public static String[][] readStandardContext( String surl,
-                                                  FlashFile flashFile ) throws IVException, java.io.IOException
-    {
-        Object dsrc = readContext( surl, flashFile );
-        if( !(dsrc instanceof LineReader)  ) {
-            throw new IVException( Resource.EXPECTSTDCONTEXT );
+                                                  FlashFile flashFile ) throws IVException, java.io.IOException {
+        Object dsrc = readContext(surl, flashFile);
+        if( !(dsrc instanceof LineReader) ) {
+            throw new IVException(Resource.EXPECTSTDCONTEXT);
         }
 
-        DataSource ds = new DataSource( (LineReader) dsrc );
+        DataSource ds = new DataSource((LineReader) dsrc);
         return ds.getData();
     }
 
@@ -237,35 +228,28 @@ public abstract class ContextFactory
     public static Context createContext( Context parent,
                                          String surl,
                                          FlashFile flashFile,
-                                         boolean useRowStyle ) throws IVException, java.io.IOException
-    {
+                                         boolean useRowStyle ) throws IVException, java.io.IOException {
         // read context
-        Object dsrc = readContext( surl, flashFile );
+        Object dsrc = readContext(surl, flashFile);
 
-        if( dsrc instanceof LineReader )
-        {
+        if( dsrc instanceof LineReader ) {
             // Standard ( tabular text ) datasource
-            DataSource ds = new DataSource( (LineReader) dsrc );
+            DataSource ds = new DataSource((LineReader) dsrc);
 
-            StandardContext context = new StandardContext( parent );
+            StandardContext context = new StandardContext(parent);
 
-            if ( useRowStyle )
-            {
-                setStandardContextData( context, ds.getData(), 1 );
-            }
-            else
-            {
-                setStandardContextData( context, ds.getData() );
+            if( useRowStyle ) {
+                setStandardContextData(context, ds.getData(), 1);
+            } else {
+                setStandardContextData(context, ds.getData());
             }
 
             return context;
-        }
-        else
-        {
+        } else {
             try {
-                return XMLContext.newXMLContext(parent, XMLHelper.getNode((IVUrl)dsrc));
-            } catch ( Exception e ) {  // otherwise it requires xml libraries to be in classpath
-                throw new IVException( e );
+                return XMLContext.newXMLContext(parent, XMLHelper.getNode((IVUrl) dsrc));
+            } catch( Exception e ) {  // otherwise it requires xml libraries to be in classpath
+                throw new IVException(e);
             }
         }
     }
@@ -289,28 +273,24 @@ public abstract class ContextFactory
 
     public static void setStandardContextData( StandardContext context,
                                                String[][] data )
-        throws IVException
-    {
+            throws IVException {
         int j, k;
 
-        for ( j = 0; j < data[ 0 ].length && ! data[ 0 ][ j ].equalsIgnoreCase( "NAME" ); j++ );
+        for( j = 0; j<data[0].length && !data[0][j].equalsIgnoreCase("NAME"); j++ ) ;
 
-        if( j == data[0].length )
-        {
-            throw new IVException( Resource.COLNOTFOUNDCMD, new Object[] {"", "NAME", ""} );
+        if( j == data[0].length ) {
+            throw new IVException(Resource.COLNOTFOUNDCMD, new Object[]{"", "NAME", ""});
         }
 
-        for( k = 0; k < data[ 0 ].length && ! data[ 0 ][ k ].equalsIgnoreCase( "VALUE" ); k++ );
+        for( k = 0; k<data[0].length && !data[0][k].equalsIgnoreCase("VALUE"); k++ ) ;
 
-        if( k == data[ 0 ].length )
-        {
-            throw new IVException( Resource.COLNOTFOUNDCMD, new Object[] {"", "VALUE", ""} );
+        if( k == data[0].length ) {
+            throw new IVException(Resource.COLNOTFOUNDCMD, new Object[]{"", "VALUE", ""});
         }
 
-        for( int i = 1; i < data.length; i++ )
-        {
-            context.setValue( context.apply( data[i][j] ),
-                              context.apply( data[i][k] ) );
+        for( int i = 1; i<data.length; i++ ) {
+            context.setValue(context.apply(data[i][j]),
+                             context.apply(data[i][k]));
         }
     }
 
@@ -334,13 +314,10 @@ public abstract class ContextFactory
 
     public static void setStandardContextData( StandardContext context,
                                                String[][] data,
-                                               int row )
-        throws IVException
-    {
-        for ( int i = 0; i < data[ row ].length; i++ )
-        {
-            context.setValue( context.apply( data[ 0 ][ i ] ),
-                              context.apply( data[ row ][ i ] ) );
+                                               int row ) {
+        for( int i = 0; i<data[row].length; i++ ) {
+            context.setValue(context.apply(data[0][i]),
+                             context.apply(data[row][i]));
         }
     }
 }

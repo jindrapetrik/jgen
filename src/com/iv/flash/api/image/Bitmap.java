@@ -50,14 +50,14 @@
 
 package com.iv.flash.api.image;
 
-import java.io.*;
-import java.awt.geom.*;
-import com.iv.flash.util.*;
-import com.iv.flash.cache.*;
-import com.iv.flash.url.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.shape.*;
+import com.iv.flash.api.shape.FillStyle;
+import com.iv.flash.api.shape.Shape;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.*;
+
+import java.awt.geom.AffineTransform;
+import java.io.IOException;
 
 /**
  * Abstract class which represent image
@@ -81,12 +81,16 @@ public abstract class Bitmap extends FlashDef {
     /**
      * Return width of the bitmap in pixels
      */
-    public int getWidth() { return (int) getBounds().getWidth(); }
+    public int getWidth() {
+        return (int) getBounds().getWidth();
+    }
 
     /**
      * Return height of the bitmap in pixels
      */
-    public int getHeight() { return (int) getBounds().getHeight(); }
+    public int getHeight() {
+        return (int) getBounds().getHeight();
+    }
 
     /**
      * Return size of the image in bytes, which it's occupied in memory
@@ -100,7 +104,7 @@ public abstract class Bitmap extends FlashDef {
      * @return newly created instance (can be added to a frame)
      */
     public Instance newInstance() {
-        return newInstance( 0, 0, false, false );
+        return newInstance(0, 0, false, false);
     }
 
     /**
@@ -118,26 +122,26 @@ public abstract class Bitmap extends FlashDef {
         int bmHeight = getHeight()*20;
 
         Shape shape = new Shape();
-        shape.setFillStyle0( 0 );
+        shape.setFillStyle0(0);
 
         // Translate by -1/2 pixel (10 twips) to avoid Flash rendering
         // with top/left pixels duplicated and bottom right pixels truncated.
         AffineTransform fillMatrix = AffineTransform.getTranslateInstance(-10, -10);
         // Scale from twips to pixels
         fillMatrix.scale(20, 20);
-        shape.setFillStyle1( FillStyle.newClippedBitmap(this, fillMatrix) );
+        shape.setFillStyle1(FillStyle.newClippedBitmap(this, fillMatrix));
 
         shape.drawRectangle(0, 0, bmWidth, bmHeight);
-        shape.setBounds( GeomHelper.newRectangle(0, 0, bmWidth, bmHeight) );
+        shape.setBounds(GeomHelper.newRectangle(0, 0, bmWidth, bmHeight));
 
         AffineTransform myMatrix;
         if( scale ) {
-            myMatrix = AffineTransform.getScaleInstance( (double)width/bmWidth, (double)height/bmHeight );
+            myMatrix = AffineTransform.getScaleInstance((double) width/bmWidth, (double) height/bmHeight);
         } else {
             myMatrix = center? new AffineTransform(): null;
         }
         if( center ) {
-            myMatrix.translate( -bmWidth/2, -bmHeight/2 );
+            myMatrix.translate(-bmWidth/2, -bmHeight/2);
         }
 
         Instance inst = new Instance();
@@ -148,17 +152,15 @@ public abstract class Bitmap extends FlashDef {
     }
 
     public static Bitmap newBitmap( String fileName )
-        throws IVException, IOException
-    {
-        return newBitmap( IVUrl.newUrl(fileName) );
+            throws IVException, IOException {
+        return newBitmap(IVUrl.newUrl(fileName));
     }
 
     public static Bitmap newBitmap( IVUrl url )
-        throws IVException, IOException
-    {
-        Bitmap bitmap = newBitmap( Util.readUrl(url) );
+            throws IVException, IOException {
+        Bitmap bitmap = newBitmap(Util.readUrl(url));
         if( bitmap != null ) return bitmap;
-        throw new IVException( Resource.UNSUPMEDIA, new Object[] {url.getName()} );
+        throw new IVException(Resource.UNSUPMEDIA, new Object[]{url.getName()});
     }
 
     /**
@@ -185,8 +187,8 @@ public abstract class Bitmap extends FlashDef {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Bitmap)item).tagCode = tagCode;
+        super.copyInto(item, copier);
+        ((Bitmap) item).tagCode = tagCode;
         return item;
     }
 

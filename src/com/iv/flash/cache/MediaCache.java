@@ -50,11 +50,8 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.*;
-import com.iv.flash.util.*;
-import com.iv.flash.url.*;
-import java.util.*;
-import java.io.*;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.Util;
 
 public class MediaCache extends GenericCache {
 
@@ -76,20 +73,20 @@ public class MediaCache extends GenericCache {
      *
      * @param key cache key
      */
-     public static Object getMedia( IVUrl url ) {
-        return getMedia( url.getName() );
-     }
+    public static Object getMedia( IVUrl url ) {
+        return getMedia(url.getName());
+    }
 
     /**
      * Get cached media
      *
      * @param key cache key
      */
-     public static Object getMedia( String key ) {
-        CacheItem item = instance.getItem( key );
+    public static Object getMedia( String key ) {
+        CacheItem item = instance.getItem(key);
         if( item == null ) return null;
         return item.getObject();
-     }
+    }
 
     /**
      * Add media to cache
@@ -103,12 +100,12 @@ public class MediaCache extends GenericCache {
         // check whether we need to cache or not
         long lifespan = getSettings().getDefaultExpire();
         if( !getSettings().isForce() ) {
-            String gmcStr = url.getParameter( "gmc" );
+            String gmcStr = url.getParameter("gmc");
             if( gmcStr != null ) {
                 if( !Util.toBool(gmcStr, false) ) return;
-                String v = url.getParameter( "gme" );
+                String v = url.getParameter("gme");
                 if( v != null ) {
-                    lifespan = Util.toLong( v, -1L )*1000L;
+                    lifespan = Util.toLong(v, -1L)*1000L;
                 }
             } else {
                 if( !templCache ) return;
@@ -116,35 +113,41 @@ public class MediaCache extends GenericCache {
         }
         // yes, let's cache the media
         long now = System.currentTimeMillis();
-        if( lifespan <= 0 ) {
-            lifespan = Long.MAX_VALUE-now;
+        if( lifespan<=0 ) {
+            lifespan = Long.MAX_VALUE - now;
         }
         long expire = now + lifespan;
-        CacheItem item = new MediaCacheItem( url, media, size, now, expire, getSettings().isCheckModifiedSince() );
-        instance.addItem( item );
+        CacheItem item = new MediaCacheItem(url, media, size, now, expire, getSettings().isCheckModifiedSince());
+        instance.addItem(item);
     }
 
     protected boolean isModified( CacheItem item ) {
-        if( !getSettings().isCheckModifiedSince() ) return super.isModified( item );
+        if( !getSettings().isCheckModifiedSince() ) return super.isModified(item);
         MediaCacheItem it = (MediaCacheItem) item;
         it.getUrl().refresh();
         return it.lastModified() != it.getUrl().lastModified();
     }
 
     public static class MediaCacheItem extends CacheItem {
+
         private long lastModified = 0;
         private IVUrl url;
 
         public MediaCacheItem( IVUrl url, Object object, int size, long cacheTime, long expireAfter, boolean isCheckModifiedSince ) {
-            super( url.getName(), object, size, cacheTime, expireAfter );
+            super(url.getName(), object, size, cacheTime, expireAfter);
             this.url = url;
             if( isCheckModifiedSince ) {
                 this.lastModified = url.lastModified();
             }
         }
 
-        public IVUrl getUrl() { return url; }
-        public long lastModified() { return lastModified; }
+        public IVUrl getUrl() {
+            return url;
+        }
+
+        public long lastModified() {
+            return lastModified;
+        }
     }
 
 }

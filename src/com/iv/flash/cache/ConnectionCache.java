@@ -50,9 +50,8 @@
 
 package com.iv.flash.cache;
 
-import com.iv.flash.api.*;
-import java.util.*;
-import java.sql.*;
+import java.sql.Connection;
+import java.util.Hashtable;
 
 public final class ConnectionCache {
 

@@ -50,14 +50,15 @@
 
 package com.iv.flash.api;
 
-import java.awt.geom.*;
-
-import java.io.PrintStream;
-import com.iv.flash.parser.*;
-import com.iv.flash.util.*;
-import com.iv.flash.api.action.*;
-import com.iv.flash.commands.*;
+import com.iv.flash.api.action.ClipActions;
+import com.iv.flash.commands.GenericCommand;
 import com.iv.flash.context.Context;
+import com.iv.flash.parser.Parser;
+import com.iv.flash.util.*;
+
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.PrintStream;
 
 /**
  * Instance of flash definition
@@ -117,14 +118,14 @@ import com.iv.flash.context.Context;
  */
 public class Instance extends FlashObject {
 
-    public static final int HAS_CLIPACTIONS  = 0x80;
-    public static final int HAS_CLIP         = 0x40;
-    public static final int HAS_NAME         = 0x20;
-    public static final int HAS_RATIO        = 0x10;
+    public static final int HAS_CLIPACTIONS = 0x80;
+    public static final int HAS_CLIP = 0x40;
+    public static final int HAS_NAME = 0x20;
+    public static final int HAS_RATIO = 0x10;
     public static final int HAS_COLOR_TRANSF = 0x08;
-    public static final int HAS_MATRIX       = 0x04;
-    public static final int HAS_CHARACTER    = 0x02;
-    public static final int MOVE             = 0x01;
+    public static final int HAS_MATRIX = 0x04;
+    public static final int HAS_CHARACTER = 0x02;
+    public static final int MOVE = 0x01;
 
     /**
      * true if this instance just for changing an object properties,
@@ -177,7 +178,8 @@ public class Instance extends FlashObject {
      */
     public GenericCommand command;
 
-    public Instance() {}
+    public Instance() {
+    }
 
     public int getTag() {
         return Tag.PLACEOBJECT2;
@@ -194,8 +196,8 @@ public class Instance extends FlashObject {
         o.def = p.getDef(p.getUWord());
         o.depth = p.getUWord();
         o.matrix = p.getMatrix();
-        if( p.getPos() < p.getTagEndPos() ) {
-            o.cxform = CXForm.parse(p,false);
+        if( p.getPos()<p.getTagEndPos() ) {
+            o.cxform = CXForm.parse(p, false);
         }
         return o;
     }
@@ -235,7 +237,6 @@ public class Instance extends FlashObject {
         return o;
     }
 
-
     /**
      * Returns true if this is instance of a script
      *
@@ -271,7 +272,7 @@ public class Instance extends FlashObject {
      * @return copy of the script
      */
     public Script copyScript() {
-        def = ((Script)def).copyScript();
+        def = ((Script) def).copyScript();
         return (Script) def;
     }
 
@@ -316,12 +317,12 @@ public class Instance extends FlashObject {
 
         if( def instanceof Script ) {
             Script script = (Script) def;
-            if( script.getFrameCount() > 0 ) {
+            if( script.getFrameCount()>0 ) {
                 Frame frame = script.getFrameAt(0);
-                for( int i=0; i<frame.size(); i++ ) {
+                for( int i = 0; i<frame.size(); i++ ) {
                     FlashObject fo = frame.getFlashObjectAt(i);
                     if( fo instanceof Instance ) {
-                        FlashDef df = ((Instance)fo).getFirstNestedFlashDef(m);
+                        FlashDef df = ((Instance) fo).getFirstNestedFlashDef(m);
                         if( df != null ) return df;
                     } else if( fo instanceof FlashDef ) {
                         return (FlashDef) fo;
@@ -349,53 +350,53 @@ public class Instance extends FlashObject {
     }
 
     public void collectFonts( FontsCollector fc ) {
-        if( def != null ) def.collectFonts( fc );
+        if( def != null ) def.collectFonts(fc);
     }
 
     public void write( FlashOutput fob ) {
         int tagPos = fob.getPos();
         // quick guess: if name's length more than 8 or there are clip actions, we generate long tag
-        boolean longtag = (name != null && name.length() > 8) || actions != null;
+        boolean longtag = (name != null && name.length()>8) || actions != null;
         if( longtag ) {
             fob.skip(6);
         } else {
             fob.skip(2);
         }
-        int flags = (actions!= null? HAS_CLIPACTIONS : 0) |
-                    (def    != null? HAS_CHARACTER   : 0) |
-                    (matrix != null? HAS_MATRIX      : 0) |
-                    (cxform != null? HAS_COLOR_TRANSF: 0) |
-                    (name   != null? HAS_NAME        : 0) |
-                    (ratio  != -1  ? HAS_RATIO       : 0) |
-                    (clip   != -1  ? HAS_CLIP        : 0) |
-                    (isMove        ? MOVE            : 0);
+        int flags = (actions != null? HAS_CLIPACTIONS: 0)|
+                (def != null? HAS_CHARACTER: 0)|
+                (matrix != null? HAS_MATRIX: 0)|
+                (cxform != null? HAS_COLOR_TRANSF: 0)|
+                (name != null? HAS_NAME: 0)|
+                (ratio != -1? HAS_RATIO: 0)|
+                (clip != -1? HAS_CLIP: 0)|
+                (isMove? MOVE: 0);
         fob.writeByte(flags);
         fob.writeWord(depth);
-        if( def    != null ) fob.writeDefID(def);
+        if( def != null ) fob.writeDefID(def);
         if( matrix != null ) fob.write(matrix);
         if( cxform != null ) cxform.write(fob);
-        if( ratio  != -1   ) fob.writeWord(ratio);
-        if( clip   != -1   ) fob.writeWord(clip);
-        if( name   != null ) fob.writeStringZEncoded(name);
-        if( actions!= null ) actions.write(fob);
+        if( ratio != -1 ) fob.writeWord(ratio);
+        if( clip != -1 ) fob.writeWord(clip);
+        if( name != null ) fob.writeStringZEncoded(name);
+        if( actions != null ) actions.write(fob);
 
         if( longtag ) {
-            fob.writeLongTagAt( Tag.PLACEOBJECT2, fob.getPos()-tagPos-6, tagPos );
+            fob.writeLongTagAt(Tag.PLACEOBJECT2, fob.getPos() - tagPos - 6, tagPos);
         } else {
-            fob.writeShortTagAt( Tag.PLACEOBJECT2, fob.getPos()-tagPos-2, tagPos );
+            fob.writeShortTagAt(Tag.PLACEOBJECT2, fob.getPos() - tagPos - 2, tagPos);
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Instance: depth="+depth );
-        if( matrix != null ) out.println( indent+"     "+matrix.toString() );
-        if( cxform != null ) cxform.printContent(out, indent+"    ");
-        if( def != null ) out.println( indent+"    charID="+def.getID() );
-        if( ratio != -1 ) out.println( indent+"    ratio="+ratio );
-        if( clip != -1 ) out.println( indent+"    clip="+clip );
-        if( name != null ) out.println( indent+"    name="+name );
-        if( actions != null ) actions.printContent( out, indent+"    " );
-        if( command != null ) command.printContent( out, indent );
+        out.println(indent + "Instance: depth=" + depth);
+        if( matrix != null ) out.println(indent + "     " + matrix.toString());
+        if( cxform != null ) cxform.printContent(out, indent + "    ");
+        if( def != null ) out.println(indent + "    charID=" + def.getID());
+        if( ratio != -1 ) out.println(indent + "    ratio=" + ratio);
+        if( clip != -1 ) out.println(indent + "    clip=" + clip);
+        if( name != null ) out.println(indent + "    name=" + name);
+        if( actions != null ) actions.printContent(out, indent + "    ");
+        if( command != null ) command.printContent(out, indent);
     }
 
     protected boolean _isConstant() {
@@ -422,23 +423,23 @@ public class Instance extends FlashObject {
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        super.copyInto( item, copier );
-        ((Instance)item).matrix = matrix!=null? (AffineTransform) matrix.clone(): null;
-        ((Instance)item).cxform = cxform!=null? (CXForm) cxform.getCopy(copier): null;
-        ((Instance)item).isMove = isMove;
-        ((Instance)item).ratio = ratio;
-        ((Instance)item).clip = clip;
-        ((Instance)item).depth = depth;
-        ((Instance)item).name = name;
-        ((Instance)item).actions = actions != null? (ClipActions) actions.getCopy( copier ): null;
-        ((Instance)item).def = copier.copy(def);
-        GenericCommand myCommand = command!=null? (GenericCommand) command.getCopy(copier): null;
-        if( myCommand != null ) myCommand.setInstance((Instance)item);
-        ((Instance)item).command = myCommand;
+        super.copyInto(item, copier);
+        ((Instance) item).matrix = matrix != null? (AffineTransform) matrix.clone(): null;
+        ((Instance) item).cxform = cxform != null? (CXForm) cxform.getCopy(copier): null;
+        ((Instance) item).isMove = isMove;
+        ((Instance) item).ratio = ratio;
+        ((Instance) item).clip = clip;
+        ((Instance) item).depth = depth;
+        ((Instance) item).name = name;
+        ((Instance) item).actions = actions != null? (ClipActions) actions.getCopy(copier): null;
+        ((Instance) item).def = copier.copy(def);
+        GenericCommand myCommand = command != null? (GenericCommand) command.getCopy(copier): null;
+        if( myCommand != null ) myCommand.setInstance((Instance) item);
+        ((Instance) item).command = myCommand;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Instance(), copier );
+        return copyInto(new Instance(), copier);
     }
 }

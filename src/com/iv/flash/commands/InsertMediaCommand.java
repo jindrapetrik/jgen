@@ -50,17 +50,15 @@
 
 package com.iv.flash.commands;
 
-import java.io.*;
-import java.awt.geom.*;
-import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-import com.iv.flash.api.image.*;
-import com.iv.flash.api.shape.*;
-import com.iv.flash.util.*;
-import com.iv.flash.cache.*;
-import com.iv.flash.url.*;
-
+import com.iv.flash.api.image.Bitmap;
 import com.iv.flash.context.Context;
+import com.iv.flash.url.IVUrl;
+import com.iv.flash.util.*;
+
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
 
 /**
  * Insert Media generator command<BR>
@@ -77,27 +75,28 @@ import com.iv.flash.context.Context;
  */
 public class InsertMediaCommand extends GenericCommand {
 
-    private static final int ALWAYS_SCALE   = 0;
-    private static final int NEVER_SCALE    = 1;
+    private static final int ALWAYS_SCALE = 0;
+    private static final int NEVER_SCALE = 1;
     private static final int IFNEEDED_SCALE = 2;
 
-    public InsertMediaCommand() {}
+    public InsertMediaCommand() {
+    }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
-        String filename = getParameter( context, "filename", "" );
-        boolean cache   = getBoolParameter( context, "cache", false );
-        boolean expand  = getBoolParameter( context, "expand", false );
-        int scaletox    = getIntParameter( context, "scalex", -1 ) * 20;
-        int scaletoy    = getIntParameter( context, "scaley", -1 ) * 20;
-        String halign   = getParameter( context, "halign", "left" );
-        String valign   = getParameter( context, "valign", "top" );
-        boolean mask    = getBoolParameter( context, "mask", false );
+        String filename = getParameter(context, "filename", "");
+        boolean cache = getBoolParameter(context, "cache", false);
+        boolean expand = getBoolParameter(context, "expand", false);
+        int scaletox = getIntParameter(context, "scalex", -1)*20;
+        int scaletoy = getIntParameter(context, "scaley", -1)*20;
+        String halign = getParameter(context, "halign", "left");
+        String valign = getParameter(context, "valign", "top");
+        boolean mask = getBoolParameter(context, "mask", false);
         boolean scaleproport = getBoolParameter(context, "scaleproport", false);
         //    String export = context.apply( getParameter("export","JPEG") );
         //    String quality = context.apply( getParameter("quality","80") );
-        String instancename = getParameter( context, "instancename" );
+        String instancename = getParameter(context, "instancename");
 
-        String mypscale  = getParameter(context, "scale", "always");
+        String mypscale = getParameter(context, "scale", "always");
 
         boolean neverScale = mypscale.equalsIgnoreCase("never") || mypscale.equalsIgnoreCase("false");
         boolean ifNeededScale = mypscale.equalsIgnoreCase("if needed");
@@ -107,12 +106,12 @@ public class InsertMediaCommand extends GenericCommand {
 
         IVUrl url = IVUrl.newUrl(filename, file);
 
-        Object media = null;
+        Object media;
 
         try {
             media = file.addExternalMedia(url, cache);
         } catch( IOException e ) {
-            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[]{url.getName(), getCommandName()}, e);
         }
 
         Script script;
@@ -121,7 +120,7 @@ public class InsertMediaCommand extends GenericCommand {
         if( media instanceof FlashFile ) {
             // insert flash movie
             FlashFile flashFile = (FlashFile) media;
-            synchronized(flashFile) {
+            synchronized( flashFile ) {
                 script = flashFile.getMainScript();
                 script.resetMain();
                 if( flashFile.isTemplate() ) {
@@ -139,7 +138,7 @@ public class InsertMediaCommand extends GenericCommand {
             if( expand ) {
                 // create new frames if needed
                 int myTotal = script.getFrameCount();
-                parent.getFrameAt(frameNum+myTotal-1);
+                parent.getFrameAt(frameNum + myTotal - 1);
             }
 
         } else {
@@ -151,10 +150,10 @@ public class InsertMediaCommand extends GenericCommand {
 
             script = inst.copyScript();
             Frame myFrame = script.newFrame();
-            myFrame.addInstance( myInst, 1 );
+            myFrame.addInstance(myInst, 1);
         }
 
-        inst.setScript( script );
+        inst.setScript(script);
 
         // add mask if needed
         if( mask ) {
@@ -162,7 +161,7 @@ public class InsertMediaCommand extends GenericCommand {
         }
 
         Rectangle2D winBounds = GeomHelper.getTransformedSize(inst.matrix,
-                                    GeomHelper.newRectangle(-1024, -1024, 2048, 2048));
+                                                              GeomHelper.newRectangle(-1024, -1024, 2048, 2048));
         int winWidth = (int) winBounds.getWidth();
         int winHeight = (int) winBounds.getHeight();
 
@@ -171,28 +170,28 @@ public class InsertMediaCommand extends GenericCommand {
         double scaleX, scaleY, translateX, translateY;
 
         scaleX = scaleY = 1.0;
-        if( scaletox >= 0 || scaletoy >= 0 ) {
+        if( scaletox>=0 || scaletoy>=0 ) {
 
-            if( scaletox >= 0 ) {
-                if( !ifNeededScale || width > scaletox ) {
-                    scaleX = scaletox / width;
+            if( scaletox>=0 ) {
+                if( !ifNeededScale || width>scaletox ) {
+                    scaleX = scaletox/width;
                     width = scaletox;
                 }
             }
 
-            if( scaletoy >= 0 ) {
-                if( !ifNeededScale || height > scaletoy ) {
-                    scaleY = scaletoy / height;
+            if( scaletoy>=0 ) {
+                if( !ifNeededScale || height>scaletoy ) {
+                    scaleY = scaletoy/height;
                     height = scaletoy;
                 }
             }
 
             if( scaleproport ) {
-                if( scaletox < 0 ) {
+                if( scaletox<0 ) {
                     scaleX = scaleY;
                     width = scaleX*width;
                 }
-                if( scaletoy < 0 ) {
+                if( scaletoy<0 ) {
                     scaleY = scaleX;
                     height = scaleY*height;
                 }
@@ -201,7 +200,7 @@ public class InsertMediaCommand extends GenericCommand {
             if( scaleproport ) {
                 scaleX = winWidth/width;
                 scaleY = winHeight/height;
-                if( scaleX < scaleY ) {
+                if( scaleX<scaleY ) {
                     scaleY = scaleX;
                 } else {
                     scaleX = scaleY;
@@ -214,11 +213,11 @@ public class InsertMediaCommand extends GenericCommand {
                 deScale = false;
             }
         } else if( ifNeededScale ) {
-            if( width > winWidth || height > winHeight ) {
+            if( width>winWidth || height>winHeight ) {
                 scaleX = winWidth/width;
                 scaleY = winHeight/height;
                 if( scaleproport ) {
-                    if( scaleX < scaleY ) {
+                    if( scaleX<scaleY ) {
                         scaleY = scaleX;
                     } else {
                         scaleX = scaleY;
@@ -232,29 +231,29 @@ public class InsertMediaCommand extends GenericCommand {
         if( deScale ) {
 
             // horizontal alignment
-            if( halign.equalsIgnoreCase( "left" ) ) {
+            if( halign.equalsIgnoreCase("left") ) {
                 translateX = -winWidth/2;
-            } else if( halign.equalsIgnoreCase( "right" ) ) {
-                translateX = -width+winWidth/2;
+            } else if( halign.equalsIgnoreCase("right") ) {
+                translateX = -width + winWidth/2;
             } else {    // center
                 translateX = -width/2;
             }
 
             // vertical alignment
-            if( valign.equalsIgnoreCase( "top" ) ) {
+            if( valign.equalsIgnoreCase("top") ) {
                 translateY = -winHeight/2;
-            } else if( valign.equalsIgnoreCase( "bottom" ) ) {
-                translateY = -height+winHeight/2;
+            } else if( valign.equalsIgnoreCase("bottom") ) {
+                translateY = -height + winHeight/2;
             } else {    // center
                 translateY = -height/2;
             }
 
-            GeomHelper.deScaleMatrix( inst.matrix );
+            GeomHelper.deScaleMatrix(inst.matrix);
         } else {
             translateX = translateY = -1024.0;
         }
 
-        inst.matrix.concatenate( new AffineTransform(scaleX,0,0,scaleY,translateX,translateY) );
+        inst.matrix.concatenate(new AffineTransform(scaleX, 0, 0, scaleY, translateX, translateY));
 
         if( instancename != null ) {
             inst.name = instancename;

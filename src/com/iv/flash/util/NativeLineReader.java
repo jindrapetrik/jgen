@@ -68,7 +68,7 @@ public class NativeLineReader implements LineReader {
     }
 
     public String readLine() {
-        if( cur >= s.length() ) return null;
+        if( cur>=s.length() ) return null;
         int end = s.indexOf('\n', cur);
         if( end == -1 ) {
             end = s.indexOf('\r', cur);
@@ -76,9 +76,10 @@ public class NativeLineReader implements LineReader {
                 end = s.length();
         }
         String res = s.substring(cur, end);
-        cur = end+1;
+        cur = end + 1;
         return res;
     }
 
-    public void close() {}
+    public void close() {
+    }
 }

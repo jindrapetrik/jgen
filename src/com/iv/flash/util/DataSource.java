@@ -50,7 +50,7 @@
 
 package com.iv.flash.util;
 
-import java.io.*;
+import java.io.IOException;
 
 /**
  * Simple text datasource.<P>
@@ -66,10 +66,11 @@ public class DataSource {
 
     private LineReader reader;
 
-    public DataSource() {}
+    public DataSource() {
+    }
 
     public DataSource( LineReader reader ) {
-        setReader( reader );
+        setReader(reader);
     }
 
     protected void setReader( LineReader reader ) {
@@ -86,19 +87,21 @@ public class DataSource {
 
             String token;
             Tokenizer t = new Tokenizer(line);
-            while( (token=t.getToken()) != null ) {
-                curLine.addElement( Util.processEscapes(token) );
+            while( (token = t.getToken()) != null ) {
+                curLine.addElement(Util.processEscapes(token));
             }
 
-            if( curLine.size() > 0 ) {
+            if( curLine.size()>0 ) {
                 int size = curLine.size();
-                if( lines.size() > 0 ) {
-                    int s = ((String[])lines.elementAt(0)).length;
-                    if( s > size ) size = s;
+                if( lines.size()>0 ) {
+                    int s = ((String[]) lines.elementAt(0)).length;
+                    if( s>size ) size = s;
                 }
                 String[] sa = new String[size];
                 curLine.copyInto(sa);
-                for( int k=curLine.size(); k<size; k++ ) { sa[k] = ""; }
+                for( int k = curLine.size(); k<size; k++ ) {
+                    sa[k] = "";
+                }
                 lines.addElement(sa);
             }
 
