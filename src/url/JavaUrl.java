@@ -119,12 +119,18 @@ public class JavaUrl extends IVUrl {
     }
 
     public InputStream getInputStream() throws IOException {
+        InputStream is = null;
         try {
             Method getStream = clazz.getMethod("getStream", new Class [] { Hashtable.class } );
-            return (InputStream) getStream.invoke( null, new Object[] { parms } );
+            is = (InputStream) getStream.invoke( null, new Object[] { parms } );
         } catch( Exception e ) {
             throw new IOException( e.getLocalizedMessage() );
         }
+        // fgjava: urls are allowed to return a null stream
+        // http://www.macromedia.com/go/15196
+        if (is == null)
+            throw new IOException("null input stream");
+        return is;
     }
 
 }
