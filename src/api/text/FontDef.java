@@ -60,7 +60,7 @@ import java.io.*;
 /**
  * Instance of Font in particular flash file.
  * <p>
- * There are may be several instances of one font in one file.
+ * There may be several instances of one font in one file.
  *
  * @author Dmitry Skavish
  */

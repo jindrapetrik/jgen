@@ -208,28 +208,35 @@ public final class Font {
     public static final int ITALIC        = 0x0002;
     public static final int BOLD          = 0x0001;
 
-    public int flags;
-    public String fontName;
-    public byte[] fileBuffer;
-    public int[] glyphOffsets;
-    public int[] codeTable;
-    public int blankPos = 0;
-    public int[] advanceTable;
-    public byte[] boundsBuffer;
-    public int boundsOffset;
-    public int boundsLength;
-    public int ascent;
-    public int descent;
-    public int leading;
+    public int flags;               // flags
+    public String fontName;         // font name
+    public byte[] fileBuffer;       // glyph buffer
+    public int[] glyphOffsets;      // offsets of glyphs in glyph buffer
+    public int[] codeTable;         // array of all characters of the font
+    public int blankPos = 0;        // index of 'space'
+    public int[] advanceTable;      // advance values for coresponding characters
+    public int ascent;              // ascent of the font
+    public int descent;             // descent of the font
+    public int leading;             // leading of the font
     // kerning tables
-    public int[] kernLeftCodes;
-    public int[] kernRightCodes;
-    public int[] kernAdjustment;
+    public int[] kernLeftCodes;     // left characters in kerning table
+    public int[] kernRightCodes;    // right characters in kerning table
+    public int[] kernAdjustment;    // adjustment for left-right characters pair in kerning table
+    // not used stuff
+    public byte[] boundsBuffer;     // bounds buffer
+    public int boundsOffset;        // offset of bounds table in bounds buffer
+    public int boundsLength;        // length of bounds table in bounds buffer
 
     public Font() {
         init( null );
     }
 
+    /**
+     * Creates empty font of given name.
+     *
+     * @param fontName name of the created font
+     * @return created empty font
+     */
     public static Font createDummyFont( String fontName ) {
         Font f = new Font();
         f.init( fontName );
@@ -246,12 +253,24 @@ public final class Font {
         glyphOffsets = new int[] { 0, 0 };
     }
 
+    /**
+     * Returns size of glyphs table.
+     * <P>
+     * Since glyph table has one additional element to hold
+     * offset after the last element then number of glyphs of the font
+     * is one less than the size of the glyph table.
+     *
+     * @return number of glyphs + 1
+     */
     public int getNGlyph() {
         return glyphOffsets.length;
     }
 
     /**
-     * Return index of given char in codeTable
+     * Returns index of given character in codetable.
+     *
+     * @param ch     specified character index of which is to be returned
+     * @return index of specified character or -1 if there is no such character
      */
     public int getIndex( int ch ) {
         try {
@@ -265,10 +284,21 @@ public final class Font {
         return -1;
     }
 
+    /**
+     * Returns font name
+     *
+     * @return font name
+     */
     public String getFontName() {
         return fontName;
     }
 
+    /**
+     * Returns advance value for the character at specified index.
+     *
+     * @param idx    index of character advance value of which is to be returned
+     * @return advance value at specified index
+     */
     public int getAdvanceValue( int idx ) {
         try {
             return advanceTable[idx];
@@ -277,7 +307,16 @@ public final class Font {
         }
     }
 
-    // MAY BE IMPROVED BY USING BINARY SEARCH !!!!!!!!!!!!
+
+    /**
+     * Return adjustment from kerning table for specified pair of characters
+     * <p>
+     * MAY BE IMPROVED BY USING BINARY SEARCH !!!!!!!!!!!!
+     *
+     * @param ch_left  left character
+     * @param ch_right right character
+     * @return adjustment value for the pair of character
+     */
     public int getKerning( int ch_left, int ch_right ) {
         for( int i=0; i<kernLeftCodes.length; i++ ) {
             if( ch_left == kernLeftCodes[i] &&
@@ -286,6 +325,24 @@ public final class Font {
             }
         }
         return 0;
+    }
+
+    /**
+     * Returns approximate size in bytes occupied by this font
+     * <p>
+     * Used mainly in caching algorithm.
+     *
+     * @return size of this font in bytes
+     */
+    public int getFontSize() {
+        int size = fileBuffer.length;
+        if( codeTable != null ) size += codeTable.length*4;
+        if( advanceTable != null ) size += advanceTable.length*4;
+        if( kernLeftCodes != null ) size += kernLeftCodes.length*4;
+        if( kernRightCodes != null ) size += kernRightCodes.length*4;
+        if( kernAdjustment != null ) size += kernAdjustment.length*4;
+        if( boundsBuffer != null && boundsBuffer != fileBuffer ) size += boundsBuffer.length;
+        return size;
     }
 
     public void printContent( PrintStream out, String indent, int id ) {
@@ -316,16 +373,6 @@ public final class Font {
                 out.println( indent+"    "+"["+Util.toPrint((char)lc)+"] --> ["+Util.toPrint((char)rc)+"] = "+ad );
             }
         }
-    }
-
-    public int getFontSize() {
-        int size = fileBuffer.length;
-        if( codeTable != null ) size += codeTable.length*4;
-        if( advanceTable != null ) size += advanceTable.length*4;
-        if( kernLeftCodes != null ) size += kernLeftCodes.length*4;
-        if( kernRightCodes != null ) size += kernRightCodes.length*4;
-        if( kernAdjustment != null ) size += kernAdjustment.length*4;
-        return size;
     }
 
     public void copyTo( Font font ) {
