@@ -68,7 +68,7 @@ public final class RemoveObject extends FlashObject {
     public FlashDef def;
     public int depth;
 
-    public RemoveObject()   {}
+    public RemoveObject() {}
 
     public int getTag() {
         if( def != null ) return Tag.REMOVEOBJECT;
@@ -92,7 +92,6 @@ public final class RemoveObject extends FlashObject {
         // placeobject had to to the job, so we don't need it (do we?)
         // if( def != null ) dc.addDep( def );
     }
-
 
     public void write( FlashOutput fob ) {
         if( def != null ) {

@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,6 +54,24 @@ import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import java.io.PrintStream;
 
+/**
+ * Stylechange record.
+ * <P>
+ * The style change record is a non-edge record. It can be used to:
+ * <UL>
+ * <LI>Select a fill or line style for drawing
+ * <LI>Move the current drawing position (without drawing)
+ * <LI>Replace the current fill and line style arrays with a new set of styles
+ * </UL>
+ * Because fill and line styles often change at the start of a new path,
+ * it is useful to perform more than one action in a single record.
+ * For example, say a DefineShape tag defines a red circle and a blue square.
+ * After the circle is closed, it is necessary to move the drawing position,
+ * and replace the red fill with the blue fill. The style change record can achieve
+ * this with a single shape-record.
+ *
+ * @author Dmitry Skavish
+ */
 public final class StyleChangeRecord extends FlashItem {
 
     public static final int NEW_STYLES = 0x10;

@@ -96,9 +96,9 @@ public class JGExample2 extends JGExample {
     public static void main( String[] args ) {
         init();
         try {
-			String filename = "test.jpg";
-			if (args.length > 0)
-				filename = args[0];
+            String filename = "test.jpg";
+            if (args.length > 0)
+                filename = args[0];
             JGExample ex = new JGExample2( filename );
         } catch( Exception e ) {
             Log.log(e);

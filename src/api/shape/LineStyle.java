@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,28 +54,70 @@ import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import java.io.PrintStream;
 
+/**
+ * A line style represents a width and color of a line.
+ * <P>
+ * Notes:
+ * <OL>
+ * <LI>All lines in SWF have rounded joins and end-caps.
+ *     Different join styles and end styles can be simulated with
+ *     a very narrow shape that looks identical to the desired stroke.
+ * <LI>SWF has no native support for dashed or dotted line styles.
+ *     A dashed line can be simulated by breaking up the path into a series of short lines.
+ * </OL>
+ *
+ * @author Dmitry Skavish
+ */
 public final class LineStyle extends FlashItem {
 
-    private int width;
-    private AlphaColor color;
+    private int width;              // width of this line style
+    private AlphaColor color;       // color of this line style
 
     public LineStyle() {}
 
+    /**
+     * Creates line style of specified color and width
+     *
+     * @param width  width in twixels
+     * @param color  line color
+     */
     public LineStyle( int width, AlphaColor color ) {
         setWidth( width );
         setColor( color );
     }
 
+    /**
+     * Returns width of this linestyle.
+     *
+     * @return width of this linestyle in twixels.
+     */
     public int getWidth() {
         return width;
     }
+
+    /**
+     * Sets width of this linestyle
+     *
+     * @param width  width of this linestyle in twixels
+     */
     public void setWidth( int width ) {
         this.width = width;
     }
 
+    /**
+     * Returns color of this linestyle
+     *
+     * @return color of this linestyle
+     */
     public AlphaColor getColor() {
         return color;
     }
+
+    /**
+     * Sets color of this linestyle
+     *
+     * @param color  specified color
+     */
     public void setColor( AlphaColor color ) {
         this.color = color;
     }

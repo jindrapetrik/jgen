@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,23 +54,56 @@ import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import java.io.PrintStream;
 
+/**
+ * This object represents collection of shape styles.
+ *
+ * @author Dmitry Skavish
+ */
 public final class ShapeStyle extends FlashItem {
 
+    /**
+     * Vector of {@link FillStyle}s records
+     */
     public IVVector fillStyles = new IVVector();
+
+    /**
+     * Vector of {@link LineStyle}s records.
+     */
     public IVVector lineStyles = new IVVector();
 
+    /**
+     * Creates empty shapestyle
+     */
     public ShapeStyle() {}
 
+    /**
+     * Adds new fillstyle to this array.
+     *
+     * @param fs     new fillstyle to be added
+     * @return index of added fillstyle
+     */
     public int addFillStyle( FillStyle fs ) {
         fillStyles.addElement(fs);
         return fillStyles.size();
     }
 
+    /**
+     * Adds new linestyle to this array.
+     *
+     * @param ls     new linestyle to be added
+     * @return index of added linestyle
+     */
     public int addLineStyle( LineStyle ls ) {
         lineStyles.addElement(ls);
         return lineStyles.size();
     }
 
+    /**
+     * Returns index of specified fillstyle
+     *
+     * @param fs     fillstyle which index is to be returned
+     * @return index of specified fillstyle or -1
+     */
     public int getFillStyleIndex( FillStyle fs ) {
         for( int i=0; i<fillStyles.size(); i++ ) {
             FillStyle ffs = (FillStyle) fillStyles.elementAt(i);
@@ -75,6 +112,12 @@ public final class ShapeStyle extends FlashItem {
         return -1;
     }
 
+    /**
+     * Returns index of specified linestyle
+     *
+     * @param ls     linestyle which index is to be returned
+     * @return index of specified linestyle or -1
+     */
     public int getLineStyleIndex( LineStyle ls ) {
         for( int i=0; i<lineStyles.size(); i++ ) {
             LineStyle lls = (LineStyle) lineStyles.elementAt(i);
@@ -83,10 +126,20 @@ public final class ShapeStyle extends FlashItem {
         return -1;
     }
 
+    /**
+     * Returns maximum number of bits required to hold fillstyles' indexes
+     *
+     * @return maximum number of bits required to hold fillstyles' indexes
+     */
     public int calcNFillBits() {
         return Util.getMinBitsU( fillStyles.size() );
     }
 
+    /**
+     * Returns maximum number of bits required to hold linestyles' indexes
+     *
+     * @return maximum number of bits required to hold linestyles' indexes
+     */
     public int calcNLineBits() {
         return Util.getMinBitsU( lineStyles.size() );
     }

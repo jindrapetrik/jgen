@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,32 +55,124 @@ import com.iv.flash.util.*;
 import com.iv.flash.api.*;
 import java.io.PrintStream;
 
+/**
+ * Shape.
+ * <P>
+ * Shapes are defined by a list of edges called a path. A path may be closed - where the start
+ * and end of the path meet to close the figure, or open - where the path forms an
+ * open-ended stroke. A path may contain a mixture of straight edges, curved edges, and
+ * "pen up and move" commands.  The latter allows multiple disconnected figures to be
+ * described by a single shape structure. (see MoveTo flag)
+ * <P>
+ * A fill style defines the appearance of an area enclosed by a path. Fill styles supported
+ * by SWF include a color, a gradient, or a bitmapped image.<BR>
+ * A line style defines the appearance of the outline of a path. The line style may be a stroke
+ * of any thickness and color.
+ * <P>
+ * SWF format allows each edge to have its own line and fill style.
+ * This can have unpredictable results when fill styles change in the middle of a path.
+ * <P>
+ * Flash also supports two fill styles per edge, one for each side of the edge:
+ * FillStyle0 and FillStyle1. FillStyle0 should always be used first and then
+ * FillStyle1 if the shape is filled on both sides of the edge.
+ * <P>
+ * A shape is comprised of the following elements:
+ * <UL>
+ * <LI>CharacterId - A 16-bit value that uniquely identifies this shape as a
+ *     'character' in the dictionary.  The CharacterId can be referred to in
+ *     control tags such as PlaceObject. Characters can be re-used and combined
+ *     with other characters to make more complex shapes.
+ * <LI>Bounding box - The rectangle that completely encloses the shape.
+ * <LI>Fill style array - A list of all the fill styles used in a shape.
+ * <LI>Line style array - A list of all the line styles used in a shape.
+ * <LI>Shape-record array - A list of shape-records.  Shape-records can define straight
+ *     or curved edges, style changes, or move the drawing position.
+ * </UL>
+ * Note: Line and fill styles are defined once only, and may be used (and re-used) by
+ * any of the edges in the shape.
+ * <p>
+ * Note that objects of this class will always be generated as DefineShape3 tags which
+ * means that all the colors used in the shape (in line and fillstyles) have to be AlphaColors!
+ *
+ * @author Dmitry Skavish
+ */
 public final class Shape extends FlashDef {
 
-    private ShapeStyle shapeStyle = new ShapeStyle();
-    private IVVector shapeRecords = new IVVector();
-    private Rect bounds;
+    private ShapeStyle shapeStyle = new ShapeStyle();   // collection of fill and line styles
+    private IVVector shapeRecords = new IVVector();     // collection of shape records
+    private Rect bounds;                                // bounding box of this shape
 
-    // temp
+    // temp variables used to track pen movement
     private int lastX = Integer.MAX_VALUE;
     private int lastY = Integer.MAX_VALUE;
 
-    public Shape()	{}
+    /**
+     * Creates new empty shape
+     */
+    public Shape() {}
 
+    /**
+     * Returns vector of shape records.
+     *
+     * @return vector of shape records
+     */
+    public IVVector getShapeRecords() {
+        return shapeRecords;
+    }
+
+    /**
+     * Returns array of shape styles
+     *
+     * @return object representing array of shape styles
+     */
+    public ShapeStyle getShapeStyle() {
+        return shapeStyle;
+    }
+
+    /**
+     * Adds specified fill style to the array of shape styles.
+     * <p>
+     * Note: colors used in the specified fillstyle have to be AlphaColors
+     *
+     * @param fillStyle specified fill style
+     * @return index of added fill style in the array
+     */
     public int addFillStyle( FillStyle fillStyle ) {
         return shapeStyle.addFillStyle( fillStyle );
     }
 
+    /**
+     * Adds specified line style to the array of shape styles
+     * <p>
+     * Note: colors used in the specified linestyle have to be AlphaColors
+     *
+     * @param lineStyle specified line style
+     * @return index of added line style in the array
+     */
     public int addLineStyle( LineStyle lineStyle ) {
         return shapeStyle.addLineStyle( lineStyle );
     }
 
+    /**
+     * Draws curve record.
+     *
+     * @param cx     X control point
+     * @param cy     Y control point
+     * @param ax     X anchor point
+     * @param ay     Y anchor point
+     */
     public void curveTo( int cx, int cy, int ax, int ay ) {
         shapeRecords.addElement( new CurvedEdgeRecord(cx-lastX,cy-lastY,ax-cx,ay-cy) );
         lastX = ax;
         lastY = ay;
     }
 
+    /**
+     * Draws a straight line from current position to the specified one.
+     *
+     * @param x      X coordinate draw the line to
+     * @param y      Y coordinate draw the line to
+     */
     public void lineTo( int x, int y ) {
         int dx = x-lastX;
         int dy = y-lastY;
@@ -91,11 +187,32 @@ public final class Shape extends FlashDef {
         lastY = y;
     }
 
+    /**
+     * Draws a straight line specified by its both ends.
+     * <P>
+     * Moves pen to start of the line (if needed) and draws
+     * the line to its end.
+     *
+     * @param x1     X of the beginning of the line
+     * @param y1     Y of the beginning of the line
+     * @param x2     X of the end of the line
+     * @param y2     Y of the end of the line
+     */
     public void line( int x1, int y1, int x2, int y2 ) {
         if( lastX != x1 || lastY != y1 ) moveTo( x1, y1 );
         lineTo( x2, y2 );
     }
 
+    /**
+     * Draws a rectangle specified by its top-left and bottom-right corners.
+     * <p>
+     * Draws up to four lines.
+     *
+     * @param x1     leftmost X
+     * @param y1     topmost Y
+     * @param x2     rightmost X
+     * @param y2     bottommost Y
+     */
     public void rectangle( int x1, int y1, int x2, int y2 ) {
         line( x1, y1, x2, y1 );
         line( x2, y1, x2, y2 );
@@ -103,10 +220,23 @@ public final class Shape extends FlashDef {
         line( x1, y2, x1, y1 );
     }
 
+    /**
+     * Draws a rectangle specified by {@link Rect} structure.
+     * <p>
+     * Draws up to four lines.
+     *
+     * @param r      specified rectangle
+     */
     public void rectangle( Rect r ) {
         rectangle( r.getXMin(), r.getYMin(), r.getXMax(), r.getYMax() );
     }
 
+    /**
+     * Moves pen to the specified position.
+     *
+     * @param x      new current X
+     * @param y      new current Y
+     */
     public void moveTo( int x, int y ) {
         StyleChangeRecord sc = getStyleChange();
         sc.addFlags( StyleChangeRecord.MOVETO );
@@ -116,6 +246,17 @@ public final class Shape extends FlashDef {
         lastY = y;
     }
 
+    /**
+     * Sets specified fillstyle as current fillstyle0.
+     * <P>
+     * If the specified fillstyle is not in the shapestyle array
+     * then it's added, if it's already there it's reused.
+     * <p>
+     * Note: colors used in the specified fillstyle have to be AlphaColors
+     *
+     * @param fillStyle specified fillstyle
+     * @return index of specified fillstyle in the shapestyle array
+     */
     public int setFillStyle0( FillStyle fillStyle ) {
         int fs = shapeStyle.getFillStyleIndex( fillStyle );
         if( fs == -1 ) fs = addFillStyle( fillStyle );
@@ -123,6 +264,17 @@ public final class Shape extends FlashDef {
         return fs;
     }
 
+    /**
+     * Sets specified fillstyle as current fillstyle1.
+     * <P>
+     * If the specified fillstyle is not in the shapestyle array
+     * then it's added, if it's already there it's reused.
+     * <p>
+     * Note: colors used in the specified fillstyle have to be AlphaColors
+     *
+     * @param fillStyle specified fillstyle
+     * @return index of specified fillstyle in the shapestyle array
+     */
     public int setFillStyle1( FillStyle fillStyle ) {
         int fs = shapeStyle.getFillStyleIndex( fillStyle );
         if( fs == -1 ) fs = addFillStyle( fillStyle );
@@ -130,6 +282,17 @@ public final class Shape extends FlashDef {
         return fs;
     }
 
+    /**
+     * Sets specified linestyle as current linestyle.
+     * <P>
+     * If the specified linestyle is not in the shapestyle array
+     * then it's added, if it's already there it's reused.
+     * <p>
+     * Note: color used in the specified linestyle has to be AlphaColor
+     *
+     * @param lineStyle specified linestyle
+     * @return index of specified linestyle in the shapestyle array
+     */
     public int setLineStyle( LineStyle lineStyle ) {
         int ls = shapeStyle.getLineStyleIndex( lineStyle );
         if( ls == -1 ) ls = addLineStyle( lineStyle );
@@ -137,18 +300,33 @@ public final class Shape extends FlashDef {
         return ls;
     }
 
+    /**
+     * Sets current fillstyle0 by its index in shapestyle array.
+     *
+     * @param fillStyle index of fillstyle in shapestyle array to be set as current fillstyle0
+     */
     public void setFillStyle0( int fillStyle ) {
         StyleChangeRecord sc = getStyleChange();
         sc.addFlags( StyleChangeRecord.FILLSTYLE0 );
         sc.setFillStyle0( fillStyle );
     }
 
+    /**
+     * Sets current fillstyle1 by its index in shapestyle array.
+     *
+     * @param fillStyle index of fillstyle in shapestyle array to be set as current fillstyle1
+     */
     public void setFillStyle1( int fillStyle ) {
         StyleChangeRecord sc = getStyleChange();
         sc.addFlags( StyleChangeRecord.FILLSTYLE1 );
         sc.setFillStyle1( fillStyle );
     }
 
+    /**
+     * Sets current linestyle by its index in shapestyle array.
+     *
+     * @param lineStyle index of linestyle in shapestyle array to be set as current linestyle
+     */
     public void setLineStyle( int lineStyle ) {
         StyleChangeRecord sc = getStyleChange();
         sc.addFlags( StyleChangeRecord.LINESTYLE );
@@ -216,6 +394,11 @@ public final class Shape extends FlashDef {
         return bounds;
     }
 
+    /**
+     * Sets bounding box for this shape.
+     *
+     * @param bounds new bounding box
+     */
     public void setBounds( Rect bounds ) {
         this.bounds = bounds;
     }
@@ -231,9 +414,9 @@ public final class Shape extends FlashDef {
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new Shape(), copier );
     }
-    
+
     private static Shape emptyShape;
-    
+
     public synchronized static Shape getEmptyShape() {
         if( emptyShape != null ) return emptyShape;
         emptyShape = new Shape();

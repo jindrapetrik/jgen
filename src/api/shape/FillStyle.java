@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ==========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,6 +55,25 @@ import java.io.PrintStream;
 import com.iv.flash.api.*;
 import com.iv.flash.api.image.*;
 
+/**
+ * FillStyle of Shape.
+ * <P>
+ * SWF supports three basic types of fills for a shape.
+ * <UL>
+ * <LI>Solid fill - A simple RGBA color that fills a portion of a shape.
+ *     An alpha value of 255 means a completely opaque fill.
+ *     An alpha value of zero means a completely transparent fill.
+ *     Any alpha between 0 and 255 will be partially transparent.
+ * <LI>Gradient Fill - A gradient fill can be either a linear or a radial gradient.
+ *     See {@link com.iv.flash.api.Gradient}s for an in depth description of how gradients are defined.
+ * <LI>Bitmap fill - Bitmap fills refer to a bitmap characterId.
+ *     There are two styles: clipped and tiled. A clipped bitmap fill repeats the color on
+ *     the edge of a bitmap if the fill extends beyond the edge of the bitmap.
+ *     A tiled fill repeats the bitmap if the fill extends beyond the edge of the bitmap.
+ * </UL>
+ *
+ * @author Dmitry Skavish
+ */
 public final class FillStyle extends FlashItem {
 
     public static final int SOLID           = 0x00;
@@ -59,11 +82,11 @@ public final class FillStyle extends FlashItem {
     public static final int TILED_BITMAP    = 0x40;
     public static final int CLIPPED_BITMAP  = 0x41;
 
-    private int type;
-    private AlphaColor color;
-    private Matrix matrix;
-    private Gradient gradient;
-    private Bitmap bitmap;
+    private int type;               // type of this fillstyle
+    private AlphaColor color;       // color of this fillstyle
+    private Matrix matrix;          // matrix of this fillstyle
+    private Gradient gradient;      // gradient of this fillstyle
+    private Bitmap bitmap;          // bitmap of this fillstyle
 
     public FillStyle() {}
 
@@ -102,6 +125,12 @@ public final class FillStyle extends FlashItem {
         this.bitmap = bitmap;
     }
 
+    /**
+     * Creates new solid fill.
+     *
+     * @param color  color of solid fill
+     * @return solid fillstyle
+     */
     public static FillStyle newSolid( AlphaColor color ) {
         FillStyle fs = new FillStyle();
         fs.setColor( color );
@@ -109,6 +138,13 @@ public final class FillStyle extends FlashItem {
         return fs;
     }
 
+    /**
+     * Creates new linear gradient fill.
+     *
+     * @param gradient gradient of gradient fill
+     * @param matrix   matrix of gradient fill
+     * @return linear gradient fill
+     */
     public static FillStyle newLinearGradient( Gradient gradient, Matrix matrix ) {
         FillStyle fs = new FillStyle();
         fs.setGradient( gradient );
@@ -117,6 +153,13 @@ public final class FillStyle extends FlashItem {
         return fs;
     }
 
+    /**
+     * Creates new radial gradient fill.
+     *
+     * @param gradient gradient of gradient fill
+     * @param matrix   matrix of gradient fill
+     * @return radial gradient fill
+     */
     public static FillStyle newRadialGradient( Gradient gradient, Matrix matrix ) {
         FillStyle fs = new FillStyle();
         fs.setGradient( gradient );
@@ -125,6 +168,13 @@ public final class FillStyle extends FlashItem {
         return fs;
     }
 
+    /**
+     * Creates new tiled bitmap fill.
+     *
+     * @param bitmap bitmap of bitmap fill
+     * @param matrix matrix of bitmap fill
+     * @return tiled bitmap fill
+     */
     public static FillStyle newTiledBitmap( Bitmap bitmap, Matrix matrix ) {
         FillStyle fs = new FillStyle();
         fs.setBitmap( bitmap );
@@ -133,6 +183,13 @@ public final class FillStyle extends FlashItem {
         return fs;
     }
 
+    /**
+     * Creates new clipped bitmap fill.
+     *
+     * @param bitmap bitmap of bitmap fill
+     * @param matrix matrix of bitmap fill
+     * @return clipped bitmap fill
+     */
     public static FillStyle newClippedBitmap( Bitmap bitmap, Matrix matrix ) {
         FillStyle fs = new FillStyle();
         fs.setBitmap( bitmap );
@@ -141,6 +198,14 @@ public final class FillStyle extends FlashItem {
         return fs;
     }
 
+    /**
+     * Creates new tiled bitmap fill with default tranformation matrix.
+     * <p>
+     * Default matrix translates from pixels space to twixels space.
+     *
+     * @param bitmap bitmap of bitmap fill
+     * @return tiled bitmap fill
+     */
     public static FillStyle newTiledBitmap( Bitmap bitmap ) {
         Matrix matrix = new Matrix();
         matrix.setScaleX(20.0);
@@ -148,6 +213,14 @@ public final class FillStyle extends FlashItem {
         return newTiledBitmap( bitmap, matrix );
     }
 
+    /**
+     * Creates new clipped bitmap fill with default tranformation matrix.
+     * <p>
+     * Default matrix translates from pixels space to twixels space.
+     *
+     * @param bitmap bitmap of bitmap fill
+     * @return clipped bitmap fill
+     */
     public static FillStyle newClippedBitmap( Bitmap bitmap ) {
         Matrix matrix = new Matrix();
         matrix.setScaleX(20.0);
