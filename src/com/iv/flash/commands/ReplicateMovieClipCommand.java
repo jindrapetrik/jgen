@@ -61,7 +61,7 @@ public class ReplicateMovieClipCommand extends GenericCommand {
 
     public ReplicateMovieClipCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         String datasource = getParameter( context, "datasource" );
         boolean expand = getBoolParameter( context, "expand", true );
 
@@ -81,15 +81,22 @@ public class ReplicateMovieClipCommand extends GenericCommand {
 
         Script newScript = new Script(20);
 
+        int totalFrames = 0;
         for( int row=1; row<data.length; row++ ) {
             Context myContext = makeContext( context, data, row );
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
+            totalFrames += myScript.getFrameCount();
             myScript.reserveLayers(1, newScript.getMaxDepth()); // shift all the layers up, this fix some flash player bug
             newScript.appendScript( myScript );
         }
 
         getInstance().setScript( newScript );
+
+        if( expand ) {
+            // create new frames if needed
+            parent.getFrameAt(frameNum+totalFrames-1);
+        }
     }
 
 }

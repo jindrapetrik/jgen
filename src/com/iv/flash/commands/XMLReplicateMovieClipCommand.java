@@ -62,7 +62,7 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
     public XMLReplicateMovieClipCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException
     {
         super.initParms( context );
 
@@ -104,12 +104,15 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
         Context myContext;
         ListIterator iter = contextList.listIterator();
 
+        int totalFrames = 0;
         while( iter.hasNext() )
         {
             myContext = ( Context ) iter.next();
 
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
+
+            totalFrames += myScript.getFrameCount();
 
             // shift all the layers up, this fix some flash player bug
             myScript.reserveLayers(1, newScript.getMaxDepth());
@@ -118,6 +121,11 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
         }
 
         getInstance().setScript( newScript );
+
+        if( expand ) {
+            // create new frames if needed
+            parent.getFrameAt(frameNum+totalFrames-1);
+        }
     }
 
 }
