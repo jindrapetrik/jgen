@@ -67,7 +67,7 @@ public class JDBCUrl extends IVUrl {
       private String timeout;
     */
 
-    public JDBCUrl( String surl, FlashFile flashFile ) throws IVException {
+    public JDBCUrl( String surl ) throws IVException {
         parms = parseQueryString( surl );
         if( parms == null ) {
             throw new IVException( "invalUrl", surl );

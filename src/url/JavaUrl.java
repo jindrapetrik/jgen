@@ -59,7 +59,7 @@ public class JavaUrl extends IVUrl {
     private Hashtable parms;
     private Class clazz;
 
-    public JavaUrl( String surl, FlashFile flashFile ) throws IVException {
+    public JavaUrl( String surl ) throws IVException {
         parms = parseQueryString( surl );
         if( parms == null ) {
             throw new IVException( "invalUrl", surl );

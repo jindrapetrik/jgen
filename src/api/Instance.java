@@ -229,7 +229,7 @@ public class Instance extends FlashObject {
         ((Instance)item).clip = clip;
         ((Instance)item).depth = depth;
         ((Instance)item).name = name;
-        ((Instance)item).actions = (ClipActions) actions.getCopy( copier );
+        ((Instance)item).actions = actions!=null? (ClipActions) actions.getCopy( copier ): null;
         ((Instance)item).def = copier.copy(def);
         ((Instance)item).command = command!=null? command.getCopy((Instance)item): null;
         return item;

@@ -48,8 +48,11 @@ package com.iv.flash.api.image;
 
 import java.io.*;
 import com.iv.flash.util.*;
+import com.iv.flash.cache.*;
+import com.iv.flash.url.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.iv.flash.api.shape.*;
 
 /** 
  * Abstract class which represent image
@@ -68,6 +71,62 @@ public abstract class Bitmap extends FlashDef {
 
     public boolean isConstant() {
         return true;
+    }
+
+    public Instance newInstance() {
+        return newInstance( 0, 0, false, false );
+    }
+    
+    public Instance newInstance( int width, int height, boolean scale, boolean center ) {
+
+        Rect r = getBounds();
+        int bmWidth = r.getXMax()*20;
+        int bmHeight = r.getYMax()*20;
+
+        Shape shape = new Shape();
+        shape.setFillStyle0( 0 );
+        shape.setFillStyle1( FillStyle.newClippedBitmap(this) );
+        shape.rectangle(0, 0, bmWidth, bmHeight);
+        shape.setBounds( new Rect(0, 0, bmWidth, bmHeight) );
+
+        Matrix myMatrix = new Matrix();
+        if( scale ) {
+            myMatrix.scale( (double)width/bmWidth, (double)height/bmHeight );
+        }
+        if( center ) {
+            myMatrix.translate( -(myMatrix.getScaleX()*bmWidth)/2, -(myMatrix.getScaleY()*bmHeight)/2 );
+        }
+        
+        Instance inst = new Instance();
+        inst.def = shape;
+        inst.matrix = myMatrix;
+        
+        return inst;
+    }
+    
+    protected static FlashOutputBuffer readUrl( IVUrl url, boolean cache ) throws IOException {
+        FlashOutputBuffer fob = null;
+        InputStream is = null;
+        try {
+            if( cache ) 
+                fob = (FlashOutputBuffer) MediaCache.getMedia( url );
+            if( fob == null ) {
+                is = url.getInputStream();
+                fob = new FlashOutputBuffer(10000);
+                int size;
+                byte[] buffer = new byte[4096];
+                while( (size=is.read(buffer, 0, buffer.length))>0 ) fob.writeArray(buffer, 0, size);
+                // cache media
+                if( cache ) 
+                    MediaCache.addMedia( url, fob, fob.getSize(), cache );
+            }
+        } finally {
+            try {
+                if( is != null ) is.close();
+            } catch( Exception ee ) {}
+        }
+        
+        return fob;
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {

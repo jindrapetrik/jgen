@@ -80,7 +80,7 @@ public final class FlashFile {
     private Hashtable externalFiles = new Hashtable();
 
     public FlashFile() {}
-
+    
     public String getFileName() {
         return fileName;
     }
@@ -364,6 +364,16 @@ public final class FlashFile {
         } catch( IOException e ) {
             throw new IVException( e, "errParseTemplate", path );
         }
+    }
+
+    public static FlashFile newFlashFile() {
+        FlashFile file = new FlashFile();
+        file.setVersion( 4 );
+        file.setFrameSize( new Rect(0, 0, 540*20, 400*20) );
+        file.setFrameRate( 12<<8 );
+        file.setFileSize( 100 );    // does not have much sense
+        
+        return file;
     }
 
     /**

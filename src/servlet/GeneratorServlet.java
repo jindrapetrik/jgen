@@ -59,6 +59,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.log.*;
+import com.iv.flash.api.image.*;
 
 /**
  * Generator servlet
@@ -66,11 +67,12 @@ import com.iv.flash.log.*;
  */
 public class GeneratorServlet extends HttpServlet {
 
-    private String errorTemplateName;
+    private String errorTemplateName = null;
     private int currentThreadNum = 0;
     private int maxThreads = 0;
     private int gcAfterJobsCount = 0;
     private int jobsCountSinceLastGC = 0;
+    private boolean wrapImages = false;
 
     public void init( ServletConfig config ) throws ServletException {
         super.init( config );
@@ -79,6 +81,15 @@ public class GeneratorServlet extends HttpServlet {
         StatManager.init();
         maxThreads = PropertyManager.getIntProperty( "com.iv.flash.maxThreads", 0 );
         gcAfterJobsCount = PropertyManager.getIntProperty( "com.iv.flash.garbageCollectAfterJobCount", 0 );
+        wrapImages = PropertyManager.getBoolProperty( "com.iv.flash.wrapImages", false );
+        // get name of error template
+        String fileName = PropertyManager.getProperty("com.iv.flash.errorTemplate","bin/error.swt");
+        if( fileName != null ) {
+            File errFile = Util.getSysFile( fileName );
+            if( errFile.exists() ) {
+                errorTemplateName = errFile.getAbsolutePath();
+            }
+        }
     }
 
     /** 
@@ -99,20 +110,9 @@ public class GeneratorServlet extends HttpServlet {
     private void showError( Exception e, HttpServletResponse res ) 
         throws ServletException, IOException 
     {
-        if( errorTemplateName == null ) {   // get the name of error template
-            errorTemplateName = "";
-            String fileName = PropertyManager.getProperty("com.iv.flash.errorTemplate","bin/error.swt");
-            if( fileName != null ) {
-                File errFile = Util.getSysFile( fileName );
-                if( errFile.exists() ) {
-                    errorTemplateName = errFile.getAbsolutePath();
-                }
-            }
-        }
-
         String fullMessage = Log.log(e);
 
-        if( errorTemplateName.length() == 0 ) {
+        if( errorTemplateName == null ) {
             showTextError( fullMessage, res );
         } else {
             try {
@@ -192,6 +192,7 @@ public class GeneratorServlet extends HttpServlet {
             }
             
             processTemplate( fileName, req, res );
+            
         } finally {
             currentThreadNum--;
             
@@ -233,7 +234,15 @@ public class GeneratorServlet extends HttpServlet {
         if( fob == null ) {
             try {
                 Context context = createServletContext( req );
-                fob = process( fileName, context );
+                
+                if( wrapImages && 
+                    (fileName.endsWith( ".jpg.swt" ) ||
+                     fileName.endsWith( ".gif.swt" )) )
+                {
+                    fob = wrapImage( fileName.substring(0, fileName.length()-4), context );
+                } else {
+                    fob = process( fileName, context );
+                }
                 
                 processTime = System.currentTimeMillis()-processTime;
             } catch( FileNotFoundException e ) {
@@ -278,6 +287,36 @@ public class GeneratorServlet extends HttpServlet {
         return file.generate();
     }
 
+    /**
+     * Wrap image into .swf file
+     *
+     */
+     protected FlashOutput wrapImage( String fileName, Context context ) 
+        throws ServletException, IVException, IOException 
+     {
+        Bitmap bitmap;
+        
+        if( fileName.endsWith( ".gif" ) ) {
+            bitmap = LLBitmap.newGIFBitmap(fileName, true);
+        } else {
+            bitmap = JPEGBitmap.newJPEGBitmap(fileName, true);
+        }
+        
+        Instance inst = bitmap.newInstance();
+        
+        Script script = new Script(1);
+        script.setMain();
+        
+        script.newFrame().addInstance( inst, 1 );
+        
+        FlashFile file = FlashFile.newFlashFile();
+        
+        file.setFrameSize( inst.def.getBounds() );
+        file.setMainScript( script );
+        
+        return file.generate();
+     }
+      
     /** 
      * Send generator output buffer to the client
      */

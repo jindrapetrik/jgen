@@ -47,6 +47,7 @@
 package com.iv.flash.api.image;
 
 import java.io.*;
+import com.iv.flash.url.*;
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
@@ -57,7 +58,7 @@ public class JPEGBitmap extends Bitmap {
     private static final String jpegTablesName = "%JPEGTABLES$JPEGTABLES%";
     private DataMarker data;
     private FlashItem jpegTables;
-    private boolean isSupported = false;
+    private Rect bounds;
 
     private static class JPEGTables extends FlashDef {
         DataMarker data;
@@ -74,6 +75,7 @@ public class JPEGBitmap extends Bitmap {
 
     public void setData( DataMarker data ) {
         this.data = data;
+        this.bounds = null;
     }
 
     public static Bitmap parse( Parser p ) {
@@ -94,15 +96,60 @@ public class JPEGBitmap extends Bitmap {
         p.addDefToLibrary( jpegTablesName, tables );
     }
 
-    public boolean isSupported() {
-        return isSupported;
+    public Rect getBounds() {
+        if( bounds != null ) return bounds;
+        try {
+            parseData();
+        } catch( IVException e ) {
+            // it should not normally happen
+        }
+        return bounds;
     }
 
-    public Rect getBounds() {
-        Rect r = new Rect();
-        int id = JPEGHelper.getBounds(data.buffer, data.start, data.end, r);
-        isSupported = id == JPEGHelper.M_SOF0;
-        return r;
+    public void collectDeps( DepsCollector dc ) {
+        if( jpegTables != null ) {
+            dc.addDep(jpegTables);
+        }
+    }
+
+    public static JPEGBitmap newJPEGBitmap( IVUrl url ) 
+        throws IVException, IOException 
+    {
+        return newJPEGBitmap( url, false );
+    }
+    
+    public static JPEGBitmap newJPEGBitmap( IVUrl url, boolean cache ) 
+        throws IVException, IOException 
+    {
+        return newJPEGBitmap( readUrl(url, cache) );
+    }
+    
+    public static JPEGBitmap newJPEGBitmap( String fileName ) 
+        throws IVException, IOException 
+    {
+        return newJPEGBitmap( fileName, false );
+    }
+    
+    public static JPEGBitmap newJPEGBitmap( String fileName, boolean cache ) 
+        throws IVException, IOException 
+    {
+        return newJPEGBitmap( readUrl( IVUrl.newUrl(fileName), cache) );
+    }
+    
+    public static JPEGBitmap newJPEGBitmap( FlashOutputBuffer fob ) throws IVException {
+        JPEGBitmap bitmap = new JPEGBitmap();
+        bitmap.setTag( Tag.DEFINEBITSJPEG2 );
+        DataMarker data = new DataMarker(fob.getBuf(), 0, fob.getSize());
+        bitmap.setData(data);
+        bitmap.parseData();
+        return bitmap;
+    }
+    
+    private void parseData() throws IVException {
+        bounds = new Rect();
+        int id = JPEGHelper.getBounds(data.buffer, data.start, data.end, bounds);
+        if( id == JPEGHelper.M_SOF0 ) return;
+        throw new IVException( "jpegProgrNotSup" );
 /*      try {
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( new ByteArrayInputStream(data.buffer, data.start, data.end-data.start) );
             decoder.decodeAsRaster();
@@ -115,13 +162,7 @@ public class JPEGBitmap extends Bitmap {
         }
 */
     }
-
-    public void collectDeps( DepsCollector dc ) {
-        if( jpegTables != null ) {
-            dc.addDep(jpegTables);
-        }
-    }
-
+    
     public void write( FlashOutput fob ) {
         fob.writeTag(tagCode, 2+data.length());
         fob.writeDefID( this );
@@ -136,7 +177,7 @@ public class JPEGBitmap extends Bitmap {
         super.copyInto( item, copier );
         ((JPEGBitmap)item).data = (DataMarker) data.getCopy();
         ((JPEGBitmap)item).jpegTables = jpegTables;
-        ((JPEGBitmap)item).isSupported = isSupported;
+        ((JPEGBitmap)item).bounds = (Rect) bounds.getCopy(copier);
         return item;
     }
 

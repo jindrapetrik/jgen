@@ -34,3 +34,5 @@ clipOrDefsym,      1, Table object has to have either Clip column or DefaultSymb
 rowsOrCols,        1, Invalid number of rows or columns in command &0
 borderTooThick,    1, Border is too thick in Table command
 processRequest,    2, Processed file '&0', output size &1 bytes, processing time &2ms, total time &3ms
+errReadingGif,     1, Error reading GIF stream 
+errReadingJpg,     1, Error reading JPEG stream 

@@ -134,6 +134,18 @@ public final class Frame extends IVVector {
     }
 
     /**
+     * Add instance into given layer
+     * 
+     * @param depth layer depth
+     * @return added instance
+     */
+    public Instance addInstance( Instance inst, int depth ) {
+        inst.depth = depth;
+        addFlashObject( inst );
+        return inst;
+    }
+
+    /**
      * Add remove instance to the frame
      * 
      * @param depth layer depth of the existing instance

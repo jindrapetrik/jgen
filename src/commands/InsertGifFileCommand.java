@@ -71,61 +71,20 @@ public class InsertGifFileCommand extends GenericCommand {
 
         Instance inst = getInstance();
 
-        FlashOutputBuffer fob;
-        InputStream is = null;
+        LLBitmap bitmap;
         try {
             IVUrl url = IVUrl.newUrl(filename, file);
-            fob = (FlashOutputBuffer) MediaCache.getMedia( url );
-            if( fob == null ) {
-                is = url.getInputStream();
-                fob = new FlashOutputBuffer(10000);
-                int size;
-                byte[] buffer = new byte[4096];
-                while( (size=is.read(buffer, 0, buffer.length))>0 ) fob.writeArray(buffer, 0, size);
-                // cache media
-                MediaCache.addMedia( url, fob, fob.getSize(), cache );
-            }
+            bitmap = LLBitmap.newGIFBitmap(url, cache);
         } catch( IOException e ) {
             throw new IVException( e, "errCmdFileRead", filename, "InsertGIF" );
-        } finally {
-            try {
-                if( is != null ) is.close();
-            } catch( Exception ee ) {}
         }
 
-        LLBitmap bitmap = new LLBitmap();
-        try {
-            GIFHelper gh = new GIFHelper();
-            gh.doRead(fob.getBuf(), 0, fob.getSize());
-            bitmap.setWidth(gh.getWidth());
-            bitmap.setHeight(gh.getHeight());
-            bitmap.setFormat(3); // GIF image are always 8 bits
-            bitmap.setAlpha(gh.isAlpha()); // but can have transparency
-            bitmap.setColorTableSize(gh.getColorTableSize());
-            bitmap.setZLibData(gh.getZlibData());
-        } catch (IOException e) {
-            throw new IVException( e, "errReadingFile", filename, "InsertGIF" );
-        }
-        Rect r = bitmap.getBounds();
-        int bmWidth = r.getXMax()*20;
-        int bmHeight = r.getYMax()*20;
-
-        Shape shape = new Shape();
-        shape.setFillStyle0( 0 );
-        shape.setFillStyle1( FillStyle.newClippedBitmap(bitmap) );
-        shape.rectangle(0, 0, bmWidth, bmHeight);
-        shape.setBounds( new Rect(0, 0, bmWidth, bmHeight) );
+        Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );
 
         Script script = inst.copyScript();
-        Matrix myMatrix = new Matrix();
-        if( scale ) {
-            myMatrix.scale( 2048.0/bmWidth, 2048.0/bmHeight );
-        }
-        myMatrix.translate( -(myMatrix.getScaleX()*bmWidth)/2, -(myMatrix.getScaleY()*bmHeight)/2 );
-
         Frame myFrame = script.newFrame();
-        Instance myInst = myFrame.addInstance(shape, 1, myMatrix, null);
-        
+        myFrame.addInstance( myInst, 1 );
+
         // because of some stupid bug? in flash player we have to add this 
         // dummy move into second frame
         script.newFrame().addInstance(1, null);

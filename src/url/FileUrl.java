@@ -55,16 +55,30 @@ public class FileUrl extends IVUrl {
 
     private File file;
 
+    public FileUrl( String absolutePath ) throws IVException {
+        absolutePath = Util.translatePath(absolutePath);
+        file = new File(absolutePath);
+        check();
+    }
+
+    public FileUrl( String name, String path ) throws IVException {
+        file = new File(Util.translatePath(path), Util.translatePath(name));
+        check();
+    }
+
     public FileUrl( String surl, FlashFile flashFile ) throws IVException {
         String fileurl = Util.translatePath(surl);
         file = new File(fileurl);
-        if( !file.isAbsolute() )
+        if( !file.isAbsolute() && flashFile != null )
             file = new File(flashFile.getFileDir(), file.getPath());
+        check();
+    }
 
+    private void check() throws IVException {
         if( !file.exists() || !file.isFile() )
             throw new IVException( "fileNotFound", file.getAbsolutePath() );
     }
-
+    
     public String getName() {
         return file.getAbsolutePath();
     }

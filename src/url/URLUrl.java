@@ -61,7 +61,7 @@ public class URLUrl extends IVUrl {
     private long lastConnect = 0;
     private Hashtable parms;
 
-    public URLUrl( URL url, FlashFile flashFile ) throws IVException {
+    public URLUrl( URL url ) throws IVException {
         this.url = url;
     }
 

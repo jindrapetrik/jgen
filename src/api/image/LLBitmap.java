@@ -48,6 +48,7 @@ package com.iv.flash.api.image;
 
 import java.io.*;
 import com.iv.flash.util.*;
+import com.iv.flash.url.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 
@@ -136,6 +137,47 @@ public class LLBitmap extends Bitmap {
         } else {
             tagCode = Tag.DEFINEBITSLOSSLESS;
         }
+    }
+
+    public static LLBitmap newGIFBitmap( IVUrl url ) 
+        throws IVException, IOException 
+    {
+        return newGIFBitmap( url, false );
+    }
+    
+    public static LLBitmap newGIFBitmap( IVUrl url, boolean cache ) 
+        throws IVException, IOException 
+    {
+        return newGIFBitmap( readUrl(url, cache) );
+    }
+    
+    public static LLBitmap newGIFBitmap( String fileName ) 
+        throws IVException, IOException 
+    {
+        return newGIFBitmap( fileName, false );
+    }
+    
+    public static LLBitmap newGIFBitmap( String fileName, boolean cache ) 
+        throws IVException, IOException 
+    {
+        return newGIFBitmap( readUrl( IVUrl.newUrl(fileName), cache) );
+    }
+    
+    public static LLBitmap newGIFBitmap( FlashOutputBuffer fob ) throws IVException {
+        LLBitmap bitmap = new LLBitmap();
+        try {
+            GIFHelper gh = new GIFHelper();
+            gh.doRead(fob.getBuf(), 0, fob.getSize());
+            bitmap.setWidth(gh.getWidth());
+            bitmap.setHeight(gh.getHeight());
+            bitmap.setFormat(3); // GIF image are always 8 bits
+            bitmap.setAlpha(gh.isAlpha()); // but can have transparency
+            bitmap.setColorTableSize(gh.getColorTableSize());
+            bitmap.setZLibData(gh.getZlibData());
+        } catch( IOException e ) {
+            throw new IVException( e, "errReadingGif" );
+        }
+        return bitmap;
     }
     
     public void printContent( PrintStream out, String indent ) {

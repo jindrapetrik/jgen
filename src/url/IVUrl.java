@@ -54,18 +54,22 @@ import com.iv.flash.util.*;
 
 public abstract class IVUrl {
 
+    public static IVUrl newUrl( String surl ) throws IVException {
+        return newUrl( surl, null );
+    }
+
     public static IVUrl newUrl( String surl, FlashFile flashFile ) throws IVException {
         if( surl.startsWith("fgjdbc:///") ) {
-            return new JDBCUrl( surl, flashFile );
+            return new JDBCUrl( surl );
         } else if( surl.startsWith("fgjava:///") ) {
-            return new JavaUrl( surl, flashFile );
+            return new JavaUrl( surl );
         } else if( surl.startsWith("fgftp:///") ) {
-            return null;//new FTPURL( surl, flashFile );
+            return null;//new FTPURL( surl );
         }
         else {
             try {
                 URL url = new URL(surl);
-                return new URLUrl( url, flashFile );
+                return new URLUrl( url );
             } catch( MalformedURLException e ) {
                 return new FileUrl( surl, flashFile );
             }
