@@ -366,7 +366,11 @@ public final class FlashFile {
         }
     }
 
-    public FlashFile copyFile() {
+    /**
+     * Copy file
+     *
+     */
+    public synchronized FlashFile copyFile() {
         FlashFile file = new FlashFile();
         file.setFileName( fileName );
         file.setFileDir( fileDir );
@@ -376,10 +380,30 @@ public final class FlashFile {
         file.setFileSize( fileSize );
         file.processCount = processCount;
         file.isTemplate = isTemplate;
-        file.main = main.copyScript();
-//        file.defsByID = defsByID.
-//        file.defsByName = defsByName.
-//        file.externalFiles = externalFiles.
+      
+        // copy main script
+        ScriptCopier copier = new ScriptCopier();
+        file.main = (Script) main.getCopy( copier );
+        
+        // copier now contains all copied definitions
+        // copy defsByID
+        for( Enumeration e = defsByID.values(); e.hasMoreElements(); ) {
+            FlashDef def = (FlashDef) e.nextElement();
+            FlashDef myDef = copier.get( def );
+            if( myDef != null ) file.defsByID.add( myDef );
+        }
+        
+        // copy defsByName
+        for( Enumeration e = defsByName.keys(); e.hasMoreElements(); ) {
+            Object key = e.nextElement();
+            FlashDef def = (FlashDef) defsByName.get( key );
+            FlashDef myDef = copier.get( def );
+            if( myDef != null ) file.defsByName.put( key, myDef );
+        }
+        
+        // it's enough just to clone external files
+        file.externalFiles = (Hashtable) externalFiles.clone();
+        
         return file;
     }
     

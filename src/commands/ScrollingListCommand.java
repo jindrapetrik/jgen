@@ -65,7 +65,7 @@ public class ScrollingListCommand extends GeneralListCommand {
         Script listScript = makeList( file, context, parent, frameNum );
         if( listScript == null ) return;
 
-        Script myScript = getInstance().getScript();
+        Script myScript = getInstance().setScript( new Script(1) );
         Frame firstFrame = myScript.newFrame();
         firstFrame.addInstance(listScript, 1, new Matrix(), null, "contents" );
 

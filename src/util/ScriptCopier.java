@@ -69,5 +69,12 @@ public final class ScriptCopier {
         hashTable.put(def, myDef);
         return myDef;
     }
+    
+    public FlashDef get( FlashDef def ) {
+        if( def == null ) return null;
+        FlashDef myDef = (FlashDef) hashTable.get(def);
+        if( myDef == null ) return def;
+        return myDef;
+    }
 
 }

@@ -67,7 +67,7 @@ public class InsertMovieFileCommand extends GenericCommand {
 
         FlashFile flashFile = file.addExternalFile( filename, cache );
         Script script = flashFile.getMainScript();
-        script.setID(0);
+        script.resetMain();
         if( flashFile.isTemplate() ) {
             script = script.copyScript();
             file.processScript(script, context);

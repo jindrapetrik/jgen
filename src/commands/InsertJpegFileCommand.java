@@ -111,7 +111,7 @@ public class InsertJpegFileCommand extends GenericCommand {
         shape.rectangle(0, 0, bmWidth, bmHeight);
         shape.setBounds( new Rect(0, 0, bmWidth, bmHeight) );
 
-        Script script = inst.getScript();
+        Script script = inst.setScript( new Script(1) );
         Matrix myMatrix = new Matrix();
         if( scale.equalsIgnoreCase("true") ) {
             myMatrix.scale( 2048.0/bmWidth, 2048.0/bmHeight );

@@ -83,6 +83,7 @@ public final class RaceTest {
         System.err.println( "    -threads <num>         number of created threads (50 default)" );
         System.err.println( "    -iters <num>           number of iterations in each thread (1 default)" );
         System.err.println( "    -verbose               verbose output" );
+        System.err.println( "    -save                  save output" );
         System.err.println( "" );
         System.exit(1);
     }
@@ -108,6 +109,7 @@ public final class RaceTest {
         int threads = 50;
         int iters = 1;
         boolean verbose = false;
+        boolean save = false;
         StandardContext context = new StandardContext();
         // parse options
         int l = args.length-1;
@@ -130,6 +132,8 @@ public final class RaceTest {
                 iters = Util.toInt( args[++i], 1 );
             } else if( args[i].equals("-verbose") ) {
                 verbose = true;
+            } else if( args[i].equals("-save") ) {
+                save = true;
             } else {
                 inFileName = args[i];
                 if( i != l ) err( "Too many parameters" );
@@ -150,12 +154,16 @@ public final class RaceTest {
         final boolean myVerbose = verbose;
         final int myIters = iters;
         final FlashOutput[] fobs = new FlashOutput[threads];
+        FlashFile file2 = null;
+        try { file2 = parse( myFileName ); } catch( Exception e ) { Log.log(e); }
+        final FlashFile file1 = file2;
         for( int i=0; i<threads; i++ ) {
             final int ii = i;
             Thread st = new Thread() {
                 public void run() {
                     for( int j=0; j<myIters; j++ ) {
-                        fobs[ii] = process( myFileName, myContext, ii, myVerbose );
+                        fobs[ii] = process( file1, myContext, ii, myVerbose );
+//                        fobs[ii] = process( myFileName, myContext, ii, myVerbose );
                     }
                 }
             };
@@ -169,8 +177,10 @@ public final class RaceTest {
         for( int i=1; i<threads; i++ ) {
             FlashOutput fb = getFob( fobs, i );
             if( !compare( fob, fb ) ) {
-                if( verbose ) System.out.println( "are not equal #0 and #"+i );
+                if( verbose ) System.out.println( "#0 and #"+i+" are not equal" );
                 f = false;
+            } else {
+                if( verbose ) System.out.println( "#0 and #"+i+" are equal" );
             }
         }
         if( f ) {
@@ -178,9 +188,41 @@ public final class RaceTest {
         } else {
             System.out.println( "Comparing failed" );
         }
+        if( save ) {
+            System.out.println( "Saving ..." );
+            for( int i=0; i<threads; i++ ) {
+                FlashOutput fb = getFob( fobs, i );
+                try {
+                    BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( i+"_"+outFileName ) );
+                    bos.write( fb.getBuf(), 0, fb.getPos() );
+                    bos.close();
+                } catch( Exception e ) {
+                    Log.log(e);
+                }
+            }
+        }
 //        System.exit(0);
     }
 
+    private static FlashOutput process( FlashFile file1, Context myContext, int ii, boolean v ) {
+         try {
+             long startTime = System.currentTimeMillis();
+             if( v ) System.out.println( "Copying thread #"+ii );
+             FlashFile file = file1.copyFile();
+             if( v ) System.out.println( "Processing thread #"+ii );
+             process(file,myContext);
+             if( v ) System.out.println( "Generating thread #"+ii );
+             FlashOutput fob = generate(file);
+             if( v ) System.out.println( "Done thread #"+ii+" processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
+             return fob;
+         } catch( IVException e ) {
+             Log.log(e);
+         } catch( RuntimeException e ) {
+             Log.log( e, "unknownError" );
+         }
+         return null;
+    }
+    
     private static FlashOutput process( String myFileName, Context myContext, int ii, boolean v ) {
          try {
              long startTime = System.currentTimeMillis();

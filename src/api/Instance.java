@@ -187,8 +187,9 @@ public class Instance extends FlashObject {
         return (Script) def;
     }
 
-    public void setScript( Script script ) {
+    public Script setScript( Script script ) {
         def = script;
+        return script;
     }
 
     public boolean isCommand() {

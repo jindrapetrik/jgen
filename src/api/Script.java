@@ -67,8 +67,7 @@ public final class Script extends FlashDef {
     public Script() {}
 
     public Script( int frameNumber ) {
-        timeline = new Timeline( frameNumber+1 );
-        setID( -1 );
+        this( 0, frameNumber );
     }
 
     public Script( int objID, int frameNumber ) {
@@ -78,6 +77,14 @@ public final class Script extends FlashDef {
 
     public boolean isMain() {
         return getID() == -1;
+    }
+    
+    public void setMain() {
+        setID( -1 );
+    }
+    
+    public void resetMain() {
+        setID( 0 );
     }
 
     public Timeline getTimeline() {
