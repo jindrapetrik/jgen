@@ -257,6 +257,13 @@ public final class Script extends FlashDef {
                     p.addDefToLibrary( name, def );
                     break;
                 }
+                /* Streaming sound tags */
+                case Tag.SOUNDSTREAMHEAD:
+                    tFrame.addElement( SoundStreamHead.parse( p ) );
+                    break;
+                case Tag.SOUNDSTREAMBLOCK:
+                    tFrame.addElement( SoundStreamBlock.parse( p ) );
+                    break;
                 /* Definitions tags     */
                 case Tag.DEFINESPRITE:
                     p.addDef( Script.parse( p, false ) );
