@@ -598,7 +598,6 @@ public final class TextLayout {
         return Util.getMinBitsS(maxAdv);
     }
 
-
     /**
      * Removes unneccesary data from stylechangerecords
      */
