@@ -73,6 +73,7 @@ public class ClipAction extends FlashItem {
     public static final int KEY_DOWN    = 0x0040;
     public static final int KEY_UP      = 0x0080;
     public static final int DATA        = 0x0100;
+    public static final int MXCOMPONENT = 0x0200;
 
     private int flags;          // events
     private Program program;    // program to be executed
@@ -115,13 +116,17 @@ public class ClipAction extends FlashItem {
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeWord(flags);
+        int version = fob.getFlashFile().getVersion();
+
+        if( version > 5 ) fob.writeDWord(flags);
+        else fob.writeWord(flags);
+
         fob.writeDWord( program.getLength() );
         program.write(fob);
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"    ClipAction: flags="+flags );
+        out.println( indent+"    ClipAction: flags=0x"+Util.w2h(flags) );
         program.printContent(out, indent+"        ");
     }
 

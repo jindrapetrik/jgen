@@ -73,14 +73,25 @@ public class FlashOutput extends FlashBuffer {
     private FlashOutput main;
     private int currentID = 1;
     private Object userData;
+    private FlashFile file;
 
     public FlashOutput( int size ) {
         super(size);
     }
 
+    public FlashOutput( FlashFile file, int size ) {
+        super(size);
+        this.file = file;
+    }
+
     public FlashOutput( FlashOutput main, int size ) {
         super(size);
         this.main = main;
+    }
+
+    public FlashFile getFlashFile() {
+        if( main != null ) return main.getFlashFile();
+        return file;
     }
 
     /**

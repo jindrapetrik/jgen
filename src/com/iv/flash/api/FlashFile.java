@@ -456,7 +456,7 @@ public final class FlashFile {
      * @exception IVException
      */
     public FlashOutput generate() throws IVException {
-        FlashOutput fob = new FlashOutput( getFileSize() );
+        FlashOutput fob = new FlashOutput(this, getFileSize());
 
         // write signature
         fob.writeByte( isCompressed?'C':'F' );

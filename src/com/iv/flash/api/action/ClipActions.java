@@ -120,9 +120,10 @@ public class ClipActions extends FlashItem {
         ClipActions a = new ClipActions();
         a.clip_actions = new IVVector();
         a.prefix = p.getUWord();
-        a.mask = p.getUWord();
+        int version = p.getFile().getVersion();
+        a.mask = version>5? p.getUDWord(): p.getUWord();
         for(;;) {
-            int flags = p.getUWord();
+            int flags = version>5? p.getUDWord(): p.getUWord();
             if( flags == 0 ) break;
             int length = p.getUDWord();
             int start = p.getPos();
@@ -136,13 +137,19 @@ public class ClipActions extends FlashItem {
 
     public void write( FlashOutput fob ) {
         fob.writeWord( prefix );
-        fob.writeWord( mask );
+        int version = fob.getFlashFile().getVersion();
+
+        if( version > 5 ) fob.writeDWord(mask);
+        else fob.writeWord( mask );
+
         clip_actions.write( fob );
-        fob.writeWord( 0 );
+
+        if( version > 5 ) fob.writeDWord( 0 );
+        else fob.writeWord( 0 );
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Clip Actions: mask=0x"+Util.w2h(mask)+" count="+clip_actions.size() );
+        out.println( indent+"Clip Actions: mask=0x"+Util.w2h(mask)+" prefix="+prefix+" count="+clip_actions.size() );
         clip_actions.printContent( out, indent+"    " );
     }
 

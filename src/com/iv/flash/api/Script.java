@@ -438,6 +438,10 @@ public final class Script extends FlashDef {
                     tFrame.addElement( ImportAssets.parse(p) );
                     break;
                     /* Unknown tags parsed here   */
+                //case 0x3b:
+                    //System.out.println("hhhh="+p.getUWord());
+                    //tFrame.addElement(new Program(p.getBuf(), p.getPos(), p.getTagEndPos()));
+                    //break;
                 default:
                     Log.logRB(Resource.UNKNOWNTAG, new Object[] {Util.b2h(code)});
                     tFrame.addElement( p.newUnknownTag() );
