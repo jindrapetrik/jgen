@@ -88,7 +88,7 @@ import javax.servlet.http.HttpServletRequest;
 public class MultiPageListsCommand extends GenericCommand {
     
     protected AlphaColor                            font_color;
-    protected boolean                               top;
+    protected boolean                               top,url_mask;
     protected int                                   clip_column,url_column,window_column,font_size,items_per_page,num_of_nums,padding = -1;
     protected Script                                prev_symbol,next_symbol = null;
     protected String                                data_source,prev_symbol_name,next_symbol_name,instance_name,font_file,window;
@@ -113,6 +113,7 @@ public class MultiPageListsCommand extends GenericCommand {
         prev_symbol_name = getParameter(context,"prev_symbol","");
         padding = getIntParameter(context,"padding",2)*20;
         top = getBoolParameter(context,"top",false);
+        url_mask = getBoolParameter(context,"url_mask",false);
         window = getParameter(context,"window","_blank");
         if(data_source.equals("")) Log.error("MultiPageListsCommand Error\nA data source was not specified in authoring environment.");
     }
@@ -204,7 +205,7 @@ public class MultiPageListsCommand extends GenericCommand {
             clip_height = clip_script.getBounds().getHeight();                  // get the height before creating and adding a sub menu
             cur_page_height += clip_height;                                     // add the clip height to our current page's height
             if(cur_page_height<page_height) {                                   // check to see if there is still room on the page
-                if(url_column!=-1) {
+                if(url_mask) {
                     Button2 button2 = createButton(data,row,clip_script);
                     frame.addInstance(button2,1,AffineTransform.getTranslateInstance(x,y),null);
                 } else {
