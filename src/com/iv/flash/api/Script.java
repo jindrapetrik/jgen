@@ -450,6 +450,9 @@ public final class Script extends FlashDef {
                     //System.out.println("hhhh="+p.getUWord());
                     //tFrame.addElement(new Program(p.getBuf(), p.getPos(), p.getTagEndPos()));
                     //break;
+                case Tag.DEFINEFONTINFO2:
+                    FontDef.parseFontInfoTag2( p );
+                    break;
                 default:
                     Log.logRB(Resource.UNKNOWNTAG, new Object[] {Util.b2h(code)});
                     tFrame.addElement( p.newUnknownTag() );

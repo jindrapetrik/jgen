@@ -120,6 +120,9 @@ public final class Tag {
     public static final int IMPORTASSETS         = 57;  // Flash 5
     public static final int ENABLEDEBUGGER       = 58;  // Flash 5
     //public static final int                      = 59;
+    //public static final int                      = 60;
+    //public static final int                      = 61;
+    public static final int DEFINEFONTINFO2      = 62;
 
     public static final String[] tagNames = {
         "End",
@@ -181,6 +184,10 @@ public final class Tag {
         "ExportAssets",
         "ImportAssets",
         "EnableDebugger",
+        "Unknown",
+        "Unknown",
+        "Unknown",
+        "DefineFontInfo2",
     };
 
     public static final FlashObject END_TAG       = new FixedTag( END );

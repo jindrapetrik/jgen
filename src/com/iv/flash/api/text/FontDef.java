@@ -294,12 +294,12 @@ public final class FontDef extends FlashDef {
     /**
      * Parse  DefineFontInfo tag
      */
-    public static void parseFontInfoTag( Parser p ) {
+    public static void parseFontInfoTag( Parser p, boolean MX ) {
         // get id
         int fontId = p.getUWord();
         FontDef fontDef = (FontDef) p.getDef(fontId);
         String fontName = p.getString( p.getUByte() );
-        int flags = p.getUByte();
+        int flags = (MX)? p.getUWord() : p.getUByte();
         String ext = ((flags&0x04)!=0?"%i":"") + ((flags&0x02)!=0?"%b":"");
         String fontKey = fontName+ext;
 
@@ -330,6 +330,20 @@ public final class FontDef extends FlashDef {
                 break;
             }
         }
+    }
+
+    /**
+     * Parse  DefineFontInfo tag
+     */
+    public static void parseFontInfoTag( Parser p ) {
+        parseFontInfoTag( p, false );
+    }
+
+    /**
+     * Parse  DefineFontInfo2 tag
+     */
+    public static void parseFontInfoTag2( Parser p ) {
+        parseFontInfoTag( p, true );
     }
 
     /**
