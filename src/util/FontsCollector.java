@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -56,17 +56,18 @@ public final class FontsCollector {
 
     public FontsCollector() {}
 
-    public void addFont( Font font, TextBlock tblock ) {
+    public FontDef addFont( Font font, TextBlock tblock ) {
         for( int i=0; i<fonts.size(); i++ ) {
             FontDef fdef = (FontDef) fonts.elementAt(i);
             if( fdef.getFont() == font ) {
                 fdef.addTextBlock(tblock);
-                return;
+                return fdef;
             }
         }
         FontDef fdef = new FontDef(font, 1);
         fdef.addTextBlock(tblock);
         fonts.addElement(fdef);
+        return fdef;
     }
 
     public IVVector getFonts() {

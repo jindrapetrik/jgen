@@ -549,6 +549,7 @@ public final class Script extends FlashDef {
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
                     if( inst.depth >= from ) inst.depth += num;
+                    if( inst.clip >= from ) inst.clip += num;
                 } else if( fo instanceof RemoveObject ) {
                     RemoveObject ro = (RemoveObject) fo;
                     if( ro.depth >= from ) ro.depth += num;

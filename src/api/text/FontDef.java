@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -58,6 +58,7 @@ import java.io.*;
  */
 public final class FontDef extends FlashDef {
 
+    private boolean isWriteLayout = false;
     private Font font;
     private IVVector textBlocks = new IVVector();
 
@@ -87,10 +88,18 @@ public final class FontDef extends FlashDef {
     public Font getFont() {
         return font;
     }
-    
+
     public void addTextBlock( TextBlock tblock ) {
         if( tblock == null ) return;
         textBlocks.addElement(tblock);
+    }
+
+    public void setWriteLayout( boolean v ) {
+      isWriteLayout = v;
+    }
+
+    public boolean isWriteLayout() {
+      return this.isWriteLayout;
     }
 
     /**
@@ -167,7 +176,7 @@ public final class FontDef extends FlashDef {
         return null;
 //      return Font.createDummyFont( fontFileName );
     }
-    
+
     /**
      * Parse  DefineFont tag
      */
@@ -246,7 +255,7 @@ public final class FontDef extends FlashDef {
         font.codeTable = codeTable;
         for( int i=0; i<nGlyph; i++ ) {
             if( codeTable[i] == ' ' ) {
-                font.blankPos = i; 
+                font.blankPos = i;
                 break;
             }
         }
@@ -262,7 +271,9 @@ public final class FontDef extends FlashDef {
             font.advanceTable = advanceTable;
 
             // skip bounds table, we do not need it (do we ?)
+            font.boundsOffset = p.getPos();
             for( int i=0; i<nGlyph; i++ ) Rect.skip(p);
+            font.boundsLength = p.getPos()-font.boundsOffset;
 
             // get kerning table
             int nKern = p.getUWord();
@@ -293,35 +304,46 @@ public final class FontDef extends FlashDef {
         fob.skip(6);
 
         fob.writeFontID( font );
-        fob.writeWord( font.flags&~Font.HAS_LAYOUT );
+        isWriteLayout = isWriteLayout && ((font.flags&Font.HAS_LAYOUT) != 0);
+        if( isWriteLayout ) {
+            fob.writeWord( font.flags|Font.HAS_LAYOUT );
+        } else {
+            fob.writeWord( font.flags&~Font.HAS_LAYOUT );
+        }
         fob.writeStringL( getFontName() );
 
         // create codetable from registered text blocks
         int[] codeTable = new int[font.codeTable.length];
-        int nGlyph = 0;
-        for( int i=0; i<textBlocks.size(); i++ ) {
-            TextBlock tblock = (TextBlock) textBlocks.elementAt(i);
-            tblock.layout();
-            IVVector trs = tblock.getTextRecords(font);
-            if( trs == null || trs.size() == 0 ) continue;
-            for( int t=0; t<trs.size(); t++ ) {
-                TextRecord tr = (TextRecord) trs.elementAt(t);
-                L1: 
-                for( int c=0; c<tr.getSize(); c++ ) {
-                    char ch = tr.getChar(c);
-                    if( ch == '\r' || ch == '\n' ) {    // how come we see this chars here ?
-                        tr.setIndex(c, 0);      // ???
-                        continue;
-                    }
-                    // CAN BE OPTIMIZED IF CODESIZE IS 8 BYTE BY CREATING AN INDEX TABLE !!!
-                    for( int j=0; j<nGlyph; j++ ) {
-                        if( codeTable[j] == ch ) {
-                            tr.setIndex(c, j);
-                            continue L1;
+        int nGlyph;
+        if( isWriteLayout ) {
+            nGlyph = codeTable.length;
+            System.arraycopy( font.codeTable, 0, codeTable, 0, nGlyph );
+        } else {
+            nGlyph = 0;
+            for( int i=0; i<textBlocks.size(); i++ ) {
+                TextBlock tblock = (TextBlock) textBlocks.elementAt(i);
+                tblock.layout();
+                IVVector trs = tblock.getTextRecords(font);
+                if( trs == null || trs.size() == 0 ) continue;
+                for( int t=0; t<trs.size(); t++ ) {
+                    TextRecord tr = (TextRecord) trs.elementAt(t);
+                    L1:
+                    for( int c=0; c<tr.getSize(); c++ ) {
+                        char ch = tr.getChar(c);
+                        if( ch == '\r' || ch == '\n' ) {    // how come we see this chars here ?
+                            tr.setIndex(c, 0);      // ???
+                            continue;
                         }
+                        // CAN BE OPTIMIZED IF CODESIZE IS 8 BYTE BY CREATING AN INDEX TABLE !!!
+                        for( int j=0; j<nGlyph; j++ ) {
+                            if( codeTable[j] == ch ) {
+                                tr.setIndex(c, j);
+                                continue L1;
+                            }
+                        }
+                        tr.setIndex(c, nGlyph);
+                        codeTable[nGlyph++] = ch;
                     }
-                    tr.setIndex(c, nGlyph);
-                    codeTable[nGlyph++] = ch;
                 }
             }
         }
@@ -356,6 +378,37 @@ public final class FontDef extends FlashDef {
                 fob.writeWord( codeTable[i] );
             } else {
                 fob.writeByte( codeTable[i] );
+            }
+        }
+
+        if( isWriteLayout ) {
+            fob.writeWord( font.ascent );
+            fob.writeWord( font.descent );
+            fob.writeWord( font.leading );
+
+            // write advance table
+            for( int i=0; i<nGlyph; i++ ) fob.writeWord( font.advanceTable[i] );
+
+            // copy bounds table
+            fob.writeArray( font.fileBuffer, font.boundsOffset, font.boundsLength );
+            //Rect r = new Rect(0,0,1024,1024);
+            //for( int i=0; i<nGlyph; i++ ) r.write(fob);
+
+            // get kerning table
+            int nKern = font.kernLeftCodes.length;
+            fob.writeWord( nKern );
+            if( (font.flags&Font.WIDE_CODES) != 0 ) {
+                for( int i=0; i<nKern; i++ ) {
+                    fob.writeWord( font.kernLeftCodes[i] );
+                    fob.writeWord( font.kernRightCodes[i] );
+                    fob.writeWord( font.kernAdjustment[i] );
+                }
+            } else {
+                for( int i=0; i<nKern; i++ ) {
+                    fob.writeByte( font.kernLeftCodes[i] );
+                    fob.writeByte( font.kernRightCodes[i] );
+                    fob.writeWord( font.kernAdjustment[i] );
+                }
             }
         }
 
