@@ -72,7 +72,7 @@ public class SetScaleCommand extends GenericCommand {
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         Instance inst = getInstance();
-        file.processObject(inst, context);
+        file.processScript(inst.getScript(), context);
 
         double xscale  = parseNumber( getParameter( context, "xscale" ),  1.0 );
         double yscale  = parseNumber( getParameter( context, "yscale" ),  1.0 );
