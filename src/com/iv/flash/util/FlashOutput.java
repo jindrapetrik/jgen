@@ -52,6 +52,7 @@ package com.iv.flash.util;
 
 import com.iv.flash.api.*;
 import com.iv.flash.api.text.Font;
+import com.iv.flash.api.text.FontDef;
 
 import java.util.Hashtable;
 
@@ -130,7 +131,11 @@ public class FlashOutput extends FlashBuffer {
      * @param def    flash definiton, ID of which will be written
      */
     public void writeDefID( FlashDef def ) {
-        writeWord(getObjID(def));
+        if( def instanceof FontDef ) {
+            writeFontID(((FontDef)def).getFont());
+        } else {
+            writeWord(getObjID(def));
+        }
     }
 
     /**

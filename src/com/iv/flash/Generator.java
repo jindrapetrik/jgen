@@ -223,7 +223,7 @@ public final class Generator {
 
                     if( outFileName != null ) {
                         try {
-                            file.setCompressed(compressOutput);
+                            if( !file.isCompressed() ) file.setCompressed(compressOutput);
                             FlashOutput fob = file.generate();
                             BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(outFileName));
                             bos.write(fob.getBuf(), 0, fob.getSize());

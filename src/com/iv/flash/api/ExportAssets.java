@@ -53,6 +53,8 @@ package com.iv.flash.api;
 import com.iv.flash.context.Context;
 import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
+import com.iv.flash.api.text.FontDef;
+import com.iv.flash.api.text.Font;
 
 import java.io.PrintStream;
 
@@ -130,18 +132,27 @@ public class ExportAssets extends FlashObject {
     public void collectDeps( DepsCollector dc ) {
         for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
-            dc.addDep(def);
+            if( def instanceof FontDef ) {
+                dc.addDep(((FontDef)def).getFont());
+            } else {
+                dc.addDep(def);
+            }
         }
     }
 
     public void collectFonts( FontsCollector fc ) {
         for( int i = 0; i<defs.size(); i++ ) {
             FlashDef def = (FlashDef) defs.elementAt(i);
-            def.collectFonts(fc);
             // I am not sure about this, it has to be checked !!!!!!!!!!
-            /*if( def instanceof FontDef ) {
-                defs.setElementAt( fc.addFont((FontDef)def), i );
-            }*/
+            if( def instanceof FontDef ) {
+                FontDef fdef = (FontDef)def;
+                fdef = fc.addFont(fdef.getFont(), null);
+                defs.setElementAt(fdef, i);
+                fdef.setWriteLayout(true);
+                fdef.setWriteAllChars(true);    // we don't know what characters will be needed, so we direct to write all
+            } else {
+                def.collectFonts(fc);
+            }
         }
     }
 

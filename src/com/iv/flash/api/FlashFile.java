@@ -606,7 +606,7 @@ public final class FlashFile {
 
         int filesize;
         if( isCompressed ) {
-            FlashOutput b_fob = new FlashOutput(getFileSize());
+            FlashOutput b_fob = new FlashOutput(this, getFileSize());
             b_fob.write(frameSize);       // write file rect
             b_fob.writeWord(frameRate);   // write frame rate
             main.generate(b_fob);         // write main timeline

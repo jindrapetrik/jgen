@@ -136,7 +136,11 @@ public class GeneratorServlet extends HttpServlet {
      */
     private void showError( Throwable t, String fileName, HttpServletResponse res )
             throws ServletException, IOException {
-        String fullMessage = t.getLocalizedMessage();
+        StringWriter sw = new StringWriter(200);
+        PrintWriter pw = new PrintWriter(sw, true);
+        t.printStackTrace(pw);
+        pw.flush();
+        String fullMessage = t.getLocalizedMessage()+"\n"+sw.toString();
 
         if( errorTemplateName == null ) {
             showTextError(fullMessage, res);
