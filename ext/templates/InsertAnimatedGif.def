@@ -1,0 +1,66 @@
+/* This is the definition for the Insert GIF File template command */
+[Begin_Command]
+    Name                        Insert Animated GIF File
+    Type                        1
+    Token                       com.macromedia.generator.commands.InsertAnimatedGifCommand
+    InfoURL                     html/InsertGifFile.htm
+    Resource                    Generator.Rsrc
+    ResID                       321
+    
+    [Value]
+        Name                    File Name
+        Type                    Browse
+        Token                   name
+        DValue
+        HelpString              File name of the GIF to insert.  An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external GIF file are valid.
+
+    [Value]
+        Name                    Cache
+        Type                    List
+        Token                   cache
+        DValue                  false
+        ValueList               false
+        ValueList               true
+        HelpString              Specifies whether media file is cached on server.
+
+    [Value]
+        Name                    Scale To Fit
+        Type                    List
+        Token                   scale
+        DValue                  true
+        ValueList               true
+        ValueList               false
+        HelpString              Specifies whether to scale the image to fit the object's bounding box.
+
+    [Value]
+        Name                    Export As
+        Type                    List
+        Token                   export
+        DValue                  JPEG
+        ValueList               JPEG
+        ValueList               Lossless
+        HelpString              Specifies the compression method used when exporting the image to .swf format.
+
+    [Value]
+        Name                    JPEG Quality
+        Type                    String
+        Token                   quality
+        DValue                  100
+        HelpString              Specifies the quality setting for JPEG compression when exporting the image to .swf format.
+    [Value]
+        Name                    Frames
+        Type                    List
+        Token                   frames
+        DValue                  All
+        ValueList               All
+        ValueList               Single
+        HelpString              Sequence of frames to import. Single specifies the first frame.
+
+    [Value]
+        Name                    Instance name
+        Type                    String
+        Token                   instancename
+        DValue                  
+        HelpString              Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]

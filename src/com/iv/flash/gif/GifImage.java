@@ -1,12 +1,14 @@
 package com.iv.flash.gif;
 
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URL;
 import java.util.Vector;
 
 public class GifImage
         implements GifIO {
-
     public GifImage() {
     }
 
@@ -22,7 +24,7 @@ public class GifImage
         d_data_blocks.clear();
 
         // make sure we can peek on the stream
-        if( !fin.markSupported() )
+        if (!fin.markSupported())
             fin = new BufferedInputStream(fin);
 
         d_header.read(fin);
@@ -31,7 +33,7 @@ public class GifImage
 
         readData(fin);
 
-        if( d_data_blocks.size() == 0 )
+        if (d_data_blocks.size() == 0)
             throw new GifException("No data blocks read.");
 
         readTrailer(fin);
@@ -48,8 +50,8 @@ public class GifImage
 
     public GifTableBasedImage getFirstImage()
             throws GifException {
-        for( int i = 0; i<d_data_blocks.size(); ++i ) {
-            if( d_data_blocks.get(i) instanceof GifTableBasedImage )
+        for (int i = 0; i < d_data_blocks.size(); ++i) {
+            if (d_data_blocks.get(i) instanceof GifTableBasedImage)
                 return (GifTableBasedImage) d_data_blocks.get(i);
         }
         throw new GifException("Error, no table based image block.");
@@ -60,18 +62,18 @@ public class GifImage
             throws GifException {
         int length = 0;
         GifTableBasedImage[] blocks = new GifTableBasedImage[d_data_blocks.size()];
-        for( int i = 0; i<d_data_blocks.size(); ++i ) {
-            if( d_data_blocks.get(i) instanceof GifTableBasedImage ) {
+        for (int i = 0; i < d_data_blocks.size(); ++i) {
+            if (d_data_blocks.get(i) instanceof GifTableBasedImage) {
                 blocks[length] = (GifTableBasedImage) d_data_blocks.get(i);
                 ++length;
             }
         }
 
-        if( length == 0 ) {
+        if (length == 0) {
             throw new GifException("Error, no table based image blocks.");
         }
 
-        if( length<blocks.length ) {
+        if (length < blocks.length) {
             GifTableBasedImage[] tmp = new GifTableBasedImage[length];
             System.arraycopy(blocks, 0, tmp, 0, length);
             blocks = tmp;
@@ -90,11 +92,11 @@ public class GifImage
 
     public GifPalette getPaletteFor( GifTableBasedImage image ) {
         // Use local palette if there is one
-        if( image.hasPalette() )
+        if (image.hasPalette())
             return image.getPalette();
 
         // Use global palette if there is one
-        if( d_logical_screen.hasPalette() )
+        if (d_logical_screen.hasPalette())
             return d_logical_screen.getPalette();
 
         // Use default palette
@@ -112,8 +114,8 @@ public class GifImage
 
     void readData( InputStream ins )
             throws IOException, GifException {
-        while( true ) {
-            switch( Gif.peek(ins) ) {
+        while (true) {
+            switch (Gif.peek(ins)) {
                 case 0x00:
                     // skip null bytes
                     ins.read();
@@ -156,12 +158,13 @@ public class GifImage
         }
     }
 
-    static boolean readTrailer( InputStream ins )
+    boolean readTrailer( InputStream ins )
             throws IOException {
         return Gif.unsignedByte(ins) == Gif.TRAILER;
     }
 
-    GifLogicalScreen getLogicalScreen() {
+
+    public GifLogicalScreen getLogicalScreen() {
         return d_logical_screen;
     }
 

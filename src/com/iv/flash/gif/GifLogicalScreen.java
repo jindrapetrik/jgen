@@ -1,10 +1,11 @@
 package com.iv.flash.gif;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 public class GifLogicalScreen
         implements GifIO {
-
     public GifLogicalScreen() {
     }
 
@@ -13,13 +14,13 @@ public class GifLogicalScreen
             throws IOException, GifException {
         readLogicalScreenDescriptor(ins);
 
-        if( d_has_global_color_table )
+        if (d_has_global_color_table)
             readGlobalColorTable(ins);
     }
 
     private void readLogicalScreenDescriptor( InputStream ins )
             throws IOException, GifException {
-        if( ins.read(d_buf, 0, 7) != 7 ) {
+        if (ins.read(d_buf, 0, 7) != 7) {
             throw new GifException(
                     "Not enough bytes available for screen descriptor.");
         }
@@ -28,7 +29,7 @@ public class GifLogicalScreen
         d_locical_screen_height = Gif.unsignedShort(d_buf[2], d_buf[3]);
 
         d_has_global_color_table = (((int) d_buf[4]&0x80) != 0);
-        if( d_has_global_color_table ) {
+        if (d_has_global_color_table) {
             d_color_resolution = (((int) d_buf[4] >> 4)&0x07 + 1);
             d_sorted_global_color_table = (((int) d_buf[4]&0x08) != 0);
             d_size_global_color_table = (1 << (((int) d_buf[4]&0x07) + 1));
@@ -43,8 +44,8 @@ public class GifLogicalScreen
     }
 
     private void readGlobalColorTable( InputStream ins )
-            throws GifException {
-        if( !d_has_global_color_table )
+            throws IOException, GifException {
+        if (!d_has_global_color_table)
             throw new GifException("Trying to read a non existant color table");
 
         d_global_palette = new GifPalette(d_size_global_color_table);
@@ -56,20 +57,24 @@ public class GifLogicalScreen
         throw new GifException("Not implemented Yet");
     }
 
-    int width() {
+    public int width() {
         return d_logical_screen_width;
     }
 
-    int height() {
+    public int height() {
         return d_locical_screen_height;
     }
 
-    boolean hasPalette() {
+    public boolean hasPalette() {
         return d_has_global_color_table;
     }
 
-    GifPalette getPalette() {
+    public GifPalette getPalette() {
         return d_global_palette;
+    }
+
+    public int backgroundIndex() {
+        return d_background_color_index;
     }
 
     // legend:                    (1)   if present, at most one occurrence
