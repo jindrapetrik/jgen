@@ -83,16 +83,12 @@ public class LLBitmap extends Bitmap {
         return o;
     }
 
-    public Rect getBounds() {
-        return bounds;
-    }
-
     public void write( FlashOutput fob ) {
         fob.writeTag(tagCode, 2+1+4+(format==3?1:(format==4?2:4))+zlibData.length());
         fob.writeDefID( this );
         fob.writeByte(format);
-        fob.writeWord(bounds.getWidth());
-        fob.writeWord(bounds.getHeight());
+        fob.writeWord(getWidth());
+        fob.writeWord(getHeight());
         switch( format ) {
             case 3:
                 fob.writeByte( colorTableSize );
@@ -107,6 +103,41 @@ public class LLBitmap extends Bitmap {
         zlibData.write(fob);
     }
 
+    public Rect getBounds() { return bounds; }
+    public void setBounds( Rect rect ) { this.bounds = rect; }
+    
+    public void setWidth( int width ) {
+        if( bounds == null ) bounds = new Rect();
+        bounds.setXMin( 0 );
+        bounds.setXMax( width ); 
+    }
+
+    public void setHeight( int height ) { 
+        if( bounds == null ) bounds = new Rect();
+        bounds.setYMin( 0 );
+        bounds.setYMax( height ); 
+    }
+    
+    public int getWidth() { return bounds.getWidth(); }
+    public int getHeight() { return bounds.getHeight(); }
+    
+    public int getFormat() { return format; }
+    public void setFormat( int format ) { this.format = format; }
+    
+    public int getColorTableSize() { return colorTableSize; }
+    public void setColorTableSize( int colorTableSize ) { this.colorTableSize = colorTableSize; }
+    
+    public DataMarker getZLibData() { return zlibData; }
+    public void setZLibData( DataMarker data ) { this.zlibData = data; }
+    
+    public void setAlpha( boolean withAlpha ) {
+        if( withAlpha ) {
+            tagCode = Tag.DEFINEBITSLOSSLESS2;
+        } else {
+            tagCode = Tag.DEFINEBITSLOSSLESS;
+        }
+    }
+    
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"LossLessBitmap("+Tag.tagNames[tagCode]+"): id="+getID()+" name='"+getName()+"'" );
     }
