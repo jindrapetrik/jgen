@@ -116,7 +116,7 @@ public final class StrightEdgeRecord extends FlashItem {
     public static StrightEdgeRecord newLine( int deltaX, int deltaY ) {
         StrightEdgeRecord sr = new StrightEdgeRecord();
         sr.setType( GENERAL_LINE );
-        sr.setDeltaX( deltaY );
+        sr.setDeltaX( deltaX );
         sr.setDeltaY( deltaY );
         return sr;
     }
