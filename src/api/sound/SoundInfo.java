@@ -64,7 +64,7 @@ public final class SoundInfo extends FlashItem {
     private int inPoint;
     private int outPoint;
     private int loopCount;
-    private IVVector envelops;
+    private IVVector envelopes;
 
     public SoundInfo() {}
 
@@ -82,13 +82,41 @@ public final class SoundInfo extends FlashItem {
         }
         if( (flags&HAS_ENVELOPE)!=0 ) {
             int nPoints = p.getUByte();
-            s.envelops = new IVVector(nPoints);
+            s.envelopes = new IVVector(nPoints);
             for( int i=0; i<nPoints; i++ ) {
-                s.envelops.addElement( SoundEnvelope.parse(p) );
+                s.envelopes.addElement( SoundEnvelope.parse(p) );
             }
         }
         return s;
     }
+	
+	public static SoundInfo newSoundInfo( int flags ) {
+
+		SoundInfo soundInfo = new SoundInfo();
+		
+		soundInfo.flags = flags;
+		
+		soundInfo.envelopes = new IVVector( 0 );
+		
+		return soundInfo;
+
+	}
+	
+	public int length() {
+	
+		int length = 1; // Flags
+		
+		if ( ( flags & HAS_IN_POINT) != 0 ) { length += 4; }
+        
+		if ( ( flags & HAS_OUT_POINT ) != 0 ) { length += 4; }
+		
+        if ( ( flags & HAS_LOOPS ) !=0 ) { length += 2; }
+		
+        if ( ( flags & HAS_ENVELOPE ) != 0 ) { length += ( 1 + ( 8 * envelopes.size() ) ); }
+		
+		return length;
+
+	}
 
     public void write( FlashOutput fob ) {
         fob.writeByte(flags);
@@ -102,9 +130,9 @@ public final class SoundInfo extends FlashItem {
             fob.writeWord(loopCount);
         }
         if( (flags&HAS_ENVELOPE)!=0 ) {
-            int nPoints = envelops.size();
+            int nPoints = envelopes.size();
             fob.writeByte(nPoints);
-            envelops.write(fob);
+            envelopes.write(fob);
         }
     }
 
@@ -118,7 +146,7 @@ public final class SoundInfo extends FlashItem {
         ((SoundInfo)item).inPoint = inPoint;
         ((SoundInfo)item).outPoint = outPoint;
         ((SoundInfo)item).loopCount = loopCount;
-        ((SoundInfo)item).envelops = envelops!=null? envelops.getCopy(copier): null;
+        ((SoundInfo)item).envelopes = envelopes!=null? envelopes.getCopy(copier): null;
         return item;
     }
 

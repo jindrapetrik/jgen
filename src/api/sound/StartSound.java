@@ -54,30 +54,49 @@ import com.iv.flash.api.*;
 public class StartSound extends FlashObject {
 
     protected FlashDef def;
-    protected DataMarker data;
-
+    protected SoundInfo soundInfo;
+	
     public StartSound() {}
 
     public int getTag() {
-        return Tag.STARTSOUND;
+    	return Tag.STARTSOUND;
     }
 
     public static StartSound parse( Parser p ) {
+	
         StartSound o = new StartSound();
-        o.def = p.getDef(p.getUWord());
-        // skip the data
-        o.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+		
+        o.def = p.getDef( p.getUWord() );
+		
+        o.soundInfo = new SoundInfo();
+		o.soundInfo.parse( p );
+		
         return o;
+
     }
+	
+	public static StartSound newStartSound( Sound def, SoundInfo soundInfo ) {
+
+		StartSound startSound = new StartSound();
+		
+		startSound.def = def;
+		startSound.soundInfo = soundInfo;
+		
+		return startSound;
+
+	}
 
     public void collectDeps( DepsCollector dc ) {
         if( def != null ) dc.addDep(def);
     }
 
     public void write( FlashOutput fob ) {
-        fob.writeTag( getTag(), 2+data.length() );
+
+    	fob.writeTag( getTag(), 2 + soundInfo.length() );
+
         fob.writeDefID( def );
-        data.write(fob);
+
+        soundInfo.write( fob );
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -90,7 +109,7 @@ public class StartSound extends FlashObject {
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         super.copyInto( item, copier );
-        ((StartSound)item).data = (DataMarker) data.getCopy();
+        ((StartSound)item).soundInfo = (SoundInfo) soundInfo.getCopy( copier );
         ((StartSound)item).def = copier.copy(def);
         return item;
     }
