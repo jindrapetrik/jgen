@@ -1,16 +1,11 @@
 <%@ page contentType="application/x-shockwave-flash"
     import="com.iv.flash.api.*,com.iv.flash.api.text.*,com.iv.flash.util.*,com.iv.flash.log.*"
-%>
-
-<%!
+%><%!
     public void jspInit() {
         Util.init( "f:\\cvs\\jgen" );
         Log.setLogToFile( false );
     }
-%>
-
-<%
-
+%><%
     String msg = request.getParameter( "MSG" );
     // create default flash file
     FlashFile file = FlashFile.newFlashFile();
