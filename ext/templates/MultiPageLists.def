@@ -16,7 +16,7 @@
         Type                Browse
         Token               font_file
         DValue
-        HelpString          The font file to be used for the navigation buttons on the lists. This should be a Flash Font File, .fft. Most standard fonts are shipped with JGenerator in .fft format. The path needs to be an absolute path on the server not the client. 
+        HelpString          The font file to be used for the navigation buttons on the lists. This should be a Flash Font File, .fft. Most standard fonts are shipped with JGenerator in .fft format.
 
     [Value]
         Name                Font Size
