@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -80,11 +80,11 @@ public final class Script extends FlashDef {
     public boolean isMain() {
         return getID() == -1;
     }
-    
+
     public void setMain() {
         setID( -1 );
     }
-    
+
     public void resetMain() {
         setID( 0 );
     }
@@ -106,7 +106,7 @@ public final class Script extends FlashDef {
 
         // write background color first
         if( bkgColor != null ) bkgColor.write( fob );
-        
+
         // generate timeline in right order (definitions first)
         timeline.generate( fob, new DepsCollector( fc ) );
 
@@ -125,13 +125,13 @@ public final class Script extends FlashDef {
 
         // write background color first
         if( bkgColor != null ) bkgColor.write( fob );
-        
-        // write "zero frame" 
+
+        // write "zero frame"
         if( zero_frame != null ) zero_frame.write( fob );
-        
+
         // write timeline
         timeline.write( fob );
-        
+
         // write end tag
         Tag.END_TAG.write( fob );
 
@@ -352,11 +352,11 @@ public final class Script extends FlashDef {
     public SetBackgroundColor getBackgroundColor() {
         return bkgColor;
     }
-    
+
     public void setBackgroundColor( SetBackgroundColor bkgColor ) {
         this.bkgColor = bkgColor;
     }
-    
+
     protected void addGlobalCommand( GenericCommand cmd ) {
         if( gl_commands == null ) gl_commands = new IVVector();
         gl_commands.addElement( cmd );
@@ -389,7 +389,7 @@ public final class Script extends FlashDef {
 
         FakeContext fakeContext = null;
         Context localContext = null;
-        
+
         // execute global commands (if any)
         if( gl_commands != null ) {
             fakeContext = new FakeContext(context);
@@ -399,18 +399,18 @@ public final class Script extends FlashDef {
                     cmd.doCommand(file, localContext!=null?localContext:fakeContext, this, 0);
                     localContext = fakeContext.getContext();
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, "errDoCmd", new Object[] { 
-                                file.getFullName(), this.getName(), 
+                    Log.log( new IVException(e, "errDoCmd", new Object[] {
+                                file.getFullName(), this.getName(),
                                 "0", cmd.getCommandName() } ));
                 }
             }
         }
-        
+
         if( localContext == null ) {
             localContext = new StandardContext();
         }
         localContext.setParent(context);
-        
+
         // perform generator commands
         timeline.doCommand( file, localContext, this );
 
@@ -557,6 +557,26 @@ public final class Script extends FlashDef {
             }
         }
         return from;
+    }
+
+    /**
+     * Returns maximum script's depth (layer)
+     *
+     * @return maximum depth
+     */
+    public int getMaxDepth() {
+        int max = 0;
+        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+            Frame frame = timeline.getFrameAt(i);
+            for( int k=0; k<frame.size(); k++ ) {
+                FlashObject fo = frame.getFlashObjectAt(k);
+                if( fo instanceof Instance ) {
+                    Instance inst = (Instance) fo;
+                    if( inst.depth > max ) max = inst.depth;
+                }
+            }
+        }
+        return max;
     }
 
     public int getFrameCount() {
