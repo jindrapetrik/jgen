@@ -111,11 +111,11 @@ public class StatUnit implements Serializable {
 
     public void printXML( PrintWriter p, boolean current ) {
         if( current ) {
-            p.println( "<stat-block current=true>" );
+            p.println( "<stat-block current=\"true\">" );
         } else {
             p.println( "<stat-block>" );
         }
-        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
+        SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy HH:mm:ss z");
         String startStr = formatter.format( new Date(startTime) );
         long endTm = endTime == 0? System.currentTimeMillis(): endTime;
         String endStr = formatter.format( new Date(endTm) );
