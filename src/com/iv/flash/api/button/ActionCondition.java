@@ -192,7 +192,7 @@ public class ActionCondition extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"    ActionCondition: condition="+condition );
+        out.println( indent+"    ActionCondition: condition="+Util.w2h(condition) );
         program.printContent(out, indent+"        ");
     }
 

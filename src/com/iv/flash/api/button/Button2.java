@@ -76,22 +76,19 @@ public class Button2 extends Button {
         Button2 o = new Button2();
         o.setID( p.getUWord() );
         o.track = p.getUByte();
-//        o.tagCode = p.getTagCode();
         int actionsOffset = p.getPos();
-        actionsOffset += p.getUWord();
+        int nextOff = p.getUWord();
         o.parseButtonRecords(p,true);
 
         // parse action conditions
-        for(;;) {
-            p.setPos(actionsOffset);
-            actionsOffset = p.getPos();
-            int nextOff = p.getUWord();
+        while(nextOff>0) {
             actionsOffset += nextOff;
-            int endOff = nextOff == 0? p.getTagEndPos(): actionsOffset;
+            p.setPos(actionsOffset);
+            nextOff = p.getUWord();
+            int endOff = nextOff == 0? p.getTagEndPos(): actionsOffset+nextOff;
             int cond = p.getUWord();
             Program prog = new Program( p.getBuf(), p.getPos(), endOff );
             o.addActionCondition( new ActionCondition( cond, prog ) );
-            if( nextOff == 0 ) break;
         }
 
         return o;
