@@ -125,6 +125,10 @@ public class InsertGifFileCommand extends GenericCommand {
 
         Frame myFrame = script.newFrame();
         Instance myInst = myFrame.addInstance(shape, 1, myMatrix, null);
+        
+        // because of some stupid bug? in flash player we have to add this 
+        // dummy move into second frame
+        script.newFrame().addInstance(1, null);
 
         if( instancename != null ) {
             myInst.name = instancename;

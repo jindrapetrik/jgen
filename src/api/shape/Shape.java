@@ -58,8 +58,8 @@ public final class Shape extends FlashDef {
     private Rect bounds;
 
     // temp
-    private int lastX = 0;
-    private int lastY = 0;
+    private int lastX = Integer.MAX_VALUE;
+    private int lastY = Integer.MAX_VALUE;
 
     public Shape()	{}
 

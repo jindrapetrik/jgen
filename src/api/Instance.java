@@ -73,7 +73,6 @@ public class Instance extends FlashObject {
 
     public Instance() {}
 
-
     public int getTag() {
         return Tag.PLACEOBJECT2;
     }
