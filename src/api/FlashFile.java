@@ -171,7 +171,7 @@ public final class FlashFile {
      * Add definition by name
      */
     public void addDefToLibrary( String name, FlashDef def ) {
-        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
+        if( !PropertyManager.symCaseSensitive ) name = name.toUpperCase();
         defsByName.put(name, def);
     }
 
@@ -179,7 +179,7 @@ public final class FlashFile {
      * Finds definition by name in the file and all external files (if any)
      */
     public FlashDef getDefFromLibrary( String name ) {
-        if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
+        if( !PropertyManager.symCaseSensitive ) name = name.toUpperCase();
         FlashDef def = (FlashDef) defsByName.get(name);
         if( def != null ) return def;
         if( externalFiles.size() > 0 ) {
@@ -216,23 +216,6 @@ public final class FlashFile {
         }
     }
 
-    /**
-     * Adds external file to the file (if it is not here yet)
-     */
-/*    public synchronized FlashFile addExternalFile( IVUrl url, FlashBuffer fb, boolean cache ) throws IVException {
-        fileName = url.getName();
-        FlashFile file = getExternalFile( fileName );
-        if( file != null ) return file;
-        // try to retrive from media cache
-        file = (FlashFile) MediaCache.getMedia( fileName );
-        if( file == null ) {
-            file = FlashFile.parse(fileName, fb);
-            MediaCache.addMedia( url, file, file.getFileSize(), cache );
-        }
-        addExternalFile( fileName, file );
-        return file;
-    }*/
-    
     public FlashFile getExternalFile( String filename ) {
         return (FlashFile) externalFiles.get( filename );
     }

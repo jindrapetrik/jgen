@@ -372,10 +372,19 @@ public final class TextLayout {
             if( max > maxX ) maxX = max;
         }
 
-        if( maxX > bounds.getWidth() ) 
+        // check what kind of behavior is expected: MMGen or JGen and 
+        //        create appropriate bounds
+        if( PropertyManager.textMMStyle ) {
+            // set bounds to be exactly equal to the text (MMGen style)
             bounds.setXMax( bounds.getXMin()+maxX );
-        if( y > bounds.getHeight() ) 
             bounds.setYMax( bounds.getYMin()+y );
+        } else {
+            // set bounds to be equal whatever came from the template (JGen style)
+            if( maxX > bounds.getWidth() ) 
+                bounds.setXMax( bounds.getXMin()+maxX );
+            if( y > bounds.getHeight() ) 
+                bounds.setYMax( bounds.getYMin()+y );
+        }
 
         myText.setBounds(bounds);
     }

@@ -58,8 +58,10 @@ import java.util.*;
  */
 public class PropertyManager {
 
-    public static boolean varCaseSensitive = false;
+    public static boolean varCaseSensitive = true;
+    public static boolean symCaseSensitive = false;
     public static boolean showErrorsInline = true;
+    public static boolean textMMStyle      = false;
 
     private static Properties myProperties;
 
@@ -81,8 +83,10 @@ public class PropertyManager {
     
     public static void init() {
         load();
-        varCaseSensitive = getBoolProperty( "com.iv.flash.varCaseSensitive", false );
+        varCaseSensitive = getBoolProperty( "com.iv.flash.varCaseSensitive", true );
+        symCaseSensitive = getBoolProperty( "com.iv.flash.symCaseSensitive", false );
         showErrorsInline = getBoolProperty( "com.iv.flash.showErrorsInline", true );
+        textMMStyle      = getBoolProperty( "com.iv.flash.textBoundsMMStyle", false );
     }
 
     public static void load() {
@@ -104,7 +108,9 @@ public class PropertyManager {
         saveCacheProperties( getMediaCacheSettings(), "com.iv.flash.media" );
         saveCacheProperties( getXMLCacheSettings(), "com.iv.flash.xml" );
         setProperty( "com.iv.flash.varCaseSensitive", varCaseSensitive );
+        setProperty( "com.iv.flash.symCaseSensitive", symCaseSensitive );
         setProperty( "com.iv.flash.showErrorsInline", showErrorsInline );
+        setProperty( "com.iv.flash.textBoundsMMStyle", textMMStyle );
         // has to be replaced with store
         myProperties.save( new FileOutputStream( Util.getSysFile( "iv.properties" ) ), "" );
     }
