@@ -453,7 +453,7 @@ public final class TextLayout {
     private void alignLine() {
         switch( curItem.align ) {
             case 0: // left
-                if( curLine != null && line_continued ) {
+                if( curLine != null /*&& line_continued*/ ) {
                     line_width -= curLine.trimStart();
                 }
                 break;
@@ -476,10 +476,37 @@ public final class TextLayout {
     }
 
     /**
+     * Removes whitespace at the end of the text
+     * <P>
+     * Text is specified by vector of TextItems
+     *
+     * @param items  vector of TextItems
+     * @return
+     */
+    private void trimEnd( IVVector items ) {
+        for( int i=items.size(); --i>=0; ) {
+            TextItem item = (TextItem) items.elementAt(i);
+            String t = item.text;
+            int j=t.length();
+            for( ; --j>=0; ) {
+                char ch = t.charAt(j);
+                if( !Character.isWhitespace(ch) ) break;
+            }
+            if( j >= 0 ) {
+                item.text = t.substring(0, j+1);
+                return;
+            } else {
+                items.removeElementAt(i);
+            }
+        }
+    }
+
+    /**
      * Does text layout.
      */
     public void layout() {
         IVVector items = myText.getTextItems();
+        trimEnd(items);
 //        System.out.println( "layout of '"+((TextItem)items.elementAt(0)).text+"'" );
 
         rect_width = (int) bounds.getWidth();

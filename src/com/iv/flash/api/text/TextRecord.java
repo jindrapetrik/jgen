@@ -239,7 +239,7 @@ public final class TextRecord extends FlashItem {
         int i;
         int w = 0;
         for( i=size; --i>=0; ) {
-            if( text[i] != ' ' ) break;
+            if( !Character.isWhitespace(text[i]) ) break;
             w += advances[i];
         }
         size = i+1;
@@ -256,8 +256,8 @@ public final class TextRecord extends FlashItem {
     public int trimStart() {
         int i;
         int w = 0;
-        for( i=0; i<=size; i++ ) {
-            if( text[i] != ' ' ) break;
+        for( i=0; i<size; i++ ) {
+            if( !Character.isWhitespace(text[i]) ) break;
             w += advances[i];
         }
         if( i != 0 ) {

@@ -182,6 +182,52 @@ public class JSHelper {
         return result;
     }
 
+/*    public static Node parseReader(Context cx, Scriptable scope, Reader in, String sourceName, int lineno) {
+        try {
+            TokenStream ts = new TokenStream(in, scope, sourceName, lineno);
+            IRFactory irf = new IRFactory(ts, scope);
+            Parser p = new Parser(irf);
+            Node tree = (Node) p.parse(ts);
+            if( tree == null ) {
+                System.out.println(tree.toStringTree());
+                return tree;
+            }
+            return null;
+        } catch (WrappedException we) {
+            Log.logRB(Resource.JSERROR, we);
+        } catch (EcmaError ee) {
+            String msg = IVErrorReporter.getMessage(
+                "msg.uncaughtJSException", ee.toString());
+            exitCode = EXITCODE_RUNTIME_ERROR;
+            if (ee.getSourceName() != null) {
+                Context.reportError(msg, ee.getSourceName(),
+                                    ee.getLineNumber(),
+                                    ee.getLineSource(),
+                                    ee.getColumnNumber());
+            } else {
+                Context.reportError(msg);
+            }
+        } catch (JavaScriptException jse) {
+            // Need to propagate ThreadDeath exceptions.
+            Object value = jse.getValue();
+            if (value instanceof ThreadDeath)
+                throw (ThreadDeath) value;
+            exitCode = EXITCODE_RUNTIME_ERROR;
+            Context.reportError(IVErrorReporter.getMessage(
+                "msg.uncaughtJSException",
+                jse.getMessage()));
+        } catch (IOException ioe) {
+            Log.logRB(Resource.JSERROR, ioe);
+        } finally {
+            try {
+                in.close();
+            } catch (IOException ioe) {
+                Log.logRB(Resource.JSERROR, ioe);
+            }
+        }
+        return null;
+    }
+*/
     public static ScriptableObject getScope() {
         return global;
     }
