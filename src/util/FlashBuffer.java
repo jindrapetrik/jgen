@@ -122,20 +122,19 @@ public class FlashBuffer {
      *
      * @param is     InputStream to read from
      * @exception IOException
+     * @author Dmitry Skavish, Andrew Wason
      */
     public FlashBuffer( InputStream is ) throws IOException {
+        size = 0;
         int count = is.available();
         if( count <= 0 ) count = 4096;
-        buf = new byte[count+10];
-        size = is.read(buf);
-        if( size == buf.length ) {
-            int left = 0;
-            do {
-                ensureCapacity( buf.length+4096*4 );
-                left = buf.length - size;
-                count = is.read( buf, size, left );
-                size += count;
-            } while( count == left );
+        buf = new byte[count];
+        for(;;) {
+            count = is.read(buf, size, buf.length - size);
+            if( count == -1 ) break;
+            size += count;
+            if( size == buf.length )
+                ensureCapacity(buf.length + 4096 * 4);
         }
         pos = 0;
         bitBuf = 0;
