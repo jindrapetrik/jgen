@@ -112,9 +112,9 @@ public final class FontDef extends FlashDef {
             Font font = fontDef.font;
             FontCache.addFont(key, font);
             font.fontName = fontName;
-            font.flags |= ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
+            font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
                           ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
-                          ((flags&0x01)!=0?Font.WIDE_CODES:0);
+                          ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
             // get code table
             int nGlyph = font.getNGlyph()-1;
             int[] codeTable = new int[nGlyph];

@@ -203,7 +203,7 @@ public final class LazyText extends FlashDef implements TextBlock {
             FlashItem t = (FlashItem) records.elementAt(i);
             if( t instanceof TextStyleChangeRecord ) {
                 TextStyleChangeRecord ts = (TextStyleChangeRecord) t;
-                dc.addDep(ts.getFont());
+                if( ts.getFont() != null ) dc.addDep(ts.getFont());
             }
         }
     }
@@ -213,7 +213,7 @@ public final class LazyText extends FlashDef implements TextBlock {
             FlashItem t = (FlashItem) records.elementAt(i);
             if( t instanceof TextStyleChangeRecord ) {
                 TextStyleChangeRecord ts = (TextStyleChangeRecord) t;
-                fc.addFont( ts.getFont(), this );
+                if( ts.getFont() != null ) fc.addFont( ts.getFont(), this );
             }
         }
     }
