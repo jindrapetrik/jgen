@@ -580,7 +580,11 @@ public final class TextLayout {
 
         // check what kind of behavior is expected: MMGen or JGen and
         //        create appropriate bounds
-        if( PropertyManager.textMMStyle ) {
+        int bs = myText.getBoundsStyle();
+        boolean isMMStyle = bs == Text.PROPERTY_CONTROLLED?
+            PropertyManager.textMMStyle:
+            bs == Text.MM_STYLE;
+        if( isMMStyle ) {
             // set bounds to be exactly equal to the text (MMGen style)
             bounds.setFrame(bounds.getMinX(), bounds.getMinY(), maxX, y);
         } else {

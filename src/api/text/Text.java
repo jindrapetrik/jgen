@@ -70,9 +70,14 @@ import com.iv.flash.context.Context;
  */
 public final class Text extends FlashDef implements TextBlock {
 
+    public static final int PROPERTY_CONTROLLED = 0;
+    public static final int MM_STYLE            = 1;
+    public static final int JG_STYLE            = 2;
+
     private boolean withAlpha;              // true if color of change record has alpha
     private Rectangle2D bounds;             // original bounds of the text
     private Rectangle2D genBounds;          // bounds from MM Generator tag
+    private int boundsStyle = PROPERTY_CONTROLLED;// jgen or MM bounds style, by default controlled by property
     private AffineTransform matrix;         // matrix of the text
     private IVVector items = new IVVector();// vector of TextItems
     private TextLayout myLayout;            // layout of this text
@@ -132,6 +137,14 @@ public final class Text extends FlashDef implements TextBlock {
     }
 
     // ------------------------------------------------------- //
+
+    public void setBoundsStyle( int boundsStyle ) {
+        this.boundsStyle = boundsStyle;
+    }
+
+    public int getBoundsStyle() {
+        return boundsStyle;
+    }
 
     protected void doLayout() {
         myLayout = new TextLayout(this,genBounds!=null?genBounds:bounds);

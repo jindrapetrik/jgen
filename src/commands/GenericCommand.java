@@ -203,6 +203,47 @@ public class GenericCommand {
         return null;
     }
 
+    /**
+     * Creates simple text and calculates its bounds
+     * <P>
+     * Text should not contain newlines
+     *
+     * @param txt    text
+     * @param font   font
+     * @param height font height
+     * @param color  text color
+     * @return created text
+     */
+    public LazyText newSimpleText( String txt, Font font, int height, AlphaColor color ) {
+        LazyText text = new LazyText(true);
+
+        TextStyleChangeRecord tsr = new TextStyleChangeRecord(font, height, color);
+        tsr.setX(0);
+        tsr.setY(font.ascent);
+        text.addTextStyleChangeRecord(tsr);
+
+        TextRecord tr = new TextRecord(txt.length());
+        int l = txt.length();
+        int x = 0;
+        for( int i=0; i<l; i++ ) {
+            char ch = txt.charAt(i);
+            int idx = font.getIndex(ch);
+            if( idx == -1 ) idx = 0;
+            int adv = font.getAdvanceValue(idx);
+            if( i < l-1 ) {
+                char ch_next = txt.charAt(i+1);
+                int kern = font.getKerning(ch, ch_next);
+                adv += kern;
+            }
+            tr.add(ch, idx, adv);
+            x += adv;
+        }
+
+        text.setBounds(GeomHelper.newRectangle(0, 0, x, font.ascent+font.descent));
+
+        return text;
+    }
+
     public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rectangle2D rect ) {
         Text text = Text.newText();
         TextItem item = new TextItem( msg, font, size, color );
