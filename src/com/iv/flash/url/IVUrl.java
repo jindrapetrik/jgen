@@ -109,15 +109,22 @@ public abstract class IVUrl {
             } catch( Exception e ) {
                 throw new IVException(e);
             }
-        } else if( surl.startsWith("fgfilter:///") )
+        } else if( surl.startsWith("fgfilter:///") ) {
             return new FilterUrl( surl, flashFile );
+        } else if ( surl.startsWith("ftp://") ) {
+            try {
+                return (IVUrl) Util.newInstance(
+                               "com.iv.flash.url.FTPUrl",
+                                new Class[] {String.class},
+                                new Object[] {surl});
+            } catch( Exception e ) {
+                throw new IVException(e);
+            }
+        }
         else {
             try {
                 URL url = new URL(surl);
-                if ( surl.startsWith("ftp://") )
-                    return new FTPUrl( url );
-                else
-                    return new URLUrl( url );
+                return new URLUrl( url );
             } catch( MalformedURLException e ) {
                 return new FileUrl( surl, flashFile );
             }

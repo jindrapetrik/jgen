@@ -39,6 +39,7 @@
       <exclude name="com/iv/flash/xml/jaxen/**" unless="build.includes.jaxen"/>
       <exclude name="com/iv/flash/js/**" unless="build.includes.js"/>
       <exclude name="com/iv/flash/url/JSUrl.java" unless="build.includes.js"/>
+      <exclude name="com/iv/flash/url/FTPUrl.java" unless="build.includes.ftp"/>
       <exclude name="**/*Test.java" unless="build.includes.tests"/>
    </fileset>
    <!-- =================================================================== -->

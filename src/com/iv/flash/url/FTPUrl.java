@@ -79,8 +79,13 @@ public class FTPUrl extends IVUrl {
      * @param url    specified URL
      * @exception IVException
      */
-    public FTPUrl( URL url ) throws IVException {
-        this.url = url;
+    public FTPUrl( String urlString ) throws IVException {
+        try {
+            url = new URL( urlString);
+        } catch (MalformedURLException e ) {
+            throw new IVException(e.getClass().getName() + "\r\n" + e.getMessage());
+        }
+
         this.port = url.getPort();
         if (port < 0 )
             port = 21;
