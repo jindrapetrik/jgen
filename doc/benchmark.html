@@ -6,7 +6,7 @@
     <meta name="keywords" content="flash generator design webdesign free animation server java macromedia shockwave">
     <meta name="description" content="Pure-Java Generator of Dynamic Flash Content">
     <meta name="copyright" content="Copyright © 2000 Dmitry Skavish">
-	<meta name="revisit" content="30 days">
+    <meta name="revisit" content="30 days">
     <link rel="stylesheet" href="iv.css">
 
 <script language="JavaScript" src="myscript.js"></script>
@@ -18,196 +18,196 @@ header();
 <!-- Content -->
 <table border=0 cellpadding=1 cols=1 width=605>
 <tr>
-	<td class="heading">Benchmark Tests</td>
+    <td class="heading">Benchmark Tests</td>
 </tr>
 <tr>
-	<td class="content">
-	The purpose of these tests was not to obtain some absolute numbers but rather to compare perfomance of JGenerator and
-	Macromedia Generator in the same environment. Why ? Because Macromedia perfomed testing of their Generator 
-	in some dedicated environment which obviously cannot be reproduced exactly, so any comparison would be rather pointless. 
-	But if we compare two programs under exactly same conditions we can conclude that at least under these conditions
-	one program is faster (or whatever) than another.
+    <td class="content">
+    The purpose of these tests was not to obtain some absolute numbers but rather to compare perfomance of JGenerator and
+    Macromedia Generator in the same environment. Why ? Because Macromedia perfomed testing of their Generator 
+    in some dedicated environment which obviously cannot be reproduced exactly, so any comparison would be rather pointless. 
+    But if we compare two programs under exactly same conditions we can conclude that at least under these conditions
+    one program is faster (or whatever) than another.
 <p>
-	Because of these reasons and because I did not have access to some dedicated network I decided to eliminate network issues from 
-	the tests at all. I used http connections of course but it was within a single computer, so that all connections were local.
-	For these tests I wrote very simple client. It's a Java program which creates specified number of threads (users) and
-	then starts them. Each thread (user) opens a connection to the given url and reads it to an internal buffer. Then collects
-	some statistics, closes the connection and repeats these steps again. There is also another thread which is sleeping most 
-	of the time, but wakes up once in 5 seconds and prints the statistics on the screen. <a href="SiteTest.java.html">Here</a>
-	is the source code of this program.
+    Because of these reasons and because I did not have access to some dedicated network I decided to eliminate network issues from 
+    the tests at all. I used http connections of course but it was within a single computer, so that all connections were local.
+    For these tests I wrote very simple client. It's a Java program which creates specified number of threads (users) and
+    then starts them. Each thread (user) opens a connection to the given url and reads it to an internal buffer. Then collects
+    some statistics, closes the connection and repeats these steps again. There is also another thread which is sleeping most 
+    of the time, but wakes up once in 5 seconds and prints the statistics on the screen. <a href="SiteTest.java.html">Here</a>
+    is the source code of this program.
 <p> 
-	Since I had Macromedia Generator Developer Edition which has a limitation of no more than one thread (connection) at 
-	a time, I used only one thread (user) when perfomed the tests. So for all the tests the command used was: <pre>
+    Since I had Macromedia Generator Developer Edition which has a limitation of no more than one thread (connection) at 
+    a time, I used only one thread (user) when perfomed the tests. So for all the tests the command used was: <pre>
 java com.iv.flash.SiteTest -users 1 http://hostname/testname.swt</pre>
-	After starting the client I was waiting several iterations to pick the best result (the maximum number of templates per second).
+    After starting the client I was waiting several iterations to pick the best result (the maximum number of templates per second).
 <p> 
-	The tests were conducted on dual Pentium III 450Mz (Dell Precision 610 Workstation), 512Mb of RAM, Windows NT 4.0 (Service Pack 6),
-	Web server IIS, servlet engine JRun 2.3. JRun was running under JDK 1.3 (Hotspot). See some observations about VMs' perfomance <a href="#1">below</a>.
-	According to Windows Task Manager one CPU was loaded all the time, another was 
-	loaded from 70% to 100%. So I believe one CPU was running the servlet and another the client. Well, of course this assumption
-	is not quite accurate, but it is ok for our tests.
+    The tests were conducted on dual Pentium III 450Mz (Dell Precision 610 Workstation), 512Mb of RAM, Windows NT 4.0 (Service Pack 6),
+    Web server IIS, servlet engine JRun 2.3. JRun was running under JDK 1.3 (Hotspot). See some observations about VMs' perfomance <a href="#1">below</a>.
+    According to Windows Task Manager one CPU was loaded all the time, another was 
+    loaded from 70% to 100%. So I believe one CPU was running the servlet and another the client. Well, of course this assumption
+    is not quite accurate, but it is ok for our tests.
 <p>
-	I used standard MM Generator examples for the testing. You can find them under examples/ folder in MM Generator installation.
-	Since JGenerator does not support insert gif/png right now, I modified the example which inserts gif to do insert jpeg 
-	(which is supported). This test is named insertJpeg.swt in the table below. The results in the table are extractions
-	from the output of the SiteTest program described earlier. For those who want to see the raw output check these links: 
-	<a href="benchmark_MM.txt">MM Generator</a>, <a href="benchmark_JG.txt">JGenerator</a>. The output from MM Generator is a little bit
-	bigger because this developer edition I used adds the Macromedia logo to the resulting file. Note that it is not the case for insMovie test. 
-	Such a big difference (in 6 times) in size is not because of this logo :), but because of the way MM Generator generates an 
-	output file (really bad way!). So here are the results:
+    I used standard MM Generator examples for the testing. You can find them under examples/ folder in MM Generator installation.
+    Since JGenerator does not support insert gif/png right now, I modified the example which inserts gif to do insert jpeg 
+    (which is supported). This test is named insertJpeg.swt in the table below. The results in the table are extractions
+    from the output of the SiteTest program described earlier. For those who want to see the raw output check these links: 
+    <a href="benchmark_MM.txt">MM Generator</a>, <a href="benchmark_JG.txt">JGenerator</a>. The output from MM Generator is a little bit
+    bigger because this developer edition I used adds the Macromedia logo to the resulting file. Note that it is not the case for insMovie test. 
+    Such a big difference (in 6 times) in size is not because of this logo :), but because of the way MM Generator generates an 
+    output file (really bad way!). So here are the results:
 <p>
       <table width="95%" border=1 cellspacing=0 cellpadding=4 cols=3>
-	    <th class=content bgcolor="#f0f0f0"><b>Test description</b></th>
-		<th class=content bgcolor="#f0f0f0"><b>JGenerator (cache disabled)</b><br>templates per second/output size</th>
-		<th class=content bgcolor="#f0f0f0"><b>Macromedia Generator Dev Edition</b><br>templates per second/output size</th>
+        <th class=content bgcolor="#f0f0f0"><b>Test description</b></th>
+        <th class=content bgcolor="#f0f0f0"><b>JGenerator (cache disabled)</b><br>templates per second/output size</th>
+        <th class=content bgcolor="#f0f0f0"><b>Macromedia Generator Dev Edition</b><br>templates per second/output size</th>
         <tr>
-		  <td class=content valign=top>
-		  	insert_symbol.swt<br>
-			insert_symbol.txt
-		  </td>
-		  <td class=content align=center valign=center>27.4 / 23414</td>
-		  <td class=content align=center valign=center>23.4 / 25003</td>
-		</tr>
+          <td class=content valign=top>
+            insert_symbol.swt<br>
+            insert_symbol.txt
+          </td>
+          <td class=content align=center valign=center>27.4 / 23414</td>
+          <td class=content align=center valign=center>23.4 / 25003</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insList.swt<br>
-			list.txt
-		  </td>
-		  <td class=content align=center valign=center>23 / 29470</td>
-		  <td class=content align=center valign=center>14.1 / 31164</td>
-		</tr>
+          <td class=content valign=top>
+            insList.swt<br>
+            list.txt
+          </td>
+          <td class=content align=center valign=center>23 / 29470</td>
+          <td class=content align=center valign=center>14.1 / 31164</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insMovie.swt<br>
-			movie_to_insert.swf
-		  </td>
-		  <td class=content align=center valign=center>25.6 / 35159</td>
-		  <td class=content align=center valign=center>5.0 / 194495</td>
-		</tr>
+          <td class=content valign=top>
+            insMovie.swt<br>
+            movie_to_insert.swf
+          </td>
+          <td class=content align=center valign=center>25.6 / 35159</td>
+          <td class=content align=center valign=center>5.0 / 194495</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insScroll.swt<br>
-			list.txt
-		  </td>
-		  <td class=content align=center valign=center>23.3 / 32936</td>
-		  <td class=content align=center valign=center>3.5 / 34481</td>
-		</tr>
+          <td class=content valign=top>
+            insScroll.swt<br>
+            list.txt
+          </td>
+          <td class=content align=center valign=center>23.3 / 32936</td>
+          <td class=content align=center valign=center>3.5 / 34481</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insTable.swt<br>
-			table.txt
-		  </td>
-		  <td class=content align=center valign=center>23.1 / 27123</td>
-		  <td class=content align=center valign=center>13.9 / 28849</td>
-		</tr>
+          <td class=content valign=top>
+            insTable.swt<br>
+            table.txt
+          </td>
+          <td class=content align=center valign=center>23.1 / 27123</td>
+          <td class=content align=center valign=center>13.9 / 28849</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insTicker.swt<br>
-			list.txt
-		  </td>
-		  <td class=content align=center valign=center>21.9 / 30614</td>
-		  <td class=content align=center valign=center>1.1 / 32328</td>
-		</tr>
+          <td class=content valign=top>
+            insTicker.swt<br>
+            list.txt
+          </td>
+          <td class=content align=center valign=center>21.9 / 30614</td>
+          <td class=content align=center valign=center>1.1 / 32328</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	repText.swt<br>
-			replace_text.txt
-		  </td>
-		  <td class=content align=center valign=center>51.7 / 4094</td>
-		  <td class=content align=center valign=center>45.7 / 5817</td>
-		</tr>
+          <td class=content valign=top>
+            repText.swt<br>
+            replace_text.txt
+          </td>
+          <td class=content align=center valign=center>51.7 / 4094</td>
+          <td class=content align=center valign=center>45.7 / 5817</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	replicate.swt<br>
-			list.txt
-		  </td>
-		  <td class=content align=center valign=center>23.1 / 15001</td>
-		  <td class=content align=center valign=center>9.8 / 17551</td>
-		</tr>
+          <td class=content valign=top>
+            replicate.swt<br>
+            list.txt
+          </td>
+          <td class=content align=center valign=center>23.1 / 15001</td>
+          <td class=content align=center valign=center>9.8 / 17551</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	alpha.swt<br>
-			set_alpha.txt
-		  </td>
-		  <td class=content align=center valign=center>38.2 / 17225</td>
-		  <td class=content align=center valign=center>33.1 / 18937</td>
-		</tr>
+          <td class=content valign=top>
+            alpha.swt<br>
+            set_alpha.txt
+          </td>
+          <td class=content align=center valign=center>38.2 / 17225</td>
+          <td class=content align=center valign=center>33.1 / 18937</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	tint.swt<br>
-			set_tint.txt
-		  </td>
-		  <td class=content align=center valign=center>36.7 / 17814</td>
-		  <td class=content align=center valign=center>31.4 / 19526</td>
-		</tr>
+          <td class=content valign=top>
+            tint.swt<br>
+            set_tint.txt
+          </td>
+          <td class=content align=center valign=center>36.7 / 17814</td>
+          <td class=content align=center valign=center>31.4 / 19526</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insertJpeg.swt<br>
-			test.jpg (42Kb)
-		  </td>
-		  <td class=content align=center valign=center>37.7 / 43523</td>
-		  <td class=content align=center valign=center>19.8 / 45218</td>
-		</tr>
+          <td class=content valign=top>
+            insertJpeg.swt<br>
+            test.jpg (42Kb)
+          </td>
+          <td class=content align=center valign=center>37.7 / 43523</td>
+          <td class=content align=center valign=center>19.8 / 45218</td>
+        </tr>
       </table>
 <p>
-	Well, as you can clearly see (and easily repeat this procedure if you want) JGenerator outperforms MM Generator in all the
-	tests. Sometimes, as for example in case of insTicker (which is very important example!), JGenerator faster than MM
-	Generator in 20 times! And this is despite the fact that MM Generator is written in C++, but JGenerator in pure Java!
-	I let you draw the conclusion by yourself.
+    Well, as you can clearly see (and easily repeat this procedure if you want) JGenerator outperforms MM Generator in all the
+    tests. Sometimes, as for example in case of insTicker (which is very important example!), JGenerator faster than MM
+    Generator in 20 times! And this is despite the fact that MM Generator is written in C++, but JGenerator in pure Java!
+    I let you draw the conclusion by yourself.
 <p>
-	Since version 1.1.4 JGenerator supports caching of media, requests and fonts. I did conduct tests with requests cache enabled
-	and media cache enabled. The results are here:
+    Since version 1.1.4 JGenerator supports caching of media, requests and fonts. I did conduct tests with requests cache enabled
+    and media cache enabled. The results are here:
 <p>
       <table width="95%" border=1 cellspacing=0 cellpadding=4 cols=2>
-	    <th class=content bgcolor="#f0f0f0"><b>Test description</b></th>
-		<th class=content bgcolor="#f0f0f0"><b>JGenerator (request cache enabled)</b><br>templates per second</th>
+        <th class=content bgcolor="#f0f0f0"><b>Test description</b></th>
+        <th class=content bgcolor="#f0f0f0"><b>JGenerator (request cache enabled)</b><br>templates per second</th>
         <tr>
-		  <td class=content valign=top>
-		  	insert_symbol.swt<br>
-			insert_symbol.txt
-		  </td>
-		  <td class=content align=center valign=center>110</td>
-		</tr>
+          <td class=content valign=top>
+            insert_symbol.swt<br>
+            insert_symbol.txt
+          </td>
+          <td class=content align=center valign=center>110</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insTicker.swt<br>
-			list.txt
-		  </td>
-		  <td class=content align=center valign=center>91.1</td>
-		</tr>
+          <td class=content valign=top>
+            insTicker.swt<br>
+            list.txt
+          </td>
+          <td class=content align=center valign=center>91.1</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	repText.swt<br>
-			replace_text.txt
-		  </td>
-		  <td class=content align=center valign=center>257</td>
-		</tr>
+          <td class=content valign=top>
+            repText.swt<br>
+            replace_text.txt
+          </td>
+          <td class=content align=center valign=center>257</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insertJpeg.swt<br>
-			test.jpg (42Kb)
-		  </td>
-		  <td class=content align=center valign=center>131.6</td>
-		</tr>
+          <td class=content valign=top>
+            insertJpeg.swt<br>
+            test.jpg (42Kb)
+          </td>
+          <td class=content align=center valign=center>131.6</td>
+        </tr>
       </table>
 <p>
       <table width="95%" border=1 cellspacing=0 cellpadding=4 cols=2>
-	    <th class=content bgcolor="#f0f0f0"><b>Test description</b></th>
-		<th class=content bgcolor="#f0f0f0"><b>JGenerator (media cache enabled, request cache disabled)</b><br>templates per second</th>
+        <th class=content bgcolor="#f0f0f0"><b>Test description</b></th>
+        <th class=content bgcolor="#f0f0f0"><b>JGenerator (media cache enabled, request cache disabled)</b><br>templates per second</th>
         <tr>
-		  <td class=content valign=top>
-		  	insMovie.swt<br>
-			movie_to_insert.swf
-		  </td>
-		  <td class=content align=center valign=center>38.1</td>
-		</tr>
+          <td class=content valign=top>
+            insMovie.swt<br>
+            movie_to_insert.swf
+          </td>
+          <td class=content align=center valign=center>38.1</td>
+        </tr>
         <tr>
-		  <td class=content valign=top>
-		  	insertJpeg.swt<br>
-			test.jpg (42Kb)
-		  </td>
-		  <td class=content align=center valign=center>58.3</td>
-		</tr>
+          <td class=content valign=top>
+            insertJpeg.swt<br>
+            test.jpg (42Kb)
+          </td>
+          <td class=content align=center valign=center>58.3</td>
+        </tr>
       </table>
 </td>
 </tr>
@@ -215,15 +215,15 @@ java com.iv.flash.SiteTest -users 1 http://hostname/testname.swt</pre>
 <td class=content>
 <br>
 <a name="1">Interesting</a> to note that perfomance of JGenerator under Hotspot VM is about 1.5 times faster than under JDK 1.2, 
-	but perfomance of Macromedia Generator is almost the same under both of these VMs. This is very well understandable
-	considering the fact that most of MM Generator code resides in native (C++) libraries. This is also, from my point of view, 
-	major MM Generator design flaw which results in such a poor perfomance.	They have very fine-grained native API and use
-	it very extensively, but it's a very known fact that JNI is VERY slow in almost all VM (at least those from Sun).
+    but perfomance of Macromedia Generator is almost the same under both of these VMs. This is very well understandable
+    considering the fact that most of MM Generator code resides in native (C++) libraries. This is also, from my point of view, 
+    major MM Generator design flaw which results in such a poor perfomance. They have very fine-grained native API and use
+    it very extensively, but it's a very known fact that JNI is VERY slow in almost all VM (at least those from Sun).
 </td>
 </tr>
-</table>	
+</table>    
 
-<!-- End-of-Content -->	
+<!-- End-of-Content --> 
 <script language="JavaScript"> 
 footer();
 </script>

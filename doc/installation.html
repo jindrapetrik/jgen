@@ -6,7 +6,7 @@
     <meta name="keywords" content="flash generator design webdesign free animation server java macromedia shockwave">
     <meta name="description" content="Pure-Java Generator of Dynamic Flash Content">
     <meta name="copyright" content="Copyright © 2000 Dmitry Skavish">
-	<meta name="revisit" content="30 days">
+    <meta name="revisit" content="30 days">
     <link rel="stylesheet" href="iv.css">
 
 <script language="JavaScript" src="myscript.js"></script>
@@ -18,16 +18,76 @@ header();
 <!-- Content -->
 <table border=0 cellpadding=1 cols=1 width=605>
 <tr>
-	<td class="heading">Installation</td>
+    <td class="heading">Installation</td>
 </tr>
 <tr>
-	<td class="content">
-	Installation is covered in FAQ. Just check it <a href="faq.html">there</a>.
-	</td>
-</tr>
-</table>	
+    <td class="content">
+    <p>People use JGenerator for different purposes and in different environments. Here I will try to cover most of the cases.
+    
+    <p>First of all JGenerator is written in Java language. It means that in order to run it you need to have Java virtual 
+    machine (JVM) installed on your computer. JVM is not included with JGenerator for several reasons: users may already
+    have JVM installed on their computers or users may want to have a choice what version of JVM to install and finally one can go
+    to Sun's JavaSoft <a href="http://www.javasoft.com">website</a> and download whatever version of JVM she needs for free.
+    However I have some <a href="faq.html#1">recommendations</a> on what JVM is best for JGenerator and where you can download
+    it from. So the first step is to read these <a href="faq.html#1">recommendations</a> and to check whether you have 
+    recommended (or better) JVM installed on your computer and if not then download it and install.
+    
+    <p>Basically JGenerator can run as a standalone program (so called offline mode) and under control of a webserver (online
+    mode). To be more precise in last case it usually runs under some servlet engine which in turn runs under a webserver.
+    
+    <p>First case is actually very simple. All you need to do is to install JVM and then install JGenerator. This is covered 
+    <a href="faq.html#1">here</a>. Then you use jgenerate.cmd on Windows or jgenerate on Unix to run JGenerator in offline mode.<br>
+    JGenerator is fully functional in that mode. It can generate static Flash movies to a hard disk from 
+    Flash templates, so that later on you publish them on your website.<br>
+    It can pull data from a database or from remote location using http://, ftp://
+    or generator specific protocols. One can use JGenerator to decompile Flash movies using JGenerator's <code>-dump</code>
+    option and to find out more about .swf file format. Programmers can use offline installed JGenerator as Flash SDK 
+    to create Flash movies from a program whether it is a standalone program or some servlet or something else.
 
-<!-- End-of-Content -->	
+    <p>Second case is a little bit more complex. Online mode means that JGenerator runs under some other program
+    which is called "servlet engine" and which in turn runs under a webserver. 
+    In this case JGenerator becomes a part of a webserver. While a webserver serves 
+    static content like html pages, JGenerator serves dynamic content - Flash movies.<br>
+    Basically it means that in addition to installing JGenerator you need to:
+    <ol type="1">
+        <li>decide what servlet engine and what webserver you want to use
+        <li>configure that servlet engine for work with JGenerator
+    </ol>
+    
+    <p>There are several servlet engines on the market available. Some are free while the others are not.
+    <a href="http://www.servlets.com/engines/index.html">Here</a>
+    you can find probably the most comprehensive list of them.<br>
+    Ideally all servlet engines should comply with some standard API from Sun and JGenerator supposedly should be able 
+    to work with all them, providing it is configured correctly. But due to unability to test JGenerator 
+    on all them, JGenerator was tested only on most used ones, specifically on: 
+    <a href="http://jakarta.apache.org/tomcat/index.html">Tomcat</a> (free), 
+    <a href="http://www.allaire.com/Products/JRun/">JRun</a> (free for developers), 
+    <a href="http://www.servletexec.com/">ServletExec 3.x.</a> (free for developers) and JServ (free).
+    
+    <p>Not every servlet engines works with every webserver. Some engines can work only with certain webservers, so there are
+    possible some combinations, some of them are good and some are not. For example good combinations are:
+    <ol>
+        <li>Tomcat+Apache webserver
+        <li>JRun+IIS
+        <li>ServletExec+(Apache or IIS)
+    </ol>
+    I am not a big expert in this, so please if you feel I am wrong just drop me a comment and I will fix it right away.
+    Anyway you have to decide for yourself what is best for you and what is not.
+    
+    <p>After you decided what servlet engine and what webserver to use you need to download (or buy) them, 
+    install and configure for JGenerator. This is fully covered in the <a href="faq.html">FAQ</a>.
+    
+    <p>Now when you installed JVM, JGenerator, web server and servlet engine you are ready to use JGenerator in online
+    as well as offline mode.
+    
+    <p>If you are going to use JGenerator's specific objects from your Flash authoring environment
+    you need to perform one more step: copy generator templates (.def files) into your Flash generator directory.
+    This is covered <a href="jgenobjects.html">here</a>.
+    </td>
+</tr>
+</table>    
+
+<!-- End-of-Content --> 
 <script language="JavaScript"> 
 footer();
 </script>

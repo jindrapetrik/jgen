@@ -1,0 +1,261 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+    <title>JGenerator Documentation. New JGenerator objects. Free generator of dynamic Flash content.</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <meta name="keywords" content="flash generator design webdesign free animation server java macromedia shockwave xml new">
+    <meta name="description" content="Pure-Java Generator of Dynamic Flash Content">
+    <meta name="copyright" content="Copyright © 2000 Dmitry Skavish">
+    <meta name="revisit" content="30 days">
+    <link rel="stylesheet" href="iv.css">
+
+<script language="JavaScript" src="myscript.js"></script>
+
+</head>
+<script language="JavaScript"> 
+header();
+</script>
+<!-- Content -->
+<table border=0 cellpadding=1 cols=1 width=605>
+<tr>
+    <td class="heading">New JGenerator objects</td>
+</tr>
+<tr>
+    <td class="content">
+    <p>In version 1.3.0 of JGenerator there were introduced new JGenerator's specific objects. In order to use these new
+     objects in your Flash Authoring environment you need to copy all templates from ext/templates/ directory 
+     (files with extension .def) to your &lt;Flash installation directory&gt;/generator/templates/ directory.
+    <p>
+    <ol>
+    <li><a href="#1">XML List, XML Scrolling List, XML Ticker</a>
+    <li><a href="#2">XML Replicate Movie Clip</a>
+    <li><a href="#3">Insert Media</a>
+    <li><a href="#4">Insert Text</a>
+    </ol>
+    <p>
+    <img src="images/blackdot.gif" width=600 height=1>
+    <p>
+    <ol>
+    <li><a name="1"><b>XML List, XML Scrolling List, XML Ticker</b></a>
+      <ol>
+      <p>These objects are just equivalents of corresponding non-xml based generator objects.
+      They give a designer more control over the generation than non-xml based objects.
+      
+      <p>Each of these objects has <b>Data Source</b> and <b>Select</b> parameters. <b>Data Source</b> specifies
+      some node in an XML file, so called object's context node and <b>Select</b> selects set of nodes from the 
+      context node. Nodes from this set will be used as list's items. For example if datasource is 
+      <a href="http://www.newsforge.net/newsforge.xml">http://www.newsforge.net/newsforge.xml</a>
+      then object's context node will be the whole document and to select
+      &lt;story&gt;-ies from it your Select has to be set to <code>/backslash/*</code>. You can accomplish the same result
+      if you set the <b>Data Source</b> to <code>http://www.newsforge.net/newsforge.xml#/backslash</code> and <b>Select</b> to <code>*</code>, 
+      but in this case the object's context node will <code>/backslash</code> which can affect XPath's resolution.
+      
+      <p>The syntax of the datasource parameter is very simple, it's just an url to some xml stream plus optional 
+      XPath expression, returning one node, separated by # from the url. The select parameter is XPath expression
+      returning a set of nodes.
+      
+      <p>The list gets created by the following algorithm:
+        <ol type="1">
+            <li>From <b>Data Source</b> parameter get object's context node.
+            <li>Run XPath expression from <b>Select</b> parameter on object's context node and retrieve a set of nodes which
+            define the list's items.
+            <li>If <b>Sort order</b> parameter is not set to <b>none</b> then sort these nodes by <b>Sort By</b> parameter 
+            as a key, i.e. <b>Sort By</b> is an XPath expression evaluated on every node from the set which returns a string
+            used as a sorting key.
+            <li>For every node from the set find out corresponding Flash symbol by running XPath expression defined by
+            <b>Symbol Name</b> parameter. By default this parameter is set to <code>name()</code> which is evaluated into
+            name of the node. For example if we use this xml <a href="http://www.newsforge.net/newsforge.xml">http://www.newsforge.net/newsforge.xml</a>
+            as datasource, parameter <b>Select</b> is <code>/backslash/*</code> and <b>Symbol Name</b> is <code>name()</code>
+            then in your Flash library you have to have symbol with name <code>story</code> which will be used to represent
+            every item in the list.
+            <li>Layout these Flash symbols in the placeholder's bounding box using the other parameters.
+        </ol>
+        
+      <p>Here is a description of all the parameters:<p>
+
+      <ul type="square">
+        <li><b>Data Source</b> - The XML data file for the list. Can be an absolute or relative path, an HTTP, FTP, fgftp, 
+        fgjdbc, or fgjava URL. Has to evaluate to one XML node.
+        <li><b>Orientation</b> - Specifies whether elements in the list are arranged vertically or horizontally. Default: horizontal
+        <li><b>Mask to box</b> - Specifies whether to crop the display. True shows only data that fits inside the 
+        object's bounding box.  False displays all data. Default: true
+        <li><b>Spacing</b> - Specifies list element spacing. Auto inserts the number of pixels specified in Item Space 
+        between elements. Fixed positions elements using Item Space between the registration (center) points. Default: auto
+        <li><b>Step size</b> - Specifies the number of pixels that the scrolling list should scroll in a single frame in 
+        the Timeline. Default: 4
+        <li><b>Sort order</b> - The order to sort. Can be: none, ascending or descending. Default: none
+        <li><b>List instance name</b> - Identifies the instance of the object so that it can be used with actions such 
+        as Tell Target and Set Property.
+        <li><b>Select</b> - An xpath expression on the datasource node returning list of nodes to be used as the list's items.
+         Default: child::*
+        <li><b>Item space</b> - An xpath expression on current node returning a string to be used as the number of pixels 
+        to place between items in the list.  Default: 0
+        <li><b>Horizontal Alignment</b> - An xpath expression on current node returning a string to be used as horizontal 
+        alignment for the center points of symbols displayed in the list. Default: 'left'
+        <li><b>Vertical Alignment</b> - An xpath expression on current node returning a string to be used as vertical 
+        alignment for the center points of symbols displayed in the list. Default: 'right'
+        <li><b>Symbol name</b> - An xpath expression on current node returning a string to be used as the name of the 
+        symbol to insert.  Default: name()
+        <li><b>Sort By</b> - An xpath expression on current node returning a string to sort on. Default: @sortby
+        <li><b>Item instance name</b> - An xpath expression on current node returning a string to be used as the instance of corresponding 
+        list's item so that it can be used with actions such as Tell Target and Set Property.
+      </ul>
+      
+      </ol>
+      <p>
+      
+      
+    <li><a name="2"><b>XML Replicate Movie Clip</b></a>
+      <ol>
+      <p>This object is equivalent of corresponding non-xml based generator object.
+      
+      <p>The logic of the object is very similar to <a href="#1">family of List objects</a>.
+      It has <b>Data Source</b> and <b>Select</b> parameters. <b>Data Source</b> specifies
+      some node in an XML file and <b>Select</b> selects set of nodes from the 
+      context node. Nodes from this set will be used as contexts for Flash symbol to be replicated.
+      
+      <p>The resulting movie gets created by the following algorithm:
+        <ol type="1">
+            <li>From <b>Data Source</b> parameter get object's context node.
+            <li>Run XPath expression from <b>Select</b> parameter on object's context node and retrieve a set of nodes which
+            define different XML contexts for replicated Flash symbol.
+            <li>If <b>Sort order</b> parameter is not set to <b>none</b> then sort these nodes by <b>Sort By</b> parameter 
+            as a key, i.e. <b>Sort By</b> is an XPath expression evaluated on every node from the set which returns a string
+            used as a sorting key.
+            <li>Using every node from the set as XML context for replicated Flash symbol replicate this symbol.
+        </ol>
+        
+      <p>Here is a description of all the parameters:<p>
+
+      <ul type="square">
+        <li><b>Data Source</b> - The XML data file for the replicate object. Can be an absolute or relative path, 
+        an HTTP, FTP, fgftp, fgjdbc, or fgjava URL. Has to evaluate to one XML node.
+        <li><b>Expand Frames</b> - Specifies whether to expand the parent timeline to accomodate all frames or to play back in one frame.
+        <li><b>Sort order</b> - The order to sort. Can be: none, ascending or descending. Default: none
+        <li><b>Select</b> - An xpath expression on the datasource node returning list of nodes to be used as XML contexts for the replicated object.
+         Default: child::*
+        <li><b>Sort By</b> - An xpath expression on current node returning a string to sort on. Default: @sortby
+      </ul>
+      
+      </ol>
+      <p>
+      
+      
+    <li><a name="3"><b>Insert Media</b></a>
+      <ol>
+      <p>Using this command you can insert any graphics media (GIF, JPEG, PNG, SWF, SWT) supported by JGenerator into a 
+      template. The command allows you to dynamically specify width and height of the media, to align the media relatively to
+      the placeholder's bounds, to mask the media and to assign the instance name to it.
+      <p>Here are some screenshots of the command's placeholder, parameters and resulting image placement:
+      
+      <p><img src="images/imedia1.jpg" border="0"><br>
+      <b>Scale To Fit</b> is set to true. The image occupies the whole placeholder.<p>
+      
+      <p><img src="images/imedia2.jpg" border="0"><br>
+      <b>Scale To Width</b> and <b>Scale To Height</b> are set. Placeholder is used for alignment of the image.
+      Since it's set to <b>top-left</b> the image's top-left corner is aligned with the placeholder's top-left corner.<p>
+      
+      <p><img src="images/imedia3.jpg" border="0"><br>
+      <b>Scale To Width</b> and <b>Scale To Height</b> are set. Placeholder is used for alignment of the image.
+      Since it's set to <b>bottom-right</b> the image's bottom-right corner is aligned with the placeholder's bottom-right corner.<p>
+      
+      <p><img src="images/imedia4.jpg" border="0"><br>    
+      <b>Scale To Width</b> and <b>Scale To Height</b> are set. Placeholder is used for alignment of the image.
+      Since it's set to <b>center-center</b> the image's center is aligned with the placeholder's center.<p>
+      
+      <p>The command accepts the following parameters:<p>
+      
+      <ul type="square">
+        <li><b>File Name</b> - File name of the media to insert. An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external gif, jpeg, png, swf or swt file are valid.
+        
+        <li><b>Cache</b> - Specifies whether media file is cached on server.  The property can be set to True or False. 
+        The Cache property setting in the Generator panel is overridden by any cache parameters specified in the URL for a file or template.
+        
+        <li><b>Scale To Fit</b> - Specifies whether to scale the media to fit the object's bounding box. 
+        It does not change the image size, it changes only it's appearance. If it's set to True the media will be scaled to the placeholder's size. 
+        If it's set to False the media will not be scaled and scaling of the placeholder does not affect it either. This is different
+        from similar command in Macromedia Generator and much more logical. This parameter has effect only if 
+        <b>Scale Width To</b> and <b>Scale Height To</b> are not set.
+        
+        <li><b>Scale Width To, Scale Height To</b> - If any of these parameters are specified they override <b>Scale To Fit</b>
+        parameter. These parameters define width and height of the media in pixels. A size of the placeholder does not affect
+        the media scaling at all. The size of the placeholder in this case defines how the media will be aligned. It's controlled
+        by <b>Horizontal Alignment</b> and <b>Vertical Alignment</b> parameters.
+
+        <li><b>Horizontal Alignment</b> - Horizontal alignment for the center point of the media. Can be left, right or center.
+        
+        <li><b>Vertical Alignment</b> - Vertical alignment for the center point of the media. Can be top, bottom or center.
+
+        <li><b>Export As</b> - Specifies the compression method used when exporting the image to .swf format. <b>Currently is not implemented.</b>
+
+        <li><b>JPEG Quality</b> - Specifies the quality setting for JPEG compression when exporting the image to .swf format. <b>Currently is not implemented.</b>
+
+        <li><b>Mask to Box</b> - Specifies whether to crop the display. True shows only data that fits inside the object's bounding box.  False displays all data.
+
+        <li><b>Expand Frames</b> - Used only if the media is Flash movie. Specifies whether to expand the parent timeline to accomodate all frames or to play back in one frame (only for .sw?)
+
+        <li><b>Instance name</b> - Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+      </ul>
+      
+      </ol>
+      <p>
+      
+    <li><a name="4"><b>Insert Text Ext</b></a>
+      <ol>
+      <p>Using this command you can insert text specified in an external file or in the template itself.
+      <p>The command accepts the following parameters:<p>
+      
+      <ul type="square">
+        <li><b>Text</b> - The text that will be inserted into the movie. This parameter overrides parameter <b>File Name</b>.
+
+        <li><b>File Name</b> - File name of the text file containing the text to insert. An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external text file are valid.
+        
+        <li><b>Cache</b> - Specifies whether the file is cached on server.  The property can be set to True or False. 
+        The Cache property setting in the Generator panel is overridden by any cache parameters specified in the URL for a file or template.
+        
+        <li><b>Font File</b> - Specifies a path to an external font file (.fft). If this is specified then the Bold, and Italic settings below do not apply to the text.
+        This parameter overrides parameter <b>Type</b>.
+        
+        <li><b>Type</b> - Specifies the font type used. Note, you must use the Font File setting to specify a font type on a Macintosh.
+        You must have corresponding font file (.fft) placed under &lt;JGenerator&gt;/fonts directory.
+        
+        <li><b>Size</b> - Specifies the font size in points.
+        
+        <li><b>Color</b> - Specifies the color of the inserted text.
+        
+        <li><b>Embed Fonts</b> - Specifies outlines to include in the font. <b>Currently is not implemented.</b>
+        
+        <li><b>HTML</b> - Specifies whether to show the text as HTML or as plain text. True shows the text as HTML. False shows as plain text.
+         <b>Currently is not implemented.</b>
+        
+        <li><b>Bold</b> - Specifies whether the text will be bold. 
+        
+        <li><b>Italic</b> - Specifies whether the text will be italicized.
+        
+        <li><b>Alignment</b> - Specifies the text alignment. Can be left, right, center or justify.
+        
+        <li><b>Kerning</b> - Specifies the the amount of spacing between each letter. Measured in half-pixels.
+        
+        <li><b>Line Spacing</b> - Specifies the the amount of spacing between lines of text. Measured in points.
+        
+        <li><b>Transparency</b> - The transparency level of the text. Must be a value between 0 and 100.
+        
+        <li><b>Mask to Box</b> - Specifies whether to crop the display. True shows only data that fits inside the object's bounding box.  False displays all data.
+
+        <li><b>Instance name</b> - Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+      </ul>
+      
+      </ol>
+      <p>
+    </ol>
+    </td>
+</tr>
+</table>    
+
+<!-- End-of-Content --> 
+<script language="JavaScript"> 
+footer();
+</script>
+
+</html>
+

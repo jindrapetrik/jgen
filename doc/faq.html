@@ -26,6 +26,7 @@ header();
 <A HREF="#30">Configuring JGenerator on JRun 3.0 (by Nico Joos)</A><br>
 <A HREF="#6">Configuring JGenerator on IIS4/ServletExec 3.x (by CJ Smessaert)</A><br>
 <A HREF="#7">Configuring JGenerator on JServ (by Tobi)</A><br>
+<A HREF="macosx.html">Configuring JGenerator on Mac OS X (by Robert M. Hall)</A><br>
 <A HREF="#4">How to use the JGenerator for offline processing?</A><br>
 <A HREF="#5">What all these files under JGenerator directory are for ?</A><br>
 </p>
@@ -55,7 +56,7 @@ anything ?</A><br>
 <p class=faqhead><A NAME="_1">Installation</A></p>
 <p class=faqhead1><A NAME="1">How to install JGenerator?</A></p>
 <BLOCKQUOTE class=faqcontent>
-    The JGenerator is a Java application, compliant with JDK 1.2 and so a Java virtual machine is required to run the product. 
+    The JGenerator is a Java application, compliant with JDK 1.3 and so a Java virtual machine is required to run the product. 
     I highly recommend that you obtain the latest copy of the JDK from Sun Microsystems. As of this writing it is the JDK 1.3.
     You can download it from <a href="http://www.javasoft.com/j2se/1.3/">here</a>.
     Or you can just install Java Runtime Environment (which is much smaller) from <a href="http://www.javasoft.com/products/hotspot/index.html">here</a>.
@@ -71,7 +72,7 @@ anything ?</A><br>
     <p>
     If you are also going to use the JGenerator in online mode you need to install some servlet engine.
     Right now it works with <a href="http://jakarta.apache.org/tomcat/index.html">Tomcat</a>, 
-    <a href="http://www.allaire.com/Products/JRun/">JRun</a> and ServletExec 3.x.
+    <a href="http://www.allaire.com/Products/JRun/">JRun</a> and <a href="http://www.servletexec.com/">ServletExec 3.x.</a>
     If you already have one of them installed, go to corresponding configuration page: 
     <a href="#2">for Tomcat</a>, <a href="#3">for JRun</a> and <a href="#6">for ServletExec 3.x</a>.
     Otherwise you need to download one of them, install and configure, then you can configure the JGenerator to work with them.
@@ -308,7 +309,7 @@ Options:
 
 <p class=faqhead1><A NAME="101">Does JGenerator run on the Macintosh platform?</A></p>
 <blockquote class=faqcontent>
-    I don't know yet. I just don't have any Macintosh available to test.
+    Yes. Check <a href="macosx.html">here</a>.
 </BLOCKQUOTE>
 
 <p class=faqhead1><A NAME="102">Why not open-source?</A></p>
@@ -325,7 +326,6 @@ Options:
 <p class=faqhead1><A NAME="104">Does JGenerator produce the same output formats that Generator does (most impotantly jpeg, and gif)?</A></p>
 <blockquote class=faqcontent>
     The JGenerator produces only Flash content (.swf) right now, but there are plans to provide support for gif and jpeg.
-    I expect it to be available not earlier than March or even April.
 </BLOCKQUOTE>
 
 <p class=faqhead1><A NAME="105">Do you have any performance benchmarks that you could share?</A></p>
@@ -380,21 +380,6 @@ Yes, thanx to <a href="http://www.urbanomic.com">robin</a>. Here is the image: <
 <script language="JavaScript"> 
 footer();
 </script>
-
-<!-- SpyLOG v2 f:0201 -->
-<script language="javascript">
-u="u1243.81.spylog.com";d=document;nv=navigator;na=nv.appName;p=1;
-bv=Math.round(parseFloat(nv.appVersion)*100);
-n=(na.substring(0,2)=="Mi")?0:1;rn=Math.random();z="p="+p+"&rn="+rn;y="";
-y+="<a href='http://"+u+"/cnt?f=3&p="+p+"&rn="+rn+"' target=_blank>";
-y+="<img src='http://"+u+"/cnt?"+z+
-"&r="+escape(d.referrer)+"&pg="+escape(window.location.href)+"' border=0  alt='SpyLOG'>";
-y+="</a>"; d.write(y);if(!n) { d.write("<"+"!--"); }//--></script><noscript>
-<a href="http://u1243.81.spylog.com/cnt?f=3&p=1" target=_blank>
-<img src="http://u1243.81.spylog.com/cnt?p=1" alt='SpyLOG' border='0' >
-</a></noscript><script language="javascript1.2"><!--
-if(!n) { d.write("--"+">"); }//--></script>
-<!-- SpyLOG  -->
 
 </html>
 

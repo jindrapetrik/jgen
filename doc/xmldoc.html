@@ -1,0 +1,309 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+    <title>JGenerator Documentation. XML Datasources. Free generator of dynamic Flash content.</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <meta name="keywords" content="flash generator design webdesign free animation server java macromedia shockwave xml">
+    <meta name="description" content="Pure-Java Generator of Dynamic Flash Content">
+    <meta name="copyright" content="Copyright © 2000 Dmitry Skavish">
+    <meta name="revisit" content="30 days">
+    <link rel="stylesheet" href="iv.css">
+
+<script language="JavaScript" src="myscript.js"></script>
+
+</head>
+<script language="JavaScript"> 
+header();
+</script>
+<!-- Content -->
+<table border=0 cellpadding=1 cols=1 width=605>
+<tr>
+    <td class="heading">XML Datasources</td>
+</tr>
+<tr>
+    <td class="content">
+    <p><p>
+    <ol>
+        <li><a href="#1">Introduction</a>
+        <li><a href="#2">Installation issues</a>
+        <li><a href="#3">Perfomance</a>
+        <li><a href="#4">Examples</a>
+    </ol>
+    <p>
+    <img src="images/blackdot.gif" width=600 height=1>
+    <p>
+    <ol>
+    
+<!-- Introduction   ----------------------------------------------------------------->    
+    <p><li><a name="1"><b>Introduction</b></a>
+    <p>XML Datasources is a new and very useful feature of JGenerator which first appeared in version 1.3.0. 
+    The idea was submited by Damien Morton and implemented by Dmitry Skavish with some modifications.
+    
+    <p>Although Macromedia Generator offers some XML support in optional custom object "XML Column Datasource" (by Mike Chambers), 
+    but it is absolutely different, very limiting and not universal at all. It's rather wrapper around XML data of certain 
+    predefined format which result in the same old text datasources.
+    
+    <p>The main idea behind XML datasources is to be able to feed JGenerator objects with xml data of <b>any</b> format and 
+    structure, so that there will be almost no need for any middleware. 
+    It allows developers to describe a movie, set of movies or even a whole site with one xml file. It eliminates duplication
+    and makes website management much more easier, convinient and error prone.
+    
+    <p>How all of that is accomplished? As a matter of fact quite simple and elegant. 
+    Basically JGenerator allows you to query xml data using standard languages like
+    <a href="http://www.w3.org/TR/xpath">XPath</a> and/or <a href="http://www.w3.org/XML/Linking">XPointer</a>.
+    For those who don't know what XPath is here is a short excerpt from the documentation: 
+    
+    <blockquote>"The primary purpose of XPath is to address parts of an XML document. 
+    In support of this primary purpose, it also provides basic facilities for manipulation of strings, numbers and booleans. 
+    XPath uses a compact, non-XML syntax to facilitate use of XPath within URIs and XML attribute values. 
+    XPath operates on the abstract, logical structure of an XML document, rather than its surface syntax." 
+    </blockquote>
+    
+    <p>As an example of what XPath expressions look like and what they are evaluated to let's look at this xml data 
+    (from initial proposal by Damien Morton) and some XPath expressions on them:
+    
+    <pre>
+&lt;main&gt;
+    &lt;title&gt;a walk in the black forest&lt;/title&gt;
+    &lt;image&gt;http://www.x.com/y/z/whatever.jpg&lt;/image&gt;
+    &lt;items&gt;
+        &lt;bigitem itemnumber="item1a"&gt;
+            &lt;heading&gt;this is a big heading&lt;/heading&gt;
+            &lt;body&gt;this is a the body text&lt;/body&gt;
+            &lt;subsections&gt;
+                &lt;sub&gt;
+                    &lt;body&gt;this is the sub body 1&lt;/body&gt;
+                &lt;/sub&gt;
+                &lt;sub&gt;
+                    &lt;body&gt;this is the sub body 2&lt;/body&gt;
+                &lt;/sub&gt;
+            &lt;/subsections&gt;
+            &lt;thumb&gt;http://www.x.com/y/z/thumb1.jpg&lt;/thumb&gt;
+        &lt;/bigitem&gt;
+        &lt;smallitem itemnumber="item2a"&gt;
+            &lt;heading&gt;this is a big heading&lt;/heading&gt;
+            &lt;body&gt;this is a the body text&lt;/body&gt;
+            &lt;thumb&gt;http://www.x.com/y/z/thumb2.jpg&lt;/thumb&gt;
+        &lt;/smallitem&gt;
+    &lt;/items&gt;
+&lt;/main&gt;
+    </pre>
+
+    <p>Here are some examples of XPath expressions/queries on this xml data and what they are evaluated to:
+    <p>
+      <table width="95%" border=1 cellspacing=0 cellpadding=4 cols=2>
+        <tr>
+          <th class=content bgcolor="#f0f0f0"><b>XPath query</b></th>
+          <th class=content bgcolor="#f0f0f0"><b>Result</b></th>
+        </tr>
+        <tr>
+          <td class=content valign=top>/main/*</td>
+          <td class=content align=center valign=middle>3 nodes: <b>&lt;title&gt;</b>,<b>&lt;image&gt;</b>,<b>&lt;items&gt;</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>/main/title</td>
+          <td class=content align=center valign=middle><b>a walk in the black forest</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>/main/image</td>
+          <td class=content align=center valign=middle><b>http://www.x.com/y/z/whatever.jpg</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>/main/items/*</td>
+          <td class=content align=center valign=middle>2 nodes: <b>&lt;bigitem&gt;</b> and <b>&lt;smallitem&gt;</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>/main/items/bigitem/@itemnumber</td>
+          <td class=content align=center valign=middle><b>item1a</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>/main/items/bigitem/heading</td>
+          <td class=content align=center valign=middle><b>this is a big heading</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>/main/items/bigitem/subsections/*[position()>1]/body</td>
+          <td class=content align=center valign=middle><b>this is the sub body 2</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>108</td>
+          <td class=content align=center valign=middle><b>108</b></td>
+        </tr>
+        <tr>
+          <td class=content valign=top>'test'</td>
+          <td class=content align=center valign=middle><b>'test'</b></td>
+        </tr>
+      </table>
+<font class=content>
+      <p>As one can see XPath is quite powerfull and extendable yet simple language which allows to retrieve 
+      various kind of information from xml data. 
+      
+      <p>JGenerator supports XML datasources everywhere it supports regular text datasources, i.e in 'datasource' parameters
+      of many objects and in Generator Environment. As an example here are screenshots showing xml datasources in 
+      Generator Environment:
+      <p><img src="images/xmldoc1.jpg">
+      <p>or
+      <p><img src="images/xmldoc2.jpg">
+      
+      <p>For the most of JGenerator objects which are using text datasources (like Lists, Replicate etc) there are their 
+      XML-based <a href="jgenobjects.html">counterparts</a> available. For the others you still can use text datasources as well
+      as XML datasources, but in this last case JGenerator will try to resolve variables as if they were XPath expressions. 
+
+      <p>For example suppose you set Generator Environment to
+      the xml data above, and then you placed text field with value <b>{/main/title}</b> on a timeline. JGenerator will try
+      to resolve <b>{/main/title}</b> in the nearest environment which in our case is xml environment. So it will be considered
+      to be XPath expression, the xml data will be queried and the result will be "<b>a walk in the black forest</b>". 
+
+      <p>You can mix text datasources and XML datasources, for example you can have XML datasources 
+      nested inside of text datasources and vice versa. 
+      When resolving variables and XPath's JGenerator will try to resolve them in the nearest
+      environment, if it is not resolved it will go up and try to resolve them in the parent environment (if any) and so on.
+      
+      <p>There is also notion of <b>current node</b>. Current node is an xml node which is a context to resolve XPath expressions in.
+      I will explain it on an example. Let's consider one of JGenerator new objects: XMLList. 
+      This object has parameter 'datasource' which points to some xml data. Suppose we have the xml data above in a file list.xml. 
+      Then if we put "list.xml#/main" to 'datasource' parameter, the current node for the object XMLList will be "/main". 
+      If the 'datasource' is set to "list.xml#/main/items/bigitem" then the current node for the object will be "/main/items/bigitem".
+      Current node establishes a context for the object, all XPaths or variables to be resolved in the object will be resolved in the
+      context of current node. For example if the current node is "/main", then variable with value "{title}" will be 
+      resolved to "a walk in the black forest" (you don't have to put it as /main/title in this case).
+
+      <p>As it was mentioned before for the most of JGenerator objects which are using text datasources there are new XML-based
+      counterparts available. The main difference between them is in a way of providing data for them. When you use
+      text datasources you are forced to use all the data from it, you cannot show only part of data based on some criteria, you
+      have to actually go and edit the datasource or you have to use some SQL server to query it.
+      With XML datasources you can <b>select</b> particular data to be included into a movie without changing the data, just
+      like you do if you work with database (but this database is actually your XML file).
+      <p>For example here is a text datasource for the List object:
+<pre>
+Clip, city, country, date, comment1, comment2
+
+GeoClip, Reykjavik, Iceland, 6.26.99, Volcanic eruptions, 0
+WeatherClip, Atlanta, USA, 6.24.99, Thunderstorms, 0
+WeatherClip, San Francisco, USA, 6.22.99, Fog delays, 0
+RoadClip, Bakersfield, USA, 6.18.99, Construction on Hwy 99, Finish date: 8.01.00
+</pre>
+      Corresponding XML datasource for XMLList object may be like this:
+<pre>
+&lt;list&gt;
+    &lt;GeoClip&gt;
+        &lt;city&gt;Reykjavik&lt;/city&gt;
+        &lt;country&gt;Iceland&lt;/country&gt;
+        &lt;date&gt;6.26.99&lt;/date&gt;
+        &lt;comment1&gt;Volcanic eruptions&lt;/comment1&gt;
+        &lt;comment2&gt;&lt;/comment2&gt;
+    &lt;/GeoClip&gt;
+    &lt;WeatherClip&gt;
+        &lt;city&gt;Atlanta&lt;/city&gt;
+        &lt;country&gt;USA&lt;/country&gt;
+        &lt;date&gt;6.24.99&lt;/date&gt;
+        &lt;comment1&gt;Thunderstorms&lt;/comment1&gt;
+    &lt;/WeatherClip&gt;
+    &lt;WeatherClip&gt;
+        &lt;city&gt;San Francisco&lt;/city&gt;
+        &lt;country&gt;USA&lt;/country&gt;
+        &lt;date&gt;6.22.99&lt;/date&gt;
+        &lt;comment1&gt;Fog delays&lt;/comment1&gt;
+    &lt;/WeatherClip&gt;
+    &lt;RoadClip&gt;
+        &lt;city&gt;Bakersfield&lt;/city&gt;
+        &lt;country&gt;USA&lt;/country&gt;
+        &lt;date&gt;6.18.99&lt;/date&gt;
+        &lt;comment1&gt;Construction on Hwy 99&lt;/comment1&gt;
+        &lt;comment2&gt;Finish date: 8.01.00&lt;/comment2&gt;
+    &lt;/RoadClip&gt;
+&lt;/list&gt;
+</pre>    
+
+      <p>Providing that 'select' parameter of XMLList object is set to <b>/doc/*</b> (which means all children of node "doc") and
+      'clip' parameter is set to <b>name()</b> (which means name of current node: GeoClip, WeatherClip or RoadClip) it will
+      produce exactly the same result as the text datasource in List object.
+
+      <p>Now suppose you want to display only US cities. What do you do if you use text datasources? You go and edit 
+      the file and leave only US cities there, removing all the others! But if you use XML datasources you just 
+      change parameter 'select' from <b>/doc/*</b> to <b>/doc/*[country='USA']</b> (which means all children of /doc which have country
+      equal to 'USA').
+
+      <p>Then suppose you have XML of a little bit different structure, like this:
+<pre>
+&lt;list&gt;
+    &lt;item symbol="GeoClip"&gt;
+        &lt;city&gt;Reykjavik&lt;/city&gt;
+        &lt;country&gt;Iceland&lt;/country&gt;
+        &lt;date&gt;6.26.99&lt;/date&gt;
+        &lt;comment1&gt;Volcanic eruptions&lt;/comment1&gt;
+        &lt;comment2&gt;&lt;/comment2&gt;
+    &lt;/item&gt;
+    &lt;item symbol="WeatherClip"&gt;
+        &lt;city&gt;Atlanta&lt;/city&gt;
+        &lt;country&gt;USA&lt;/country&gt;
+        &lt;date&gt;6.24.99&lt;/date&gt;
+        &lt;comment1&gt;Thunderstorms&lt;/comment1&gt;
+    &lt;/item&gt;
+    ...................
+</pre>
+      <p>and you want to use this data in your XMLList command. It's very easy, you just have to change parameter 'clip'
+      from <b>name()</b> to <b>@symbol</b> (which means value of attribute 'symbol' of current node).
+      
+      <p>As you probably already figured out current node for each list's item is that xml node which describes it. 
+      So for example you can have nested generator objects inside of a list's item which are described by some nested
+      xml nodes. This way you can logically describe the structure of the whole movie or even the whole site!
+      
+      <p>You can also sort list by any XPath expression as a key and you can individually control alignment of every item.
+      
+<!-- Installation issues   ----------------------------------------------------------------->     
+    <p><li><a name="2"><b>Installation issues</b></a>
+    <p>JGenerator uses <a href="http://xml.apache.org/xalan/index.html">Xalan</a> as XPath processor 
+    and <a href="http://xml.apache.org/xerces-j/index.html">Xerces</a> as XML parser. Basically it means two
+    additional jar files xalan.jar and xerces.jar in lib directory and in classpath.
+
+    <p>Scripts for <b>offline</b> generation "jgenerate.cmd" and "jgenerate" already include these jar files in classpath, 
+    so you don't have to worry if you use them, but if you use your own script (I know some people do) you have to 
+    modify it accordingly.
+
+    <p>For <b>online</b> generation it's a little bit complicated. You have to actually manually include these two
+    jars to the classpath of your servlet engine. It may be a problem if your servlet engine also uses them, for example 
+    like Tomcat. In this case I recommend you to put these jars <b>before</b> any others the servlet engine's jars.
+    At least this is true and works for all versions of Tomcat. For Tomcat you usually have to modify "tomcat.cmd" or 
+    "tomcat.sh".
+
+    <p>If you are planning to use new XML-based generator objects you need to copy corresponding (or all) templates
+    from ext/templates/ directory (files with extension .def) to your &lt;Flash installation directory&gt;/generator/templates/
+    directory.
+
+    <p>You also need to set property com.iv.flash.varCaseSensitive to <b>true</b> (set by default), otherwise 
+    XPath resolution may not work as expected.
+    
+<!-- Perfomance   ----------------------------------------------------------------->      
+    <p><li><a name="3"><b>Perfomance</b></a>
+    <p>Considering the fact that XML stuff usually is not very fast, surprisingly the perfomance of XML-based objects 
+    and XPath resolution are good enough. It should even be ok for online generation.
+
+    <p>My benchmarks show degradation in perfomance by 30% when you use XML stuff. For example on my home
+    computer (PII 350, Tomcat) perfomance of XMLList was 13 templates/second, but for regular List it was
+    19 templates/second, so the difference is not that big. JGenerator is much faster than MM Generator, so
+    it may even be faster when using XML stuff :)
+    
+    <p>Take also into account that if you are going to use XML datasources you <b>must</b> (well it's recommendation
+    anyway :)) use Hotspot VM (jdk 1.3+), otherwise the perfomance will be much worse.
+    
+    <p>Another note that first request to JGenerator servlet will be noticeable slower than consequent ones, because
+    Java VM (Hotspot) will spend some time to compile the byte code. Offline generation due to the same reasons will
+    also be slower than online (but for offline it usually does not matter much).
+    
+<!-- Examples   ----------------------------------------------------------------->    
+    <p><li><a name="4"><b>Examples</b></a>
+    <p>Examples are coming ...
+    
+    </ol>
+</font> 
+    </td>
+</tr>
+</table>    
+
+<!-- End-of-Content --> 
+<script language="JavaScript"> 
+footer();
+</script>
+
+</html>
+

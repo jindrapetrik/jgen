@@ -22,20 +22,28 @@ header();
 </tr>
 <tr>
     <td class="content">
+<ul type="square">
 <li>You don't have to learn it if you know the Macromedia Generator.
    The JGenerator emulates most of Macromedia Generator commands and its behavior
    and adds some additional useful features. You can even use the Macromedia 
    Generator documentation when you use the JGenerator.<br><br>
    
-<li>Full support of Flash 5. Flash 5 actionscript, text layout, shared libraries, clip actions.<br><br>
+<li>Support <a href="xmldoc.html">XML datasources</a> - unique feature which cannot be found in any competitive product. 
+    You can use almost ANY kind of XML data to generate your Flash movie using very powerfull and flexible 
+    <a href="http://www.w3.org/TR/xpath">XPath's</a> expressions.<br><br>
 
-<li>Generates smaller than Macromedia Generator files, sometimes in times!<br><br>
+<li>Full support for Flash movies up to version 5. Flash 5 actionscript, text layout, shared libraries, clip actions etc.<br><br>
+
+<li>Generates smaller than Macromedia Generator files, sometimes several times smaller!<br><br>
 
 <li>Substantially faster than Macromedia Generator. On some templates in up to 20 times!
     Benchmark tests are <a href="benchmark.html">here</a>.<br><br>
 
 <li>Supports sofisticated server side caching. The feature that you only can have in Macromedia
-Generator Enterprise Edition (provided you paid $30,000! for that:).<br><br>
+Generator Enterprise Edition (provided you paid a lot of money for that!).<br><br>
+
+<li>Provides servlet context for your Java datasources, so that you can easily customize a content of your site
+for every and each of your user.<br><br>
 
 <li>Collects statistic on number of templates processed, types of queries etc and stores it on disk for later retrieval.<br><br>
 
@@ -45,7 +53,7 @@ connected users etc, then the JGenerator will use all the server's power. You al
 to restrict number and amount of resources JGenerator is allowed to use. 
 You can fine tune the JGenerator for your exact needs!<br><br>
 
-<li>Very customizable and configurable.<br><br>
+<li>Very well customizable and configurable.<br><br>
 
 <li>Advanced error handling, all errors directly displayed in generated Flash movie.<br><br>
 
@@ -53,10 +61,13 @@ You can fine tune the JGenerator for your exact needs!<br><br>
 
 <li>Supports the following Macromedia Generator commands: <br>
    <b>Replace, Replicate, Set Alpha, Set Brightness, Set Custom Color, Set Tint, Transform
-   Insert JPEG, Insert Gif, Insert Symbol, Insert MP3 File, Insert Flash Movie, List, Scrolling List, Ticker, 
-   Table, Set Environment, Add External Media.</b><br><br>
+   Insert JPEG, Insert Gif, Insert Png, Insert Symbol, Insert MP3 File, Insert Flash Movie, List, Scrolling List, 
+   Ticker, Table, Set Environment, Add External Media, Insert Media, Insert Text.</b><br><br>
 
-<li>Supports all the Macromedia Generator's datasources formats (XML datasources are coming!).<br><br>
+<li>Supports the following XML-based commands (JGenerator specific): <br>
+   <b>XML List, XML Scrolling List, XML Ticker, XML Replicate Movie Clip.</b><br><br>
+
+<li>Supports all the Macromedia Generator's datasources formats.<br><br>
 
 <li>Supports the following datasources urls: <b>file://, http://, fgjdbc://, fgjava://</b><br>
    <b>fgjava://</b> - Java datasource, so you can provide data for your Flash movie
@@ -64,11 +75,8 @@ You can fine tune the JGenerator for your exact needs!<br><br>
    <b>fgjdbc://</b> - JDBC datasource, so you can directly query your favorite SQL
      database and insert the data into your Flash movie.<br><br>
      
-<li>Wrap images feature. You can invoke LoadMovie( "myImage.jpg.swt, ...) from your Flash movie, JGenerator
-will wrap the image into Flash movie and will return it to you.<br><br>
-
-<li>Wrap sounds feature. You can invoke LoadMovie( "mySound.mp3.swt, ...) from your Flash movie, JGenerator
-will wrap the sound into Flash movie and will return it to you.<br><br>
+<li>Wrap images and sounds feature. You can invoke LoadMovie( "myImage.jpg.swt, ...) or LoadMovie( "mySound.mp3.swt, ...) 
+from your Flash movie, JGenerator will wrap the image/sound into Flash movie and will return it to you.<br><br>
 
 <li>Tested to work with Tomcat, JRun, ServletExec and JServ servlet engine. Should work with the others as well.<br><br>
 
@@ -76,12 +84,13 @@ will wrap the sound into Flash movie and will return it to you.<br><br>
 
 <li>Works on almost any platform.<br><br>
 
-<li>The source code is designed and oranized in such a way that you can use it as Java based Flash SDK.
-So you can easily embed the JGenerator into your Java application and dynamically build and generate
-Flash content.<br><br>
+<li>The source code is designed and organized in such a way that you can use it as Java based Flash SDK.
+You can easily embed the JGenerator into your Java application and dynamically build and generate
+Flash content either from a standalone program or from a servlet. JGenerator provides servlet context for Java-based
+datasources, so that it can be used to customize the content for each user individually.<br><br>
 
 <li>Well, it's absolutely free and comes with the sources!<br><br>
-    
+</ul>    
     </td>
 </tr>
 </table>    
