@@ -39,11 +39,16 @@ public class SoundStreamHead extends FlashObject
     {
         SoundStreamHead o = new SoundStreamHead();
 
+        p.initBits();
+
+        p.skipBits( 4 ); // Reserved
+
         o.playbackRate = p.getBits( 2 );
         o.isPlayback16bit = p.getBool();
         o.isPlaybackStereo = p.getBool();
 
         o.streamCompression = p.getBits( 4 );
+
         o.streamRate = p.getBits( 2 );
         o.isStream16bit = p.getBool();
         o.isStreamStereo = p.getBool();
@@ -102,5 +107,28 @@ public class SoundStreamHead extends FlashObject
     public FlashItem getCopy( ScriptCopier copier ) 
     {
         return copyInto( new SoundStreamHead(), copier );
+    }
+
+    public void printContent( PrintStream out, String indent ) 
+    {
+        if ( getTag() == Tag.SOUNDSTREAMHEAD2 )
+        {
+            out.println( indent + "SoundStreamHead2" );
+        }
+        else
+        { 
+            out.println( indent + "SoundStreamHead" );
+        }
+
+        out.println( indent + "    Playback Rate: " + Sound.rates[ playbackRate ] );
+        out.println( indent + "    Playback 16 Bit: " + isPlayback16bit );
+        out.println( indent + "    Playback Stereo: " + isPlaybackStereo );
+        
+        out.println( indent + "    Stream Compression: " + Sound.compressions [ streamCompression ] );
+        out.println( indent + "    Stream Rate: " + Sound.rates[ streamRate ] );
+        out.println( indent + "    Stream 16 Bit: " + isStream16bit );
+        out.println( indent + "    Stream Stereo: " + isStreamStereo );
+        
+        out.println( indent + "    Stream Sample Count: " + streamSampleCount );
     }
 }

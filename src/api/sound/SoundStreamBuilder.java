@@ -145,9 +145,10 @@ public class SoundStreamBuilder
 
         // If all has gone well, build the new block and return it
 
-        SoundStreamBlock o = new SoundStreamBlock();
+        MP3SoundStreamBlock o = new MP3SoundStreamBlock();
 
         o.sampleCount = sampleCount;
+        o.delaySeek = 0;
 
         o.data = new DataMarker( out.toByteArray(), 0, out.size() );
 

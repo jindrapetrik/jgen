@@ -259,6 +259,7 @@ public final class Script extends FlashDef {
                 }
                 /* Streaming sound tags */
                 case Tag.SOUNDSTREAMHEAD:
+                case Tag.SOUNDSTREAMHEAD2:
                     tFrame.addElement( SoundStreamHead.parse( p ) );
                     break;
                 case Tag.SOUNDSTREAMBLOCK:

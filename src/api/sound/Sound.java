@@ -18,6 +18,8 @@ public abstract class Sound extends FlashDef
     public static final int COMPRESS_ADPCM = 1;
     public static final int COMPRESS_MP3   = 2;
 
+    public static final String [] compressions = { "None", "ADPCM", "MP3" };
+
     public static final int RATE_5_5 = 0;
     public static final int RATE_11  = 1;
     public static final int RATE_22  = 2;

@@ -7,10 +7,7 @@ import com.iv.flash.api.*;
 
 public class SoundStreamBlock extends FlashObject 
 {
-    public int sampleCount; // MP3StreamSoundData.SampleCount
-
-    public int delaySeek;   // MP3SoundData.DelaySeek
-    public DataMarker data; // MP3SoundData.MP3Frames
+    public DataMarker data;
 
     public int getTag() 
     {
@@ -21,8 +18,6 @@ public class SoundStreamBlock extends FlashObject
     {
         SoundStreamBlock o = new SoundStreamBlock();
 
-        o.sampleCount = p.getUWord();
-        
         o.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );       
 
         return o;
@@ -30,11 +25,7 @@ public class SoundStreamBlock extends FlashObject
 
     public void write( FlashOutput fob ) 
     {
-        fob.writeTag( getTag(), 2 + 2 + data.length() );
-
-        fob.writeWord( sampleCount );
-
-        fob.writeWord( delaySeek );
+        fob.writeTag( getTag(), data.length() );
 
         data.write(fob);
     }
@@ -48,7 +39,6 @@ public class SoundStreamBlock extends FlashObject
     {
         super.copyInto( item, copier );
         
-        ( (SoundStreamBlock) item ).sampleCount = sampleCount;
         ( (SoundStreamBlock) item ).data = data;
 
         return item;
@@ -56,5 +46,10 @@ public class SoundStreamBlock extends FlashObject
     public FlashItem getCopy( ScriptCopier copier ) 
     {
         return copyInto( new SoundStreamBlock(), copier );
+    }
+
+    public void printContent( PrintStream out, String indent ) 
+    {
+        out.println( indent + "SoundStreamBlock" );
     }
 }
