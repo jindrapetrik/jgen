@@ -217,11 +217,12 @@ public class MultiPageListsCommand extends GenericCommand {
         Script nav_script = new Script(1);
         Frame nav_frame = nav_script.getFrameAt(0);
         if(items_per_page==0) items_per_page = stop-start;
-        int num_of_pages = 1;
         if((data.length/items_per_page)<num_of_nums) num_of_nums = data.length/items_per_page;              // limit the amount of page numbers due to lack of pages
-        else num_of_pages = data.length/items_per_page;                                                     // we have more pages than numbers so get the toal pages
+        int num_of_pages = data.length/items_per_page;                                                     // we have more pages than numbers so get the toal pages
         int page = stop/items_per_page;
-        frame.addInstance(createText(page+" of "+num_of_pages),1,AffineTransform.getTranslateInstance(x,nav_y),null);
+        frame.addInstance(createText(page+" of "+num_of_pages+" page(s)"),1,AffineTransform.getTranslateInstance(x,nav_y),null);
+        //Text t = createText((data.length-1)+"item(s)");
+        //frame.addInstance(t,1,AffineTransform.getTranslateInstance((width-t.getBounds().getWidth()),nay_y),null);
         if(page>1) {
             prev_button.addActionCondition(onRelease(request,start-items_per_page,stop-items_per_page));
             nav_frame.addInstance(prev_button,1,AffineTransform.getTranslateInstance(x,0),null);
