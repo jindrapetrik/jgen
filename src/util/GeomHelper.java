@@ -455,8 +455,8 @@ public class GeomHelper {
             debugData.addElement( quad_mid_point );
         }
 
-        // if distance less than one pixel, then we are done
-        if( dist < 1.0 ) {
+        // if distance less than one twixel, then we are done
+        if( dist < 20 ) {
             result.addElement( q0 );
             result.addElement( q1 );
             result.addElement( q2 );

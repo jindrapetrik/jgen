@@ -88,7 +88,7 @@ public class JGExample5 extends JGExample {
         shape.setLineStyle( new LineStyle( stroke_width, stroke_color ) );
         shape.setFillStyle0( FillStyle.newSolid( rect_color ) );
 
-        java.awt.Shape s = new java.awt.geom.Ellipse2D.Double(0,0,rect_size/20,rect_size/3/20);
+        java.awt.Shape s = new java.awt.geom.Ellipse2D.Double(0,0,rect_size,rect_size/3);
         //java.awt.Shape s = new java.awt.geom.Rectangle2D.Double(0,0,rect_size/20,rect_size/20);
         shape.drawAWTShape(s);
 
