@@ -353,14 +353,14 @@ public abstract class ContextFactory
 
         if( j == data[0].length )
         {
-            throw new IVException( Resource.COLNOTFOUND, "NAME" );
+            throw new IVException( Resource.COLNOTFOUNDCMD, "", "NAME", "" );
         }
 
         for( k = 0; k < data[ 0 ].length && ! data[ 0 ][ k ].equalsIgnoreCase( "VALUE" ); k++ );
 
         if( k == data[ 0 ].length )
         {
-            throw new IVException( Resource.COLNOTFOUND, "VALUE" );
+            throw new IVException( Resource.COLNOTFOUNDCMD, "", "VALUE", "" );
         }
 
         for( int i = 1; i < data.length; i++ )

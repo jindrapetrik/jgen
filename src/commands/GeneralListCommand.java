@@ -114,7 +114,7 @@ public class GeneralListCommand extends GenericCommand {
         int spaceIdx = findColumn( "space", data );
         int instancenameIdx = findColumn( "instancename", data );
         if( clipIdx == -1 ) {
-            throw new IVException( Resource.COLNOTFOUND, "Clip", datasource, getCommandName() );
+            throw new IVException( Resource.COLNOTFOUNDCMD, getCommandName(), "Clip", datasource );
         }
 
         Script listScript = new Script(1);

@@ -405,10 +405,6 @@ public class GeomHelper {
     public static Point2D[] CubicToQudratricBezier( Point2D p0, Point2D p1, Point2D p2, Point2D p3 ) {
         IVVector quadPoints = new IVVector();
 
-        if( debug ) {
-            debugData = new IVVector();
-        }
-
         // make first quadric approximation
         Point2D q0 = p0;
         Point2D q1 = getIntersectionPoint(p0, p1, p2, p3);
@@ -422,21 +418,10 @@ public class GeomHelper {
         return res;
     }
 
-    public static final boolean debug = false;
-    public static IVVector debugData;
-
     private static void breakCubic( Point2D c0, Point2D c1, Point2D c2, Point2D c3,
                                     Point2D q0, Point2D q1, Point2D q2,
                                     double t0, double t1, IVVector result )
     {
-        if( debug ) {
-            System.out.println( "break: Qs=["+q0+","+q1+","+q2+"]" );
-            System.out.println( "       t=["+t0+","+t1+"]" );
-            debugData.addElement( q0 );
-            debugData.addElement( q1 );
-            debugData.addElement( q2 );
-        }
-
         // compute mid point on cubic curve on specified interval
         double mp = t0+(t1-t0)*0.5;
         Point2D cubic_mid_point = cubicBezier(c0, c1, c2, c3, mp);
@@ -447,22 +432,11 @@ public class GeomHelper {
         // compute distance between mid points
         double dist = quad_mid_point.distance( cubic_mid_point );
 
-        if( debug ) {
-            System.out.println( "   qubic_mid_point="+cubic_mid_point );
-            System.out.println( "    quad_mid_point="+quad_mid_point );
-            System.out.println( "              dist="+dist );
-            debugData.addElement( cubic_mid_point );
-            debugData.addElement( quad_mid_point );
-        }
-
         // if distance less than one twixel, then we are done
         if( dist < 20 ) {
             result.addElement( q0 );
             result.addElement( q1 );
             result.addElement( q2 );
-            if( debug ) {
-                debugData.addElement(null);
-            }
             return;
         }
 
@@ -471,11 +445,6 @@ public class GeomHelper {
 
         // transfer tangent vector to cibic mid point, so they they together represent true tangent
         dl.setLocation( dl.getX()+cubic_mid_point.getX(), dl.getY()+cubic_mid_point.getY() );
-
-        if( debug ) {
-            System.out.println( "   derivative+midpoint="+dl );
-            debugData.addElement( dl );
-        }
 
         // left subdivision
         Point2D qq1 = getIntersectionPoint(q0, q1, cubic_mid_point, dl);

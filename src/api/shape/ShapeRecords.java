@@ -328,7 +328,7 @@ public class ShapeRecords extends FlashItem {
                     Point2D p2 = new Point2D.Double(c2x, c2y);
                     Point2D p3 = new Point2D.Double(ax, ay);
 
-                    // break cubic curve into qudratic one
+                    // break cubic curve into qudratic ones
                     Point2D[] quad_curves = GeomHelper.CubicToQudratricBezier(p0, p1, p2, p3);
 
                     // draw resulting quadratic curves
