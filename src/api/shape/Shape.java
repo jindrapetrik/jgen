@@ -216,9 +216,9 @@ public final class Shape extends FlashDef {
      *
      * @param p     end point
      */
-    public void drawLineTo( Point2D p ) {
+/*    public void drawLineTo( Point2D p ) {
         drawLineTo( Util.double2twips(p.getX()), Util.double2twips(p.getY()) );
-    }
+    }*/
 
     /**
      * Draws a straight line specified by its both ends.
@@ -291,8 +291,20 @@ public final class Shape extends FlashDef {
      *
      * @param p     new pen position
      */
-    public void movePenTo( Point2D p ) {
+/*    public void movePenTo( Point2D p ) {
         movePenTo( Util.double2twips(p.getX()), Util.double2twips(p.getY()) );
+    }*/
+
+    /**
+     * Draw AWT Shape
+     * <P>
+     * All shape coordinates are in PIXELS!
+     *
+     * @param shape  AWT shape
+     */
+    public void drawAWTShape( java.awt.Shape shape ) {
+        PathIterator pi = shape.getPathIterator(null);
+        drawAWTPathIterator(pi);
     }
 
     /**
@@ -300,10 +312,21 @@ public final class Shape extends FlashDef {
      * <P>
      * All shape coordinates are in PIXELS!
      *
-     * @param shape  awr shape
+     * @param shape  AWT shape
      */
-    public void drawAWTShape( java.awt.Shape shape ) {
-        PathIterator pi = shape.getPathIterator(null);
+    public void drawAWTShape( java.awt.Shape shape, AffineTransform matrix ) {
+        PathIterator pi = shape.getPathIterator(matrix);
+        drawAWTPathIterator(pi);
+    }
+
+    /**
+     * Draw AWT PathIterator
+     * <P>
+     * All coordinates are in PIXELS!
+     *
+     * @param pi   AWT PathIterator
+     */
+    public void drawAWTPathIterator( java.awt.geom.PathIterator pi ) {
         double[] coords = new double[6];
 
         double last_move_x = 0;
@@ -380,7 +403,7 @@ public final class Shape extends FlashDef {
                         int ay2 = Util.double2twips(quad_curves[i+2].getY());
                         drawCurve(ax1, ay1, cx, cy, ax2, ay2);
                     }
-
+/*
                     if( GeomHelper.debug ) {
                         int save_line_style = getLineStyleIndex();
                         IVVector debugData = GeomHelper.debugData;
@@ -414,7 +437,7 @@ public final class Shape extends FlashDef {
                             drawLineTo( cmp );
                         }
                         setLineStyle(save_line_style);
-                    }
+                    }*/
                     break;
                 }
             }
