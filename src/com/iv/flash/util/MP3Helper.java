@@ -81,8 +81,27 @@ public class MP3Helper
 
     public MP3Helper( FlashBuffer fob ) throws IOException, IVException
     {
-        // this call does not copy data! (skavish 05/03/2001)
         in = fob.getInputStream();
+        skipID3(fob);
+    }
+
+    /*
+     * Skip ID3 header.
+     * If it is not using an "unsynchronization scheme", it can confuse sync()
+     * http://www.id3.org/develop.html
+     */
+    private void skipID3( FlashBuffer fob ) throws IOException {
+        int b1, b2, b3, b4;
+        // Do nothing if no valid ID3 header
+        if (fob.getSize() < 10
+            || fob.getByteAt(0) != 'I' || fob.getByteAt(1) != 'D' || fob.getByteAt(2) != '3'
+            || fob.getUByteAt(3) >= 0xff || fob.getUByteAt(4) >= 0xff
+            || (b1 = fob.getUByteAt(6)) >= 0x80 || (b2 = fob.getUByteAt(7)) >= 0x80
+            || (b3 = fob.getUByteAt(8)) >= 0x80 || (b4 = fob.getUByteAt(9)) >= 0x80)
+            return;
+
+        // Skip ID3 data - size is a 28bit integer, with high bit of each byte ignored
+        in.skip(10 + (b1<<21 | b2<<14 | b3<<7 | b4));
     }
 
     /**
