@@ -86,14 +86,14 @@ import javax.servlet.http.HttpServletRequest;
  */
 
 public class MultiPageListsCommand extends GenericCommand {
-
+    
     protected AlphaColor                            font_color;
     protected boolean                               top;
     protected int                                   clip_column,url_column,window_column,font_size,items_per_page,num_of_nums,padding = -1;
     protected Script                                prev_symbol,next_symbol = null;
     protected String                                data_source,prev_symbol_name,next_symbol_name,instance_name,font_file,window;
     protected StringBuffer                          vars;
-
+    
     protected void initColumnIndexes(String[][] data) {
         clip_column = findColumn("Clip",data);
         url_column = findColumn("Url",data);
@@ -216,13 +216,18 @@ public class MultiPageListsCommand extends GenericCommand {
         }
         Script nav_script = new Script(1);
         Frame nav_frame = nav_script.getFrameAt(0);
-        if(items_per_page==0) items_per_page = stop-start;
-        if((data.length/items_per_page)<num_of_nums) num_of_nums = data.length/items_per_page;              // limit the amount of page numbers due to lack of pages
-        int num_of_pages = data.length/items_per_page;                                                     // we have more pages than numbers so get the toal pages
-        int page = stop/items_per_page;
-        frame.addInstance(createText(page+" of "+num_of_pages+" page(s)"),1,AffineTransform.getTranslateInstance(x,nav_y),null);
-        //Text t = createText((data.length-1)+"item(s)");
-        //frame.addInstance(t,1,AffineTransform.getTranslateInstance((width-t.getBounds().getWidth()),nay_y),null);
+        if(items_per_page==0) items_per_page = stop-start-1;
+        stop = start+items_per_page;
+        int num_of_pages = data.length/items_per_page;                                                          // we have more pages than numbers so get the toal pages
+        String string_num_of_pages = ""+((float)data.length/(float)items_per_page);
+        if(!string_num_of_pages.substring(string_num_of_pages.indexOf(".")+1).equals("0")) num_of_pages++;      // getto whole number check
+        if(num_of_pages<num_of_nums) num_of_nums = num_of_pages;                                                // limit the amount of page numbers due to lack of pages
+        int page = (stop-1)/items_per_page;
+        String string_page = ""+((float)(stop-1)/(float)items_per_page);
+        if(!string_page.substring(string_page.indexOf(".")+1).equals("0")) page++;                              // ghetto whole number check
+        frame.addInstance(createText(page+" of "+num_of_pages+" page(s)",AlphaColor.black),1,AffineTransform.getTranslateInstance(x,nav_y),null);
+        Text t = createText((data.length-1)+" item(s)",AlphaColor.black);
+        frame.addInstance(t,1,AffineTransform.getTranslateInstance(((width/2)-t.getBounds().getWidth()),nav_y),null);
         if(page>1) {
             prev_button.addActionCondition(onRelease(request,start-items_per_page,stop-items_per_page));
             nav_frame.addInstance(prev_button,1,AffineTransform.getTranslateInstance(x,0),null);
@@ -277,6 +282,9 @@ public class MultiPageListsCommand extends GenericCommand {
         return(addUnderline(t,t.getBounds().getWidth(),t.getBounds().getHeight()));
     }
     protected Text createText(String text) {
+        return(createText(text,font_color));
+    }
+    protected Text createText(String text,AlphaColor alpha_color) {
         String fft_file = Util.translatePath(font_file);
         File file = new File(fft_file);
         if(!file.exists()) {
@@ -287,16 +295,16 @@ public class MultiPageListsCommand extends GenericCommand {
         Font font = FontDef.load(fft_file);
         double ratio = 1024/(double)font_size;
         char[] chars = text.toCharArray();
-	double em_width = 0;
+        double em_width = 0;
         for(int i=0;i<chars.length;i++) {
             int index = font.getIndex(chars[i]);
             em_width += font.getAdvanceValue(index);
         }
-	double font_height = (font.ascent+font.descent)/ratio;
-	double font_width = em_width/ratio;
+        double font_height = (font.ascent+font.descent)/ratio;
+        double font_width = em_width/ratio;
         Text t = Text.newText();
         t.setBounds(GeomHelper.newRectangle(0,0,font_width,font_height));
-        TextItem text_item = new TextItem(text,font,font_size,font_color);
+        TextItem text_item = new TextItem(text,font,font_size,alpha_color);
         text_item.style = Text.JG_STYLE;
         t.addTextItem(text_item);
         return(t);
