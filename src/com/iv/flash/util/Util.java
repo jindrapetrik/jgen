@@ -974,6 +974,75 @@ public class Util {
     }
 
     /**
+     * Returns Reader of specified IVUrl using encoding either
+     * from specified IVUrl or specified FlashFile
+     *
+     * @param file   file
+     * @param url    url
+     * @return Reader
+     */
+    public static LineReader getUrlReader( FlashFile file, IVUrl url ) throws IOException {
+        String encoding;
+
+        String url_encoding = url.getEncoding();
+        if( url_encoding != null ) {
+            encoding = url_encoding;
+        } else {
+            encoding = file == null? null: file.getEncoding();
+            if( encoding == null ) {
+                encoding = PropertyManager.defaultEncoding;
+            }
+        }
+
+        return getInputStreamReader(url.getInputStream(), encoding);
+    }
+
+    /**
+     * Returns Reader of specified String using encoding from specified FlashFile
+     *
+     * @param file   file
+     * @param buf    buffer
+     * @param offset offset in the buffer
+     * @param length buffer length
+     * @return reader
+     * @exception IOException
+     */
+    public static LineReader getArrayReader( FlashFile file, byte[] buf, int offset, int length ) throws IOException {
+
+        String encoding = file == null? null: file.getEncoding();
+        if( encoding == null ) {
+            encoding = PropertyManager.defaultEncoding;
+        }
+
+        return getInputStreamReader(new ByteArrayInputStream(buf, offset, length), encoding);
+    }
+
+    /**
+     * Returns BufferedReader of specified InputStream and encoding
+     *
+     * @param is       input stream
+     * @param encoding encoding (may be null)
+     * @return reader
+     */
+    public static LineReader getInputStreamReader( InputStream is, String encoding ) throws IOException {
+        Reader reader = null;
+        if( encoding != null ) {
+            try {
+                reader = new InputStreamReader(is, encoding);
+            } catch( UnsupportedEncodingException e ) {
+                Log.log(e);
+                // fall through
+            }
+        }
+
+        if( reader == null ) {
+            reader = new InputStreamReader(is);
+        }
+
+        return new BufferedLineReader(new BufferedReader(reader));
+    }
+
+    /**
      * Returns version of JGenerator.
      *
      * @return version of JGenerator

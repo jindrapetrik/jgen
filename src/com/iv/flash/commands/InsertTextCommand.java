@@ -110,15 +110,14 @@ public class InsertTextCommand extends GenericCommand {
             }
 
             if( text == null ) {
-                InputStream is = null;
+                LineReader reader = null;
                 try {
-                    is = url.getInputStream();
-                    BufferedReader reader = new BufferedReader( new InputStreamReader(is) );
+                    reader = Util.getUrlReader(file, url);
                     StringBuffer sb = new StringBuffer(100);
                     String s = reader.readLine();
                     while( s != null ) {
-                        sb.append( s );
-                        sb.append( '\n' );
+                        sb.append(s);
+                        sb.append(Util.lineSeparator);
                         s = reader.readLine();
                     }
                     text = sb.toString();
@@ -126,10 +125,10 @@ public class InsertTextCommand extends GenericCommand {
                     throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
                 } finally {
                     try {
-                        if( is != null ) is.close();
+                        if( reader != null ) reader.close();
                     } catch( IOException e ) {}
                 }
-                MediaCache.addMedia( url, text, text.length(), cache );
+                MediaCache.addMedia(url, text, text.length(), cache);
             }
         }
 

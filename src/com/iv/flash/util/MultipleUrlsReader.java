@@ -50,6 +50,7 @@
 
 package com.iv.flash.util;
 
+import com.iv.flash.api.*;
 import com.iv.flash.url.*;
 import java.io.*;
 
@@ -58,12 +59,12 @@ import java.io.*;
  *
  * @author Dmitry Skavish
  */
-public class MultipleUrlsReader extends LineReader {
+public class MultipleUrlsReader implements LineReader {
 
     private IVVector urls;
     private LineReader curReader;
     private int current;
-    private String encoding;
+    private FlashFile file;
 
     /**
      * Creates line reader from vector of urls.
@@ -71,27 +72,34 @@ public class MultipleUrlsReader extends LineReader {
      * @param urls   vector of {@link com.iv.flash.url.IVUrl} objects
      * @exception IOException
      */
-    public MultipleUrlsReader( IVVector urls, String encoding ) throws IOException {
+    public MultipleUrlsReader( IVVector urls, FlashFile file ) throws IOException {
         this.urls = urls;
         this.current = 0;
-        this.encoding = encoding;
+        this.file = file;
         changeCurrent();
     }
 
     private void changeCurrent() throws IOException {
         IVUrl url = (IVUrl) urls.elementAt(current);
-        String url_encoding = url.getEncoding();
-        String my_encoding = url_encoding==null? encoding: url_encoding;
-        curReader = new InputStreamLineReader( url.getInputStream(), my_encoding );
+        curReader = Util.getUrlReader(file, url);
     }
 
-    public String getLine() throws IOException {
-        String line = curReader.getLine();
+    public String readLine() throws IOException {
+        if( current >= urls.size() ) return null;
+        String line = curReader.readLine();
         if( line != null ) return line;
+        curReader.close();
         current++;
         if( current >= urls.size() ) return null;
         changeCurrent();
-        return getLine();
+        return readLine();
+    }
+
+    public void close() throws IOException {
+        if( current < urls.size() ) {
+            current = urls.size();
+            curReader.close();
+        }
     }
 
 }

@@ -57,7 +57,7 @@ package com.iv.flash.util;
  *
  * @author Dmitry Skavish
  */
-public class NativeLineReader extends LineReader {
+public class NativeLineReader implements LineReader {
 
     private String s;
     private int cur;
@@ -67,15 +67,18 @@ public class NativeLineReader extends LineReader {
         cur = 1;  // skip #
     }
 
-    public String getLine() {
+    public String readLine() {
         if( cur >= s.length() ) return null;
         int end = s.indexOf('\n', cur);
         if( end == -1 ) {
-            end = s.length();
+            end = s.indexOf('\r', cur);
+            if( end == -1 )
+                end = s.length();
         }
         String res = s.substring(cur, end);
         cur = end+1;
         return res;
     }
 
+    public void close() {}
 }

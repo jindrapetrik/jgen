@@ -59,7 +59,8 @@ import java.io.*;
  *
  * @author Dmitry Skavish
  */
-public abstract class LineReader {
+public interface LineReader {
 
-    public abstract String getLine() throws IOException;
+    public String readLine() throws IOException;
+    public void close() throws IOException;
 }

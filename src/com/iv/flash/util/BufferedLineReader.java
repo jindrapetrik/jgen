@@ -53,26 +53,24 @@ package com.iv.flash.util;
 import java.io.*;
 
 /**
- * Line reader from InputStream.
+ * Line reader from BufferedReader
  *
  * @author Dmitry Skavish
  */
-public class InputStreamLineReader extends LineReader {
+public class BufferedLineReader implements LineReader {
 
     private BufferedReader reader;
 
-    public InputStreamLineReader( InputStream is ) throws IOException {
-        this( is, null );
+    public BufferedLineReader( BufferedReader reader ) throws IOException {
+        this.reader = reader;
     }
 
-    public InputStreamLineReader( InputStream is, String encoding ) throws IOException {
-        InputStreamReader isr = encoding == null? new InputStreamReader(is):
-                                                  new InputStreamReader(is, encoding);
-        reader = new BufferedReader( isr );
-    }
-
-    public String getLine() throws IOException {
+    public String readLine() throws IOException {
         return reader.readLine();
     }
 
+    public void close() throws IOException {
+        reader.close();
+    }
 }
+

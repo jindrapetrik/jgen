@@ -80,7 +80,7 @@ public class DataSource {
         IVVector lines = new IVVector();
         IVVector curLine = new IVVector();
 
-        String line = reader.getLine();
+        String line = reader.readLine();
         while( line != null ) {
             curLine.reset();
 
@@ -102,7 +102,7 @@ public class DataSource {
                 lines.addElement(sa);
             }
 
-            line = reader.getLine();
+            line = reader.readLine();
         }
 
         String[][] data = new String[lines.size()][];
@@ -110,7 +110,7 @@ public class DataSource {
         return data;
     }
 
-    public static void main( String[] args ) {
+/*    public static void main( String[] args ) {
         try {
             DataSource ds = new DataSource( new InputStreamLineReader( new FileInputStream(args[0]) ) );
             String[][] data = ds.getData();
@@ -127,5 +127,5 @@ public class DataSource {
             e.printStackTrace();
         }
     }
-
+*/
 }

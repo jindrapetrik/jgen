@@ -95,7 +95,9 @@ public class DataSourceHelper {
                 // xml datasource
                 byte[] bytes = flashFile.getEncoding() != null?
                                     surl.substring(1).getBytes(flashFile.getEncoding()):
-                                    surl.substring(1).getBytes();
+                                    PropertyManager.defaultEncoding != null?
+                                        surl.substring(1).getBytes(PropertyManager.defaultEncoding):
+                                        surl.substring(1).getBytes();
                 dsrc = new BufferedUrl( new FlashBuffer(bytes) );
             } else {
                 // text datasource
@@ -112,7 +114,7 @@ public class DataSourceHelper {
                     IVUrl url = IVUrl.newUrl( st.nextToken(), flashFile );
                     urls.addElement(url);
                 }
-                dsrc = new MultipleUrlsReader( urls, flashFile.getEncoding() );
+                dsrc = new MultipleUrlsReader(urls, flashFile);
             }
         }
 
@@ -120,7 +122,7 @@ public class DataSourceHelper {
             BufferedUrl burl = (BufferedUrl) dsrc;
             byte[] buf = burl.getFlashBuffer().getBuf();
             if( !(buf.length > 3 && (buf[0] == '<' || (buf[0] == -1 && buf[1] == -2 && buf[2] == '<'))) ) {
-                dsrc = new InputStreamLineReader(burl.getInputStream(), flashFile.getEncoding());
+                dsrc = Util.getUrlReader(flashFile, burl);
             }
         }
 
