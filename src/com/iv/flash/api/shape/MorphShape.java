@@ -404,6 +404,24 @@ public final class MorphShape extends FlashDef {
     }
 
     /**
+     * Returns MorphShape start shape bounds
+     *
+     * @return shape bounds
+     */
+    public Rectangle2D getBoundsStart() {
+        return this.bounds_start;
+    }
+
+    /**
+     * Returns MorphShape end shape bounds
+     *
+     * @return shape bounds
+     */
+    public Rectangle2D getBoundsEnd() {
+        return this.bounds_end;
+    }
+
+    /**
      * Sets bounding box for start shape.
      *
      * @param bounds new bounding box
