@@ -15,7 +15,7 @@ import com.iv.flash.api.shape.*;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 import java.io.*;
 
@@ -94,7 +94,7 @@ public class MP3SoundCommand extends GenericCommand
             }
             catch( IOException e )
             {
-                throw new IVException( e, Resource.ERRCMDFILEREAD, filename, getCommandName() );
+                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
             }
         }
         else
@@ -115,7 +115,7 @@ public class MP3SoundCommand extends GenericCommand
             }
             catch( IOException e )
             {
-                throw new IVException( e, Resource.ERRCMDFILEREAD, filename, getCommandName() );
+                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e );
             }
 
             // Set the delay if provided

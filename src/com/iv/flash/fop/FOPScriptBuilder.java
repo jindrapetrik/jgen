@@ -57,7 +57,7 @@ import com.iv.flash.api.button.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 
 import java.io.*;
 import java.util.*;

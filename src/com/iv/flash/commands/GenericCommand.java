@@ -59,7 +59,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.cache.*;
 import com.iv.flash.context.Context;
 import com.iv.flash.context.ContextFactory;
@@ -504,14 +504,14 @@ public class GenericCommand extends FlashItem {
         }
         Class cmdClazz = CommandCache.getCommandClass(className);
         if( cmdClazz == null ) {
-            Log.log( Resource.CMDNOTFOUND, className );
+            Log.logRB( Resource.CMDNOTFOUND, new Object[] {className} );
             return null;
         }
         GenericCommand cmd = null;
         try {
             cmd = (GenericCommand) cmdClazz.newInstance();
         } catch( Exception e ) {
-            Log.log( e, Resource.CMDNOTCREATED, className );
+            Log.logRB(Resource.CMDNOTCREATED, new Object[] {className}, e);
             return null;
         }
 

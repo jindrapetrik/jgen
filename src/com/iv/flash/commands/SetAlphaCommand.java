@@ -53,7 +53,7 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 public class SetAlphaCommand extends GenericCommand {
@@ -73,11 +73,11 @@ public class SetAlphaCommand extends GenericCommand {
             try {
                 f = (int) (Double.valueOf(percent).doubleValue()*256/100.0);
                 if( f < 0 || f > 256 ) {
-                    Log.log(Resource.INVALALPHA, percent, getCommandName());
+                    Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
                     f = 256;
                 }
             } catch( NumberFormatException e ) {
-                Log.log(Resource.INVALALPHA, percent, getCommandName());
+                Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
                 f = 256;
             }
         }

@@ -51,7 +51,7 @@
 package com.iv.flash.xml.apache;
 
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+import com.iv.flash.util.*;
 
 import com.iv.flash.xml.XMLHelper;
 import com.iv.flash.context.*;
@@ -111,7 +111,7 @@ public class XMLContextImpl extends XMLContext {
             // ignore this exception, it usually means that it is not an
             // xpath, but just a variable
         } catch( Exception e ) {
-            Log.log(e);
+            Log.logRB(e);
         }
 
         return getValueFromParent( path );
@@ -156,7 +156,7 @@ public class XMLContextImpl extends XMLContext {
             // As usual, we don't want to bail just because an exception
             // occurs in a single path evaluation, so log and defer to parent.
 
-            Log.log( e );
+            Log.logRB( e );
             return getValueListFromParent( path );
         }
     }

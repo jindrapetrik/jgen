@@ -51,7 +51,7 @@
 package com.iv.flash.util;
 
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+
 import java.util.*;
 import java.text.*;
 import java.lang.reflect.*;
@@ -180,7 +180,7 @@ public class CommandExecutor {
         try {
             return s.substring( Util.toInt(from, -1) );
         } catch( Exception e ) {
-            Log.log(e);
+            Log.logRB(e);
             return "";
         }
     }
@@ -198,7 +198,7 @@ public class CommandExecutor {
         try {
             return s.substring( Util.toInt(from, -1), Util.toInt(to, -1) );
         } catch( Exception e ) {
-            Log.log(e);
+            Log.logRB(e);
             return "";
         }
     }

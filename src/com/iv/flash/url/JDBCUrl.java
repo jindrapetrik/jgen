@@ -56,7 +56,6 @@ import java.net.*;
 import java.sql.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
 
 /**
  * Implementation of fgjdbc:// url
@@ -100,7 +99,7 @@ public class JDBCUrl extends IVUrl {
             timeout  = getParameter("timeout");
         */
         if( driver == null || url == null || query == null ) {
-            throw new IVException( Resource.INVALURL, surl );
+            throw new IVException(Resource.INVALURL, new Object[] {surl});
         }
     }
 
@@ -131,7 +130,7 @@ public class JDBCUrl extends IVUrl {
 
         Connection conn = null;
         try {
-            Log.log( Resource.SQLQUERY, new Object[] {driver, url, userid, password, query} );
+            Log.logRB(Resource.SQLQUERY, new Object[] {driver, url, userid, password, query});
             if( userid == null ) {
                 conn = DriverManager.getConnection(url);
             } else {

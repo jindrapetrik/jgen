@@ -163,7 +163,7 @@ public class LLBitmap extends Bitmap {
             bitmap.setColorTableSize(gh.getColorTableSize());
             bitmap.setZLibData(gh.getZlibData());
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRREADINGGIF );
+            throw new IVException(Resource.ERRREADINGGIF, e);
         }
         return bitmap;
     }
@@ -192,7 +192,7 @@ public class LLBitmap extends Bitmap {
             bitmap.setAlpha(pnh.hasTransparency());
             bitmap.setColorTableSize(pnh.getColorTableSize());
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRREADINGPNG );
+            throw new IVException(Resource.ERRREADINGPNG, e);
         }
         return bitmap;
     }
@@ -238,7 +238,7 @@ public class LLBitmap extends Bitmap {
     public JPEGBitmap convertToJPEG( float quality ) {
 
         if( isAlpha() ) {
-            Log.log( Resource.STR, "Alpha channel has been stripped from image during conversion to JPEG" );
+            Log.logRB( Resource.STR, "Alpha channel has been stripped from image during conversion to JPEG" );
         }
 
         InflaterInputStream zin = new InflaterInputStream( zlibData.getInputStream() );

@@ -58,7 +58,7 @@ import com.iv.flash.api.shape.*;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 public class InsertJpegFileCommand extends GenericCommand {
@@ -88,7 +88,7 @@ public class InsertJpegFileCommand extends GenericCommand {
                 MediaCache.addMedia(url, bitmap, bitmap.getSize(), cache);
             }
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
+            throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
         }
 
         if( quality < 100 ) {

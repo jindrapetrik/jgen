@@ -52,7 +52,7 @@ package com.iv.flash.api;
 
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.api.action.*;
@@ -370,10 +370,10 @@ public final class Frame extends IVVector {
                 GenericCommand cmd = (GenericCommand) instance.command;
                 try {
                     cmd.doCommand( file, context, parent, frame );
-                } catch( Exception e ) {
-                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
-                             file.getFullName(), parent.getName(),
-                             String.valueOf(frame+1), cmd.getCommandName() } ));
+                } catch( Throwable t ) {
+                    Log.logRB( Resource.ERRDOCMD, new Object[] {
+                                    file.getFullName(), parent.getName(),
+                                    String.valueOf(frame+1), cmd.getCommandName() }, t );
 
                     if( PropertyManager.showErrorsInline ) {
                         // create script with gray rectangle and text in place of the placeholder
@@ -391,7 +391,7 @@ public final class Frame extends IVVector {
                         if( defFile != null ) {
                             Font font = defFile.getFont( "Arial" );
                             if( font != null ) {
-                                String msg = cmd.getCommandName()+" : "+e.getMessage();
+                                String msg = cmd.getCommandName()+" : "+t.getMessage();
                                 Text text = Text.newText();
                                 TextItem item = new TextItem( msg, font, 8*20, AlphaColor.black );
                                 text.addTextItem( item );

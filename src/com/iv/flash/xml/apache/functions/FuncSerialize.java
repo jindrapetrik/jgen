@@ -58,8 +58,7 @@ import org.apache.xpath.*;
 import org.apache.xml.serialize.*;
 
 import java.io.*;
-
-import com.iv.flash.log.*;
+import com.iv.flash.util.*;
 
 /**
  * Serialize specified node
@@ -103,7 +102,7 @@ public class FuncSerialize extends FunctionDef1Arg {
                     break;
             }
         } catch( IOException e ) {
-            Log.log(e);
+            Log.logRB(e);
         }
 
         return new XString(ow.toString());

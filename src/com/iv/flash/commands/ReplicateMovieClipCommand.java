@@ -54,7 +54,7 @@ import java.io.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 public class ReplicateMovieClipCommand extends GenericCommand {
@@ -72,11 +72,11 @@ public class ReplicateMovieClipCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
+            throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
         }
 
         if( data.length < 1 ) {
-            throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
+            throw new IVException( Resource.INVALDATASOURCE, new Object[] {datasource, getCommandName()} );
         }
 
         Script newScript = new Script(20);

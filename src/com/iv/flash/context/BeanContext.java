@@ -51,24 +51,24 @@
 package com.iv.flash.context;
 
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+
 
 import java.util.*;
 
 import junit.framework.*;
 
 /**
- * A Context that provides access to a graph of objects (beans and collections) 
+ * A Context that provides access to a graph of objects (beans and collections)
  * using XPath syntax.
  *
- * Unlike the other contexts in JGen, this is not easily creatable from a 
+ * Unlike the other contexts in JGen, this is not easily creatable from a
  * datasource, and is intended to be used where JGen is embedded in another
  * framework.
  *
  * @author James Taylor
  */
 
-public class BeanContext extends GraphContext 
+public class BeanContext extends GraphContext
 {
     // The JPathContext provides XPath style access to the graph of objects
     // starting at root.
@@ -79,11 +79,11 @@ public class BeanContext extends GraphContext
     // other class for which JPath supports introspection.
 
     private Object root;
-    
+
     /**
      * Creates empty context.
      */
-     
+
     public BeanContext() {}
 
     /**
@@ -91,8 +91,8 @@ public class BeanContext extends GraphContext
      *
      * @param context parent context
      */
-     
-    public BeanContext( Context context, Object root ) 
+
+    public BeanContext( Context context, Object root )
     {
         setParent( context );
         this.root = root;
@@ -106,14 +106,14 @@ public class BeanContext extends GraphContext
      *
      * @param path XPath/JPath expression
      *
-     * @return String representation of result of xpath execution or result 
+     * @return String representation of result of xpath execution or result
      *         from the parent or null
      */
 
-    public String getValue( String path ) 
+    public String getValue( String path )
     {
         // Acquire the JPathContext if it is not already available
-    
+
         if ( jxpathContext == null )
         {
             acquireContext();
@@ -121,7 +121,7 @@ public class BeanContext extends GraphContext
 
         // Process the path expression with the context and store the object
         // it selects in 'o'
-    
+
         Object o = jxpathContext.getValue( path );
 
         // If o is null, that indicates that the path expression did not
@@ -136,15 +136,15 @@ public class BeanContext extends GraphContext
         // If o was not null, we return it's string representation, which is
         // hopefully something meaningfull. But even if it is not the default
         // implementation of Object.toString() should give a value which will
-        // allow the user to see that something is wrong with the path or 
+        // allow the user to see that something is wrong with the path or
         // context.
-        
+
         else
         {
             return o.toString();
         }
     }
-    
+
     /**
      * Tries to resolve given string in this context as XPath expression,
      * using JPath. If the path expression evaluates to a non-empty list,
@@ -153,14 +153,14 @@ public class BeanContext extends GraphContext
      *
      * @param path XPath/JPath expression
      *
-     * @return List of objects selected by path or result 
+     * @return List of objects selected by path or result
      *         from the parent or null
      */
 
-    public List getValueList( String path ) 
+    public List getValueList( String path )
     {
         // Acquire the JPathContext if it is not already available
-    
+
         if ( jxpathContext == null )
         {
             acquireContext();
@@ -168,7 +168,7 @@ public class BeanContext extends GraphContext
 
         // Process the path expression with the context and store the object
         // it selects in 'o'
-    
+
         List list = jxpathContext.eval( path );
 
         // If list is empty, that indicates that the path expression did not
@@ -182,25 +182,25 @@ public class BeanContext extends GraphContext
 
         // If list was not empty, we return a list of contexts for the objects
         // it contains
-        
+
         else
         {
             // JPath returns a list of the actual objects matched by the path,
             // but for encapsulation reasons we just want to return Contexts,
             // thus we wrap each object in the list in a new JPathContext (with
             // the current context as it's parent, and return that.
-        
+
             ListIterator iter = list.listIterator();
-            
+
             ArrayList contextList = new ArrayList();
 
             Object o;
-            
+
             while ( iter.hasNext() )
             {
                 contextList.add( new BeanContext( this, iter.next() ) );
             }
-            
+
             return contextList;
         }
     }
@@ -209,13 +209,13 @@ public class BeanContext extends GraphContext
      * The specified object becomes the new root of the context graph.
      */
 
-    public void setRoot( Object root ) 
+    public void setRoot( Object root )
     {
         // When the graph changes, the context must be reacquired, but that
         // can be dealyed until the next call to 'getValue'
-    
+
         resetContext();
-    
+
         this.root = root;
     }
 
@@ -236,7 +236,7 @@ public class BeanContext extends GraphContext
 
     private void acquireContext()
     {
-        jxpathContext = 
+        jxpathContext =
             org.apache.commons.jxpath.JXPathContext.newContext( root );
     }
 }

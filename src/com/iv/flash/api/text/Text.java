@@ -56,7 +56,7 @@ import java.awt.geom.*;
 
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.context.Context;
@@ -336,7 +336,7 @@ public final class Text extends FlashDef implements TextBlock {
                         break;
                     default:
                         // there is nothing we can do, so just eat one byte
-                        Log.log( Resource.UNKNOWNGENTEXT, Util.b2h(code) );
+                        Log.logRB( Resource.UNKNOWNGENTEXT, new Object[] {Util.b2h(code)} );
                         p.getUByte();
                         break;
                 }

@@ -54,7 +54,7 @@ import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.context.Context;
-import com.iv.flash.log.*;
+
 
 public class ReplaceSymbolCommand extends GenericCommand {
 
@@ -67,7 +67,7 @@ public class ReplaceSymbolCommand extends GenericCommand {
         if( replace ) {
             Script script = file.getScript(name);
             if( script == null ) {
-                throw new IVException( Resource.CMDSCRIPTNOTFOUND, name, getCommandName() );
+                throw new IVException( Resource.CMDSCRIPTNOTFOUND, new Object[] {name, getCommandName()} );
             }
             script = script.copyScript();
             file.processScript(script, context);

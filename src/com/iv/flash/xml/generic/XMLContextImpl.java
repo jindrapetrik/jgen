@@ -50,7 +50,7 @@
 
 package com.iv.flash.xml.generic;
 
-import com.iv.flash.log.*;
+
 import com.iv.flash.xml.*;
 import com.iv.flash.context.*;
 

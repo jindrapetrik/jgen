@@ -59,7 +59,7 @@ import javax.servlet.http.*;
 
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
-import com.iv.flash.log.*;
+
 
 /**
  * Generator servlet statistic
@@ -106,7 +106,7 @@ public class StatManager {
             p.flush();
             out.close();
         } catch( IOException e ) {
-            Log.log(e);
+            Log.logRB(e);
         }
     }
 
@@ -120,7 +120,7 @@ public class StatManager {
         } catch( FileNotFoundException e ) {
             statistic = new Vector();
         } catch( Exception e ) {
-            Log.log(e);
+            Log.logRB(e);
             statistic = new Vector();
         }
         // find today's stat

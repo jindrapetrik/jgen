@@ -71,7 +71,7 @@ import javax.xml.transform.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.url.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.cache.*;
 
 import org.xml.sax.EntityResolver;

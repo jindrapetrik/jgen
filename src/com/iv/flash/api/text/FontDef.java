@@ -53,7 +53,7 @@ package com.iv.flash.api.text;
 import com.iv.flash.parser.Parser;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.api.*;
 import java.io.*;
 import java.awt.geom.Rectangle2D;
@@ -208,7 +208,7 @@ public final class FontDef extends FlashDef {
         if( fontFile != null ) {
             IVVector v = fontFile.getLocalFonts();
             if( v.size() == 0 ) {
-                Log.log( Resource.INVLEXTERNALFONT, fontFileName );
+                Log.logRB( Resource.INVLEXTERNALFONT, new Object[] {fontFileName} );
                 return null;
             }
             return (Font) v.elementAt(0);
@@ -232,7 +232,7 @@ public final class FontDef extends FlashDef {
             fontFileName = Util.concatFileNames( PropertyManager.fontPath, fontFileName );
             f = new File( Util.getInstallDir(), fontFileName );
             if ( !f.exists() ) {
-                Log.log( Resource.FILENOTFOUND, fontFileName );
+                Log.logRB( Resource.FILENOTFOUND, new Object[] {fontFileName} );
                 return null;
             }
         }
@@ -243,12 +243,12 @@ public final class FontDef extends FlashDef {
             fontFile = FlashFile.parse( fontFileName );
             IVVector v = fontFile.getLocalFonts();
             if ( v.size() == 0 ) {
-                Log.log( Resource.INVLEXTERNALFONT, fontFileName );
+                Log.logRB( Resource.INVLEXTERNALFONT, new Object[] {fontFileName} );
                 return null;
             }
             return (Font) v.elementAt(0);
         } catch( FileNotFoundException e ) {
-            Log.log( e, Resource.FILENOTFOUND, fontFileName );
+            Log.logRB(Resource.FILENOTFOUND, new Object[] {fontFileName});
             return null;
         } catch( IVException e ) {
             Log.log(e);
@@ -312,7 +312,7 @@ public final class FontDef extends FlashDef {
         font.flags =  ((flags&0x04)!=0?Font.ITALIC:0) | ((flags&0x02)!=0?Font.BOLD:0) |
                       ((flags&0x20)!=0?Font.UNICODE:0) | ((flags&0x10)!=0?Font.SHIFT_JIS:0) |
                       ((flags&0x08)!=0?Font.ANSI:0) | ((flags&0x01)!=0?Font.WIDE_CODES:0);
-        //Log.log( Resource.STR, "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
+        //Log.logRB( Resource.STR, "parseInfo: font="+fontName+", font2="+font2+", flags="+Util.w2h(font.flags) );
         // get code table
         int nGlyph = font.getNumGlyph();
         int[] codeTable = new int[nGlyph];

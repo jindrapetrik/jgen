@@ -60,7 +60,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 import java.io.*;
 import java.text.*;
@@ -188,11 +188,11 @@ public class TableCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
+            throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
         }
 
         if( data.length < 1 ) {
-            throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
+            throw new IVException( Resource.INVALDATASOURCE, new Object[] {datasource, getCommandName()} );
         }
 
         Instance mainInst = getInstance();
@@ -204,7 +204,7 @@ public class TableCommand extends GenericCommand {
         int clipIdx = findColumn( "clip", data );
 
         if( rows <= 0 || cols <= 0 ) {
-            throw new IVException( Resource.ROWSORCOLS, getCommandName() );
+            throw new IVException( Resource.ROWSORCOLS, new Object[] {getCommandName()} );
         }
 
         boolean isLabels = rlabels != null || clabels != null;
@@ -235,7 +235,7 @@ public class TableCommand extends GenericCommand {
         cellHeight = (winHeight-borderthickness*(totalRows+1)) / totalRows;
 
         if( cellWidth <= 0 || cellHeight <= 0 ) {
-            Log.log( Resource.BORDERTOOTHICK );
+            Log.logRB( Resource.BORDERTOOTHICK );
         }
 
         // buidl grid cells
@@ -345,7 +345,7 @@ public class TableCommand extends GenericCommand {
                 String clipName = data[r][clipIdx];
                 template = file.getScript(clipName);
                 if( template == null ) {
-                    throw new IVException( Resource.CMDSCRIPTNOTFOUND, clipName, getCommandName() );
+                    throw new IVException( Resource.CMDSCRIPTNOTFOUND, new Object[] {clipName, getCommandName()} );
                 }
             }
             Script myScript = template.copyScript();

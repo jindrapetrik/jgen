@@ -69,7 +69,7 @@ import javax.xml.transform.*;
 import com.iv.flash.api.*;
 import com.iv.flash.url.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.cache.*;
 
 import org.xml.sax.EntityResolver;
@@ -104,7 +104,7 @@ public class XMLHelper {
         try {
             return factory.getDocumentBuilder();
         } catch( ParserConfigurationException e ) {
-            Log.log(e);
+            Log.logRB(e);
             return null;
         }
     }

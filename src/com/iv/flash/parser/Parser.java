@@ -55,7 +55,7 @@ import java.util.*;
 
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 
 public final class Parser extends FlashBuffer {
 
@@ -157,18 +157,18 @@ public final class Parser extends FlashBuffer {
         byte[] fileHdr = new byte[8];
 
         if( is.read(fileHdr, 0, 8) != 8 ) {
-            throw new IVException( Resource.CANTREADHEADER, file.getFullName() );
+            throw new IVException( Resource.CANTREADHEADER, new Object[] {file.getFullName()} );
         }
 
         if( fileHdr[0] != 'F' || fileHdr[1] != 'W' || fileHdr[2] != 'S' ) {
-            throw new IVException( Resource.ILLEGALHEADER, file.getFullName() );
+            throw new IVException( Resource.ILLEGALHEADER, new Object[] {file.getFullName()} );
         }
 
         // get the file size.
         int fileSize = Util.getUDWord(fileHdr[4], fileHdr[5], fileHdr[6], fileHdr[7]);
 
         if( fileSize < 21 ) {
-            throw new IVException( Resource.FILETOOSHORT, file.getFullName() );
+            throw new IVException( Resource.FILETOOSHORT, new Object[] {file.getFullName()} );
         }
 
         byte[] fileBuf = new byte[fileSize];
@@ -185,7 +185,7 @@ public final class Parser extends FlashBuffer {
             left -= len;
         }
         if (cur != fileSize)
-            throw new IVException( Resource.FILETOOSHORT, file.getFullName() );
+            throw new IVException( Resource.FILETOOSHORT, new Object[] {file.getFullName()} );
         is.close();
 
         parseBuffer( fileBuf, file );

@@ -59,7 +59,7 @@ import org.apache.xml.serialize.*;
 
 import java.io.*;
 
-import com.iv.flash.log.*;
+
 
 /**
  * Serialize specified node

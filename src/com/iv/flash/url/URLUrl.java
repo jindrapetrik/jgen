@@ -55,7 +55,7 @@ import java.net.*;
 import java.util.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+
 
 /**
  * Implementation of regular url
@@ -84,7 +84,7 @@ public class URLUrl extends IVUrl {
             try {
                 parse( getName() );
             } catch( IVException e ) {
-                Log.log(e);
+                Log.logRB(e);
             }
             if( parms == null ) {
                 parms = new Hashtable();
@@ -107,7 +107,7 @@ public class URLUrl extends IVUrl {
 
     public InputStream getInputStream() throws IOException {
         connect();
-        Log.log( Resource.RETRIEVINGCONTENT, getName() );
+        Log.logRB( Resource.RETRIEVINGCONTENT, new Object[] {getName()} );
         return conn.getInputStream();
     }
 
@@ -115,14 +115,14 @@ public class URLUrl extends IVUrl {
         try {
             connect();
         } catch( IOException e ) {
-            Log.log( e );
+            Log.logRB( e );
         }
     }
 
     private synchronized void connect() throws IOException {
         long now = System.currentTimeMillis();
         if( lastConnect == 0 || lastConnect+500 < now ) {
-            Log.log( Resource.CONNECTINGTO, getName() );
+            Log.logRB( Resource.CONNECTINGTO, new Object[] {getName()} );
             conn = url.openConnection();
             conn.connect();
             lastModified = conn.getLastModified();

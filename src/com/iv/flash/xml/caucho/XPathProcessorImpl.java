@@ -78,7 +78,7 @@ public class XPathProcessorImpl implements XPathProcessor {
     public Iterator selectNodeList(String expr, Node node) throws TransformerException {
         try {
             return XPath.select(expr, node);
-        } catch (XPathException e) {
+        } catch( XPathException e ) {
             throw new TransformerException(e);
         }
     }
@@ -96,7 +96,7 @@ public class XPathProcessorImpl implements XPathProcessor {
             Iterator it = XPath.select(expr, node);
             if( it.hasNext() ) return (Node) it.next();
             return null;
-        } catch (XPathException e) {
+        } catch( XPathException e ) {
             throw new TransformerException(e);
         }
     }

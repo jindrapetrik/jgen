@@ -61,7 +61,7 @@ import java.awt.geom.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 public class GeneralListCommand extends GenericCommand {
@@ -102,11 +102,11 @@ public class GeneralListCommand extends GenericCommand {
             UrlDataSource ds = new UrlDataSource(datasource,file);
             data = ds.getData();
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRDATAREAD, datasource, getCommandName() );
+            throw new IVException(Resource.ERRDATAREAD, new Object[] {datasource, getCommandName()}, e);
         }
 
         if( data.length < 1 ) {
-            throw new IVException( Resource.INVALDATASOURCE, datasource, getCommandName() );
+            throw new IVException(Resource.INVALDATASOURCE, new Object[] {datasource, getCommandName()});
         }
 
         Instance mainInst = getInstance();
@@ -119,7 +119,7 @@ public class GeneralListCommand extends GenericCommand {
         int spaceIdx = findColumn( "space", data );
         int instancenameIdx = findColumn( "instancename", data );
         if( clipIdx == -1 ) {
-            throw new IVException( Resource.COLNOTFOUNDCMD, getCommandName(), "Clip", datasource );
+            throw new IVException(Resource.COLNOTFOUNDCMD, new Object[] {getCommandName(), "Clip", datasource});
         }
 
         Script listScript = new Script(1);
@@ -132,7 +132,7 @@ public class GeneralListCommand extends GenericCommand {
             String clipName = data[row][clipIdx];
             Script template = file.getScript(clipName);
             if( template == null ) {
-                Log.log( Resource.CMDSCRIPTNOTFOUND, clipName, "List" );
+                Log.logRB( Resource.CMDSCRIPTNOTFOUND, new Object[] {clipName, "List"} );
             } else {
                 Script myScript = template.copyScript();
                 file.processScript( myScript, myContext );

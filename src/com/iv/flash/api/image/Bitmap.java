@@ -151,7 +151,7 @@ public abstract class Bitmap extends FlashDef {
     {
         Bitmap bitmap = newBitmap( Util.readUrl(url) );
         if( bitmap != null ) return bitmap;
-        throw new IVException( Resource.UNSUPMEDIA, url.getName() );
+        throw new IVException( Resource.UNSUPMEDIA, new Object[] {url.getName()} );
     }
 
     /**

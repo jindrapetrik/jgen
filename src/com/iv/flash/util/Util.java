@@ -51,7 +51,7 @@
 package com.iv.flash.util;
 
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 
@@ -70,7 +70,7 @@ public class Util {
 
     public static String genVersion = "1.4-dev";
 
-    public static String javaVersion = "1.2";
+    public static double javaVersion = 1.2;
     public static char fileSeparator = '/';
     public static char pathSeparator = ':';
     public static String lineSeparator = "\n";
@@ -78,16 +78,21 @@ public class Util {
     private static String installDir;
 
     /**
-     * Initialize JGenerator.
+     * Initialize JGenerator
+     * <P>
+     * Usually you need to call this method from standalone applications only
      */
     public static void init() {
+
+        // try to find jgenerator install directory
         String installDir = System.getProperty("com.iv.flash.installDir");
+
         if( installDir == null ) installDir = System.getProperty("iv.flash.installDir");
+
+        // try to figure out install dir from classloader
         if( installDir == null ) {
-            // figure out install dir from classloader
-            String className = Util.class.getName().replace('.','/');
-            ClassLoader classLoader = Util.class.getClassLoader();
-            URL classFileURL = classLoader.getResource(className + ".class");
+            String resource = "/"+Util.class.getName().replace('.','/')+".class";
+            URL classFileURL = getResource(resource);
             String path = classFileURL.getPath();
             if( path.startsWith("file:" ) ) {
                 path = path.substring(5);
@@ -101,11 +106,10 @@ public class Util {
                     installDir = path.substring(0,idx);
                 }
             }
-            if( installDir == null ) {
-                Log.err( Resource.get(Resource.ERRSETPROPERTY) );
-                System.exit(2);
-            }
         }
+
+        if( installDir == null ) installDir = "";
+
         init( installDir );
     }
 
@@ -120,17 +124,52 @@ public class Util {
     public static void init( String installDir ) {
         Util.installDir = translatePath(installDir);
 
+        PropertyManager.init();
+
         try {
-            javaVersion = System.getProperty("java.version");
-            javaVersion = javaVersion.substring(0, 3);
+            String jVersion = System.getProperty("java.version").substring(0, 3);
+            javaVersion = toDouble(jVersion, 1.2);
             fileSeparator = System.getProperty("file.separator","/").charAt(0);
             pathSeparator = System.getProperty("path.separator",":").charAt(0);
             lineSeparator = System.getProperty("line.separator","\n");
         } catch( Throwable e ) {
-            Log.err( Resource.get(Resource.CANTLOADSYSPROPS) );
+            Log.error(Resource.get(Resource.CANTLOADSYSPROPS));
         }
 
-        PropertyManager.init();
+    }
+
+    /**
+     * Gets resource's URL
+     *
+     * @param resource resource name
+     * @return resource URL
+     */
+    public static URL getResource( String resource ) {
+        ClassLoader classLoader = null;
+        URL url = null;
+
+        try {
+            classLoader = Thread.currentThread().getContextClassLoader();
+            if( classLoader != null ) {
+                url = classLoader.getResource(resource);
+                if( url != null ) {
+                    return url;
+                }
+            }
+
+            // We could not find resource. Ler us now try with the
+            // classloader that loaded this class.
+            classLoader = Util.class.getClassLoader();
+
+            url = classLoader.getResource(resource);
+            if( url != null ) {
+                return url;
+            }
+        } catch( Throwable t ) {
+        }
+
+        // get the resource from the class path
+        return ClassLoader.getSystemResource(resource);
     }
 
     /**
@@ -715,24 +754,6 @@ public class Util {
      */
     public static boolean hasVar( String s ) {
         return s != null && s.indexOf('{') != -1;
-    }
-
-    /**
-     * Returns version of currently running virtual machine as float
-     *
-     * @return version of VM (1.2, 1.3 etc)
-     */
-    public static float getJavaVersion() {
-        return Float.valueOf(javaVersion).floatValue();
-    }
-
-    /**
-     * Returns true if currently running VM is at least of version 1.2
-     *
-     * @return true if VM version is at least 1.2
-     */
-    public static boolean isJava2() {
-        return getJavaVersion() >= 1.2f;
     }
 
     /**

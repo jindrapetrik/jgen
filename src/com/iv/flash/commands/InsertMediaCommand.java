@@ -59,7 +59,7 @@ import com.iv.flash.api.shape.*;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 /**
@@ -134,7 +134,7 @@ public class InsertMediaCommand extends GenericCommand {
                 is = url.getInputStream();
                 fb = new FlashBuffer(is);
             } catch( IOException e ) {
-                throw new IVException( e, Resource.ERRCMDFILEREAD, filename, getCommandName() );
+                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {filename, getCommandName()}, e);
             } finally {
                 try {
                     if( is != null ) is.close();
@@ -148,12 +148,12 @@ public class InsertMediaCommand extends GenericCommand {
                     file.addExternalFile(filename, (FlashFile) media);
                     inExternals = true;
                 } else {
-                    throw new IVException( Resource.UNSUPMEDIA, filename );
+                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {filename} );
                 }
             } else {
                 media = Bitmap.newBitmap(fb);
                 if( media == null ) {
-                    throw new IVException( Resource.UNSUPMEDIA, filename );
+                    throw new IVException( Resource.UNSUPMEDIA, new Object[] {filename} );
                 }
             }
             MediaCache.addMedia(url, media, fb.getSize(), cache);

@@ -58,7 +58,6 @@ import com.iv.flash.api.*;
 //import com.iv.flash.player.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
 import com.iv.flash.commands.*;
 import com.iv.flash.context.*;
 
@@ -81,7 +80,7 @@ public final class Generator {
         String dumpFileName = null;
 
         long startTime = -1;
-        Log.setLogToConsole();
+        boolean logInit = false;
 
         CommandExecutor executor = new OfflineCommandExecutor();
         Context context = new CommandContext( executor );
@@ -95,12 +94,28 @@ public final class Generator {
             if( args[i].equals("-help") ) {
                 help();
             } else if( args[i].equals("-log") ) {
-                Log.setLogToFile( true ); // true means commit
-            } else if( preview && args[i].equals("-l") ) {
+                Log.setLogToFile();
+                logInit = true;
+            } else if( args[i].equals("-log4j") ) {
+                logInit = true;
+            } else if( args[i].equals("-verbose") ) {
+                if( i == l ) err("Verbose level is not specified");
+                String level = args[++i];
+                if( level.equalsIgnoreCase("fatal") ) Log.setFatalLevel();
+                else if( level.equalsIgnoreCase("error") ) Log.setErrorLevel();
+                else if( level.equalsIgnoreCase("warn") ) Log.setWarnLevel();
+                else if( level.equalsIgnoreCase("info") ) Log.setInfoLevel();
+                else if( level.equalsIgnoreCase("debug") ) Log.setDebugLevel();
+                else {
+                    err("Unknown verbose level "+level);
+                    Log.setInfoLevel();
+                }
+            } else if( preview && args[i].equals("-logfile") ) {
                 if( i == l ) err( "Log file is not specified" );
                 String logFileName = args[++i];
                 new File(logFileName).delete();
-                Log.setLogToFile( logFileName, true );
+                Log.setLogToFile(logFileName);
+                logInit = true;
             } else if( preview && args[i].equals("-d") ) {
                 if( i == l ) err( "Debug level is not specified" );
                 i++;    // ignore
@@ -159,6 +174,10 @@ public final class Generator {
             }
         }
 
+        if( !logInit ) {
+            Log.setLogToConsole();
+        }
+
         FlashFile file;
         try {
             if( encoding != null && encoding.equalsIgnoreCase( "Default" ) ) {
@@ -179,8 +198,8 @@ public final class Generator {
                     myContext.setParent(context);   // it's supposedly already done
                     context = myContext;
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
-                                file.getFullName(), "", "0", setenv_cmd.getCommandName() } ));
+                    Log.logRB( new IVException(Resource.ERRDOCMD, new Object[] {
+                                file.getFullName(), "", "0", setenv_cmd.getCommandName() }, e));
                 }
             }
 
@@ -202,13 +221,13 @@ public final class Generator {
             }*/
 
         } catch( FileNotFoundException e ) {
-            Log.log( Resource.FILENOTFOUND, inFileName );
+            Log.logRB( Resource.FILENOTFOUND, new Object[] {inFileName} );
         } catch( IVException e ) {
             Log.log(e);
         } catch( IOException e ) {
-            Log.log( e, Resource.ERRWRITINGFILE, outFileName );
+            Log.logRB(Resource.ERRWRITINGFILE, new Object[] {outFileName}, e);
         } catch( RuntimeException e ) {
-            Log.log( e, Resource.UNKNOWNERROR );
+            Log.logRB(Resource.UNKNOWNERROR, e);
         }
 
         if( startTime != -1 ) {
@@ -245,8 +264,6 @@ public final class Generator {
         System.err.println( "Usage: jgenerate [options] <filename.swt>" );
         System.err.println( "" );
         System.err.println( "Options:" );
-        System.err.println( "    -help                  displays usage text" );
-        System.err.println( "    -log                   redirect messages to system log file" );
         System.err.println( "    -swf <filename.swf>    output as Flash movie" );
         //System.err.println( "    -jpg <filename.jpg>    output as JPEG image" );
         //System.err.println( "    -gif <filename.gif>    output as GIF image" );
@@ -255,13 +272,18 @@ public final class Generator {
         System.err.println( "    -setenv2 <url>         specifies flash environment (Name1,Name2... or XML)" );
         System.err.println( "    -encoding <encoding>   specifies default encoding of all datasources" );
         System.err.println( "    -dump <filename>       dump template content into specified file" );
+        System.err.println( "    -log                   redirects output to system log file" );
+        System.err.println( "    -logfile <filename>    redirects output to specified log file" );
+        System.err.println( "    -verbose <level>       verbose level: fatal, error, warn, info, debug" );
+        System.err.println( "    -log4j                 lets log4j perform default initialization" );
         System.err.println( "    -time                  print processing time" );
+        System.err.println( "    -help                  displays usage text" );
         System.err.println( "" );
         System.exit(1);
     }
 
     public static void err( String msg ) {
-        Log.err( msg );
+        System.err.println( msg );
         help();
     }
 

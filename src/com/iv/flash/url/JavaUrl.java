@@ -81,7 +81,7 @@ public class JavaUrl extends IVUrl {
     protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
         if( idx >= 0 && idx < 10 ) {
-            throw new IVException(Resource.INVALURL, s);
+            throw new IVException(Resource.INVALURL, new Object[] {s});
         }
 
         String className;
@@ -93,7 +93,7 @@ public class JavaUrl extends IVUrl {
         try {
             clazz = Class.forName(className);
         } catch( Exception e ) {
-            throw new IVException(e, Resource.INVALURL, s);
+            throw new IVException(Resource.INVALURL, new Object[] {s}, e);
         }
 
         if( idx >= 0 ) parse(s, idx);

@@ -317,7 +317,6 @@ public abstract class ContextFactory
             try {
                 return XMLContext.newXMLContext(parent, XMLHelper.getNode((IVUrl)dsrc));
             } catch ( Exception e ) {  // otherwise it requires xml libraries to be in classpath
-                com.iv.flash.log.Log.log(e);
                 throw new IVException( e );
             }
         }
@@ -350,14 +349,14 @@ public abstract class ContextFactory
 
         if( j == data[0].length )
         {
-            throw new IVException( Resource.COLNOTFOUNDCMD, "", "NAME", "" );
+            throw new IVException( Resource.COLNOTFOUNDCMD, new Object[] {"", "NAME", ""} );
         }
 
         for( k = 0; k < data[ 0 ].length && ! data[ 0 ][ k ].equalsIgnoreCase( "VALUE" ); k++ );
 
         if( k == data[ 0 ].length )
         {
-            throw new IVException( Resource.COLNOTFOUNDCMD, "", "VALUE", "" );
+            throw new IVException( Resource.COLNOTFOUNDCMD, new Object[] {"", "VALUE", ""} );
         }
 
         for( int i = 1; i < data.length; i++ )

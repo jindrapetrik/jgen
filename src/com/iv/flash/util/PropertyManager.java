@@ -51,7 +51,7 @@
 package com.iv.flash.util;
 
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.cache.*;
 import java.io.*;
 import java.net.*;
@@ -124,12 +124,16 @@ public class PropertyManager {
      * Loads iv.properties file and caches "cache" related properties.
      */
     public static void load() {
+        myProperties = new Properties();
         try {
-            myProperties = new Properties();
             myProperties.load( new FileInputStream( Util.getSysFile( "iv.properties" ) ) );
         } catch( Exception e ) {
-            Log.err( e, Resource.get(Resource.CANTLOADPROPERTIES) );
-            myProperties = new Properties();
+            try {
+                myProperties.load( Util.getResource("/iv.properties").openStream() );
+            } catch( Exception e1 ) {
+                Log.error(Resource.get(Resource.CANTLOADPROPERTIES), e1);
+                myProperties = new Properties();
+            }
         }
         loadCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
         loadCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );
@@ -204,6 +208,8 @@ public class PropertyManager {
      * @return value of the property or provided default value
      */
     public static String getProperty( String name, String def ) {
+        String value = System.getProperty(name, def);
+        if( value != null ) return value;
         return myProperties.getProperty(name, def);
     }
 
@@ -214,6 +220,8 @@ public class PropertyManager {
      * @return value of the property or null
      */
     public static String getProperty( String name ) {
+        String value = System.getProperty(name);
+        if( value != null ) return value;
         return myProperties.getProperty(name);
     }
 

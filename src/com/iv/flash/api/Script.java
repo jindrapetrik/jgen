@@ -61,7 +61,7 @@ import java.awt.geom.Rectangle2D;
 import java.awt.geom.AffineTransform;
 
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.parser.*;
 import com.iv.flash.commands.*;
 import com.iv.flash.cache.*;
@@ -318,7 +318,7 @@ public final class Script extends FlashDef {
                             myFrame = tl.getFrameAt(j);
                         };
                         if( j<0 ) {
-                            Log.log( Resource.GENCMDERR, cmd.getCommandName() );
+                            Log.logRB(Resource.GENCMDERR, new Object[] {cmd.getCommandName()});
                         }
                     } else {
                         sc.addGlobalCommand( cmd );
@@ -439,7 +439,7 @@ public final class Script extends FlashDef {
                     break;
                     /* Unknown tags parsed here   */
                 default:
-                    Log.log( Resource.UNKNOWNTAG, Util.b2h(code) );
+                    Log.logRB(Resource.UNKNOWNTAG, new Object[] {Util.b2h(code)});
                     tFrame.addElement( p.newUnknownTag() );
                     break;
             }
@@ -536,9 +536,9 @@ public final class Script extends FlashDef {
                     cmd.doCommand(file, localContext!=null?localContext:fakeContext, this, 0);
                     localContext = fakeContext.getContext();
                 } catch( Exception e ) {
-                    Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
+                    Log.log( new IVException(Resource.ERRDOCMD, new Object[] {
                                 file.getFullName(), this.getName(),
-                                "0", cmd.getCommandName() } ));
+                                "0", cmd.getCommandName() }, e) );
                 }
             }
         }

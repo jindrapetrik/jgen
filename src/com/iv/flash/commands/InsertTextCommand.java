@@ -62,7 +62,7 @@ import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 /**
@@ -123,7 +123,7 @@ public class InsertTextCommand extends GenericCommand {
                     }
                     text = sb.toString();
                 } catch( IOException e ) {
-                    throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
+                    throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
                 } finally {
                     try {
                         if( is != null ) is.close();

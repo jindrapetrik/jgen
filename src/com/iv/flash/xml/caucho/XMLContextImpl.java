@@ -50,9 +50,10 @@
 
 package com.iv.flash.xml.caucho;
 
-import com.iv.flash.log.*;
+
 import com.iv.flash.xml.*;
 import com.iv.flash.context.*;
+import com.iv.flash.util.*;
 
 import java.util.*;
 
@@ -105,7 +106,7 @@ public class XMLContextImpl extends XMLContext {
             // ignore this exception, it usually means that it is not an
             // xpath, but just a variable
         } catch( Exception e ) {
-            Log.log(e);
+            Log.logRB(e);
         }
 
         return getValueFromParent( path );

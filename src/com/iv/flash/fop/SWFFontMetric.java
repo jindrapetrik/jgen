@@ -57,7 +57,7 @@ import com.iv.flash.api.button.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 
 import java.io.*;
 import java.util.*;
@@ -77,7 +77,7 @@ public class SWFFontMetric implements org.apache.fop.layout.FontMetric
     private int widths[] = null;
 
     /**
-     * Create a new SWFFontMetric for the given font filename 
+     * Create a new SWFFontMetric for the given font filename
      */
 
     public SWFFontMetric( String fontName )

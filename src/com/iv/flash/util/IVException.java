@@ -50,12 +50,13 @@
 
 package com.iv.flash.util;
 
-import com.iv.flash.log.*;
+import java.util.*;
+import java.io.*;
 
 /**
  * This exception is thrown if there any errors during generation process.
  * <P>
- * The exception can be created with message from resource file: bin/message.txt.
+ * The exception can be created with message from resource bundles
  * All messages in this file are defined by their keys which are to be used when throwing the exception.
  * <p>
  * Usage:<BR>
@@ -74,71 +75,40 @@ import com.iv.flash.log.*;
  */
 public class IVException extends Exception {
 
+    private String message;
+    private Throwable cause;
     private String key;
-    private Exception nestedException;
     private Object[] parms;
 
-    public IVException( Exception e, String key ) {
-        this.nestedException = e;
-        this.key = key;
+    public IVException() {
     }
 
     public IVException( String key ) {
-        this( (Exception) null, key );
+        this.key = key;
     }
 
-    public IVException( Exception e ) {
-        this( e, (String) null );
+    public IVException( String key, Object[] parms ) {
+        this.key = key;
+        this.parms = parms;
     }
 
-    public IVException( Exception e, String key, Object p0 ) {
-        this( e, key );
-        parms = new Object[] { p0 };
+    public IVException( String key, Throwable cause ) {
+        this.key = key;
+        this.cause = cause;
     }
 
-    public IVException( Exception e, String key, Object p0, Object p1 ) {
-        this( e, key );
-        parms = new Object[] { p0, p1 };
+    public IVException( String key, Object[] parms, Throwable cause ) {
+        this.key = key;
+        this.parms = parms;
+        this.cause = cause;
     }
 
-    public IVException( Exception e, String key, Object p0, Object p1, Object p2 ) {
-        this( e, key );
-        parms = new Object[] { p0, p1, p2 };
+    public IVException( Throwable cause ) {
+        this.cause = cause;
     }
 
-    public IVException( Exception e, String key, Object[] p ) {
-        this( e, key );
-        parms = p;
-    }
-
-    public IVException( String key, Object p0 ) {
-        this( (Exception) null, key );
-        parms = new Object[] { p0 };
-    }
-
-    public IVException( String key, Object p0, Object p1 ) {
-        this( (Exception) null, key );
-        parms = new Object[] { p0, p1 };
-    }
-
-    public IVException( String key, Object p0, Object p1, Object p2 ) {
-        this( (Exception) null, key );
-        parms = new Object[] { p0, p1, p2 };
-    }
-
-    public IVException( String key, Object[] p ) {
-        this( (Exception) null, key );
-        parms = p;
-    }
-
-    public IVException() {}
-
-    public Exception getNestedException() {
-        return this.nestedException;
-    }
-
-    public Object[] getParameters() {
-        return this.parms;
+    public Throwable getCause() {
+        return cause;
     }
 
     public String getMessageKey() {
@@ -146,12 +116,146 @@ public class IVException extends Exception {
     }
 
     public String getMessage() {
-        String msg = Log.getMessage( key, parms );
-        if( msg == null || msg.length() == 0 ) return "";
-        return msg;
+        if( message == null ) {
+            String ourMsg = Log.getMessage(key, parms);
+            StringBuffer msg = new StringBuffer();
+            if (ourMsg != null) {
+                msg.append(ourMsg);
+            }
+            if (getCause() != null) {
+                String causeMsg = getCause().getMessage();
+                if (causeMsg != null) {
+                    if (ourMsg != null) {
+                        msg.append("\n\t-> ");
+                    }
+                    msg.append(causeMsg);
+                }
+            }
+            message = msg.toString();
+        }
+        return message;
     }
 
-    public String getLocalizedMessage() {
-        return getMessage();
+    /**
+     * Prints this throwable and its backtrace to the specified print stream.
+     *
+     * @param s <code>PrintStream</code> to use for output
+     */
+    public void printStackTrace(PrintStream s) {
+        if( Util.javaVersion >= 1.4 ) super.printStackTrace(s);
+        else {
+            synchronized (s) {
+                s.println(this);
+                IVVector trace = getStackTrace(this);
+                for (int i=0; i < trace.size(); i++)
+                    s.println(trace.elementAt(i));
+
+                Throwable ourCause = getCause();
+                if (ourCause != null)
+                    printStackTraceAsCause(ourCause, s, trace);
+            }
+        }
     }
+
+    /**
+     * Print our stack trace as a cause for the specified stack trace.
+     */
+    private static void printStackTraceAsCause(Throwable t, PrintStream s, IVVector causedTrace) {
+
+        // Compute number of frames in common between this and caused
+        IVVector trace = getStackTrace(t);
+        int m = trace.size()-1, n = causedTrace.size()-1;
+        while (m >= 0 && n >=0 && trace.elementAt(m).equals(causedTrace.elementAt(n)) ) {
+            m--; n--;
+        }
+        int framesInCommon = trace.size() - 1 - m;
+
+        s.println("caused by: " + t);
+        for (int i=0; i <= m; i++)
+            s.println(trace.elementAt(i));
+        if (framesInCommon != 0)
+            s.println("\t... " + framesInCommon + " more");
+
+        // Recurse if we have a cause
+        if( t instanceof IVException ) {
+            Throwable ourCause = ((IVException)t).getCause();
+            if (ourCause != null)
+                printStackTraceAsCause(ourCause, s, trace);
+        }
+    }
+
+    /**
+     * Prints this throwable and its backtrace to the specified
+     * print writer.
+     *
+     * @param s <code>PrintWriter</code> to use for output
+     * @since   JDK1.1
+     */
+    public void printStackTrace(PrintWriter s) {
+        if( Util.javaVersion >= 1.4 ) super.printStackTrace(s);
+        else {
+            synchronized (s) {
+                s.println(this);
+                IVVector trace = getStackTrace(this);
+                for (int i=0; i < trace.size(); i++)
+                    s.println(trace.elementAt(i));
+
+                Throwable ourCause = getCause();
+                if (ourCause != null)
+                    printStackTraceAsCause(ourCause, s, trace);
+            }
+        }
+    }
+
+    /**
+     * Print our stack trace as a cause for the specified stack trace.
+     */
+    private static void printStackTraceAsCause(Throwable t, PrintWriter s, IVVector causedTrace) {
+
+        // Compute number of frames in common between this and caused
+        IVVector trace = getStackTrace(t);
+        int m = trace.size()-1, n = causedTrace.size()-1;
+        while (m >= 0 && n >=0 && trace.elementAt(m).equals(causedTrace.elementAt(n)) ) {
+            m--; n--;
+        }
+        int framesInCommon = trace.size() - 1 - m;
+
+        s.println("caused by: " + t);
+        for (int i=0; i <= m; i++)
+            s.println(trace.elementAt(i));
+        if (framesInCommon != 0)
+            s.println("\t... " + framesInCommon + " more");
+
+        // Recurse if we have a cause
+        if( t instanceof IVException ) {
+            Throwable ourCause = ((IVException)t).getCause();
+            if (ourCause != null)
+                printStackTraceAsCause(ourCause, s, trace);
+        }
+    }
+
+    private void super_printStackTrace( PrintWriter pw ) {
+        super.printStackTrace(pw);
+    }
+
+    private static IVVector getStackTrace( Throwable t ) {
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw, true);
+
+        if( t instanceof IVException ) {
+            ((IVException)t).super_printStackTrace(pw);
+        } else {
+            t.printStackTrace(pw);
+        }
+
+        StringTokenizer st = new StringTokenizer(sw.getBuffer().toString(), Util.lineSeparator);
+        IVVector v = new IVVector(20);
+        while (st.hasMoreTokens()) {
+            String s = st.nextToken();
+            if( s.startsWith("\tat") )
+                v.addElement(s);
+        }
+        return v;
+    }
+
 }

@@ -53,7 +53,7 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 public class SetBrightnessCommand extends GenericCommand {
@@ -73,11 +73,11 @@ public class SetBrightnessCommand extends GenericCommand {
             try {
                 f = Double.valueOf(percent).doubleValue();
                 if( f < -100.0 || f > 100.0 ) {
-                    Log.log(Resource.INVALALPHA, percent, getCommandName());
+                    Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
                     f = 0.0;
                 }
             } catch( NumberFormatException e ) {
-                Log.log(Resource.INVALALPHA, percent, getCommandName());
+                Log.logRB(Resource.INVALALPHA, new Object[] {percent, getCommandName()});
                 f = 0.0;
             }
         }

@@ -50,7 +50,7 @@
 package com.iv.flash.fop;
 
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.api.*;
 
 import org.apache.fop.apps.*;

@@ -56,7 +56,6 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
 import com.iv.flash.context.*;
 
 /**
@@ -90,7 +89,7 @@ import com.iv.flash.context.*;
  *     while( (size=is.read(buffer, 0, buffer.length))>0 ) out.write(buffer, 0, size);
  *     out.close();
  *  } catch( IVException e ) {
- *    Log.log( e );
+ *    Log.logRB( e );
  *  }
  *
  * </pre>
@@ -152,9 +151,8 @@ public final class GenUtil {
     public static void init( String installDir, boolean logToFile ) {
         Util.init(installDir);
         if( logToFile ) {
-            Log.setLogToFile(true); // true means commit
-        }
-        else {
+            Log.setLogToFile();
+        } else {
             Log.setLogToConsole();
         }
     }

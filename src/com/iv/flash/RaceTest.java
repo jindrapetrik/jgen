@@ -56,7 +56,6 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
 import com.iv.flash.context.*;
 
 /**
@@ -94,7 +93,7 @@ public final class RaceTest {
     }
 
     public static void err( String msg ) {
-        Log.err( msg );
+        System.err.println( msg );
         help();
     }
 
@@ -217,7 +216,7 @@ public final class RaceTest {
          } catch( IVException e ) {
              Log.log(e);
          } catch( RuntimeException e ) {
-             Log.log( e, Resource.UNKNOWNERROR );
+             Log.logRB(Resource.UNKNOWNERROR, e);
          }
          return null;
     }
@@ -234,11 +233,11 @@ public final class RaceTest {
              if( v ) System.out.println( "Done thread #"+ii+" processing time is: "+(System.currentTimeMillis()-startTime)+"ms" );
              return fob;
          } catch( FileNotFoundException e ) {
-             Log.log( Resource.FILENOTFOUND, myFileName );
+             Log.logRB( Resource.FILENOTFOUND, new Object[] {myFileName} );
          } catch( IVException e ) {
              Log.log(e);
          } catch( RuntimeException e ) {
-             Log.log( e, Resource.UNKNOWNERROR );
+             Log.logRB(Resource.UNKNOWNERROR, e);
          }
          return null;
     }

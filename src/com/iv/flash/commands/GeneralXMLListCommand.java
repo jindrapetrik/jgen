@@ -58,7 +58,7 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.*;
 
 import java.io.*;
@@ -159,7 +159,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
         if ( contextList == null )
         {
-            throw new IVException( Resource.NOMATCHINGCONTEXTS, select );
+            throw new IVException( Resource.NOMATCHINGCONTEXTS, new Object[] {select} );
         }
 
         Instance mainInst = getInstance();
@@ -201,7 +201,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
             if( template == null )
             {
-                Log.log( Resource.CMDSCRIPTNOTFOUND, clipName, getCommandName() );
+                Log.logRB( Resource.CMDSCRIPTNOTFOUND, new Object[] {clipName, getCommandName()} );
             }
             else
             {

@@ -54,7 +54,7 @@ import java.awt.geom.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 
 public class InsertMovieClipCommand extends GenericCommand {
@@ -68,7 +68,7 @@ public class InsertMovieClipCommand extends GenericCommand {
 
         Script script = file.getScript(name);
         if( script == null ) {
-            throw new IVException( Resource.CMDSCRIPTNOTFOUND, name, getCommandName() );
+            throw new IVException( Resource.CMDSCRIPTNOTFOUND, new Object[] {name, getCommandName()} );
         }
         script = script.copyScript();
         file.processScript(script, context);

@@ -62,7 +62,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.cache.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.url.*;
 import com.iv.flash.api.image.*;
 import com.iv.flash.api.sound.*;
@@ -87,15 +87,23 @@ public class GeneratorServlet extends HttpServlet {
 
         // initialize
         String installDir = getInitParameter("com.iv.flash.virtualInstallDir");
-        if( installDir != null )
+        if( installDir != null ) {
             installDir = config.getServletContext().getRealPath(installDir);
-        else
+        } else {
             installDir = getInitParameter("com.iv.flash.installDir");
+            if( installDir == null ) {
+                installDir = config.getServletContext().getRealPath("/");
+            }
+        }
 
         Util.init( installDir );
 
-        // set loggin to file
-        Log.setLogToFile( false );  // false means delayed commit
+        /* do not set log to file, let log4j initialize itself, either by:
+            - getting value of log4j.configuration property as url of properties file
+                or
+            - gettting resource /log4j.properties
+         */
+         //Log.setLogToFile();
 
         // initialize stat manager
         StatManager.init();
@@ -131,10 +139,10 @@ public class GeneratorServlet extends HttpServlet {
     /**
      * Wrap given exception in our error.swt end send to the client
      */
-    private void showError( Exception e, String fileName, HttpServletResponse res )
+    private void showError( Throwable t, String fileName, HttpServletResponse res )
         throws ServletException, IOException
     {
-        String fullMessage = Log.log(e);
+        String fullMessage = t.getLocalizedMessage();
 
         if( errorTemplateName == null ) {
             showTextError( fullMessage, res );
@@ -143,26 +151,10 @@ public class GeneratorServlet extends HttpServlet {
                 StandardContext context = new StandardContext();
                 context.setValue( "bulkErrMessage", fullMessage );
                 context.setValue( "template_name", fileName );
-
-                /*        if( e instanceof IVException ) {
-                          context.setValue("detailed", "yes");
-                          IVException ive = (IVException) e;
-                          String key = ive.getMessageKey();
-                          Exception nested = ive.getNestedException();
-                          Object[] parms = ive.getParameters();
-                          String msg = Log.log( key, parms );
-                          context.setValue("errorMessage", msg);
-                          if( nested != null ) {
-                            context.setValue("nested", "yes");
-                            context.setValue("exception", Log.log( nested ) );
-                          }
-                        } else {
-                        }*/
-
                 FlashOutput fob = process( errorTemplateName, context );
                 send( fob, res );
-            } catch( Exception e1 ) {
-                Log.log( e1 );
+            } catch( Throwable tt ) {
+                Log.log( tt );
                 showTextError( fullMessage, res );
             }
         }
@@ -202,20 +194,14 @@ public class GeneratorServlet extends HttpServlet {
     public void doGen( HttpServletRequest req, HttpServletResponse res )
         throws ServletException, IOException
     {
-        /*Log.log( Resource.STR, "request("+req.getMethod()+") -> "+getRequestedFileName(req) );
-        Enumeration headers = req.getHeaderNames();
-        while( headers.hasMoreElements() ) {
-            String name = (String) headers.nextElement();
-            String value = req.getHeader(name);
-            Log.log( Resource.STR, "Header: name='"+name+"', value='"+value+"'" );
-        }*/
-
         if( maxThreads > 0 && currentThreadNum >= maxThreads ) {
             res.sendError( res.SC_SERVICE_UNAVAILABLE );
             return;
         }
 
         try {
+            currentThreadNum++;
+
             // create context
             GeneratorServletContext context = null;
             if( createServletContext ) {
@@ -225,7 +211,6 @@ public class GeneratorServlet extends HttpServlet {
                 context.setServletConfig( getServletConfig() );
             }
 
-            currentThreadNum++;
 
             String fileName = getRequestedFileName( req );
 
@@ -263,7 +248,7 @@ public class GeneratorServlet extends HttpServlet {
 
         FlashOutput fob = null;
 
-        Log.log(Resource.REQUESTFROM, req.getRemoteHost());
+        Log.logRB(Resource.REQUESTFROM, new Object[] {req.getRemoteHost()});
 
         // check for request cache parameters
         long lifespan = -1L;
@@ -297,11 +282,11 @@ public class GeneratorServlet extends HttpServlet {
                 }
 
             } catch( FileNotFoundException e ) {
-                Log.log(Resource.FILENOTFOUND, fileName);
+                Log.logRB(Resource.FILENOTFOUND, new Object[] {fileName});
                 res.sendError( res.SC_NOT_FOUND );
                 return;
-            } catch( Exception e ) {
-                Log.log(Resource.PROCESSERROR, fileName);
+            } catch( Throwable e ) {
+                Log.logRB(Resource.PROCESSERROR, new Object[] {fileName}, e);
                 showError(e, fileName, res);
                 return;
             }
@@ -314,11 +299,16 @@ public class GeneratorServlet extends HttpServlet {
         }
 
         // everything is ok, send movie to the client
-        send( fob, res );
+        try {
+            send( fob, res );
+        } catch( Throwable t ) {
+            Log.logRB(Resource.SENDERROR, new Object[] {fileName}, t);
+            return;
+        }
 
         // log
         totalTime = System.currentTimeMillis()-totalTime;
-        Log.log( Resource.PROCESSREQUEST, new Object[] { fileName, new Integer(fob.getSize()), new Long(processTime), new Long(totalTime) } );
+        Log.logRB( Resource.PROCESSREQUEST, new Object[] { fileName, new Integer(fob.getSize()), new Long(processTime), new Long(totalTime) } );
 
         // generate statistics
         StatManager.addRequest( fileName, fob.getSize(), processTime, totalTime );
@@ -458,9 +448,6 @@ public class GeneratorServlet extends HttpServlet {
         ServletOutputStream sos = res.getOutputStream();
         try {
             sos.write( fob.getBuf(), 0, fob.getSize() );
-        } catch( IOException e ) {
-            Log.log( e );
-            throw e;
         } finally {
             sos.close();
         }
@@ -475,12 +462,12 @@ public class GeneratorServlet extends HttpServlet {
     }
 
     private void debugInfo( HttpServletRequest req ) {
-        Log.log(Resource.STR,"req.getPathInfo()="+req.getPathInfo());
-        Log.log(Resource.STR,"req.getPathTranslated()="+req.getPathTranslated());
-        Log.log(Resource.STR,"req.getQueryString()="+req.getQueryString());
-        Log.log(Resource.STR,"req.getRealPath()="+req.getRealPath(""));
-        Log.log(Resource.STR,"req.getRequestURI()="+req.getRequestURI());
-        Log.log(Resource.STR,"req.getServletPath()="+req.getServletPath());
+        //Log.logRB(Resource.STR,"req.getPathInfo()="+req.getPathInfo());
+        //Log.logRB(Resource.STR,"req.getPathTranslated()="+req.getPathTranslated());
+        //Log.logRB(Resource.STR,"req.getQueryString()="+req.getQueryString());
+        //Log.logRB(Resource.STR,"req.getRealPath()="+req.getRealPath(""));
+        //Log.logRB(Resource.STR,"req.getRequestURI()="+req.getRequestURI());
+        //Log.logRB(Resource.STR,"req.getServletPath()="+req.getServletPath());
 
 /*        if( server == 0 ) {
           String wwwRoot = req.getPathTranslated();

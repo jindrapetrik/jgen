@@ -58,7 +58,7 @@ import com.iv.flash.api.text.*;
 import com.iv.flash.util.*;
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.fop.*;
 import com.iv.flash.context.Context;
 import java.io.*;
@@ -125,7 +125,7 @@ public class FOPCommand extends GenericCommand
             }
             catch( IOException e )
             {
-                throw new IVException( e, Resource.ERRCMDFILEREAD, url.getName(), getCommandName() );
+                throw new IVException(Resource.ERRCMDFILEREAD, new Object[] {url.getName(), getCommandName()}, e);
             }
             finally
             {

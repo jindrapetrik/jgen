@@ -51,7 +51,7 @@
 package com.iv.flash.xml;
 
 import com.iv.flash.context.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.util.*;
 
 import javax.xml.parsers.*;
@@ -142,13 +142,13 @@ public abstract class XMLFactory {
                     Constructor constr = caucho_factory.getConstructor(new Class[] {DocumentBuilderFactory.class});
                     instance = (XMLFactory) constr.newInstance(new Object[] {docFactory});
                 } catch( Exception e ) {
-                    Log.log(e);
+                    Log.logRB(e);
                 }
             } else {
                 instance = new com.iv.flash.xml.generic.XMLFactoryImpl(docFactory);
             }
         } catch( ParserConfigurationException e ) {
-            Log.log(e);
+            Log.logRB(e);
         }
     }
 }

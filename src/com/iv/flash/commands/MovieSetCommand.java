@@ -53,7 +53,7 @@ package com.iv.flash.commands;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.context.Context;
 import java.util.Locale;
 
@@ -76,7 +76,7 @@ public class MovieSetCommand extends GenericCommand {
             } else {
                 f = Util.toDouble(rate, -1);
                 if( f <= 0.0 || f > 120.0 ) {
-                    Log.log( Resource.INVALRATEVALUE, rate );
+                    Log.logRB(Resource.INVALRATEVALUE, new Object[] {rate});
                     f = 12.0;
                 }
             }

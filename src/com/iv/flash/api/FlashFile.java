@@ -55,7 +55,7 @@ import java.util.*;
 import java.awt.geom.Rectangle2D;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.cache.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.text.*;
@@ -267,7 +267,7 @@ public final class FlashFile {
             addExternalFile( fileName, file );
             return file;
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRREADINGFILE, fileName );
+            throw new IVException(Resource.ERRREADINGFILE, new Object[] {fileName}, e);
         }
     }
 
@@ -430,7 +430,7 @@ public final class FlashFile {
             if( context == null ) context = new StandardContext();
             fobj.process(this, context);
         } else {
-            throw new IVException( "infiniteLoop" );
+            throw new IVException(Resource.INFINITELOOP);
         }
         processCount--;
         fobj.setProcessed();
@@ -488,7 +488,7 @@ public final class FlashFile {
             parser.parseStream( is, file );
             return file;
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRPARSETEMPLATE, file.getFullName() );
+            throw new IVException(Resource.ERRPARSETEMPLATE,  new Object[] {file.getFullName()}, e);
         } finally {
             try {
                 is.close();
@@ -540,7 +540,7 @@ public final class FlashFile {
         } catch( FileNotFoundException e ) {
             throw e;
         } catch( IOException e ) {
-            throw new IVException( e, Resource.ERRPARSETEMPLATE, path );
+            throw new IVException(Resource.ERRPARSETEMPLATE, new Object[] {path}, e);
         }
     }
 

@@ -51,7 +51,7 @@
 package com.iv.flash.util;
 
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.cache.*;
 import com.iv.flash.url.*;
 

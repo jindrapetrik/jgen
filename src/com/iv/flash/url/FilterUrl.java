@@ -57,7 +57,7 @@ import java.net.*;
 import java.sql.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
-import com.iv.flash.log.*;
+
 import com.iv.flash.url.filters.*;
 
 /**
@@ -82,7 +82,7 @@ public class FilterUrl extends IVUrl {
     protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
         if( idx < 12 ) {
-            throw new IVException(Resource.INVALURL, s);
+            throw new IVException(Resource.INVALURL, new Object[] {s});
         }
 
         String filterName = s.substring(12, idx);
@@ -97,7 +97,7 @@ public class FilterUrl extends IVUrl {
                 }
             }
         } catch( Exception e ) {
-            throw new IVException(e, Resource.INVALURL, e);
+            throw new IVException(Resource.INVALURL, new Object[] {s}, e);
         }
 
         parse(s, idx);
