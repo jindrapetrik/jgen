@@ -27,8 +27,6 @@ public class SoundStreamHead extends FlashObject
     public int streamSampleCount;      // 1 word
 
                                        // Total: 4 bytes
-
-    private DataMarker data;
     private int tagCode = -1;
 
     public int getTag()
@@ -68,13 +66,12 @@ public class SoundStreamHead extends FlashObject
 
         o.streamSampleCount = p.getUWord();
 
-        o.data = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
         return o;
     }
 
     public void write( FlashOutput fob )
     {
-        fob.writeTag( getTag(), 4+data.length() );
+        fob.writeTag( getTag(), 4 );
 
         fob.initBits(); // Prepare to write to bit buffer
 
@@ -95,7 +92,6 @@ public class SoundStreamHead extends FlashObject
         fob.flushBits(); // End of second byte
 
         fob.writeWord( streamSampleCount );
-        data.write(fob);
     }
 
     public boolean isConstant()
@@ -107,6 +103,7 @@ public class SoundStreamHead extends FlashObject
     {
         super.copyInto( item, copier );
 
+        ( (SoundStreamHead) item ).tagCode      = tagCode;
         ( (SoundStreamHead) item ).playbackRate = playbackRate;
         ( (SoundStreamHead) item ).isPlayback16bit = isPlayback16bit;
         ( (SoundStreamHead) item ).isPlaybackStereo = isPlaybackStereo;

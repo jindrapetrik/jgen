@@ -60,6 +60,7 @@ import java.util.Properties;
 
 import org.apache.xerces.parsers.DOMParser;
 import org.apache.xpath.*;
+import org.apache.xml.utils.*;
 import org.apache.xpath.objects.*;
 import org.w3c.dom.*;
 import org.w3c.dom.traversal.*;
@@ -89,7 +90,15 @@ public class XPathHelper {
     private static XMLPrefixResolver defaultResolver = new XMLPrefixResolver();
     private static Hashtable xpaths = new Hashtable();
 
-    public static XMLPrefixResolver getPrefixResolver( Node node ) {
+    public static PrefixResolver getPrefixResolver( Node node ) {
+        // Create an object to resolve namespace prefixes.
+        // XPath namespaces are resolved from the input context node's document element
+        // if it is a root node, or else the current context node (for lack of a better
+        // resolution space, given the simplicity of this sample code).
+        /*PrefixResolverDefault prefixResolver = new PrefixResolverDefault(
+          (node.getNodeType() == Node.DOCUMENT_NODE)
+          ? ((Document) node).getDocumentElement() : node);
+        return prefixResolver;*/
         return defaultResolver;
     }
 
@@ -104,10 +113,10 @@ public class XPathHelper {
      * @return compiled XPath expression
      * @exception TransformerException
      */
-    public synchronized static XPath getXPath( String expr ) throws TransformerException {
+    public synchronized static XPath getXPath( Node node, String expr ) throws TransformerException {
         XPath xpath = (XPath) xpaths.get( expr );
         if( xpath != null ) return xpath;
-        xpath = new XPath(expr, null, defaultResolver, XPath.SELECT, null);
+        xpath = new XPath(expr, null, getPrefixResolver(node), XPath.SELECT, null);
         xpaths.put( expr, xpath );
         return xpath;
     }
@@ -124,7 +133,7 @@ public class XPathHelper {
     public static XObject evalXPath( XPathContext xpathContext, Node node, String expr )
         throws TransformerException
     {
-        return evalXPath( xpathContext, node, getXPath( expr ) );
+        return evalXPath( xpathContext, node, getXPath(node, expr) );
     }
 
     /**

@@ -97,4 +97,8 @@ public class XMLPrefixResolver implements PrefixResolver {
     public String getBaseIdentifier() {
         return null;
     }
+
+    public boolean handlesNullPrefixes() {
+        return true;
+    }
 }

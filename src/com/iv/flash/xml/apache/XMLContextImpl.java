@@ -105,7 +105,9 @@ public class XMLContextImpl extends XMLContext {
             XObject xo = eval( path );
 
             if( xo != null && ! isUndefined( xo ) ) {
-                return XPathHelper.getXObjectData( xo );
+                String res =  XPathHelper.getXObjectData( xo );
+                //System.out.println( "res='"+res+"'" );
+                return res;
             }
         } catch( TransformerException e ) {
             // ignore this exception, it usually means that it is not an
@@ -114,7 +116,9 @@ public class XMLContextImpl extends XMLContext {
             Log.logRB(e);
         }
 
-        return getValueFromParent( path );
+        String res = getValueFromParent( path );
+        //System.out.println( "res from parent='"+res+"'" );
+        return res;
     }
 
     /**
@@ -131,7 +135,7 @@ public class XMLContextImpl extends XMLContext {
         XObject xo;
 
         try {
-            xo = eval( path );
+            xo = eval(path);
 
             // If the path evaluated to a nodeset, fill a list with those nodes
 
@@ -169,7 +173,7 @@ public class XMLContextImpl extends XMLContext {
      * @exception TransformerException
      */
     private XObject eval( String expr ) throws TransformerException {
-        XPath xpath = XPathHelper.getXPath( expr );
+        XPath xpath = XPathHelper.getXPath(node, expr);
 
         return eval( xpath );
     }
