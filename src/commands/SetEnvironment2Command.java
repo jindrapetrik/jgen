@@ -51,6 +51,7 @@ import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 import java.io.*;
+import org.w3c.dom.*;
 
 public class SetEnvironment2Command extends GenericCommand {
 
@@ -59,24 +60,41 @@ public class SetEnvironment2Command extends GenericCommand {
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String datasource = getParameter( context, "datasource" );
         if( datasource != null ) {
-            String[][] data;
+            Object data;
+            
+            // read datasource into either String[][] or xml Node
             try {
-                UrlDataSource ds = new UrlDataSource(datasource,file);
-                data = ds.getData();
+                data = DataSourceHelper.getContextData(datasource, file);
             } catch( IOException e ) {
-                throw new IVException( e, "errDataRead", datasource, "SetEnvironment2" );
+                throw new IVException( e, "errDataRead", datasource, getCommandName() );
             }
-
-            if( data.length < 2 ) {
-                throw new IVException( "invalDataSource", datasource, "SetEnvironment2" );
-            }
-
-            try {
-                for( int i=0; i<data[0].length; i++ ) {
-                    context.setValue( context.apply(data[0][i]), context.apply(data[1][i]) );
+            
+            // create datasource
+            if( data instanceof Node ) {
+                if( context instanceof FakeContext ) {
+                    Context myContext = new XMLContext( context.getParent(), (Node) data );
+                    ((FakeContext)context).setContext( myContext );
                 }
-            } catch( ArrayIndexOutOfBoundsException e ) {
-                throw new IVException( "invalDataSource", datasource, "SetEnvironment2" );
+            } else {
+                String[][] sdata = (String[][]) data;
+                if( sdata.length < 2 ) {
+                    throw new IVException( "invalDataSource", datasource, getCommandName() );
+                }
+
+                Context myContext;
+                if( context instanceof FakeContext ) {
+                    myContext = new StandardContext(context.getParent());
+                    ((FakeContext)context).setContext( myContext );
+                } else {
+                    myContext = context;
+                }
+                try {
+                    for( int i=0; i<sdata[0].length; i++ ) {
+                        myContext.setValue( context.apply(sdata[0][i]), context.apply(sdata[1][i]) );
+                    }
+                } catch( ArrayIndexOutOfBoundsException e ) {
+                    throw new IVException( "invalDataSource", datasource, getCommandName() );
+                }
             }
         }
     }

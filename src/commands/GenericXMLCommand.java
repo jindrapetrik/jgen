@@ -208,6 +208,7 @@ public class GenericXMLCommand extends GenericCommand {
             String expr = getParameter( context, name );
             if( expr == null ) expr = def;
             if( expr == null ) return null;
+            System.out.println( "lll: '"+expr+"'" );
             return XMLHelper.getXPath(expr);
         } catch( Exception e ) {
             Log.log(e);

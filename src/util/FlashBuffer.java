@@ -503,8 +503,9 @@ public class FlashBuffer {
         }
         
         public int read( byte b[], int off, int len ) throws IOException {
+            if( len == 0 ) return 0;
             int size = Math.min(len, pos-curPos);
-            if( size <= 0 ) return 0;
+            if( size <= 0 ) return -1;
             System.arraycopy(buf, curPos, b, off, size);
             curPos += size;
             return size;

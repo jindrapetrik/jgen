@@ -52,6 +52,18 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 
+/**
+ * Abstract generator url.<br><br>
+ * Usage example:<br>
+ * <pre>
+ * // creates url to file 'data.txt' in the same directory where 'file' is
+ * IVUrl url = IVUrl.newUrl( "data.txt", file );
+ *
+ * // creates url to http://server/getdata.cgi
+ * IVUrl url = IVUrl.newUrl( "http://server/getdata.cgi?parm=text" );
+ *
+ * </pre>
+ */
 public abstract class IVUrl {
 
     public static IVUrl newUrl( String surl ) throws IVException {
@@ -76,29 +88,60 @@ public abstract class IVUrl {
         }
     }
 
+    /**
+     * Return name of the url. Used mostly for logging.
+     */
     public abstract String getName();
 
+    /**
+     * Return input stream for the url
+     */
     public abstract InputStream getInputStream() throws IOException;
     
+    /**
+     * Return parameter of the url by name (if any)<br>
+     * Parameters are standard url parameters like 'parm' in: http://server/getdata.cgi?parm=text
+     */
     public String getParameter( String name ) {
         return null;
     }
-    
+
+    /**
+     * Return timestamp of last time this url was modified
+     */
     public long lastModified() {
         return 0;
     }
     
+    /**
+     * Refresh this url. Update last modified.
+     */
     public void refresh() {
     }
 
+    /**
+     * Return true if this url can provide data in name,value format right away 
+     * without parsing input stream. If returns true must implement getData() too.
+     */
     public boolean hasDataReady() {
         return false;
     }
 
+    /**
+     * Return data in name,value format ready to be used.
+     */
     public String[][] getData() throws IOException {
         return null;
     }
 
+    public String toString() {
+        return getName();
+    }
+    
+    public String getRef() {
+        return null;
+    }
+    
     protected Hashtable parseQueryString( String s ) {
         return parse( decode( s ) );
     }
@@ -135,15 +178,4 @@ public abstract class IVUrl {
         return new String(sb);
     }
 
-    public String toString() {
-        return getName();
-    }
-    
-    public String getRef() {
-        return null;
-    }
-    
-    public int hashCode() {
-        return getName().hashCode();
-    }
 }

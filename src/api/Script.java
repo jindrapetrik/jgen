@@ -387,19 +387,17 @@ public final class Script extends FlashDef {
      */
     public void process( FlashFile file, Context context ) throws IVException {
 
-        Context localContext;
-        if( isMain() ) localContext = context;
-        else {
-            localContext = new StandardContext();
-            localContext.setParent(context);
-        }
-
+        FakeContext fakeContext = null;
+        Context localContext = null;
+        
         // execute global commands (if any)
         if( gl_commands != null ) {
+            fakeContext = new FakeContext(context);
             for( int i=0; i<gl_commands.size(); i++ ) {
                 GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
                 try {
-                    cmd.doCommand(file, context, this, 0);
+                    cmd.doCommand(file, localContext!=null?localContext:fakeContext, this, 0);
+                    localContext = fakeContext.getContext();
                 } catch( Exception e ) {
                     Log.log( new IVException(e, "errDoCmd", new Object[] { 
                                 file.getFullName(), this.getName(), 
@@ -407,6 +405,11 @@ public final class Script extends FlashDef {
                 }
             }
         }
+        
+        if( localContext == null ) {
+            localContext = new StandardContext();
+        }
+        localContext.setParent(context);
         
         // perform generator commands
         timeline.doCommand( file, localContext, this );
