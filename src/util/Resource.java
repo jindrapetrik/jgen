@@ -111,7 +111,8 @@ public class Resource extends ListResourceBundle {
         CANTWRITELOGFILE    = "1_02d",
         ERRSETPROPERTY      = "1_02e",
         CANTLOADPROPERTIES  = "1_02f",
-        CANTLOADSYSPROPS    = "1_030";
+        CANTLOADSYSPROPS    = "1_030",
+        SQLQUERY            = "2_031";
 
     private static final Object[][] contents = {
         {INFINITELOOP        , "Infinite loop in script processing"},
@@ -163,6 +164,7 @@ public class Resource extends ListResourceBundle {
         {ERRSETPROPERTY      , "Please set property 'com.iv.flash.installDir' to the directory where the JGenerator is installed"},
         {CANTLOADPROPERTIES  , "Cannot load properties file"},
         {CANTLOADSYSPROPS    , "Cannot retrieve system properties, using defaults"},
+        {SQLQUERY            , "SQL Query \n   driver: &0\n   url: &1\n   user/password: &2/&3\n   query: &4"},
     };
 
     public Object[][] getContents() {
