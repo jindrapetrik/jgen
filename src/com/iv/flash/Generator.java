@@ -87,6 +87,7 @@ public final class Generator {
 
         GenericCommand setenv_cmd = null;
         String encoding = null;
+        boolean compressOutput = false;
 
         // parse options
         int l = args.length-1;
@@ -98,6 +99,8 @@ public final class Generator {
                 logInit = true;
             } else if( args[i].equals("-log4j") ) {
                 logInit = true;
+            } else if( args[i].equals("-compress") ) {
+                compressOutput = true;
             } else if( args[i].equals("-verbose") ) {
                 if( i == l ) err("Verbose level is not specified");
                 String level = args[++i];
@@ -215,6 +218,7 @@ public final class Generator {
 
                 if( outFileName != null ) {
                     try {
+                        file.setCompressed(compressOutput);
                         FlashOutput fob = file.generate();
                         BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
                         bos.write( fob.getBuf(), 0, fob.getSize() );
@@ -284,6 +288,7 @@ public final class Generator {
         System.err.println( "    -verbose <level>       verbose level: fatal, error, warn, info, debug" );
         System.err.println( "    -log4j                 lets log4j perform default initialization" );
         System.err.println( "    -time                  print processing time" );
+        System.err.println( "    -compress              compress output (Flash MX)" );
         System.err.println( "    -help                  displays usage text" );
         System.err.println( "" );
         System.exit(1);
