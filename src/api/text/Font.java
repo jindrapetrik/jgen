@@ -428,7 +428,11 @@ public final class Font {
             if( (i%10) == 0 ) {
                 out.println(); out.print( indent+"    " );
             }
-            out.print( Util.b2h(i)+"["+Util.toPrint( (char)codeTable[i] )+"] " );
+            if( (flags&WIDE_CODES) != 0 ) {
+                out.print( Util.b2h(i)+"["+Util.toPrint( (char)codeTable[i] )+"(0x"+Util.w2h(codeTable[i])+")] " );
+            } else {
+                out.print( Util.b2h(i)+"["+Util.toPrint( (char)codeTable[i] )+"(0x"+Util.b2h(codeTable[i])+")] " );
+            }
         }
         out.println();
         if( (flags&HAS_LAYOUT) != 0 ) {
@@ -446,7 +450,11 @@ public final class Font {
                 int lc = kernLeftCodes[i];
                 int rc = kernRightCodes[i];
                 int ad = kernAdjustment[i];
-                out.println( indent+"    "+"["+Util.toPrint((char)lc)+"] --> ["+Util.toPrint((char)rc)+"] = "+ad );
+                if( (flags&WIDE_CODES) != 0 ) {
+                    out.println( indent+"    "+"["+Util.toPrint((char)lc)+"(0x"+Util.w2h(lc)+")] --> ["+Util.toPrint((char)rc)+"(0x"+Util.w2h(rc)+")] = "+ad );
+                } else {
+                    out.println( indent+"    "+"["+Util.toPrint((char)lc)+"(0x"+Util.b2h(lc)+")] --> ["+Util.toPrint((char)rc)+"(0x"+Util.b2h(rc)+")] = "+ad );
+                }
             }
         }
     }
