@@ -97,15 +97,11 @@ public class InsertMediaCommand extends GenericCommand {
         //    String quality = context.apply( getParameter("quality","80") );
         String instancename = getParameter( context, "instancename" );
 
-        int myscale;
         String mypscale  = getParameter(context, "scale", "always");
-        if( mypscale.equalsIgnoreCase("never") || mypscale.equalsIgnoreCase("false") ) {
-            myscale = NEVER_SCALE;
-        } else if( mypscale.equalsIgnoreCase("if needed") ) {
-            myscale = IFNEEDED_SCALE;
-        } else {
-            myscale = ALWAYS_SCALE;
-        }
+
+        boolean neverScale = mypscale.equalsIgnoreCase("never") || mypscale.equalsIgnoreCase("false");
+        boolean ifNeededScale = mypscale.equalsIgnoreCase("if needed");
+        boolean alwaysScale = !neverScale && !ifNeededScale;
 
         Instance inst = getInstance();
 
@@ -181,12 +177,9 @@ public class InsertMediaCommand extends GenericCommand {
 
             // expand frames
             if( expand ) {
-                int total = parent.getFrameCount();
+                // create new frames if needed
                 int myTotal = script.getFrameCount();
-                if( total-frameNum < myTotal ) {
-                    int numberToAdd = (frameNum+myTotal) - total;
-                    for( int i=0; i<numberToAdd; i++ ) parent.newFrame();
-                }
+                parent.getFrameAt(frameNum+myTotal-1);
             }
 
         } else {
@@ -213,25 +206,26 @@ public class InsertMediaCommand extends GenericCommand {
         int winWidth = (int) winBounds.getWidth();
         int winHeight = (int) winBounds.getHeight();
 
-        boolean scale;
-        if( myscale == IFNEEDED_SCALE ) {
-            scale = width > winWidth || height > winHeight;
-        } else {
-            scale = myscale == ALWAYS_SCALE;
-        }
+        boolean deScale = true;
 
         double scaleX, scaleY, translateX, translateY;
+
+        scaleX = scaleY = 1.0;
         if( scaletox >= 0 || scaletoy >= 0 ) {
 
             if( scaletox >= 0 ) {
-                scaleX = scaletox / width;
-                width = scaletox;
-            } else scaleX = 1.0;
+                if( !ifNeededScale || width > scaletox ) {
+                    scaleX = scaletox / width;
+                    width = scaletox;
+                }
+            }
 
             if( scaletoy >= 0 ) {
-                scaleY = scaletoy / height;
-                height = scaletoy;
-            } else scaleY = 1.0;
+                if( !ifNeededScale || height > scaletoy ) {
+                    scaleY = scaletoy / height;
+                    height = scaletoy;
+                }
+            }
 
             if( scaleproport ) {
                 if( scaletox < 0 ) {
@@ -243,25 +237,39 @@ public class InsertMediaCommand extends GenericCommand {
                     height = scaleY*height;
                 }
             }
-
-            scale = false;  // just to make sure
-        } else if( scale ) {
-            scaleX = 2048.0/width;
-            scaleY = 2048.0/height;
+        } else if( alwaysScale ) {
             if( scaleproport ) {
+                scaleX = winWidth/width;
+                scaleY = winHeight/height;
                 if( scaleX < scaleY ) {
                     scaleY = scaleX;
-                    height = 2048.0/scaleY;
                 } else {
                     scaleX = scaleY;
-                    width = 2048.0/scaleX;
                 }
+                width *= scaleX;
+                height *= scaleY;
+            } else {
+                scaleX = 2048.0/width;
+                scaleY = 2048.0/height;
+                deScale = false;
             }
-        } else {
-            scaleX = scaleY = 1.0;
+        } else if( ifNeededScale ) {
+            if( width > winWidth || height > winHeight ) {
+                scaleX = winWidth/width;
+                scaleY = winHeight/height;
+                if( scaleproport ) {
+                    if( scaleX < scaleY ) {
+                        scaleY = scaleX;
+                    } else {
+                        scaleX = scaleY;
+                    }
+                }
+                width *= scaleX;
+                height *= scaleY;
+            }
         }
 
-        if( !scale ) {
+        if( deScale ) {
 
             // horizontal alignment
             if( halign.equalsIgnoreCase( "left" ) ) {

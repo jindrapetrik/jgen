@@ -230,6 +230,34 @@ public class GeomHelper {
     }
 
     /**
+     * Get values inverse to 'scale' of the matrix
+     * <p>
+     * retrieve inverse scale of the matrix
+     *
+     * @param m      matrix to get inverse scale from
+     * @return array of x and y descale
+     */
+    public static double[] getMatrixScale( AffineTransform m ) {
+
+        double scalex = 1.0;
+        double scaley = 1.0;
+
+        double[] r = new double[] { 0, c1, 0, 0, c1, 0 };
+
+        m.transform( r, 0, r, 0, 3 );
+
+        double sz = getDist( r, 0 );
+        if( Math.abs(sz-c1) > 1e-2 ) {
+            scaley = c1/sz;
+        }
+        sz = getDist( r, 2 );
+        if( Math.abs(sz-c1) > 1e-2 ) {
+            scalex = c1/sz;
+        }
+        return new double[] {scalex, scaley};
+    }
+
+    /**
      * Discard 'rotate' of the matrix
      * <p>
      * retrieve scale and transform of the matrix and create new one from them
