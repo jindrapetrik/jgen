@@ -161,6 +161,7 @@ public final class Program extends FlashObject {
 
             switch( code ) {
                 case Actions.None:
+                    setPos(nextPos);
                     break Loop;
                 case Actions.GotoFrame:
                     fob.writeWord(2);
@@ -345,7 +346,7 @@ public final class Program extends FlashObject {
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"Actions: " );
         setPos(0);
-
+        
         for(;;) {
             int offset = getPos();
             int code = getUByte();
@@ -357,6 +358,7 @@ public final class Program extends FlashObject {
             switch( code ) {
                 case Actions.None:
                     out.println();
+                    setPos(nextPos);
                     return;
                 case Actions.GotoFrame:
                     out.println( getUWord() );
@@ -443,7 +445,10 @@ public final class Program extends FlashObject {
     }
 
     protected boolean _isConstant() {
+        int size = getPos();
         setPos(0);
+
+        try {
         for(;;) {
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
@@ -483,6 +488,9 @@ public final class Program extends FlashObject {
                     break;
             }
             setPos( pos+length );
+        }
+        } finally {
+            setPos( size );
         }
     }
 
