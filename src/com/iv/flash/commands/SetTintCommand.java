@@ -73,25 +73,26 @@ public class SetTintCommand extends GenericCommand {
     }
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        Instance inst = getInstance();
-        file.processScript(inst.getScript(), context);
-
         int percent = parseNumber( getParameter( context, "percent" ), 100, 100 );
         int red     = parseNumber( getParameter( context, "red" ), 0, 255 );
         int green   = parseNumber( getParameter( context, "green" ), 0, 255 );
         int blue    = parseNumber( getParameter( context, "blue" ), 0, 255 );
+        //int alpha   = parseNumber( getParameter( context, "alpha" ), 255, 255 );
 
-        CXForm cx = inst.cxform = CXForm.newDefault(true);
+        Instance inst = getInstance();
+        CXForm cx = inst.cxform = CXForm.newIdentity(true);
 
         double perc = percent/100.0;
         percent = (int) ((1.0-perc)*255.0);
         cx.setRedMul(percent);
         cx.setGreenMul(percent);
         cx.setBlueMul(percent);
+        //cx.setAlphaMul(percent);
 
         cx.setRedAdd( (int) (red*perc) );
         cx.setGreenAdd( (int) (green*perc) );
         cx.setBlueAdd( (int) (blue*perc) );
+        //cx.setAlphaAdd( (int) (alpha*perc) );
     }
 
 }

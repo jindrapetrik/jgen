@@ -79,73 +79,8 @@ public class BareShape extends ShapeRecords {
      * @param p      Parser
      * @return parsed shape
      */
-    public static BareShape parse( Parser p ) {
-
-        IVVector shape_records = new IVVector();
-
-        // parse shape records
-        int nBits = p.getUByte();
-        int nFillBits = (nBits&0xf0)>>4;
-        int nLineBits = nBits&0x0f;
-        p.initBits();
-        for(;;) {
-            if( p.getBool() ) { // edge record
-                if( p.getBool() ) { // stright edge
-                    int nb = p.getBits(4)+2;
-                    if( p.getBool() ) { // general line
-                        int deltaX = p.getSBits(nb);
-                        int deltaY = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newLine(deltaX, deltaY) );
-                    } else if( p.getBool() ) {  // vertical line
-                        int deltaY = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newVLine(deltaY) );
-                    } else {    // horizontal line
-                        int deltaX = p.getSBits(nb);
-                        shape_records.addElement( StrightEdgeRecord.newHLine(deltaX) );
-                    }
-                } else { // curved edge
-                    int nb = p.getBits(4)+2;
-                    int cx = p.getSBits(nb);
-                    int cy = p.getSBits(nb);
-                    int ax = p.getSBits(nb);
-                    int ay = p.getSBits(nb);
-                    shape_records.addElement( new CurvedEdgeRecord(cx, cy, ax, ay) );
-                }
-            } else { // style-change record (non-edge)
-                int flags = p.getBits(5);
-                if( flags == 0 ) break; // end record
-                StyleChangeRecord scr = new StyleChangeRecord();
-                scr.setFlags( flags );
-
-                if( (flags & StyleChangeRecord.MOVETO) != 0 ) {
-                    int nMoveBits = p.getBits(5);
-                    scr.setDeltaX( p.getSBits(nMoveBits) );
-                    scr.setDeltaY( p.getSBits(nMoveBits) );
-                }
-
-                if( (flags & StyleChangeRecord.FILLSTYLE0) != 0 ) {
-                    scr.setFillStyle0( p.getBits(nFillBits) );
-                }
-
-                if( (flags & StyleChangeRecord.FILLSTYLE1) != 0 ) {
-                    scr.setFillStyle1( p.getBits(nFillBits) );
-                }
-
-                if( (flags & StyleChangeRecord.LINESTYLE) != 0 ) {
-                    scr.setLineStyle( p.getBits(nLineBits) );
-                }
-
-                // BareShape is not supposed to have styles, so we ignore NEW_STYLES flag!
-                shape_records.addElement(scr);
-
-                if( (flags&0x80) != 0 ) {
-                    break;
-                }
-            }
-        }
-
-        BareShape shape = new BareShape( shape_records );
-        return shape;
+    public static BareShape parseBareShape( Parser p ) {
+        return new BareShape(parseShapeRecords(p));
     }
 
     public void write( FlashOutput fob ) {

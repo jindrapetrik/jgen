@@ -148,6 +148,14 @@ public class JPEGBitmap extends Bitmap {
         }
     }
 
+    /**
+     * Reencode the image with specified quality
+     * <P>
+     * As a side effect this method converts from progressive jpeg
+     * (if any) to regular
+     *
+     * @param quality quality of new jpeg: 0..1, with 1 being highest quality
+     */
     public void processImage( float quality ) {
         try {
             Log.log( Resource.REENCODINGJPEG, new Float(quality).toString() );
@@ -175,6 +183,52 @@ public class JPEGBitmap extends Bitmap {
         }
     }
 
+    /**
+     * Rescales this image with specified width, height and quality
+     *
+     * @param width   new width
+     * @param height  new height
+     * @param quality new quality
+     */
+    public void rescale( int width, int height, float quality ) {
+        try {
+            Log.log(Resource.RESCALINGJPEG,
+                new Object[] {new Integer(width), new Integer(height), new Float(quality)});
+            int size = data.end-data.start;
+            InputStream is = data.getInputStream();
+            JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder(is);
+            BufferedImage image = decoder.decodeAsBufferedImage();
+            image = (BufferedImage) image.getScaledInstance(width, height, java.awt.Image.SCALE_SMOOTH);
+
+            bounds = GeomHelper.newRectangle(0,0,image.getWidth(),image.getHeight());
+
+            FlashBuffer fob = new FlashBuffer(size);
+            OutputStream os = fob.getOutputStream();
+
+            JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
+            JPEGEncodeParam params = encoder.getDefaultJPEGEncodeParam(image);
+            params.setQuality(quality,true);
+            encoder.encode(image,params);
+
+            data.buffer = fob.getBuf();
+            data.end = fob.getSize();
+            data.start = 0;
+            readyToGen = true;
+        } catch( IOException e ) {
+            Log.log( e );
+        }
+    }
+
+/*    private GraphicsConfiguration gr_config = null;
+    private static GraphicsConfiguration getGraphicsConfiguration() {
+        if( gr_config == null ) {
+            GraphicsEnvironment gr_env = GraphicsEnvironment.getLocalGraphicsEnvironment();
+            GraphicsDevice gr_device = gr_env.getDefaultScreenDevice();
+            gr_config = gr_device.getDefaultConfiguration();
+        }
+        return gr_config;
+    }
+*/
     public void write( FlashOutput fob ) {
         if( !readyToGen ) {
             processImage(.75f);

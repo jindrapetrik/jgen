@@ -70,7 +70,9 @@ public final class AlphaColor extends Color {
     public static final AlphaColor red   = new AlphaColor( 255, 0, 0 );
     public static final AlphaColor blue  = new AlphaColor( 0, 0, 255 );
     public static final AlphaColor green = new AlphaColor( 0, 255, 0 );
+    public static final AlphaColor lightgray  = new AlphaColor( 180, 180, 180 );
     public static final AlphaColor gray  = new AlphaColor( 150, 150, 150 );
+    public static final AlphaColor darkgray  = new AlphaColor( 90, 90, 90 );
 
     private int a;
 
@@ -128,7 +130,6 @@ public final class AlphaColor extends Color {
      * @param b      blue
      * @param a      alpha
      */
-
     public AlphaColor( float r, float g, float b, float a ) {
         super( r, g, b );
         this.a = Math.round( a * 255 );

@@ -50,7 +50,7 @@
 
 package com.iv.flash.api;
 
-import java.io.PrintStream;
+import java.io.*;
 import java.lang.reflect.Constructor;
 import com.iv.flash.util.*;
 
@@ -113,6 +113,14 @@ public abstract class FlashItem {
         } catch( Exception e ) {
             return null;
         }
+    }
+
+    public String toString() {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        PrintStream ps = new PrintStream(bos);
+        printContent(ps, "");
+        ps.flush();
+        return bos.toString();
     }
 }
 

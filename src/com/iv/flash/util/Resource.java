@@ -113,7 +113,12 @@ public class Resource extends ListResourceBundle {
         CANTLOADPROPERTIES  = "1_02f",
         CANTLOADSYSPROPS    = "1_030",
         SQLQUERY            = "2_031",
-        BADHIGHORLOW        = "1_032";
+        BADHIGHORLOW        = "1_032",
+        PROCESSERROR        = "1_033",
+        REQUESTFROM         = "2_034",
+        COLNOTFOUNDCMD1     = "1_035",
+        RESCALINGJPEG       = "2_036",
+        JSERROR             = "2_037";
 
     private static final Object[][] contents = {
         {INFINITELOOP        , "Infinite loop in script processing"},
@@ -130,6 +135,7 @@ public class Resource extends ListResourceBundle {
         {INVALDATASOURCE     , "Invalid datasource '&0' in command &1"},
         {INVALALPHA          , "Invalid percent value &0 in command &1"},
         {COLNOTFOUNDCMD      , "Command &0: Column &1 not found in datasource &2"},
+        {COLNOTFOUNDCMD1     , "Command &0: One of the following columns are required in datasource: &1"},
         {ERRPARSETEMPLATE    , "Error parsing template '&0'"},
         {CANTREADHEADER      , "Cannot read the header of template '&0'"},
         {ILLEGALHEADER       , "Template '&0' has illegal header - not a Shockwave Flash File"},
@@ -141,6 +147,7 @@ public class Resource extends ListResourceBundle {
         {UNKNOWNERROR        , "Unexpected exception caught, please send the log file to developers"},
         {STR                 , "'&0'"},
         {REENCODINGJPEG      , "reEncoding JPEG image with quality &0"},
+        {RESCALINGJPEG       , "reScaling JPEG image with quality &2, new width=&0, height=&1"},
         {INVLEXTERNALFONT    , "Cannot find any fonts in file '&0'"},
         {CLIPORDEFSYM        , "Table object has to have either Clip column or DefaultSymbol"},
         {ROWSORCOLS          , "Invalid number of rows or columns in command &0"},
@@ -167,6 +174,9 @@ public class Resource extends ListResourceBundle {
         {CANTLOADSYSPROPS    , "Cannot retrieve system properties, using defaults"},
         {SQLQUERY            , "SQL Query \n   driver: &0\n   url: &1\n   user/password: &2/&3\n   query: &4"},
         {BADHIGHORLOW        , "Command &0: Either HIGH or LOW is not extreme value in row &1 of datasource &2"},
+        {PROCESSERROR        , "Error processing template '&0'"},
+        {REQUESTFROM         , "*\nProcessing request from '&0'"},
+        {JSERROR             , "JavaScript: &0"},
     };
 
     public Object[][] getContents() {

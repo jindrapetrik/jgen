@@ -48,117 +48,124 @@
  *
  */
 
-package com.iv.flash.api;
+package com.iv.flash.api.shape;
 
 import com.iv.flash.util.*;
-import com.iv.flash.api.shape.Shape;
+import com.iv.flash.api.*;
 import com.iv.flash.parser.Parser;
 import java.io.PrintStream;
 
 /**
- * Gradient
- * <P>
- * Here is an overview of the Macromedia Flash (SWF) gradient model:<BR>
- * <UL>
- * <LI>There are two styles of gradient - Linear and Radial.
- * <LI>Each gradient has its own transformation matrix, and can be transformed independently of its parent shape.
- * <LI>A gradient can have up to eight control points.  Colors are interpolated between the control
- *     points to create the color ramp.
- * <LI>Each control point is defined by a ratio and an RGBA color.  The ratio determines the position of
- *     the control point in the gradient, the RGBA value determines its color.
- * </UL>
+ * MorphGradient
  *
  * @author Dmitry Skavish
+ * @see Gradient
  */
-public final class Gradient extends FlashItem {
+public final class MorphGradient extends FlashItem {
 
     private int nGrads;
-    private int[] ratios = new int[8];
-    private Color[] colors = new Color[8];
+    private int[] ratios_start = new int[8];
+    private int[] ratios_end = new int[8];
+    private Color[] colors_start = new Color[8];
+    private Color[] colors_end = new Color[8];
 
     /**
      * Creates empty gradient
      */
-    public Gradient() {}
+    public MorphGradient() {}
 
     /**
      * Creates gradient with one transition
      *
-     * @param ratio  specified retio
-     * @param color  specified color
+     * @param ratio_start start ratio
+     * @param color_start start color
+     * @param ratio_end end ratio
+     * @param color_end end color
      */
-    public Gradient( int ratio, Color color ) {
+    public MorphGradient( int ratio_start, Color color_start, int ratio_end, Color color_end ) {
         nGrads = 0;
-        addTransition( ratio, color );
+        addTransition( ratio_start, color_start, ratio_end, color_end );
+    }
+
+    public Color[] getColorsStart() {
+        return colors_start;
+    }
+
+    public int[] getRatiosStart() {
+        return ratios_start;
+    }
+
+    public Color[] getColorsEnd() {
+        return colors_end;
+    }
+
+    public int[] getRatiosEnd() {
+        return ratios_end;
+    }
+
+    public int getNumber() {
+        return nGrads;
     }
 
     /**
      * Adds transition
      *
-     * @param ratio  the transition's ratio
-     * @param color  the transition's color
+     * @param ratio_start start ratio
+     * @param color_start start color
+     * @param ratio_end end ratio
+     * @param color_end end color
      */
-    public void addTransition( int ratio, Color color ) {
-        ratios[nGrads] = ratio;
-        colors[nGrads] = color;
+    public void addTransition( int ratio_start, Color color_start, int ratio_end, Color color_end ) {
+        ratios_start[nGrads] = ratio_start;
+        colors_start[nGrads] = color_start;
+        ratios_end[nGrads] = ratio_end;
+        colors_end[nGrads] = color_end;
         nGrads++;
     }
 
-    public static Gradient parse( Parser p, boolean withAlpha ) {
-        Gradient g = new Gradient();
+    public static MorphGradient parse( Parser p ) {
+        MorphGradient g = new MorphGradient();
         int nGrads = p.getUByte();
         for( int i=0; i<nGrads; i++ ) {
-            int ratio = p.getUByte();
-            Color color = Color.parse(p, withAlpha);
-            g.addTransition(ratio, color);
+            int ratio_start = p.getUByte();
+            AlphaColor color_start = AlphaColor.parse(p);
+            int ratio_end = p.getUByte();
+            AlphaColor color_end = AlphaColor.parse(p);
+            g.addTransition(ratio_start, color_start, ratio_end, color_end);
         }
         return g;
     }
 
     public void write( FlashOutput fob ) {
         fob.writeByte(nGrads);
-        if( fob.getUserData() instanceof Shape ) {
-            if( ((Shape)fob.getUserData()).getTag() == Tag.DEFINESHAPE3 ) {
-                for( int i=0; i<nGrads; i++ ) {
-                    fob.writeByte( ratios[i] );
-                    colors[i].writeRGBA(fob);
-                }
-            } else {
-                for( int i=0; i<nGrads; i++ ) {
-                    fob.writeByte( ratios[i] );
-                    colors[i].writeRGB(fob);
-                }
-            }
-        } else {
-            for( int i=0; i<nGrads; i++ ) {
-                fob.writeByte( ratios[i] );
-                colors[i].write(fob);
-            }
+        for( int i=0; i<nGrads; i++ ) {
+            fob.writeByte( ratios_start[i] );
+            colors_start[i].writeRGBA(fob);
+            fob.writeByte( ratios_end[i] );
+            colors_end[i].writeRGBA(fob);
         }
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Gradient: num="+nGrads );
+        out.println( indent+"MorphGradient: num="+nGrads );
         for( int i=0; i<nGrads; i++ ) {
-            out.println( indent+"    ratio["+i+"]="+ratios[i] );
-            out.print(   indent+"    color["+i+"]=" ); colors[i].printContent(out, "");
+            out.println( indent+"    ratio_start["+i+"]="+ratios_start[i] );
+            out.print(   indent+"    color_start["+i+"]=" ); colors_start[i].printContent(out, "");
+            out.println( indent+"    ratio_end["+i+"]="+ratios_end[i] );
+            out.print(   indent+"    color_end["+i+"]=" ); colors_end[i].printContent(out, "");
         }
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
-        ((Gradient)item).nGrads = nGrads;
-        int[] r = new int[8];
-        System.arraycopy(ratios, 0, r, 0, 8);
-        Color[] c = new Color[8];
         for( int i=0; i<nGrads; i++ ) {
-            c[i] = (Color) colors[i].getCopy(copier);
+            ((MorphGradient)item).addTransition(
+                ratios_start[i], colors_start[i], ratios_end[i], colors_end[i]);
         }
-        ((Gradient)item).ratios = r;
-        ((Gradient)item).colors = c;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new Gradient(), copier );
+        return copyInto( new MorphGradient(), copier );
     }
 }
+

@@ -147,13 +147,17 @@ public class GeomHelper {
     /**
      * Adds one specified rectangle to another
      *
-     * @param dst    destination rectangle
+     * @param dst    destination rectangle (can be null)
      * @param src    rectangle which is going to be added to destination one (can be null)
      * @return destination rectangle
      */
     public static Rectangle2D add( Rectangle2D dst, Rectangle2D src ) {
         if( src == null ) return dst;
-        dst.add( src );
+        if( dst == null ) {
+            dst = (Rectangle2D) src.clone();
+        } else {
+            dst.add( src );
+        }
         return dst;
     }
 

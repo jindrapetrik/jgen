@@ -118,9 +118,9 @@ public class JGExample4 extends JGExample {
         // create Up state
         //--------------------------------------------------
         ButtonRecord upState0 =
-            new ButtonRecord( ButtonRecord.Up, shape, 1, shapeMatrix, CXForm.newDefault(true) );
+            new ButtonRecord( ButtonRecord.Up, shape, 1, shapeMatrix, CXForm.newIdentity(true) );
         ButtonRecord upState1 =
-            new ButtonRecord( ButtonRecord.Up, text, 2, textMatrix, CXForm.newDefault(true) );
+            new ButtonRecord( ButtonRecord.Up, text, 2, textMatrix, CXForm.newIdentity(true) );
 
         button.addButtonRecord(upState0);
         button.addButtonRecord(upState1);
@@ -140,7 +140,7 @@ public class JGExample4 extends JGExample {
         // create Hit state
         //--------------------------------------------------
         ButtonRecord hitState =
-            new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newDefault(true) );
+            new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newIdentity(true) );
 
         button.addButtonRecord(hitState);
 

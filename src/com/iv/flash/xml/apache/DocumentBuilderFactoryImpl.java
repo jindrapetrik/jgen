@@ -57,7 +57,7 @@
  */
 
 
-package com.iv.flash.util;
+package com.iv.flash.xml.apache;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.DocumentBuilder;
@@ -76,8 +76,7 @@ public class DocumentBuilderFactoryImpl extends DocumentBuilderFactory {
      *
      */
     public DocumentBuilder newDocumentBuilder() throws ParserConfigurationException {
-        DocumentBuilderImpl db = new DocumentBuilderImpl(this);
-        return db;
+        return new DocumentBuilderImpl(this);
     }
 
     /**

@@ -107,14 +107,15 @@ public class UrlDataSource extends DataSource {
                 url = IVUrl.newUrl( st.nextToken(), flashFile );
                 urls.addElement(url);
             }
+            String file_encoding = flashFile==null? null: flashFile.getEncoding();
             if( urls.size() > 1 ) {
                 url = null;
-                setReader( new MultipleUrlsReader( urls, 
-                                                   ( flashFile == null ) ? null : flashFile.getEncoding() ) );
+                setReader( new MultipleUrlsReader(urls, file_encoding) );
             } else {
                 if( !url.hasDataReady() ) {
+                    String url_encoding = url.getEncoding();
                     setReader( new InputStreamLineReader( url.getInputStream(),
-                                flashFile==null? null: flashFile.getEncoding() ) );
+                                url_encoding==null? file_encoding: url_encoding ) );
                 }
             }
         }

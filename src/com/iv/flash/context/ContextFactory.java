@@ -53,6 +53,8 @@ package com.iv.flash.context;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
+import com.iv.flash.xml.*;
+
 import org.w3c.dom.Node;
 import java.io.*;
 import java.util.*;
@@ -156,9 +158,8 @@ public abstract class ContextFactory
         return createContext( null, n );
     }
 
-    public static Context createContext( Context parent, Node n )
-    {
-        return new XMLContext( parent, n );
+    public static Context createContext( Context parent, Node n ) {
+        return XMLContext.newXMLContext(parent, n);
     }
 
     // Bean Contexts
@@ -313,14 +314,10 @@ public abstract class ContextFactory
         }
         else
         {
-            try
-            {
-                return new XMLContext( parent,
-                                       XMLHelper.getNode( ( IVUrl ) dsrc ) );
-            }
-            catch ( Exception e )   // otherwise it requires xml libraries to be in classpath
-            //catch ( org.xml.sax.SAXException e )
-            {
+            try {
+                return XMLContext.newXMLContext(parent, XMLHelper.getNode((IVUrl)dsrc));
+            } catch ( Exception e ) {  // otherwise it requires xml libraries to be in classpath
+                com.iv.flash.log.Log.log(e);
                 throw new IVException( e );
             }
         }

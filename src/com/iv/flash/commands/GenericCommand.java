@@ -68,12 +68,22 @@ import com.iv.flash.context.ContextFactory;
  * Generic Generator command. All commands have to subclass it.
  */
 
-public class GenericCommand {
+public class GenericCommand extends FlashItem {
+
+    public static final int TYPE_MOVIE      = 0x01;
+    public static final int TYPE_BUTTON     = 0x02;
+    public static final int TYPE_GRAPHICS   = 0x04;
+    public static final int TYPE_GLOBAL     = 0x08;
+
+    private int type;
+    private int depth;
+    private int flags;
+    private int frameNum;
 
     private IVVector names = new IVVector();
     private IVVector values = new IVVector();
-    private int type;
     private Instance instance;
+
     private static final String MACROMEDIACLASS = "com.macromedia.generator.commands.";
 
     public GenericCommand() {}
@@ -83,12 +93,22 @@ public class GenericCommand {
     {
     }
 
+    /**
+     * Returns command name
+     *
+     * @return command name
+     */
     public String getCommandName() {
         String name = getClass().getName();
         int idx = name.lastIndexOf('.');
         return name.substring(idx+1);
     }
 
+    /**
+     * Returns instance
+     *
+     * @return
+     */
     public Instance getInstance() {
         return instance;
     }
@@ -97,22 +117,19 @@ public class GenericCommand {
         this.instance = instance;
     }
 
-    public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"Generator Command: "+getClass().getName() );
-        out.println( indent+"  Parameters: " );
-        for( int i=0; i<values.size(); i++ ) {
-            String name = (String) names.elementAt(i);
-            String value = (String) values.elementAt(i);
-            out.println( indent+"    "+name+"='"+value+"'" );
-        }
+    public IVVector getParameterNames() {
+        return names;
     }
 
-    public void apply( Context context ) {
-        for( int i=0; i<values.size(); i++ ) {
-            String value = (String) values.elementAt(i);
-            value = context.apply(value);
-            values.setElementAt(value, i);
+    public void setParameter( String name, String value ) {
+        for( int i=0; i<names.size(); i++ ) {
+            String n = (String) names.elementAt(i);
+            if( n.equals(name) ) {
+                values.setElementAt(value, i);
+                return;
+            }
         }
+        addParameter(name, value);
     }
 
     public void addParameter( String name, String value ) {
@@ -170,7 +187,7 @@ public class GenericCommand {
         return Util.toDouble( v, def );
     }
 
-    public int findColumn( String columnName, String[][] data ) {
+    protected int findColumn( String columnName, String[][] data ) {
         for( int i=0; i<data[0].length; i++ ) {
             String name = data[0][i];
             if( name.equalsIgnoreCase(columnName) ) return i;
@@ -179,13 +196,16 @@ public class GenericCommand {
     }
 
     protected boolean isDefault( String s ) {
-        return s.equalsIgnoreCase("default")     || s.equalsIgnoreCase("\u30c7\u30d5\u30a9\u30eb\u30c8") ||
-               s.equalsIgnoreCase("Standard")    || s.equalsIgnoreCase("D\u00e9faut")                    ||
-               s.equalsIgnoreCase("Padr\u00e3o") || s.equalsIgnoreCase("Predeterminado")                 ||
-               s.equalsIgnoreCase("Predefinita");
+        return Util.isDefault(s);
     }
 
-    public Shape getMask( Rectangle2D r ) {
+    /**
+     * Creates rectangular shape with default fill&amp;line styles.
+     *
+     * @param r      rectangle to be used for the shape
+     * @return rectangular shape
+     */
+    protected Shape getMask( Rectangle2D r ) {
         Shape s = new Shape();
         s.setFillStyle0( FillStyle.newSolid( AlphaColor.white ) );
         s.setFillStyle1( 0 );
@@ -195,7 +215,65 @@ public class GenericCommand {
         return s;
     }
 
-    public Font getFont( FlashFile file, String fontName ) {
+    /**
+     * Adds mask for specified instance to specified script
+     * <P>
+     * Shifts all layers of all instances beginning from specified one,
+     * then adds mask to specified frame and then searches when specified
+     * instance gets removed from the timeline and if found removes the mask
+     * in the same frame.
+     * <P>
+     * The mask inherits transformation of the specified instance.
+     *
+     * @param script   script to insert the mask to
+     * @param frameNum frame number to put the mask in
+     * @param inst     instance to be masked
+     * @param width    width of the mask
+     * @param height   height of the mask
+     */
+    protected void addMask( Script script, int frameNum, Instance inst, int width, int height ) {
+        addMask(script, frameNum, inst, GeomHelper.newRectangle(0, 0, width, height));
+    }
+
+    protected void addMask( Script script, int frameNum, Instance inst, Rectangle2D maskRect ) {
+        //System.out.println( "addMask: frame="+frameNum+", inst.depth="+inst.depth );
+        int maskLayer = inst.depth;
+        script.reserveLayers(maskLayer, 1);
+        int instLayer = maskLayer+1;
+        //System.out.println( "   after reserve: maskLayer="+maskLayer+", new inst.depth="+inst.depth );
+        Frame frame = script.getFrameAt(frameNum);
+        Instance maskInst = frame.addInstance( getMask(maskRect), maskLayer,
+            (AffineTransform) (inst.matrix!=null?inst.matrix.clone(): null), null);
+        maskInst.clip = instLayer;
+
+        // searches when the instance gets removed and if found remove the mask at the same time
+        int cnt = script.getFrameCount();
+        main:
+        for( int i=frameNum+1; i<cnt; i++ ) {
+            Frame f = script.getFrameAt(i);
+            int fsz = f.size();
+            for( int j=0; j<fsz; j++ ) {
+                FlashObject o = (FlashObject) f.getFlashObjectAt(j);
+                if( o instanceof Instance ) {
+                    Instance inst1 = (Instance) o;
+                    if( inst1.depth == instLayer && inst1.isMove && inst1.def != inst.def && inst1.def != null ) {
+                        //System.out.println( "      frame="+i+", found instance: inst1.depth="+inst1.depth+", inst1.def="+inst1.def );
+                        f.addFlashObject(new RemoveObject(maskLayer));
+                        break main;
+                    }
+                } else if( o instanceof RemoveObject ) {
+                    RemoveObject ro = (RemoveObject) o;
+                    if( ro.depth == instLayer ) {
+                        //System.out.println( "      frame="+i+", found remove object: ro.depth="+ro.depth );
+                        f.addFlashObject(new RemoveObject(maskLayer));
+                        break main;
+                    }
+                }
+            }
+        }
+    }
+
+    protected Font getFont( FlashFile file, String fontName ) {
         FlashFile defFile = file.getDefaultSymbolFile();
         if( defFile != null ) {
             return defFile.getFont( fontName );
@@ -214,7 +292,7 @@ public class GenericCommand {
      * @param color  text color
      * @return created text
      */
-    public LazyText newSimpleText( String txt, Font font, int height, AlphaColor color ) {
+    protected LazyText newSimpleText( String txt, Font font, int height, AlphaColor color ) {
         LazyText text = new LazyText(true);
 
         TextStyleChangeRecord tsr = new TextStyleChangeRecord(font, height, color);
@@ -244,7 +322,7 @@ public class GenericCommand {
         return text;
     }
 
-    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rectangle2D rect ) {
+    protected Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, Rectangle2D rect ) {
         Text text = Text.newText();
         TextItem item = new TextItem( msg, font, size, color );
         text.addTextItem( item );
@@ -252,22 +330,135 @@ public class GenericCommand {
         return text;
     }
 
-    public Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, int width, int height ) {
+    protected Text newText( FlashFile file, String msg, Font font, int size, AlphaColor color, int width, int height ) {
         return newText( file, msg, font, size, color, GeomHelper.newRectangle(0,0,width,height) );
     }
 
-    public Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rectangle2D rect ) {
+    protected Text newText( FlashFile file, String msg, String fontName, int size, AlphaColor color, Rectangle2D rect ) {
         Font font = getFont( file, fontName );
         if( font == null ) return null;
         return newText( file, msg, font, size, color, rect );
     }
 
+    protected Context makeContext( Context context, String[][] data, int row )
+        throws IVException
+    {
+        return ContextFactory.createContext( context, data, row );
+    }
+
+    public void setDepth( int depth ) {
+        this.depth = depth;
+    }
+
+    public void setFlags( int flags ) {
+        this.flags = flags;
+    }
+
+    public void setFrameNum( int frameNum ) {
+        this.frameNum = frameNum;
+    }
+
+    public int getDepth() {
+        return depth;
+    }
+
+    public int getFlags() {
+        return flags;
+    }
+
+    public int getFrameNum() {
+        return frameNum;
+    }
+
+    /**
+     * Sets command type
+     * <P>
+     * One of the following:
+     * <UL>
+     * <LI>TYPE_MOVIE
+     * <LI>TYPE_BUTTON
+     * <LI>TYPE_GRAPHICS
+     * <LI>TYPE_GLOBAL
+     * </UL>
+     *
+     * @param type   command type
+     */
     public void setType( int type ) {
         this.type = type;
     }
 
+    /**
+     * Returns command type
+     * <P>
+     * One of the following:
+     * <UL>
+     * <LI>TYPE_MOVIE
+     * <LI>TYPE_BUTTON
+     * <LI>TYPE_GRAPHICS
+     * <LI>TYPE_GLOBAL
+     * </UL>
+     *
+     * @return command type
+     */
     public int getType() {
         return type;
+    }
+
+    public void printContent( PrintStream out, String indent ) {
+        out.println( indent+"Generator Command: "+getClass().getName() );
+        out.println( indent+"  Parameters: " );
+        for( int i=0; i<values.size(); i++ ) {
+            String name = (String) names.elementAt(i);
+            String value = (String) values.elementAt(i);
+            out.println( indent+"    "+name+"='"+value+"'" );
+        }
+    }
+
+    public void write( FlashOutput fob ) {
+        int tagpos = fob.getPos();
+        fob.skip(6);    // skip tag
+
+        fob.writeByte(type);
+        fob.writeByte(0);
+        fob.writeWord(depth);
+
+        if( (type&0x04) != 0 ) {
+            fob.writeWord(flags);
+            fob.writeWord(frameNum);
+        }
+
+        StringBuffer sb = new StringBuffer(100);
+        sb.append(getClass().getName());
+
+        // add parameters
+        for( int i=0; i<names.size(); i++ ) {
+            String n = (String) names.elementAt(i);
+            String v = (String) values.elementAt(i);
+            sb.append(' ');
+            sb.append(n);
+            sb.append("=\"");
+            if( v != null ) {
+                for( int j=0; j<v.length(); j++ ) {
+                    char ch = v.charAt(j);
+                    switch(ch) {
+                        case '\n':
+                            sb.append("/n/r");
+                            break;
+                        case '"':
+                            sb.append("\\\"");
+                            break;
+                        default:
+                            sb.append(ch);
+                            break;
+                    }
+                }
+            }
+            sb.append('"');
+        }
+
+        fob.writeStringZ(sb.toString());
+
+        fob.writeLongTagAt(Tag.TEMPLATECOMMAND, fob.getPos()-tagpos-6, tagpos);
     }
 
     public static GenericCommand parse( Parser p ) {
@@ -275,17 +466,19 @@ public class GenericCommand {
         // 0x02 - button
         // 0x04 - graphics
         // 0x08 - global
-        int flags = p.getUByte();
+        int type = p.getUByte();
 
         p.getUByte(); // skip 1 byte
 
         int depth = p.getUWord();
-        if( (flags&0x04) != 0 ) { // graphics
+        int flags = 0;
+        int frameNum = 0;
+        if( (type&0x04) != 0 ) { // graphics
             // 0x0010 - loop
             // 0x0020 - play once
             // 0x0040 - single frame
-            int gflags = p.getUWord();
-            int frame = p.getUWord();
+            flags = p.getUWord();
+            frameNum = p.getUWord();
         }
 
         String command = p.getString();
@@ -316,7 +509,10 @@ public class GenericCommand {
             return null;
         }
 
-        cmd.setType( flags );
+        cmd.setType(type);
+        cmd.setDepth(depth);
+        cmd.setFlags(flags);
+        cmd.setFrameNum(frameNum);
 
         /* parse parameters, idx = index of blank
          *
@@ -371,28 +567,27 @@ public class GenericCommand {
         return cmd;
     }
 
-    protected GenericCommand copyInto( GenericCommand cmd, Instance instance ) {
-        ((GenericCommand)cmd).type = type;
-        ((GenericCommand)cmd).instance = instance;
-        ((GenericCommand)cmd).names = new IVVector(names);
-        ((GenericCommand)cmd).values = new IVVector(values);
-        return cmd;
+    protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
+        super.copyInto( item, copier );
+        ((GenericCommand)item).type = type;
+        ((GenericCommand)item).depth = depth;
+        ((GenericCommand)item).flags = flags;
+        ((GenericCommand)item).frameNum = frameNum;
+        ((GenericCommand)item).instance = instance;
+        ((GenericCommand)item).names = new IVVector(names);
+        ((GenericCommand)item).values = new IVVector(values);
+        return item;
     }
 
-    public GenericCommand getCopy( Instance instance ) {
+    public FlashItem getCopy( ScriptCopier copier ) {
         try {
             Constructor c = getClass().getConstructor( new Class [] {} );
             GenericCommand o = (GenericCommand) c.newInstance( new Object[] {} );
-            return copyInto( o, instance );
+            return copyInto( o, copier );
         } catch( Exception e ) {
             return null;
         }
 
     }
 
-    protected Context makeContext( Context context, String[][] data, int row )
-        throws IVException
-    {
-        return ContextFactory.createContext( context, data, row );
-    }
 }

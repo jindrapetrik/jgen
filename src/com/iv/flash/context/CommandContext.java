@@ -129,7 +129,7 @@ public class CommandContext extends StandardContext {
                         if( cnt == 0 ) {
                             String s = cmd.substring(start,i).trim();
                             parms.addElement(s);
-                            start = i;
+                            start = i+1;
                         }
                         break;
                 }

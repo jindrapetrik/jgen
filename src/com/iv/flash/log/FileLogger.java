@@ -128,7 +128,6 @@ public class FileLogger extends Logger {
 
     protected void writeToLog( RandomAccessFile file, String msg, Date date ) {
         if( msg == null || msg.length() == 0 ) return;
-
         //SimpleDateFormat formatter = new SimpleDateFormat ("MM/dd/yyyy hh:mm:ss z");
         DateFormat formatter = SimpleDateFormat.getDateTimeInstance();
         String dateStr = formatter.format( date );

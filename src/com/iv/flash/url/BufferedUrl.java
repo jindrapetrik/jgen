@@ -105,7 +105,7 @@ public class BufferedUrl extends IVUrl {
     }
 
     public String getName() {
-        return "BufferedUrl: "+hashCode();
+        return "fgbuffer:///"+hashCode();
     }
 
     public InputStream getInputStream() throws IOException {

@@ -71,6 +71,11 @@ import com.iv.flash.util.*;
  */
 public abstract class IVUrl {
 
+    public static final String ENCODING = "genc";
+    private static IVVector handlers = new IVVector();
+
+    protected Hashtable parms;
+
     /**
      * Creates new url from specified string
      *
@@ -94,6 +99,8 @@ public abstract class IVUrl {
             return new JDBCUrl( surl );
         } else if( surl.startsWith("fgjava:///") ) {
             return new JavaUrl( surl );
+        //} else if( surl.startsWith("fgjs:///") ) {
+            //return new JSUrl( surl );
         } else if( surl.startsWith("fgfilter:///") ) {
             return new FilterUrl( surl, flashFile );
         } else if( surl.startsWith("fgftp:///") ) {
@@ -133,7 +140,8 @@ public abstract class IVUrl {
      * @return parameter value or null
      */
     public String getParameter( String name ) {
-        return null;
+        if( parms == null ) return null;
+        return (String) parms.get(name.toLowerCase());
     }
 
     /**
@@ -149,6 +157,16 @@ public abstract class IVUrl {
      * Refreshes this url. Updates last modified.
      */
     public void refresh() {
+    }
+
+    /**
+     * Returns encoding taken from parameters of this url if it
+     * was specified.
+     *
+     * @return specified in this url encoding or null
+     */
+    public String getEncoding() {
+        return getParameter(ENCODING);
     }
 
     /**
@@ -182,36 +200,39 @@ public abstract class IVUrl {
     }
 
     /**
-     * Decodes specified url and parses its parameters
-     *
-     * @param s      url
-     * @return hashtable of parameters
-     */
-    protected Hashtable parseQueryString( String s ) {
-        return parse(s);
-    }
-
-    /**
      * Parses parameters of url-string
      * <p>
      * Parameters are pairs: name=value, separated by ampersand
      *
      * @param s      url
-     * @return hashtable of parameters
      */
-    protected Hashtable parse( String s ) {
+    protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
-        if( idx == -1 ) return null;
+        if( idx >= 0 ) parse(s, idx);
+    }
+
+    /**
+     * Parses parameters of url-string begining after the specified index (usually index of '?')
+     * <p>
+     * Parameters are pairs: name=value, separated by ampersand
+     *
+     * @param s      url
+     */
+    protected void parse( String s, int idx ) throws IVException {
         s = s.substring( idx+1 );
-        Hashtable table = new Hashtable();
+        parms = new Hashtable();
         StringTokenizer st = new StringTokenizer(s,"&");
         while( st.hasMoreTokens() ) {
             String token = st.nextToken();
             idx = token.indexOf('=');
-            if( idx == -1 ) return null;
-            table.put( decode(token.substring(0, idx)), decode(token.substring(idx+1)) );
+            if( idx == -1 ) {
+                parms.put(decode(token).toLowerCase(), "");
+            } else {
+                String name = decode(token.substring(0, idx)).toLowerCase();
+                String value = decode(token.substring(idx+1));
+                parms.put(name, value);
+            }
         }
-        return table;
     }
 
     /**

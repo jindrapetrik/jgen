@@ -77,21 +77,35 @@ import com.iv.flash.context.Context;
  */
 public class InsertMediaCommand extends GenericCommand {
 
+    private static final int ALWAYS_SCALE   = 0;
+    private static final int NEVER_SCALE    = 1;
+    private static final int IFNEEDED_SCALE = 2;
+
     public InsertMediaCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         String filename = getParameter( context, "filename", "" );
         boolean cache   = getBoolParameter( context, "cache", false );
-        boolean scale   = getBoolParameter( context, "scale", false );
         boolean expand  = getBoolParameter( context, "expand", false );
         int scaletox    = getIntParameter( context, "scalex", -1 ) * 20;
         int scaletoy    = getIntParameter( context, "scaley", -1 ) * 20;
         String halign   = getParameter( context, "halign", "left" );
         String valign   = getParameter( context, "valign", "top" );
         boolean mask    = getBoolParameter( context, "mask", false );
+        boolean scaleproport = getBoolParameter(context, "scaleproport", false);
         //    String export = context.apply( getParameter("export","JPEG") );
         //    String quality = context.apply( getParameter("quality","80") );
         String instancename = getParameter( context, "instancename" );
+
+        int myscale;
+        String mypscale  = getParameter(context, "scale", "always");
+        if( mypscale.equalsIgnoreCase("never") || mypscale.equalsIgnoreCase("false") ) {
+            myscale = NEVER_SCALE;
+        } else if( mypscale.equalsIgnoreCase("if needed") ) {
+            myscale = IFNEEDED_SCALE;
+        } else {
+            myscale = ALWAYS_SCALE;
+        }
 
         Instance inst = getInstance();
 
@@ -155,6 +169,7 @@ public class InsertMediaCommand extends GenericCommand {
             script = flashFile.getMainScript();
             script.resetMain();
             if( flashFile.isTemplate() ) {
+                script.removeFileDepGlobalCommands();
                 script = script.copyScript();
                 file.processScript(script, context);
             }
@@ -167,8 +182,8 @@ public class InsertMediaCommand extends GenericCommand {
             if( expand ) {
                 int total = parent.getFrameCount();
                 int myTotal = script.getFrameCount();
-                if( total-frame < myTotal ) {
-                    int numberToAdd = (frame+myTotal) - total;
+                if( total-frameNum < myTotal ) {
+                    int numberToAdd = (frameNum+myTotal) - total;
                     for( int i=0; i<numberToAdd; i++ ) parent.newFrame();
                 }
             }
@@ -187,6 +202,23 @@ public class InsertMediaCommand extends GenericCommand {
 
         inst.setScript( script );
 
+        // add mask if needed
+        if( mask ) {
+            addMask(parent, frameNum, inst, GeomHelper.newRectangle(-1024, -1024, 2048, 2048));
+        }
+
+        Rectangle2D winBounds = GeomHelper.getTransformedSize(inst.matrix,
+                                    GeomHelper.newRectangle(-1024, -1024, 2048, 2048));
+        int winWidth = (int) winBounds.getWidth();
+        int winHeight = (int) winBounds.getHeight();
+
+        boolean scale;
+        if( myscale == IFNEEDED_SCALE ) {
+            scale = width > winWidth || height > winHeight;
+        } else {
+            scale = myscale == ALWAYS_SCALE;
+        }
+
         double scaleX, scaleY, translateX, translateY;
         if( scaletox >= 0 || scaletoy >= 0 ) {
 
@@ -200,19 +232,35 @@ public class InsertMediaCommand extends GenericCommand {
                 height = scaletoy;
             } else scaleY = 1.0;
 
+            if( scaleproport ) {
+                if( scaletox < 0 ) {
+                    scaleX = scaleY;
+                    width = scaleX*width;
+                }
+                if( scaletoy < 0 ) {
+                    scaleY = scaleX;
+                    height = scaleY*height;
+                }
+            }
+
             scale = false;  // just to make sure
         } else if( scale ) {
             scaleX = 2048.0/width;
             scaleY = 2048.0/height;
+            if( scaleproport ) {
+                if( scaleX < scaleY ) {
+                    scaleY = scaleX;
+                    height = 2048.0/scaleY;
+                } else {
+                    scaleX = scaleY;
+                    width = 2048.0/scaleX;
+                }
+            }
         } else {
             scaleX = scaleY = 1.0;
         }
 
         if( !scale ) {
-            Rectangle2D winBounds = GeomHelper.getTransformedSize( inst.matrix,
-                GeomHelper.newRectangle(-1024, -1024, 2048, 2048) );
-            int winWidth = (int) winBounds.getWidth();
-            int winHeight = (int) winBounds.getHeight();
 
             // horizontal alignment
             if( halign.equalsIgnoreCase( "left" ) ) {

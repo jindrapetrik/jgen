@@ -48,6 +48,11 @@
  *
  */
 
+/*
+ * 12/11/2001 fixed bug in getBounds(), now it understands masks
+ *
+ */
+
 package com.iv.flash.api;
 
 import java.io.*;
@@ -193,7 +198,7 @@ public final class Script extends FlashDef {
         mergeFonts( fc.getFonts() );
 
         // generate timeline in right order (definitions first)
-        timeline.generate( fob, new DepsCollector( fc ) );
+        timeline.generate(fob, new DepsCollector(fc));
 
         Tag.END_TAG.write( fob );
     }
@@ -293,13 +298,28 @@ public final class Script extends FlashDef {
                 case Tag.TEMPLATECOMMAND: {
                     GenericCommand cmd = GenericCommand.parse(p);
                     if( cmd == null ) break;
-                    if( (cmd.getType()&0x08) == 0 ) { // check if it is global command
-                        FlashItem item = (FlashItem) tFrame.elementAt( tFrame.size()-1 );
-                        if( !(item instanceof Instance) ) {
+                    if( (cmd.getType()&GenericCommand.TYPE_GLOBAL) == 0 ) {
+                        // this is not a global command, search backward for corresponding instance
+                        int j=tl.getFrameCount();
+                        IVVector myFrame = tFrame;
+                        timelineLoop:
+                        for(;;) {
+                            for( int i=myFrame.size(); --i>=0; ) {
+                                Object o = myFrame.elementAt(i);
+                                if( o instanceof Instance ) {
+                                    Instance inst = (Instance) o;
+                                    if( inst.depth != cmd.getDepth() ) continue;
+                                    cmd.setInstance(inst);
+                                    inst.setCommand(cmd);
+                                    break timelineLoop;
+                                }
+                            }
+                            if( --j < 0 ) break;
+                            myFrame = tl.getFrameAt(j);
+                        };
+                        if( j<0 ) {
                             Log.log( Resource.GENCMDERR, cmd.getCommandName() );
                         }
-                        cmd.setInstance( (Instance) item );
-                        ((Instance)item).setCommand(cmd);
                     } else {
                         sc.addGlobalCommand( cmd );
                     }
@@ -451,6 +471,24 @@ public final class Script extends FlashDef {
     }
 
     /**
+     * Removes global commands from this script which have to appear
+     * only once in a file. For example: MovieSetCommand
+     * <p>
+     * Usually all templates loaded into another one need to have these global
+     * commands stripped out
+     */
+    public void removeFileDepGlobalCommands() {
+        if( gl_commands == null ) return;
+        for( int i=0; i<gl_commands.size(); i++ ) {
+            GenericCommand cmd = (GenericCommand) gl_commands.elementAt(i);
+            if( cmd instanceof MovieSetCommand /*||*/ ) {
+                gl_commands.removeElementAt(i);
+                i--;
+            }
+        }
+    }
+
+    /**
      * Finds nested script's instance by name
      * <P>
      * Searches instance of a script in this script
@@ -549,7 +587,7 @@ public final class Script extends FlashDef {
      * Appends specified script to the end of this script
      * <p>
      * Removes all hanging instances of this script, i.e. for every instance
-     * which is still on the timeline by the of this script, put RemoveObject
+     * which is still on the timeline by the of this script put RemoveObject
      * tag in the last frame of the timeline. Then adds all frames of the specified
      * script to the end of this one.
      *
@@ -579,39 +617,25 @@ public final class Script extends FlashDef {
      * @param lastFrame frame to put RemoveObject tags in
      */
     public void removeAllInstances( Frame lastFrame ) {
-        IVVector layers = new IVVector();
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
-            Frame frame = timeline.getFrameAt(i);
-            for( int k=0; k<frame.size(); k++ ) {
-                FlashObject fo = frame.getFlashObjectAt(k);
-                if( fo instanceof Instance ) {
-                    Instance inst = (Instance) fo;
-                    int layer = inst.depth;
-                    layers.setElementAt(inst, layer);
-                } else if( fo instanceof RemoveObject ) {
-                    RemoveObject ro = (RemoveObject) fo;
-                    int layer = ro.depth;
-                    layers.setElementAt(null, layer);
-                }
-            }
-        }
+        IVVector layers = getOccupiedLayers();
         for( int i=0; i<layers.size(); i++ ) {
             Instance inst = (Instance) layers.elementAt(i);
             if( inst == null ) continue;
-            RemoveObject ro = new RemoveObject();
-            ro.depth = i;
-            lastFrame.addFlashObject( ro );
+            lastFrame.removeInstance(i);
         }
     }
 
     /**
      * Calculates bounds of this script
+     * <p>
+     * Takes masks into account too
      *
      * @return bounds of this script
      */
     public Rectangle2D getBounds() {
-        Rectangle2D rect = GeomHelper.newRectangle();
+        Rectangle2D rect = null;
         IVVector layers = new IVVector();
+        int[] masks  = null;
         for( int i=0; i<timeline.getFrameCount(); i++ ) {
             Frame frame = timeline.getFrameAt(i);
             for( int k=0; k<frame.size(); k++ ) {
@@ -627,18 +651,47 @@ public final class Script extends FlashDef {
                     } else if( inst.matrix != null ) {
                         bounds = (Rectangle2D) layers.elementAt(layer);
                     }
+
+                    // check for mask
+                    if( masks!=null && masks.length>layer && masks[layer]!=0 ) continue;
+
                     if( inst.matrix != null && bounds != null ) {
                         bounds = GeomHelper.calcBounds( inst.matrix, bounds );
                     }
-                    GeomHelper.add( rect, bounds );
+                    rect = GeomHelper.add( rect, bounds );
+
+                    if( inst.clip > 0 ) {
+                        int clip = inst.clip;
+                        if( masks == null ) {
+                            masks = new int[clip+10];
+                        } else if( masks.length <= clip ) {
+                            int[] masks1 = new int[clip+10];
+                            System.arraycopy(masks, 0, masks1, 0, masks.length);
+                            masks = masks1;
+                        }
+                        masks[layer] = clip;
+                        for( int m=layer+1; m<=clip; m++ ) {
+                            masks[m] = -1;
+                        }
+                    }
                 } else if( fo instanceof RemoveObject ) {
                     RemoveObject ro = (RemoveObject) fo;
                     int layer = ro.depth;
+                    if( masks!=null && masks.length>layer && masks[layer]>0 ) {
+                        // mask is to be removed, clear it
+                        int clip = masks[layer];
+                        for( int m=layer; m<=clip; m++ ) {
+                            masks[m] = 0;
+                        }
+                    }
                     layers.setElementAt(null, layer);
                 } else {
-                    GeomHelper.add( rect, fo.getBounds() );
+                    rect = GeomHelper.add( rect, fo.getBounds() );
                 }
             }
+        }
+        if( rect == null ) {
+            rect = GeomHelper.newRectangle();
         }
         return rect;
     }
@@ -658,9 +711,11 @@ public final class Script extends FlashDef {
      * @return 'from' layer
      */
     public int reserveLayers( int from, int num ) {
-        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+        int cnt = timeline.getFrameCount();
+        for( int i=0; i<cnt; i++ ) {
             Frame frame = timeline.getFrameAt(i);
-            for( int k=0; k<frame.size(); k++ ) {
+            int fsz = frame.size();
+            for( int k=0; k<fsz; k++ ) {
                 FlashObject fo = frame.getFlashObjectAt(k);
                 if( fo instanceof Instance ) {
                     Instance inst = (Instance) fo;
@@ -696,6 +751,150 @@ public final class Script extends FlashDef {
     }
 
     /**
+     * Creates linear interpolation of the two specified matrixes
+     *
+     * @param t      coefficient of the interpolation [0..1]
+     * @param startMatrix first matrix
+     * @param endMatrix   second matrix
+     * @return interpolation of the two specified matrixes
+     */
+    public static AffineTransform interLinear(
+                double t, AffineTransform startMatrix, AffineTransform endMatrix )
+    {
+        double t1 = 1.0-t;
+        double m00 = startMatrix.getScaleX()*t1 + endMatrix.getScaleX()*t;
+        double m11 = startMatrix.getScaleY()*t1 + endMatrix.getScaleY()*t;
+        double m01 = startMatrix.getShearX()*t1 + endMatrix.getShearX()*t;
+        double m10 = startMatrix.getShearY()*t1 + endMatrix.getShearY()*t;
+        double m02 = startMatrix.getTranslateX()*t1 + endMatrix.getTranslateX()*t;
+        double m12 = startMatrix.getTranslateY()*t1 + endMatrix.getTranslateY()*t;
+        return new AffineTransform(m00, m10, m01, m11, m02, m12);
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
+     * @param def        symbol to be tweened
+     * @param layer      layer on which to place the symbol and do the tweening
+     * @param startFrame start frame
+     * @param startMatrix start transformation matrix
+     * @param startCXF   start color matrix (optional)
+     * @param endFrame   end frame (included)
+     * @param endMatrix  end transformation matrix
+     * @param endCXF     end color matrix (optional)
+     * @return last frame
+     */
+    public Frame addTweening( FlashDef def, int layer,
+                             int startFrame, AffineTransform startMatrix, CXForm startCXF,
+                             int endFrame, AffineTransform endMatrix, CXForm endCXF )
+    {
+        return addTweening(def, layer, getFrameAt(startFrame), endFrame-startFrame,
+                           startMatrix, startCXF, endMatrix, endCXF);
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
+     * @param def       symbol to be tweened
+     * @param layer     layer on which to place the symbol and do the tweening
+     * @param frame     first frame to start the tweening
+     * @param num       number of frames for the tweening (in addition to the first frame)
+     * @param startMatrix start transformation matrix
+     * @param startCXF  start color matrix (optional)
+     * @param endMatrix end transformation matrix
+     * @param endCXF    end color matrix (optional)
+     * @return last frame
+     */
+    public Frame addTweening( FlashDef def, int layer, Frame frame, int num,
+                             AffineTransform startMatrix, CXForm startCXF,
+                             AffineTransform endMatrix, CXForm endCXF )
+    {
+        return addTweening(def, layer, frame, num, startMatrix, startCXF, endMatrix, endCXF, null);
+    }
+
+    /**
+     * Adds simple motion and color tweening to this script
+     *
+     * @param def       symbol to be tweened
+     * @param layer     layer on which to place the symbol and do the tweening
+     * @param frame     first frame to start the tweening
+     * @param num       number of frames for the tweening (in addition to the first frame)
+     * @param startMatrix start transformation matrix
+     * @param startCXF  start color matrix (optional)
+     * @param endMatrix end transformation matrix
+     * @param endCXF    end color matrix (optional)
+     * @param name      instance name (optional), is set on first instance
+     * @return last frame
+     */
+    public Frame addTweening( FlashDef def, int layer, Frame frame, int num,
+                             AffineTransform startMatrix, CXForm startCXF,
+                             AffineTransform endMatrix, CXForm endCXF, String name )
+    {
+        int startFrame = getFrameIndex(frame);
+        int endFrame = startFrame+num;
+        frame.addInstance(def, layer, startMatrix, startCXF, name);
+        for( int i=1; i<num; i++ ) {
+            double t = (double)i/num;
+            AffineTransform matrix = interLinear(t, startMatrix, endMatrix);
+            CXForm cxform = startCXF!=null? CXForm.interLinear(t, startCXF, endCXF): null;
+            frame = getFrameAt(startFrame+i);
+            frame.addInstance(layer, matrix, cxform);
+        }
+        if( startFrame != endFrame ) {
+            frame = getFrameAt(endFrame);
+            frame.addInstance(layer, endMatrix, endCXF);
+        }
+        return frame;
+    }
+
+    /**
+     * Fades out everything on the timeline during the specified number of frames
+     *
+     * @param num    number of frames
+     */
+    public void fadeOut( int num ) {
+        IVVector layers = getOccupiedLayers();
+        int startFrame = getFrameCount()-1;;
+        CXForm startcx = CXForm.newAlpha(256);
+        CXForm endcx = CXForm.newAlpha(0);
+        for( int i=0; i<layers.size(); i++ ) {
+            Instance inst = (Instance) layers.elementAt(i);
+            if( inst == null ) continue;
+            for( int j=1; j<=num; j++ ) {
+                double t = (double)j/num;
+                CXForm cxform = CXForm.interLinear(t, startcx, endcx);
+                Frame frame = getFrameAt(startFrame+j);
+                frame.addInstance(i, null, cxform);
+            }
+        }
+    }
+
+    /**
+     * Returns vector of all occupied layers by the end of this script
+     *
+     * @return vector which contains Instances at 'layer' indexes
+     */
+    public IVVector getOccupiedLayers() {
+        IVVector layers = new IVVector();
+        for( int i=0; i<timeline.getFrameCount(); i++ ) {
+            Frame frame = timeline.getFrameAt(i);
+            for( int k=0; k<frame.size(); k++ ) {
+                FlashObject fo = frame.getFlashObjectAt(k);
+                if( fo instanceof Instance ) {
+                    Instance inst = (Instance) fo;
+                    int layer = inst.depth;
+                    layers.setElementAt(inst, layer);
+                } else if( fo instanceof RemoveObject ) {
+                    RemoveObject ro = (RemoveObject) fo;
+                    int layer = ro.depth;
+                    layers.setElementAt(null, layer);
+                }
+            }
+        }
+        return layers;
+    }
+
+    /**
      * Returns number of frames in this script
      *
      * @return number of frames
@@ -706,12 +905,28 @@ public final class Script extends FlashDef {
 
     /**
      * Returns frame at specified index
+     * <p>
+     * If frame does not exist, creates it at specified index and fills everything
+     * in between with empty frames
      *
-     * @param frame  frame number
+     * @param frameNum  frame number
      * @return frame at specified index
      */
-    public Frame getFrameAt( int frame ) {
-        return timeline.getFrameAt(frame);
+    public Frame getFrameAt( int frameNum ) {
+        if( timeline.getFrameCount() <= frameNum ) {
+            for( int i=timeline.getFrameCount(); i<=frameNum; i++ ) newFrame();
+        }
+        return timeline.getFrameAt(frameNum);
+    }
+
+    /**
+     * Returns index of specified frame in the timeline or -1
+     *
+     * @param frame  specified frame
+     * @return index of specified frame in the timeline or -1
+     */
+    public int getFrameIndex( Frame frame ) {
+        return timeline.getFrameIndex(frame);
     }
 
     /**
@@ -754,6 +969,7 @@ public final class Script extends FlashDef {
             }
             ((Script)item).gl_commands = v;
         }
+        ((Script)item).bkgColor = bkgColor!=null? (SetBackgroundColor)bkgColor.getCopy(copier): null;
         return item;
     }
 
@@ -762,6 +978,7 @@ public final class Script extends FlashDef {
     }
 
     public void collectDeps( DepsCollector dc ) {
+        //System.out.println( "Script.collectDeps" );
         timeline.collectDeps(dc);
     }
 

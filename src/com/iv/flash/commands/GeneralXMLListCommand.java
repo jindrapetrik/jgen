@@ -48,6 +48,11 @@
  *
  */
 
+/*
+ * 12/11/2001 fixed alignment problems, bounds now taken into account
+ *
+ */
+
 package com.iv.flash.commands;
 
 import com.iv.flash.parser.*;
@@ -211,8 +216,6 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                     delta = getIntParameter( myContext, "itemspace", 0 ) * 20;
                 }
 
-                int dx = x;
-                int dy = y;
                 // we will set matrix later
                 Instance scInst = frame.addInstance( script, i, null, null );
 
@@ -222,17 +225,22 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 }
 
                 Rectangle2D bounds = script.getBounds();
-                int width = (int) bounds.getWidth();
-                int height = (int) bounds.getHeight();
+                int myX = (int) bounds.getX();
+                int myY = (int) bounds.getY();
+                int myWidth = (int) bounds.getWidth();
+                int myHeight = (int) bounds.getHeight();
+
+                int dx = x;
+                int dy = y;
 
                 if ( orient == ORIENT_VERT )
                 {
-                    if ( ! isFixed ) { delta += height; }
+                    if ( ! isFixed ) { delta += myHeight; }
                     y += delta;
                 }
                 else if ( orient == ORIENT_HORIZ )
                 {
-                    if ( ! isFixed ) { delta += width; }
+                    if ( ! isFixed ) { delta += myWidth; }
                     x += delta;
                 }
                 else if ( orient == ORIENT_TEMPORAL )
@@ -250,11 +258,11 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 if ( orient == ORIENT_VERT )
                 {
                     shiftX = winWidth;
-                    shiftY = height;
+                    shiftY = myHeight;
                 }
                 else if ( orient == ORIENT_HORIZ )
                 {
-                    shiftX = width;
+                    shiftX = myWidth;
                     shiftY = winHeight;
                 }
                 else
@@ -282,7 +290,7 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                 }
 
                 // set matrix
-                AffineTransform matrix = AffineTransform.getTranslateInstance(dx,dy);
+                AffineTransform matrix = AffineTransform.getTranslateInstance(dx-myX,dy-myY);
                 scInst.matrix = matrix;
             }
 
@@ -311,16 +319,13 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         return listScript;
     }
 
-    protected void addMask( Script parent, int frameNum )
-    {
-        if ( mask )
-        {
-            // adding mask
-            Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
-            int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
-            Frame maskFrame = parent.getFrameAt(frameNum);
-            Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);
-            maskInst.clip = getInstance().depth;
+    protected void addMask( Script parent, int frameNum ) {
+        addMask(parent, frameNum, getInstance());
+    }
+
+    protected void addMask( Script parent, int frameNum, Instance inst ) {
+        if( mask ) {
+            addMask(parent, frameNum, inst, winWidth, winHeight);
         }
     }
 }

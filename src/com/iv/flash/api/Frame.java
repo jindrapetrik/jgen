@@ -173,9 +173,25 @@ public final class Frame extends IVVector {
      * @return added instance
      */
     public Instance addInstance( int depth, AffineTransform matrix ) {
+        return addInstance(depth, matrix, null);
+    }
+
+    /**
+     * Adds new instance of flash object which is already on a timeline with new transformation matrix
+     * <P>
+     * Creates new instance of an existing on a timeline flash object
+     * and assigns specified transformation and color matrixes to it.
+     *
+     * @param depth  layer depth of the existing instance
+     * @param matrix transformation matrix for the instance (optional)
+     * @param cxform color matrix for the instance (optional)
+     * @return added instance
+     */
+    public Instance addInstance( int depth, AffineTransform matrix, CXForm cxform ) {
         Instance inst = new Instance();
         inst.depth = depth;
         inst.matrix = matrix;
+        inst.cxform = cxform;
         inst.isMove = true;
         addFlashObject( inst );
         return inst;
@@ -351,6 +367,9 @@ public final class Frame extends IVVector {
             if( !(fo instanceof Instance) ) continue;
             Instance instance = (Instance) fo;
             if( instance.isCommand() ) {
+                if( instance.def != null ) {
+                    instance.def.process(file, context);
+                }
                 GenericCommand cmd = (GenericCommand) instance.command;
                 try {
                     cmd.doCommand( file, context, parent, frame );
@@ -358,10 +377,6 @@ public final class Frame extends IVVector {
                     Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
                              file.getFullName(), parent.getName(),
                              String.valueOf(frame+1), cmd.getCommandName() } ));
-
-                    // if command failed remove the instance
-                    // removeFlashObjectAt( i );
-                    // i--;
 
                     if( PropertyManager.showErrorsInline ) {
                         // create script with gray rectangle and text in place of the placeholder
@@ -373,7 +388,7 @@ public final class Frame extends IVVector {
                         Rectangle2D r = GeomHelper.newRectangle(-1024, -1024, 2048, 2048);
                         shape.drawRectangle(r);
                         shape.setBounds(r);
-                        fr.addInstance(shape, 1, new AffineTransform(), null);
+                        fr.addInstance(shape, 1, null, null);
 
                         FlashFile defFile = file.getDefaultSymbolFile();
                         if( defFile != null ) {
@@ -384,8 +399,7 @@ public final class Frame extends IVVector {
                                 TextItem item = new TextItem( msg, font, 8*20, AlphaColor.black );
                                 text.addTextItem( item );
                                 text.setBounds( (Rectangle2D) r.clone() );
-                                AffineTransform m = new AffineTransform();
-                                m.translate(-1024, -1024);
+                                AffineTransform m = AffineTransform.getTranslateInstance(-1024, -1024);
                                 fr.addInstance(text, 2, m, null);
                             }
                         }
@@ -462,7 +476,6 @@ public final class Frame extends IVVector {
      * Add a stop action to this frame. We do this a lot so it's nice to
      * have this code in one place.
      */
-
      public void addStopAction() {
         DoAction action = new DoAction();
 
@@ -472,5 +485,6 @@ public final class Frame extends IVVector {
 
         addFlashObject( action );
      }
+
 }
 

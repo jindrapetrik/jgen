@@ -48,7 +48,7 @@
  *
  */
 
-package com.iv.flash.util;
+package com.iv.flash.xml.apache;
 
 import java.io.*;
 import java.net.*;
@@ -78,40 +78,16 @@ import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 
 /**
- * XMl Helper class.
+ * XML Helper class for apache implementation
  * <P>
  * Provides various methods for XML stuff
  *
  * @author Dmitry Skavish
  */
-public class XMLHelper {
+public class XPathHelper {
 
-    private static DocumentBuilder dbuilder;
     private static XMLPrefixResolver defaultResolver = new XMLPrefixResolver();
     private static Hashtable xpaths = new Hashtable();
-
-    static {
-        DocumentBuilderFactory factory;
-        try {
-            System.setProperty( "javax.xml.parsers.DocumentBuilderFactory", 
-                                DocumentBuilderFactoryImpl.class.getName() );
-            factory = DocumentBuilderFactory.newInstance();
-        } catch( java.security.AccessControlException e ) {
-            factory = new DocumentBuilderFactoryImpl();
-        }
-
-        try {
-            factory.setExpandEntityReferences(false);
-            factory.setValidating(false);
-            dbuilder = factory.newDocumentBuilder();
-        } catch( javax.xml.parsers.ParserConfigurationException e ) {
-            Log.log(e);
-        }
-    }
-
-    public static DocumentBuilder getDocumentBuilder() {
-        return dbuilder;
-    }
 
     public static XMLPrefixResolver getPrefixResolver( Node node ) {
         return defaultResolver;
@@ -275,89 +251,67 @@ public class XMLHelper {
     }
 
     public static String getXObjectData( XObject xo ) {
-        return xo.toString();
-/*        switch( xo.getType() ) {
+        //return xo.toString();
+        switch( xo.getType() ) {
             case XObject.CLASS_BOOLEAN:
             case XObject.CLASS_STRING:
-            case XObject.CLASS_NODESET:
             case XObject.CLASS_NULL:
             case XObject.CLASS_NUMBER:
             case XObject.CLASS_UNKNOWN:
             case XObject.CLASS_UNRESOLVEDVARIABLE:
             case XObject.CLASS_RTREEFRAG:
-        }*/
-    }
-
-    /**
-     * Parses input stream of some xml data into xml document.
-     *
-     * @param is     xml input stream
-     * @return xml document
-     * @exception IOException
-     * @exception SAXException
-     */
-    public static Document parse( InputStream is ) throws IOException, SAXException {
-        return parse( new InputSource(is) );
-    }
-
-    /**
-     * Parses input source of some xml data into xml document.
-     *
-     * @param isrc   xml input source
-     * @return xml document
-     * @exception IOException
-     * @exception SAXException
-     */
-    public static Document parse( InputSource isrc ) throws IOException, SAXException {
-        return getDocumentBuilder().parse( isrc );
-    }
-
-    /**
-     * Parses xml document specified by url.
-     * <P>
-     * First tries to retrieve xml document from cache.
-     * If it is not cached then reads it, parses it and caches (if needed).
-     *
-     * @param url    url to xml document
-     * @return xml document
-     * @exception IOException
-     * @exception SAXException
-     */
-    public static Document getDocument( IVUrl url ) throws IOException, SAXException {
-        Document doc = XMLCache.getXMLDocument( url );
-        if( doc != null ) return doc;
-        doc = parse( url.getInputStream() );
-        XMLCache.addXMLDocument( url, doc );
-        return doc;
-    }
-
-    /**
-     * Parses xml document specified by url and resolves it to one node.
-     * <P>
-     * First tries to retrieve xml document from cache.
-     * If it is not cached then reads it, parses it and caches (if needed).
-     * Then if there is no any xpath expression in url returns Document itself as a xml node.
-     * If there is some Xpath then evaluates this XPath to one xml node and returns it.
-     * <P>
-     * The url's format: <url itself>#<xpath expression which returns single node><BR>
-     * Example: <CODE>http://myserver.com/mydata.xml#/doc/item/firstNode</CODE>
-     *
-     * @param url    url to xml document
-     * @return xml node
-     * @exception IOException
-     * @exception SAXException
-     */
-    public static Node getNode( IVUrl url ) throws IOException, SAXException {
-        Document doc = getDocument( url );
-        String ref = url.getRef();
-        if( ref == null ) return doc;
-        Node node;
-        try {
-            node = selectSingleNode( new XPathContext(), doc, ref );
-        } catch( Exception e ) {
-            throw new SAXException(e);
+                return xo.toString();
+                //break;
+            case XObject.CLASS_NODESET:
+                try {
+                    NodeIterator ni = xo.nodeset();
+                    StringBuffer sb = new StringBuffer();
+                    Node node;
+                    while( (node=ni.nextNode()) != null ) {
+                        getNodeData(node, sb);
+                        //sb.append(node.toString());
+                    }
+                    return sb.toString();
+                    //return xo.str();
+                } catch( javax.xml.transform.TransformerException e ) {
+                }
         }
-        return node;
+        return xo.toString();
     }
 
+    public static void getNodeData(Node node, StringBuffer buf) {
+
+        switch( node.getNodeType() ) {
+            case Node.DOCUMENT_FRAGMENT_NODE :
+            case Node.DOCUMENT_NODE :
+            case Node.ELEMENT_NODE :
+                {
+                    for( Node child = node.getFirstChild(); null != child;
+                       child = child.getNextSibling() ) {
+                        buf.append('<');
+                        buf.append(node.getNodeName());
+                        buf.append('>');
+                        getNodeData(child, buf);
+                        buf.append("</");
+                        buf.append(node.getNodeName());
+                        buf.append('>');
+                    }
+                }
+                break;
+            case Node.TEXT_NODE :
+            case Node.CDATA_SECTION_NODE :
+                buf.append(node.getNodeValue());
+                break;
+            case Node.ATTRIBUTE_NODE :
+                buf.append(node.getNodeValue());
+                break;
+            case Node.PROCESSING_INSTRUCTION_NODE :
+                // warning(XPATHErrorResources.WG_PARSING_AND_PREPARING);
+                break;
+            default :
+                // ignore
+                break;
+        }
+    }
 }
+

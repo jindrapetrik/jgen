@@ -149,8 +149,10 @@ public class Button extends FlashDef {
     }
 
     public void collectDeps( DepsCollector dc ) {
+        //System.out.println( "Button collectDeps: ID="+getID() );
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
+            //System.out.println( "    collected: ID="+t.getDef().getID() );
             dc.addDep( t.getDef() );
         }
         if( buttonSound != null ) buttonSound.collectDeps(dc);
@@ -164,12 +166,13 @@ public class Button extends FlashDef {
     }
 
     public Rectangle2D getBounds() {
-        Rectangle2D rect = GeomHelper.newRectangle();
+        // may be we need to calculate only UP shapes !!!!!!!!!!!!!!!!
+        Rectangle2D rect = null;
         Rectangle2D bounds = GeomHelper.newRectangle();
         for( int i=0; i<buttonRecords.size(); i++ ) {
             ButtonRecord t = (ButtonRecord) buttonRecords.elementAt(i);
             GeomHelper.calcBounds(t.getMatrix(), t.getDef().getBounds(), bounds);
-            GeomHelper.add( rect, bounds );
+            rect = GeomHelper.add( rect, bounds );
         }
         return rect;
     }

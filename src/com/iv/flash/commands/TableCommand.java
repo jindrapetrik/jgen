@@ -48,6 +48,11 @@
  *
  */
 
+/*
+ * 03/23/2001 fixed some problems with help from Patrick Talbot
+ * 12/11/2001 fixed alignment of symbols in table cells (now bounds are taken into account)
+ */
+
 package com.iv.flash.commands;
 
 import com.iv.flash.parser.*;
@@ -62,29 +67,20 @@ import java.text.*;
 import java.util.*;
 import java.awt.geom.*;
 
-/*
- * 03/23/2001 fixed some problems with help from Patrick Talbot
- */
-
 /**
  * Insert Table command
  *
  */
 public class TableCommand extends GenericCommand {
 
-    public static final int FIXED  = 0;
-    public static final int AUTO   = 1;
-    public static final int HALF   = 2;
-    public static final int DOUBLE = 3;
-
     protected String  datasource;       // datasource
     protected String  halign;           // left, center, right
     protected String  valign;           // top, center, bottom
     protected int     rows, cols;       // number of rows and columns
-    protected int     sizing;           // auto, fixed, half, double
+    protected double  contentscale;     // auto, fixed, half, double
     protected String  defsym;           // default symbol name
     protected String  labelformat;      // Arial, Times, Courier, name of the font
-    protected int     labelsizing;      // auto, fixed, half, double
+    protected double  labelscale;       // auto, fixed, half, double
     protected int     labelsize;        // size of label text
     protected boolean borders;          // true, false
     protected AlphaColor bordercolor;   // border color
@@ -113,22 +109,22 @@ public class TableCommand extends GenericCommand {
         return rs;
     }
 
-    protected int parseLabelSizing( String s ) {
+    protected double parseLabelSizing( String s ) {
         try {
             labelsize = Integer.parseInt(s) * 20;
-            return FIXED;
+            return 1.0;
         } catch( NumberFormatException e ) {
             labelsize = 18 * 20;
-            return parseSizing( s );
+            return parseSizing(s);
         }
     }
 
-    protected int parseSizing( String s ) {
-        if( s.equalsIgnoreCase("fixed")  ) return FIXED;
-        if( s.equalsIgnoreCase("auto")   ) return AUTO;
-        if( s.equalsIgnoreCase("half")   ) return HALF;
-        if( s.equalsIgnoreCase("double") ) return DOUBLE;
-        return AUTO;
+    protected double parseSizing( String s ) {
+        if( s.equalsIgnoreCase("fixed")  ) return 1.0;
+        if( s.equalsIgnoreCase("auto")   ) return -1.0;
+        if( s.equalsIgnoreCase("half")   ) return 0.5;
+        if( s.equalsIgnoreCase("double") ) return 2.0;
+        return Util.toDouble(s, -1.0);
     }
 
     protected void initParms( Context context ) throws IVException {
@@ -137,10 +133,10 @@ public class TableCommand extends GenericCommand {
         valign          = getParameter( context, "valign" );
         rows            = getIntParameter( context, "rows", 0 );
         cols            = getIntParameter( context, "cols", 0 );
-        sizing          = parseSizing( getParameter( context, "sizing" ) );
+        contentscale    = parseSizing( getParameter( context, "sizing" ) );
         defsym          = getParameter( context, "defsym" );
         labelformat     = getParameter( context, "labelformat" );
-        labelsizing     = parseLabelSizing( getParameter( context, "labelsizing" ) );
+        labelscale      = parseLabelSizing( getParameter( context, "labelsizing" ) );
         rlabels         = parseLabels( getParameter( context, "rlabels" ) );
         clabels         = parseLabels( getParameter( context, "clabels" ) );
         mediafile       = getParameter( context, "mediafile" );
@@ -150,38 +146,31 @@ public class TableCommand extends GenericCommand {
         instancename = getParameter( context, "instancename" );
     }
 
-    protected Instance putSymbolInCell( Frame frame, FlashDef sym, Rectangle2D rect, int layer, int sizing, boolean prop ) {
-        double
-            scaleX = 1.0,
-            scaleY = 1.0,
-            translateX = rect.getMinX(),
-            translateY = rect.getMinY();
+    protected Instance putSymbolInCell( Frame frame, FlashDef sym, Rectangle2D rect, int layer, double scale, boolean prop ) {
+        double scaleX, scaleY, translateX = rect.getMinX(), translateY = rect.getMinY();
 
-        switch( sizing ) {
-            case FIXED:
-                break;
-            case AUTO: {
-                Rectangle2D b = sym.getBounds();
-                double xk = cellWidth/b.getWidth();
-                double yk = cellHeight/b.getHeight();
-                if( prop ) {
-                    double k = Math.min(xk,yk);
-                    scaleX = scaleY = k;
-                } else {
-                    scaleX = xk;
-                    scaleY = yk;
-                }
-                break;
+        Rectangle2D bounds = sym.getBounds();
+        double x = bounds.getX();
+        double y = bounds.getY();
+        if( scale < 0.0 ) {
+            double xk = cellWidth/bounds.getWidth();
+            double yk = cellHeight/bounds.getHeight();
+            if( prop ) {
+                double k = Math.min(xk,yk);
+                scaleX = scaleY = k;
+            } else {
+                scaleX = xk;
+                scaleY = yk;
             }
-            case HALF:
-                scaleX = scaleY = 0.5;
-                break;
-            case DOUBLE:
-                scaleX = scaleY = 2.0;
-                break;
+        } else {
+            scaleX = scaleY = scale;
         }
 
-        AffineTransform m = new AffineTransform(scaleX,0,0,scaleY,translateX,translateY);
+        //AffineTransform m = AffineTransform.getTranslateInstance(translateX,translateY);
+        //m.scale(scaleX, scaleY);
+        //m.translate(-x,-y);
+        AffineTransform m = new AffineTransform(scaleX, 0, 0, scaleY, translateX-scaleX*x, translateY-scaleY*y);
+
         return frame.addInstance(sym, layer, m, null);
     }
 
@@ -292,8 +281,8 @@ public class TableCommand extends GenericCommand {
             shape.drawLineTo(winWidth, 0);
 
             // add shape to frame
-            frame.addInstance(shape, 2, new AffineTransform(), null);
-            shape.setBounds( GeomHelper.newRectangle(0, 0, winWidth, winHeight) );
+            frame.addInstance(shape, 2, null, null);
+            shape.setBounds( 0, 0, winWidth, winHeight );
         }
 
         Script defSymbol = null;
@@ -329,7 +318,7 @@ public class TableCommand extends GenericCommand {
                     Rectangle2D r = cellRects[0][i+rbase];
                     Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight() );
                     ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
-                    putSymbolInCell( frame, text, r, layer++, labelsizing, true );
+                    putSymbolInCell( frame, text, r, layer++, labelscale, true );
                 }
                 col++;
             }
@@ -340,7 +329,7 @@ public class TableCommand extends GenericCommand {
                     Rectangle2D r = cellRects[i+cbase][0];
                     Text text = newText( file, label, labelFont, labelsize, AlphaColor.black, (int) r.getWidth(), (int) r.getHeight() );
                     ((TextItem)text.getTextItems().elementAt(0)).align = 2; // center
-                    putSymbolInCell( frame, text, r, layer++, labelsizing, true );
+                    putSymbolInCell( frame, text, r, layer++, labelscale, true );
                 }
                 row++;
             }
@@ -362,21 +351,28 @@ public class TableCommand extends GenericCommand {
             Script myScript = template.copyScript();
             file.processScript( myScript, myContext );
 
-            Instance myInst = putSymbolInCell( frame, myScript, cellRects[col][row], layer++, sizing, true );
+            Instance myInst = putSymbolInCell(frame, myScript, cellRects[col][row], layer++, contentscale, true);
 
-            double translateX = 0.0, translateY = 0.0;
-            if( halign.equalsIgnoreCase("right") ) {
-                translateX = cellWidth;
-            } else if( halign.equalsIgnoreCase("center") ) {
-                translateX = cellWidth/2;
-            }
+            if( !halign.equalsIgnoreCase("left") && !valign.equalsIgnoreCase("top") ) {
+                double translateX = 0.0, translateY = 0.0;
+                Rectangle2D bounds = myInst.getBounds();
+                double width = bounds.getWidth();
+                double height = bounds.getHeight();
 
-            if( valign.equalsIgnoreCase("bottom") ) {
-                translateY = cellHeight;
-            } else if( valign.equalsIgnoreCase("center") ) {
-                translateY = cellHeight/2;
+                if( halign.equalsIgnoreCase("right") ) {
+                    translateX = cellWidth-width;
+                } else if( halign.equalsIgnoreCase("center") ) {
+                    translateX = (cellWidth-width)/2;
+                }
+
+                if( valign.equalsIgnoreCase("bottom") ) {
+                    translateY = cellHeight-height;
+                } else if( valign.equalsIgnoreCase("center") ) {
+                    translateY = (cellHeight-height)/2;
+                }
+
+                myInst.matrix.preConcatenate(AffineTransform.getTranslateInstance(translateX,translateY));
             }
-            mainInst.matrix.preConcatenate(AffineTransform.getTranslateInstance(translateX,translateY));
 
             col++;
             if( col >= totalCols ) {
@@ -390,30 +386,20 @@ public class TableCommand extends GenericCommand {
         return tableScript;
     }
 
-    protected void addMask( Script parent, int frameNum ) {
-        // adding mask
-        Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
-        int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
-        Frame maskFrame = parent.getFrameAt(frameNum);
-        Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);
-        maskInst.clip = getInstance().depth;
-    }
-
     public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         initParms( context );
 
         Script tableScript = makeTable( file, context, parent, frameNum );
 
         GeomHelper.deScaleMatrix( getInstance().matrix );
-        getInstance().matrix.translate( -winWidth/2, -winHeight/2 );
-        //getInstance().matrix = AffineTransform.getTranslateInstance(winBounds.getMinX(), winBounds.getMinY());
+        getInstance().matrix.translate(-winWidth/2, -winHeight/2);
 
         if( instancename != null ) {
             getInstance().name = instancename;
         }
 
         getInstance().setScript( tableScript );
-        addMask( parent, frameNum );
+        addMask(parent, frameNum, getInstance(), winWidth, winHeight);
     }
 
 }

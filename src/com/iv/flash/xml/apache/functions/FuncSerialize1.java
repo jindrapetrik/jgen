@@ -48,64 +48,40 @@
  *
  */
 
-package com.iv.flash.util;
+package com.iv.flash.xml.apache.functions;
+
+import org.w3c.dom.*;
+
+import org.apache.xpath.functions.*;
+import org.apache.xpath.objects.*;
+import org.apache.xpath.*;
+import org.apache.xml.serialize.*;
 
 import java.io.*;
-import java.net.*;
-import java.util.*;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.util.Properties;
-import org.apache.xerces.parsers.DOMParser;
-import org.apache.xpath.XPathAPI;
-import org.apache.xml.utils.TreeWalker;
-import org.apache.xml.utils.DOMBuilder;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.DocumentFragment;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.w3c.dom.traversal.NodeIterator;
-import org.xml.sax.SAXException;
-import org.xml.sax.InputSource;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-
-import com.iv.flash.api.*;
-import com.iv.flash.url.*;
+import com.iv.flash.log.*;
 
 /**
- * XML datasource.
- * <P>
- * Helps in reading and parsing xml data
- *
- * @author Dmitry Skavish
+ * Serialize specified node
  */
-public class XMLDataSource {
+public class FuncSerialize1 extends Function3Args {
 
-    private Node node;
+    /**
+     * Execute the function. The function must return a valid object.
+     *
+     * @param xctxt The current execution context.
+     * @return A valid XObject.
+     *
+     * @throws javax.xml.transform.TransformerException
+     */
+    public XObject execute(XPathContext xctxt) throws javax.xml.transform.TransformerException {
 
-    public XMLDataSource() {}
+        Node node = getArg0().execute(xctxt).nodeset().nextNode();
+        String method = getArg1().execute(xctxt).str();
+        int indent = (int) (getArg2().execute(xctxt).num());
 
-    public XMLDataSource( String surl, FlashFile flashFile ) throws IVException, IOException, SAXException {
-        if( surl == null || surl.length() == 0 ) {
-            throw new IOException( "null datasource" );
-        }
-
-        if( surl.charAt(0) == '#' || surl.charAt(0) == '=' ) {
-            byte[] bytes = flashFile.getEncoding() != null? surl.substring(1).getBytes(flashFile.getEncoding()):
-                                                            surl.substring(1).getBytes();
-            node = XMLHelper.parse( new ByteArrayInputStream( bytes ) );
-        } else {
-            IVUrl url = IVUrl.newUrl( surl, flashFile );
-            node = XMLHelper.getNode( url );
-        }
-    }
-
-    public Node getNode() {
-        return node;
+        //System.out.println( "node="+node.getNodeName()+", method="+method+", indent="+indent );
+        return FuncSerialize.serialize(node, method, indent);
     }
 }
+

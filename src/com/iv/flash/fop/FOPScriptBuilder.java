@@ -241,7 +241,7 @@ public class FOPScriptBuilder
         AffineTransform shapeMatrix = new AffineTransform();
 
         ButtonRecord hitState =
-            new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newDefault( true ) );
+            new ButtonRecord( ButtonRecord.HitTest, shape, 1, shapeMatrix, CXForm.newIdentity( true ) );
 
         button.addButtonRecord( hitState );
 

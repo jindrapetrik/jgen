@@ -1,0 +1,156 @@
+/*
+ * $Id$
+ *
+ * ===========================================================================
+ *
+ * The JGenerator Software License, Version 1.0
+ *
+ * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
+ *     (skavish@usa.net, http://www.flashgap.com/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
+ *    For written permission, please contact skavish@usa.net.
+ *
+ * 5. Products derived from this software may not be called "The JGenerator"
+ *    nor may "The JGenerator" appear in their names without prior written
+ *    permission of Dmitry Skavish.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL DMITRY SKAVISH OR THE OTHER
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ */
+
+package com.iv.flash.xml;
+
+import com.iv.flash.context.*;
+import com.iv.flash.log.*;
+import com.iv.flash.util.*;
+
+import javax.xml.parsers.*;
+import java.lang.reflect.*;
+import org.w3c.dom.Node;
+
+/**
+ * XML Factory
+ *
+ * @author Dmitry Skavish
+ */
+public abstract class XMLFactory {
+
+    private static XMLFactory instance;
+
+    /**
+     * Returns implementation specific DocumentBuilder
+     *
+     * @return implementation specific DocumentBuilder
+     * @exception ParserConfigurationException
+     */
+    public abstract DocumentBuilder getDocumentBuilder() throws ParserConfigurationException;
+
+    /**
+     * Creates new implementation specific XMLContext
+     *
+     * @param parent parent context
+     * @param node   node representing the created context
+     * @return implementation specific XMLContext
+     */
+    public abstract XMLContext newXMLContext( Context parent, Node node );
+
+    /**
+     * Returns implementation specific XPathProcessor
+     *
+     * @return implementation specific XPathProcessor
+     */
+    public abstract XPathProcessor getXPathProcessor();
+
+    /**
+     * Returns implementation specific instance of XMLFactory
+     *
+     * @return implementation specific instance of XMLFactory
+     */
+    public static XMLFactory getFactory() {
+        return instance;
+    }
+
+    static {
+        DocumentBuilderFactory docFactory = null;
+
+        String factoryName = PropertyManager.getProperty("javax.xml.parsers.DocumentBuilderFactory", null);
+        if( factoryName != null ) {
+            try {
+                Class clazz = Class.forName(factoryName);
+                docFactory = (DocumentBuilderFactory) clazz.newInstance();
+            } catch( Exception e ) {
+            }
+        }
+
+        if( docFactory == null ) {
+            try {
+                docFactory = DocumentBuilderFactory.newInstance();
+            } catch( Exception e ) {
+                docFactory = new com.iv.flash.xml.apache.DocumentBuilderFactoryImpl();
+            }
+        }
+
+        String name = docFactory.getClass().getName();
+        if( name.startsWith("org.apache.") ) {
+            // change default apache factory with ours, because default one very strict to errors
+            docFactory = new com.iv.flash.xml.apache.DocumentBuilderFactoryImpl();
+            name = docFactory.getClass().getName();
+        }
+
+        try {
+            docFactory.setExpandEntityReferences(false);
+            docFactory.setIgnoringComments(true);
+            docFactory.setNamespaceAware(true);
+            docFactory.setValidating(false);
+
+            if( name.startsWith("com.iv.flash.xml.apache.") ) {
+                instance = new com.iv.flash.xml.apache.XMLFactoryImpl(docFactory);
+            } else if( name.startsWith("com.caucho.") ) {
+                // instance = new com.iv.flash.xml.caucho.XMLFactoryImpl(docFactory);
+                try {
+                    Class caucho_factory = Class.forName("com.iv.flash.xml.caucho.XMLFactoryImpl");
+                    Constructor constr = caucho_factory.getConstructor(new Class[] {DocumentBuilderFactory.class});
+                    instance = (XMLFactory) constr.newInstance(new Object[] {docFactory});
+                } catch( Exception e ) {
+                    Log.log(e);
+                }
+            } else {
+                instance = new com.iv.flash.xml.generic.XMLFactoryImpl(docFactory);
+            }
+        } catch( ParserConfigurationException e ) {
+            Log.log(e);
+        }
+    }
+}
+
+

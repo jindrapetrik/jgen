@@ -123,6 +123,16 @@ public final class Text extends FlashDef implements TextBlock {
     }
 
     /**
+     * Returns vector of all {@link TextRecord}s and {@link TextStyleChangeRecord}s from this text
+     *
+     * @return all text records
+     */
+    public IVVector getAllTextRecords() {
+        layout();
+        return myLayout.getAllTextRecords();
+    }
+
+    /**
      * Updates records' font.
      * <P>
      * Changes one specified font into another in all records.
@@ -331,25 +341,98 @@ public final class Text extends FlashDef implements TextBlock {
                         break;
                 }
             } else {
-                // text record
-                char[] t;
-                int pos;
-                if( item.text != null ) {
-                    pos = item.text.length();
-                    t = new char[pos+code];
-                    item.text.getChars(0, pos, t, 0);
+
+                String encoding = p.getFile().getEncoding();
+                int length = code*2;
+                String mystr;
+
+                if( item.font != null && (item.font.flags&Font.UNICODE) != 0 ) {
+                    // font is Unicode, so try to convert to Unicode using specified or default
+                    // encoding + we need to repair broken DBCS (if any)
+                    byte[] buf = p.getTempByteBuf(length);
+                    int size = gen2DBCSbytes(p.getBuf(), p.getPos(), length, buf);
+                    if( encoding == null ) {
+                        mystr = new String(buf, 0, size);
+                    } else {
+                        try {
+                            mystr = new String(buf, 0, size, encoding);
+                        } catch( UnsupportedEncodingException e ) {
+                            Log.log(e);
+                            mystr = new String(buf, 0, size);
+                        }
+                    }
+                    //System.out.println("unicode: '"+mystr+"'\n");
                 } else {
-                    t = new char[code];
-                    pos = 0;
+                    // font is not Unicode, so we must not convert to Unicode, just leave
+                    // the characters as is + repair broken DBCS (if any)
+                    char[] buf = p.getTempCharBuf(length/2);
+                    int size = gen2DBCSchars(p.getBuf(), p.getPos(), length, buf);
+                    mystr = new String(buf, 0, size);
+                    //System.out.println("normal: '"+mystr+"'\n");
                 }
-                for( int i=0; i<code; i++ ) {
-                    char ch = (char) p.getUWord();
-                    t[pos++] = ch;
-                }
-                item.text = new String(t);
+
+                item.text = item.text == null? mystr: item.text+mystr;
+
+                p.skip(length);
+
                 wasText = true;
             }
         }
+    }
+
+    /**
+     * Converts array of bytes in Macromedia Generator character format
+     * into array of bytes suitable to be processed by encoding converters.
+     * <P>
+     * Chars are considered to be in broken DBCS, result is suitable to be
+     * converted to UNICODE.
+     *
+     * @param buf    array of bytes in MM Generator char format
+     * @param pos    position in this array
+     * @param length length of this array
+     * @param outbuf output buffer suitable to be converted to Unicode
+     * @return size of output buffer
+     */
+    public static int gen2DBCSbytes( byte[] buf, int pos, int length, byte[] outbuf ) {
+        int size = 0;
+        for( int i=0; i<length; i+=2 ) {
+            byte hi = buf[pos++];
+            byte lo = buf[pos++];
+            if( lo == 0 ) {
+                outbuf[size++] = hi;
+            } else {
+                outbuf[size+1] = hi;
+                outbuf[size] = lo;
+                size+=2;
+            }
+        }
+        return size;
+    }
+
+    /**
+     * Converts array of bytes in Macromedia Generator character format
+     * into array of DBCS bytes
+     * <P>
+     * Chars are considered to be in broken DBCS, result is DBCS
+     *
+     * @param buf    array of bytes in MM Generator char format
+     * @param pos    position in this array
+     * @param length length of this array
+     * @param outbuf output buffer, array od DBCS chars
+     * @return size of output buffer
+     */
+    public static int gen2DBCSchars( byte[] buf, int pos, int length, char[] outbuf ) {
+        int size = 0;
+        for( int i=0; i<length; i+=2 ) {
+            int hi = buf[pos++]&0xff;
+            int lo = buf[pos++]&0xff;
+            if( lo == 0 ) {
+                outbuf[size++] = (char) hi;
+            } else {
+                outbuf[size++] = (char) ((hi<<8) | lo);
+            }
+        }
+        return size;
     }
 
     public void write( FlashOutput fob ) {
@@ -369,7 +452,8 @@ public final class Text extends FlashDef implements TextBlock {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"Text: id="+getID() );
-        out.println( indent+"    "+bounds );
+        out.println( indent+"    bounds: "+bounds );
+        out.println( indent+"    genBounds: "+genBounds );
         out.println( indent+"    "+matrix );
 
         TextItem last = new TextItem();

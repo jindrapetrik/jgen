@@ -72,23 +72,17 @@ import com.iv.flash.api.*;
  */
 public class JavaUrl extends IVUrl {
 
-    private Hashtable parms;
     private Class clazz;
 
     public JavaUrl( String surl ) throws IVException {
-        parms = parseQueryString( surl );
-        if( parms == null ) {
-            throw new IVException( Resource.INVALURL, surl );
-        }
+        parse( surl );
     }
 
-    public String getParameter( String name ) {
-        return (String) parms.get( name );
-    }
-
-    protected Hashtable parse( String s ) {
+    protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
-        if( idx >= 0 && idx < 10 ) return null;
+        if( idx >= 0 && idx < 10 ) {
+            throw new IVException(Resource.INVALURL, s);
+        }
 
         String className;
         if( idx == -1 ) {
@@ -99,19 +93,10 @@ public class JavaUrl extends IVUrl {
         try {
             clazz = Class.forName(className);
         } catch( Exception e ) {
-            return null;
+            throw new IVException(e, Resource.INVALURL, s);
         }
-        Hashtable parms = new Hashtable();
-        if( idx == -1 ) return parms;
-        s = s.substring(idx+1);
-        StringTokenizer st = new StringTokenizer(s,"&");
-        while( st.hasMoreTokens() ) {
-            String token = st.nextToken();
-            idx = token.indexOf('=');
-            if( idx == -1 ) return null;
-            parms.put( decode(token.substring(0, idx)), decode(token.substring(idx+1)) );
-        }
-        return parms;
+
+        if( idx >= 0 ) parse(s, idx);
     }
 
     public String getName() {

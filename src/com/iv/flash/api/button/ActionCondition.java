@@ -59,15 +59,15 @@ import com.iv.flash.api.action.*;
 public class ActionCondition extends FlashItem {
 
     // Button state transitions triggering an action.
-    public static int OverDownToIdle    = 0x0100;
-    public static int IdleToOverDown    = 0x0080;
-    public static int OutDownToIdle     = 0x0040;
-    public static int OutDownToOverDown = 0x0020;
-    public static int OverDownToOutDown = 0x0010;
-    public static int OverDownToOverUp  = 0x0008;
-    public static int OverUpToOverDown  = 0x0004;
-    public static int OverUpToIdle      = 0x0002;
-    public static int IdleToOverUp      = 0x0001;
+    public static int OverDownToIdle    = 0x0100;   // DragOut 1
+    public static int IdleToOverDown    = 0x0080;   // DragOver 1
+    public static int OutDownToIdle     = 0x0040;   // Release Outside
+    public static int OutDownToOverDown = 0x0020;   // DragOver 2
+    public static int OverDownToOutDown = 0x0010;   // DragOut 2
+    public static int OverDownToOverUp  = 0x0008;   // Release
+    public static int OverUpToOverDown  = 0x0004;   // Press
+    public static int OverUpToIdle      = 0x0002;   // RollOut
+    public static int IdleToOverUp      = 0x0001;   // RollOver
 
     private int condition;
     private Program program;
@@ -77,6 +77,107 @@ public class ActionCondition extends FlashItem {
     public ActionCondition( int condition, Program program ) {
         this.condition = condition;
         this.program = program;
+    }
+
+    /**
+     * Creates action condition on all "out" events: RollOut, DragOut
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onOut( Program program ) {
+        return new ActionCondition(OverUpToIdle|OverDownToIdle|OverDownToOutDown, program);
+    }
+
+    /**
+     * Creates action condition on all "over" events: RollOver, DragOver
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onOver( Program program ) {
+        return new ActionCondition(IdleToOverUp|IdleToOverDown|OutDownToOverDown, program);
+    }
+
+    /**
+     * Creates action condition on RollOut event
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onRollOut( Program program ) {
+        return new ActionCondition(OverUpToIdle, program);
+    }
+
+    /**
+     * Creates action condition on RollOver event
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onRollOver( Program program ) {
+        return new ActionCondition(IdleToOverUp, program);
+    }
+
+    /**
+     * Creates action condition on Press event
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onPress( Program program ) {
+        return new ActionCondition(OverUpToOverDown, program);
+    }
+
+    /**
+     * Creates action condition on DragOut event
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onDragOut( Program program ) {
+        return new ActionCondition(OverDownToIdle|OverDownToOutDown, program);
+    }
+
+    /**
+     * Creates action condition on DragOver event
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onDragOver( Program program ) {
+        return new ActionCondition(IdleToOverDown|OutDownToOverDown, program);
+    }
+
+    /**
+     * Creates action condition on ReleaseOutside event
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onReleaseOutside( Program program ) {
+        return new ActionCondition(OutDownToIdle, program);
+    }
+
+    /**
+     * Creates action condition on Release event
+     *
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onRelease( Program program ) {
+        return new ActionCondition(OverDownToOverUp, program);
+    }
+
+    /**
+     * Creates action condition on key press
+     *
+     * @param ch      key code to catch
+     * @param program program to be executed on the event
+     * @return action condition
+     */
+    public static ActionCondition onKeyPress( char ch, Program program ) {
+        return new ActionCondition((ch<<1)&0xfe, program);
     }
 
     public void setCondition( int condition ) { this.condition = condition; }

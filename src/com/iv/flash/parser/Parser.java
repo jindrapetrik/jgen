@@ -65,6 +65,9 @@ public final class Parser extends FlashBuffer {
     private int tagEndPos;
     private int tagCode;
 
+    private byte[] temp_bufb;
+    private char[] temp_bufc;
+
     // file
     private FlashFile file;
 
@@ -118,6 +121,20 @@ public final class Parser extends FlashBuffer {
     }
     public int getTagCode() {
         return tagCode;
+    }
+
+    public byte[] getTempByteBuf( int size ) {
+        if( temp_bufb == null || temp_bufb.length < size ) {
+            temp_bufb = new byte[size];
+        }
+        return temp_bufb;
+    }
+
+    public char[] getTempCharBuf( int size ) {
+        if( temp_bufc == null || temp_bufc.length < size ) {
+            temp_bufc = new char[size];
+        }
+        return temp_bufc;
     }
 
     public FlashObject newUnknownTag() {

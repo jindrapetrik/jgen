@@ -230,7 +230,7 @@ public final class FontDef extends FlashDef {
         File f = new File( fontFileName );
         if( !f.exists() ) {
             fontFileName = Util.concatFileNames( PropertyManager.fontPath, fontFileName );
-            f = new File( Util.installDir, fontFileName );
+            f = new File( Util.getInstallDir(), fontFileName );
             if ( !f.exists() ) {
                 Log.log( Resource.FILENOTFOUND, fontFileName );
                 return null;

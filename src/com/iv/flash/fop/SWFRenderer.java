@@ -77,11 +77,11 @@ import java.util.*;
 
 public class SWFRenderer implements org.apache.fop.render.Renderer
 {
-    private int	currentPosX = 0;
+    private int currentPosX = 0;
     private int currentPosY = 0;
-    private int	currentACPosX = 0;
-    private int	currentPage = 0;
-    private int	movieWidth = 0;
+    private int currentACPosX = 0;
+    private int currentPage = 0;
+    private int movieWidth = 0;
     private int movieHeight = 0;
     private AreaTree tree;
     private Hashtable fontNames;
@@ -126,7 +126,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
         ConfigurationReader reader =
             new ConfigurationReader (
-                new InputSource( com.iv.flash.util.Util.installDir
+                new InputSource( com.iv.flash.util.Util.getInstallDir()
                                  + java.io.File.separator
                                  + com.iv.flash.util.PropertyManager
                                  .getProperty( "com.iv.flash.fopConfig" ) ) );
@@ -200,7 +200,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      */
 
     public void render( Page page, OutputStream stream )
-        throws IOException 
+        throws IOException
     {
         renderPage( page );
     }
@@ -218,10 +218,10 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
         if ( area.getPosition() == Position.ABSOLUTE )
         {
-            this.currentPosY = area.getYPosition() 
+            this.currentPosY = area.getYPosition()
                                - ( 2 * area.getPaddingTop() )
                                - ( 2 * area.getBorderTopWidth() );
-                               
+
             this.currentACPosX = area.getXPosition();
         }
         else if ( area.getPosition() == Position.RELATIVE )
@@ -231,10 +231,10 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         }
         else if ( area.getPosition() == Position.STATIC )
         {
-            this.currentPosY -= ( area.getPaddingTop() 
+            this.currentPosY -= ( area.getPaddingTop()
                                   + area.getBorderTopWidth() );
-                                
-            this.currentACPosX += ( area.getPaddingLeft() 
+
+            this.currentACPosX += ( area.getPaddingLeft()
                                     + area.getBorderLeftWidth() );
         }
 
@@ -244,7 +244,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
 
         this.currentACPosX = oldX;
         this.currentPosY = oldY;
-        
+
         if ( area.getPosition() == Position.STATIC )
         {
             this.currentPosY -= area.getHeight();
@@ -294,7 +294,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         drawFrame( area );
 
         renderChildren( area );
-        
+
         this.currentPosY -= ( area.getPaddingBottom()
                               + area.getBorderBottomWidth() );
     }
@@ -316,8 +316,8 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      * @param area area passed from FOP framework
      */
 
-    public void renderSVGArea( SVGArea area ) 
-    { 
+    public void renderSVGArea( SVGArea area )
+    {
         currentPosX += area.getContentWidth();
     }
 
@@ -335,8 +335,8 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
      * @param area area passed from FOP framework
      */
 
-    public void renderImageArea( ImageArea area ) 
-    { 
+    public void renderImageArea( ImageArea area )
+    {
         currentPosY -= area.getHeight();
     }
 
@@ -381,45 +381,45 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         this.currentPosX += area.getContentWidth();
     }
 
-    protected void addWordAreaLines( WordArea area, 
+    protected void addWordAreaLines( WordArea area,
                                      int size )
     {
         int y;
-    
-        if ( area.getUnderlined() ) 
+
+        if ( area.getUnderlined() )
         {
             y = currentPosY - size / 14;
-            
-            flashMovie.addRect( currentPosX, 
-                                y, 
+
+            flashMovie.addRect( currentPosX,
+                                y,
                                 area.getContentWidth(),
-                                - size / 14, 
+                                - size / 14,
                                 area.getRed(),
                                 area.getBlue(),
                                 area.getGreen() );
         }
 
-        if ( area.getOverlined() ) 
+        if ( area.getOverlined() )
         {
             y = currentPosY + area.getFontState().getAscender() + 2 * ( size / 14 );
-            
-            flashMovie.addRect( currentPosX, 
-                                y, 
+
+            flashMovie.addRect( currentPosX,
+                                y,
                                 area.getContentWidth(),
-                                size / 14, 
+                                size / 14,
                                 area.getRed(),
                                 area.getBlue(),
                                 area.getGreen() );
         }
-        
-        if ( area.getLineThrough() ) 
+
+        if ( area.getLineThrough() )
         {
             y = currentPosY + area.getFontState().getAscender() / 2;
-            
-            flashMovie.addRect( currentPosX, 
-                                y, 
+
+            flashMovie.addRect( currentPosX,
+                                y,
                                 area.getContentWidth(),
-                                - size / 14, 
+                                - size / 14,
                                 area.getRed(),
                                 area.getBlue(),
                                 area.getGreen() );
@@ -458,7 +458,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
         while ( e.hasMoreElements() )
         {
             org.apache.fop.layout.Box box = ( org.apache.fop.layout.Box ) e.nextElement();
-            
+
             if ( box instanceof InlineArea )
             {
                 currentPosY = y - ( ( InlineArea ) box ).getYOffset();
@@ -503,22 +503,22 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
             renderAreaContainer( after );
         }
 
-        if ( page.hasLinks() ) 
+        if ( page.hasLinks() )
         {
             Enumeration e = page.getLinkSets().elements();
-            
-            while ( e.hasMoreElements() ) 
+
+            while ( e.hasMoreElements() )
             {
                 LinkSet linkSet = ( LinkSet ) e.nextElement();
 
                 linkSet.align();
-                
+
                 Enumeration f = linkSet.getRects().elements();
-                
-                while ( f.hasMoreElements() ) 
+
+                while ( f.hasMoreElements() )
                 {
                     LinkedRectangle rect = ( LinkedRectangle ) f.nextElement();
-                    
+
                     flashMovie.addLink( rect.getX(),
                                         rect.getY(),
                                         rect.getWidth(),
@@ -546,7 +546,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
                             area.getRed(),
                             area.getGreen(),
                             area.getBlue() );
-    
+
         this.currentPosX += area.getContentWidth();
     }
 
@@ -611,7 +611,7 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
             if ( area.getBorderTopWidth() != 0 )
             {
                 borderColor = bp.getBorderColor( BorderAndPadding.TOP );
-            
+
                 flashMovie.addRect( x, y, w, - area.getBorderTopWidth(),
                                     borderColor.red(), borderColor.green(), borderColor.blue() );
             }
@@ -619,8 +619,8 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
             if ( area.getBorderLeftWidth() != 0 )
             {
                 borderColor = bp.getBorderColor( BorderAndPadding.LEFT );
-            
-                flashMovie.addRect( x, y, area.getBorderLeftWidth(), - h, 
+
+                flashMovie.addRect( x, y, area.getBorderLeftWidth(), - h,
                                     borderColor.red(), borderColor.green(), borderColor.blue() );
             }
 
@@ -628,14 +628,14 @@ public class SWFRenderer implements org.apache.fop.render.Renderer
             {
                 borderColor = bp.getBorderColor( BorderAndPadding.RIGHT );
 
-                flashMovie.addRect( x + w, y, - area.getBorderRightWidth(), - h, 
+                flashMovie.addRect( x + w, y, - area.getBorderRightWidth(), - h,
                                     borderColor.red(), borderColor.green(), borderColor.blue() );
             }
 
             if ( area.getBorderBottomWidth( ) != 0 )
             {
                 borderColor = bp.getBorderColor( BorderAndPadding.BOTTOM );
-            
+
                 flashMovie.addRect( x, y - h, w, area.getBorderBottomWidth(),
                                 borderColor.red(), borderColor.green(), borderColor.blue() );
             }

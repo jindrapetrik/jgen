@@ -80,7 +80,9 @@ public class MultipleUrlsReader extends LineReader {
 
     private void changeCurrent() throws IOException {
         IVUrl url = (IVUrl) urls.elementAt(current);
-        curReader = new InputStreamLineReader( url.getInputStream(), encoding );
+        String url_encoding = url.getEncoding();
+        String my_encoding = url_encoding==null? encoding: url_encoding;
+        curReader = new InputStreamLineReader( url.getInputStream(), my_encoding );
     }
 
     public String getLine() throws IOException {

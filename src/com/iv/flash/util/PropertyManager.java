@@ -127,8 +127,9 @@ public class PropertyManager {
         try {
             myProperties = new Properties();
             myProperties.load( new FileInputStream( Util.getSysFile( "iv.properties" ) ) );
-        } catch( IOException e ) {
+        } catch( Exception e ) {
             Log.err( e, Resource.get(Resource.CANTLOADPROPERTIES) );
+            myProperties = new Properties();
         }
         loadCacheProperties( getRequestCacheSettings(), "com.iv.flash.request" );
         loadCacheProperties( getFontCacheSettings(), "com.iv.flash.font" );

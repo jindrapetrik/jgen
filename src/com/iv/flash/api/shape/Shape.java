@@ -99,7 +99,7 @@ import com.iv.flash.api.*;
  *
  * @author Dmitry Skavish
  */
-public final class Shape extends FlashDef {
+public final class Shape extends FlashDef /*implements Drawable*/ {
 
     private StyleBlock style_block;
     private Rectangle2D bounds;                         // bounding box of this shape
@@ -313,6 +313,24 @@ public final class Shape extends FlashDef {
     public void newStyleBlock() {
         StyleBlock sb = new StyleBlock();
         sb.prev = style_block;
+
+        // check whether last style block has stylechange with flag NEW_STYLES
+        // add this record if there is no such stylechange
+        if( style_block != null ) {
+            IVVector shape_records = style_block.shapeRecords.getShapeRecords();
+            if( shape_records.size() > 0 ) {
+                Object o = shape_records.elementAt(shape_records.size()-1);
+                if( o instanceof StyleChangeRecord ) {
+                    StyleChangeRecord sr = (StyleChangeRecord) o;
+                    sr.addFlags(StyleChangeRecord.NEW_STYLES);
+                } else {
+                    StyleChangeRecord sr = new StyleChangeRecord();
+                    sr.addFlags(StyleChangeRecord.NEW_STYLES);
+                    shape_records.addElement(sr);
+                }
+            }
+        }
+
         style_block = sb;
     }
 
@@ -350,6 +368,17 @@ public final class Shape extends FlashDef {
     }
 
     /**
+     * Creates new Shape3 from provided shape styles and records
+     *
+     * @return new Shape
+     */
+    public static Shape newShape3( ShapeStyles styles, ShapeRecords records ) {
+        Shape shape = new Shape(Tag.DEFINESHAPE3);
+        shape.style_block = new StyleBlock(styles, records);
+        return shape;
+    }
+
+    /**
      * Creates empty Shape (DEFINESHAPE tag)
      *
      * @return empty shape
@@ -379,41 +408,6 @@ public final class Shape extends FlashDef {
     }
 
     /**
-     * Parses shape styles
-     *
-     * @param p         parser
-     * @param withAlpha true if parse RGBA
-     * @return shape styles
-     */
-    private static ShapeStyles parseShapeStyles( Parser p, boolean withAlpha ) {
-
-        // Get the number of fills.
-        int nFills = p.getUByte();
-        if( nFills == 255 ) {
-            nFills = p.getUWord();
-        }
-        IVVector fillStyles = new IVVector( nFills );
-
-        // Get each of the fill style.
-        for( int i=0; i<nFills; i++ ) {
-            fillStyles.addElement( FillStyle.parse(p, withAlpha) );
-        }
-
-        int nLines = p.getUByte();
-        if( nLines == 255 ) {
-            nLines = p.getUWord();
-        }
-        IVVector lineStyles = new IVVector( nLines );
-
-        // Get each of the line styles.
-        for( int i=0; i<nLines; i++ ) {
-            lineStyles.addElement( LineStyle.parse(p, withAlpha) );
-        }
-
-        return new ShapeStyles(fillStyles, lineStyles);
-    }
-
-    /**
      * Parses Shape
      *
      * @param p      Parser
@@ -426,10 +420,10 @@ public final class Shape extends FlashDef {
         shape.setID( p.getUWord() );
         shape.bounds = p.getRect();
 
-        boolean withAlpha = tagCode == Tag.DEFINESHAPE3;
+        boolean withAlpha = shape.isWithAlpha();
 
         // parse first styles
-        ShapeStyles shape_styles = parseShapeStyles(p, withAlpha);
+        ShapeStyles shape_styles = ShapeStyles.parse(p, withAlpha);
 
         IVVector shape_records = new IVVector();
 
@@ -487,6 +481,9 @@ public final class Shape extends FlashDef {
 
                 if( (flags & StyleChangeRecord.NEW_STYLES) != 0 ) {
 
+                    // add this style change as first record to new block
+                    shape_records.addElement(scr);
+
                     // new styles are to be defined
                     // save all already parsed records and styles in style block
                     // and reset data to parse next style blosk
@@ -496,11 +493,9 @@ public final class Shape extends FlashDef {
                     shape.style_block = new_style_block;
 
                     // parse new styles
-                    shape_styles = parseShapeStyles(p, withAlpha);
+                    shape_styles = ShapeStyles.parse(p, withAlpha);
                     // create new records vector
                     shape_records = new IVVector();
-                    // add this style change as first record to new block
-                    shape_records.addElement(scr);
 
                     // parse new fill and line number of bits
                     nBits = p.getUByte();
@@ -524,6 +519,10 @@ public final class Shape extends FlashDef {
         shape.style_block = new_style_block;
 
         return shape;
+    }
+
+    public boolean isWithAlpha() {
+        return getTag() == Tag.DEFINESHAPE3;
     }
 
     /**
@@ -553,54 +552,33 @@ public final class Shape extends FlashDef {
             this.shapeRecords = records;
         }
 
-        private void write( FlashOutput fob, int idx ) {
+        private void write_block( FlashOutput fob ) {
+            if( prev != null ) {
+                prev.write_block(fob);
+                fob.flushBits();
+            }
+
+            shapeStyles.write(fob);
+
             int nFillBits = shapeStyles.calcNFillBits();
             int nLineBits = shapeStyles.calcNLineBits();
             fob.writeByte( (nFillBits<<4) | nLineBits );
-            fob.initBits();
-            IVVector records = shapeRecords.getShapeRecords();
-            for( int i=idx; i<records.size(); i++ ) {
-                FlashItem item = (FlashItem) records.elementAt(i);
-                if( item instanceof StyleChangeRecord ) {
-                    StyleChangeRecord scr = (StyleChangeRecord) item;
-                    scr.write(fob, nFillBits, nLineBits);
-                } else {
-                    item.write(fob);
-                }
-            }
+            shapeRecords.write(fob, nFillBits, nLineBits);
+        }
+
+        public void write( FlashOutput fob ) {
+            write_block(fob);
             fob.writeBits(0, 6);
             fob.flushBits();
         }
 
-        void write( FlashOutput fob ) {
-            if( prev != null ) {
-                prev.write(fob);
-                IVVector records = shapeRecords.getShapeRecords();
-                if( records.size() > 0 ) {
-                    int idx;
-                    StyleChangeRecord scr;
-                    Object o = records.elementAt(0);
-                    if( o instanceof StyleChangeRecord ) {
-                        idx = 1;
-                        scr = (StyleChangeRecord) o;
-                    } else {
-                        idx = 0;
-                        scr = new StyleChangeRecord();
-                    }
-                    scr.addFlags(StyleChangeRecord.NEW_STYLES);
-                    scr.write(fob);
-                    shapeStyles.write(fob);
-                    write(fob, idx);
-                }
-            } else {
-                shapeStyles.write(fob);
-                write(fob, 0);
-            }
-        }
-
         public void printContent( PrintStream out, String indent ) {
-            shapeStyles.printContent(out, indent+"    " );
-            shapeRecords.printContent(out, indent+"    " );
+            if( prev != null ) {
+                prev.printContent(out, indent );
+                out.println( indent+"    new styleblock:" );
+            }
+            shapeStyles.printContent(out, indent+"        " );
+            shapeRecords.printContent(out, indent+"        " );
         }
 
         public StyleBlock getCopy( ScriptCopier copier ) {
@@ -623,6 +601,7 @@ public final class Shape extends FlashDef {
         // set userdata to this shape, so that styles know which color to write
         fob.setUserData(this);
         fob.write( bounds );
+
         style_block.write(fob);
 
         main.writeTag( getTag(), 2+fob.getSize() );
@@ -852,4 +831,199 @@ public final class Shape extends FlashDef {
         getShapeRecords().drawAWTPathIterator(pi);
     }
 
+    /**
+     * Returns current pen position
+     *
+     * @return current pen position
+     */
+    public Point2D getCurrentPos() {
+        return getShapeRecords().getCurrentPos();
+    }
+
+    /**
+     * Returns first pen position (first moveTo)
+     *
+     * @return first pen position
+     */
+    public Point2D getFirstPos() {
+        return getShapeRecords().getFirstPos();
+    }
+
+    /* --------------------------------------------------------------------------------------- */
+    /*                                          AWT Stuff                                      */
+    /* --------------------------------------------------------------------------------------- */
+
+    //
+    //      THE FOLLOWING CODE IS JUST AN EXPERIMENT!
+    //      IT IS NOT INDENDED TO BE USED IN ANY WAY!
+    //      IT IS IN A VERY FIRST STAGE OF DEVELOPMENT
+    //
+
+
+    private static class Painter {
+        java.awt.Graphics2D g2;
+        GeneralPath         gp_line;
+        GeneralPath         gp_fill;
+        java.awt.Paint[]    lstyle_paints;
+        java.awt.Stroke[]   lstyle_strokes;
+        java.awt.Paint[]    fstyle_paints;
+        ShapeStyles         ss;
+        int                 line_idx;
+        int                 fill_idx;
+
+        Painter( java.awt.Graphics2D g2, GeneralPath gp_fill, GeneralPath gp_line, ShapeStyles ss ) {
+            this.g2 = g2;
+            this.ss = ss;
+            this.gp_line = gp_line;
+            this.gp_fill = gp_fill;
+
+            line_idx = -1;
+            fill_idx = -1;
+            lstyle_paints = new java.awt.Paint[ss.lineStyles.size()];
+            lstyle_strokes = new java.awt.Stroke[ss.lineStyles.size()];
+            fstyle_paints = new java.awt.Paint[ss.fillStyles.size()];
+        }
+
+        void paint_line() {
+            if( line_idx >= 0 && gp_line != null ) {
+                java.awt.Paint paint = lstyle_paints[line_idx];
+                java.awt.Stroke stroke = lstyle_strokes[line_idx];
+                if( paint == null ) {
+                    LineStyle lstyle = ss.getLineStyle(line_idx);
+
+                    int width = lstyle.getWidth();
+                    //if( width < 20 ) width = 20;
+                    stroke = new java.awt.BasicStroke(width);//, java.awt.BasicStroke.CAP_ROUND,
+                    paint = lstyle.getColor().getAWTColor();
+
+                    lstyle_paints[line_idx] = paint;
+                    lstyle_strokes[line_idx] = stroke;
+                }
+
+                g2.setPaint(paint);
+                g2.setStroke(stroke);
+
+                g2.draw(gp_line);
+                gp_line.reset();
+            }
+        }
+
+        void paint_fill() {
+            if( fill_idx >= 0 && gp_fill != null ) {
+                java.awt.Paint paint = fstyle_paints[fill_idx];
+                if( paint == null ) {
+                    FillStyle fstyle = ss.getFillStyle(fill_idx);
+
+                    switch( fstyle.getType() ) {
+                        case FillStyle.SOLID: {
+                            paint = fstyle.getColor().getAWTColor();
+                            break;
+                        }
+                        case FillStyle.LINEAR_GRADIENT: {
+                            Gradient grad = fstyle.getGraduent();
+                            paint = grad.getColors()[0].getAWTColor();
+                            break;
+                        }
+                    }
+                    fstyle_paints[fill_idx] = paint;
+                }
+
+                if( paint != null ) g2.setPaint(paint);
+
+                g2.fill(gp_fill);
+                gp_fill.reset();
+            }
+        }
+
+    }
+
+    /**
+     * Draws itself into specified graphics
+     *
+     * @param g      graphics object
+     */
+    public void draw( java.awt.Graphics2D g2 ) {
+        IVVector blocks = new IVVector();
+
+        StyleBlock sb = style_block;
+        while( sb.prev != null ) {
+            blocks.addElement(sb);
+            sb = sb.prev;
+        }
+        blocks.addElement(sb);
+
+        float x = 0f;
+        float y = 0f;
+
+        GeneralPath gp_line = null;
+        GeneralPath gp_fill = null;
+        for( int blk=blocks.size(); --blk>=0; ) {
+            sb = (StyleBlock) blocks.elementAt(blk);
+            ShapeRecords shaperecords = sb.shapeRecords;
+
+            boolean isFills = sb.shapeStyles.fillStyles.size()>0;
+            boolean isLines = sb.shapeStyles.lineStyles.size()>0;
+
+            if( isFills && gp_fill == null ) gp_fill = new GeneralPath(GeneralPath.WIND_EVEN_ODD);
+            if( isLines && gp_line == null ) gp_line = new GeneralPath(GeneralPath.WIND_EVEN_ODD);
+
+            Painter painter = new Painter(g2, gp_fill, gp_line, sb.shapeStyles);
+
+            IVVector records = shaperecords.getShapeRecords();
+            boolean isGpEmpty = true;
+            for( int r=0; r<records.size(); r++ ) {
+                Object o = records.elementAt(r);
+                if( o instanceof StyleChangeRecord ) {
+                    StyleChangeRecord sr = (StyleChangeRecord) o;
+                    int f = sr.getFlags();
+
+                    boolean isGpEmpty1 = isGpEmpty;
+
+                    if( (f&(StyleChangeRecord.FILLSTYLE1|StyleChangeRecord.FILLSTYLE0)) != 0 ) {
+                        if( !isGpEmpty ) painter.paint_fill();
+                        int idx = sr.getFillStyle0()-1;
+                        if( idx < 0 ) idx = sr.getFillStyle1()-1;
+                        painter.fill_idx = idx;
+                        isGpEmpty1 = true;
+                    }
+
+                    if( (f&StyleChangeRecord.LINESTYLE) != 0 ) {
+                        if( !isGpEmpty ) painter.paint_line();
+                        painter.line_idx = sr.getLineStyle()-1;
+                        isGpEmpty1 = true;
+                    }
+                    isGpEmpty = isGpEmpty1;
+
+                    if( (f&StyleChangeRecord.MOVETO) != 0 ) {
+                        x = sr.getDeltaX();
+                        y = sr.getDeltaY();
+                    }
+
+                    if( isFills ) gp_fill.moveTo(x, y);
+                    if( isLines ) gp_line.moveTo(x, y);
+
+                } else if( o instanceof StrightEdgeRecord ) {
+                    StrightEdgeRecord se = (StrightEdgeRecord) o;
+                    x += se.getDeltaX();
+                    y += se.getDeltaY();
+                    if( isFills ) gp_fill.lineTo(x, y);
+                    if( isLines ) gp_line.lineTo(x, y);
+                    isGpEmpty = false;
+                } else {
+                    CurvedEdgeRecord ce = (CurvedEdgeRecord) o;
+                    float xx = x+ce.getControlDeltaX();
+                    float yy = y+ce.getControlDeltaY();
+                    x = xx+ce.getAnchorDeltaX();
+                    y = yy+ce.getAnchorDeltaY();
+                    if( isFills ) gp_fill.quadTo(xx, yy, x, y);
+                    if( isLines ) gp_line.quadTo(xx, yy, x, y);
+                    isGpEmpty = false;
+                }
+            }
+            if( !isGpEmpty ) {
+                painter.paint_fill();
+                painter.paint_line();
+            }
+        }
+    }
 }

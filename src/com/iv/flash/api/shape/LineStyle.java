@@ -79,7 +79,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Creates line style of specified color and width
      *
-     * @param width  width in pixels
+     * @param width  width in twixels
      * @param color  line color
      */
     public LineStyle( int width, Color color ) {
@@ -90,7 +90,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Returns width of this linestyle.
      *
-     * @return width of this linestyle in pixels.
+     * @return width of this linestyle in twixels.
      */
     public int getWidth() {
         return width;
@@ -99,7 +99,7 @@ public final class LineStyle extends FlashItem {
     /**
      * Sets width of this linestyle
      *
-     * @param width  width of this linestyle in pixels
+     * @param width  width of this linestyle in twixels
      */
     public void setWidth( int width ) {
         this.width = width;
@@ -132,7 +132,7 @@ public final class LineStyle extends FlashItem {
     public void write( FlashOutput fob ) {
         fob.writeWord(width);
         Shape shape = (Shape) fob.getUserData();
-        if( shape.getTag() == Tag.DEFINESHAPE3 ) {
+        if( shape.isWithAlpha() ) {
             color.writeRGBA(fob);
         } else {
             color.writeRGB(fob);
@@ -140,7 +140,7 @@ public final class LineStyle extends FlashItem {
     }
 
     public void printContent( PrintStream out, String indent ) {
-        out.println( indent+"LineStyle: width="+width+" color=" );
+        out.print( indent+"LineStyle: width="+width+" color=" );
         color.printContent(out, "");
     }
 

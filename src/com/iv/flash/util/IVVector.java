@@ -227,6 +227,19 @@ public class IVVector implements Cloneable {
     }
 
     /**
+     * Clears vector.
+     * <P>
+     * Removes all objects from the vector and fills it with nulls,
+     * but does not change the capacity
+     */
+    public final void clear() {
+        for( int i=0; i<objects.length; i++ ) {
+            objects[i] = null;
+        }
+        top = 0;
+    }
+
+    /**
      * Copies objects of the vector into specified array.
      *
      * @param cobjects array of objects to be copied to

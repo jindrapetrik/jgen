@@ -74,7 +74,7 @@ public class InsertTextCommand extends GenericCommand {
 
     public InsertTextCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         String filename  = getParameter( context, "filename" );
         String text      = getParameter( context, "text" );
         boolean mask     = getBoolParameter( context, "mask", false );          // true, false
@@ -146,7 +146,7 @@ public class InsertTextCommand extends GenericCommand {
         File fontFile = new File( fftFile );
         if( !fontFile.exists() ) {
             fftFile = Util.concatFileNames( PropertyManager.fontPath, fftFile );
-            fontFile = new File( Util.installDir, fftFile );
+            fontFile = new File( Util.getInstallDir(), fftFile );
         }
         fftFile = fontFile.getAbsolutePath();
 
@@ -181,15 +181,12 @@ public class InsertTextCommand extends GenericCommand {
         // copy script and add the text there
         Script script = inst.copyScript();
         Frame textFrame = script.newFrame();
-        textFrame.addInstance( t_block, 1, new AffineTransform(), null );
+        Instance textInst = textFrame.addInstance( t_block, 1, null, null );
 
         // add mask
         if( mask ) {
-            Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
-            int maskDepth = parent.reserveLayers( inst.depth, 1 );
-            Frame maskFrame = parent.getFrameAt(frame);
-            Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, inst.matrix, null);
-            maskInst.clip = inst.depth;
+            //addMask(parent, frameNum, inst, winWidth, winHeight);
+            addMask(script, 0, textInst, winWidth, winHeight);
         }
 
         if( instancename != null ) {

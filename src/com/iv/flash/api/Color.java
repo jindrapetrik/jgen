@@ -80,7 +80,7 @@ public class Color extends FlashItem {
     }
 
     /**
-     * Creates Color from three integer 
+     * Creates Color from three integer
      * components each on range 0, 255
      *
      * @param r      red
@@ -94,7 +94,7 @@ public class Color extends FlashItem {
     }
 
     /**
-     * Creates Color from three float 
+     * Creates Color from three float
      * components each on range 0.0, 1.0
      *
      * @param r      red
@@ -124,7 +124,7 @@ public class Color extends FlashItem {
     }
 
     /**
-     * Returns color encoded into int
+     * Returns color encoded as int
      *
      * @return color encoded as follows: red<<16 | green<<8 | blue
      */
@@ -143,7 +143,7 @@ public class Color extends FlashItem {
     }
 
     /**
-     * Sets color encoded into int
+     * Sets color encoded as int
      *
      * @param rgb   color encoded as folows:  red<<16 | green<<8 | blue
      */
@@ -157,6 +157,33 @@ public class Color extends FlashItem {
      * Returns true or false depending on whether this object has alpha or not
      */
     public boolean hasAlpha() { return false; }
+
+    /**
+     * Returns new color with changed brightness
+     *
+     * @param f      brightness change:
+     *               <UL>
+     *               <LI>[-1..0] - makes it darker
+     *               <LI>[0..1] - makes it brighter
+     *               </UL>
+     * @return new color
+     */
+    public Color brighter( double f ) {
+        return CXForm.newBrightness(f, hasAlpha()).transform(this);
+    }
+
+    /**
+     * Returns java.awt.Color corresponding to this one
+     */
+    public java.awt.Color getAWTColor() {
+        java.awt.Color color;
+        if( hasAlpha() ) {
+            color = new java.awt.Color(r, g, b, getAlpha());
+        } else {
+            color = new java.awt.Color(r, g, b);
+        }
+        return color;
+    }
 
     public void write( FlashOutput fob ) {
         writeRGB( fob );

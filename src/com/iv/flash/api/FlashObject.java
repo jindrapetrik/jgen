@@ -120,14 +120,21 @@ public abstract class FlashObject extends FlashItem {
      * @see #collectDeps
      */
     public void generate( FlashOutput fob, DepsCollector dc ) {
+        //Object id = this instanceof FlashDef?(Object)new Integer(((FlashDef)this).getID()):(Object)this;
+        //System.out.println( "FlashObject.generate: ID="+id );
         dc.startCollect();
         collectDeps( dc );
         IVVector collected = dc.getCollected();
+        //System.out.println( "generate collected:" );
         for( int i=0; i<collected.size(); i++ ) {
             FlashObject d = (FlashObject) collected.elementAt(i);
-            d.generate( fob, dc );
+            if( !dc.isGenerated(d) ) {
+                dc.addGenerated(d);
+                d.generate( fob, dc );
+            }
         }
         dc.endCollect();
+        //System.out.println( "FlashObject.write: ID="+id );
         write( fob );
     }
 

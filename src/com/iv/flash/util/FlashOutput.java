@@ -98,6 +98,10 @@ public class FlashOutput extends FlashBuffer {
         Integer id = (Integer) hashTable.get( key );
         if( id != null ) return id.intValue();
         hashTable.put( key, new Integer(currentID) );
+        /*if( key instanceof FlashDef ) {
+            FlashDef def = (FlashDef) key;
+            System.out.println( "FlashOutput.getDefID: oldID="+def.getID()+", newID="+currentID );
+        }*/
         return currentID++;
     }
 

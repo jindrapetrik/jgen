@@ -415,6 +415,22 @@ public final class TextLayout {
     }
 
     /**
+     * Retrieves vector of all text records
+     *
+     * @return vector of {@link com.iv.flash.api.text.TextRecord}s and {@link com.iv.flash.api.text.TextStyleChangeRecord}s
+     */
+    public IVVector getAllTextRecords() {
+        IVVector trs = new IVVector();
+        for( int i=0; i<lines.size(); i++ ) {
+            TextLine line = (TextLine) lines.elementAt(i);
+            for( int k=0; k<line.records.size(); k++ ) {
+                trs.addElement( line.records.elementAt(k) );
+            }
+        }
+        return trs;
+    }
+
+    /**
      * Updates records' font.
      * <P>
      * Changes one specified font into another in all records.
@@ -490,26 +506,11 @@ public final class TextLayout {
             boolean isNowWord = false;
             int word_width = 0;
             int start_word = 0;
-            //int word_break_char = 0; //Text Flow: keeps the last known character-position of a word that still fits into the current line
 
             int text_len = text.length();
             for( int k=0; k<text_len; k++ ) {
                 char ch = text.charAt(k);
-                boolean isWord = isWord(ch); //Text Flow: does the current letter belong to a word?
-
-                //Text Flow: after analyzing a word that didn't fit into the last line but will fit into a new one:
-                //rollback and start a new line for that word:
-                /*if( isNowWord && !isWord && (line_width > line_window) ) {
-                    curLine.rollBack();
-                    k = start_word-1;
-                    newLine();
-                    isNowWord = false;
-                    continue;
-                }
-
-                if ( k >= text_len - 1)
-                    break;*/
-
+                boolean isWord = isWord(ch);
                 if( !isNowWord && isWord  ) { // start new word
                     curLine.markPosition();
                     word_width = 0;
@@ -518,7 +519,6 @@ public final class TextLayout {
                 } else {
                     isNowWord = isWord;
                 }
-
                 if( ch == '\r' || ch == '\n' ) {
                     alignLine();
                     if( k == text_len-1 ) endLine();
@@ -536,9 +536,7 @@ public final class TextLayout {
                     adv += curItem.kerning;
                     line_width += adv;
                     word_width += adv;
-
                     if( line_width <= line_window ) {
-                        //word_break_char=k; //Text Flow: remember the last char-Nr of the current word that would still fit into the current line;
                         curLine.add(ch,idx,adv);
                     } else {
                         if( curLine.getSize() == 0 ) { // even one character does not fit
@@ -550,7 +548,7 @@ public final class TextLayout {
                             isNowWord = false;
                         } else if( isNowWord ) {
                             if( word_width > line_window ) {
-                                // split anyway, because the word does not fit into the window at all
+                                // split anyway, because the word does not fit the window at all
                                 line_width -= adv;
                                 k--;
                                 alignLine();

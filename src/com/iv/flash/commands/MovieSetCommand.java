@@ -124,5 +124,7 @@ public class MovieSetCommand extends GenericCommand {
         } else {
             file.setEncoding(encoding);
         }
+
     }
+
 }

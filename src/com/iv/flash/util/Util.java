@@ -71,10 +71,11 @@ public class Util {
     public static String genVersion = "1.4-dev";
 
     public static String javaVersion = "1.2";
-    public static String installDir;
     public static char fileSeparator = '/';
     public static char pathSeparator = ':';
     public static String lineSeparator = "\n";
+
+    private static String installDir;
 
     /**
      * Initialize JGenerator.
@@ -130,6 +131,19 @@ public class Util {
         }
 
         PropertyManager.init();
+    }
+
+    /**
+     * Returns true if the specified string is "default" in some language
+     *
+     * @param s      string to be tested for "default"
+     * @return true if the specified string is "default"
+     */
+    public static boolean isDefault( String s ) {
+        return s.equalsIgnoreCase("default")     || s.equalsIgnoreCase("\u30c7\u30d5\u30a9\u30eb\u30c8") ||
+               s.equalsIgnoreCase("Standard")    || s.equalsIgnoreCase("D\u00e9faut")                    ||
+               s.equalsIgnoreCase("Padr\u00e3o") || s.equalsIgnoreCase("Predeterminado")                 ||
+               s.equalsIgnoreCase("Predefinita");
     }
 
     /**
@@ -203,9 +217,10 @@ public class Util {
         if( v == null || v.length() == 0 ) return def;
         if( v.charAt(0) == '#' ) {
             try {
-                int rgba = Integer.parseInt( v.substring(1), 16 );
-                if( v.length() <= 7 ) rgba |= 0xff000000;  // + alpha
-                return new AlphaColor( rgba );
+                long rgba = Long.parseLong( v.substring(1), 16 );
+                if( v.length() <= 7 ) rgba |= 0xff000000L;  // + alpha
+                //System.out.println( v+"->"+Util.d2h((int)rgba) );
+                return new AlphaColor( (int) rgba );
             } catch( NumberFormatException e ) {
                 return def;
             }
@@ -632,7 +647,7 @@ public class Util {
      */
     public static String d2h( int v ) {
         char[] r = new char[8];
-        r[0] = digits[ (v&0xf0000000)>>30 ];
+        r[0] = digits[ (v&0xf0000000)>>>28 ];
         r[1] = digits[ (v&0x0f000000)>>24 ];
         r[2] = digits[ (v&0x00f00000)>>20 ];
         r[3] = digits[ (v&0x000f0000)>>16 ];
@@ -736,6 +751,18 @@ public class Util {
     }
 
     /**
+     * Returns directory where jgenerator is installed
+     *
+     * @return directory where jgenerator is installed
+     */
+    public static String getInstallDir() {
+        if( installDir == null ) {
+            init();
+        }
+        return installDir;
+    }
+
+    /**
      * Returns jgenerator file by its name.
      * <P>
      * If name is relative returns absolute path constructing
@@ -761,8 +788,7 @@ public class Util {
     public static String translatePath( String path ) {
         if( fileSeparator == '\\' ) {
             path = path.replace('/', '\\');
-        }
-        if( fileSeparator == '/' ) {
+        } else if( fileSeparator == '/' ) {
             path = path.replace('\\', '/');
         }
         return path;

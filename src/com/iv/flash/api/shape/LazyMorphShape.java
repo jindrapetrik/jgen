@@ -93,6 +93,7 @@ public class LazyMorphShape extends LazyShape {
                 int id_pos = p.getPos()-pos;
                 int id = p.getUWord();
                 FlashDef def = p.getDef(id);
+                //System.out.println( "MORPHSHAPE: bitmap found: ID="+id+", def="+def );
                 shape.addBitmap(def, id_pos);
                 p.skipMatrix();
                 p.skipMatrix();
@@ -104,15 +105,21 @@ public class LazyMorphShape extends LazyShape {
     }
 
     public static FlashDef parse( Parser p ) {
-        LazyMorphShape shape = new LazyMorphShape();
-        shape.tagCode = p.getTagCode();
-        shape.setID( p.getUWord() );
-        shape.bounds = p.getRect();
-        shape.endBounds = p.getRect();
-        // skip the data
-        shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
-        extractBitmaps( p, shape );
-        return shape;
+        FlashFile file = p.getFile();
+        if( file.isFullParsing() ) {
+            MorphShape shape = MorphShape.parse(p);
+            return shape;
+        } else {
+            LazyMorphShape shape = new LazyMorphShape();
+            shape.tagCode = p.getTagCode();
+            shape.setID( p.getUWord() );
+            shape.bounds = p.getRect();
+            shape.endBounds = p.getRect();
+            // skip the data
+            shape.data = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
+            extractBitmaps( p, shape );
+            return shape;
+        }
     }
 
     public void write( FlashOutput fob ) {

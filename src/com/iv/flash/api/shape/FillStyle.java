@@ -257,7 +257,7 @@ public final class FillStyle extends FlashItem {
         switch( type ) {
             case SOLID:
                 Shape shape = (Shape) fob.getUserData();
-                if( shape.getTag() == Tag.DEFINESHAPE3 ) {
+                if( shape.isWithAlpha() ) {
                     color.writeRGBA(fob);
                 } else {
                     color.writeRGB(fob);

@@ -76,10 +76,11 @@ public class InsertMovieClipCommand extends GenericCommand {
         Instance inst = getInstance();
         inst.setScript( script );
         if( scale ) {
-            Rectangle2D rect = script.getBounds();
-            double width  = rect.getWidth();
-            double height = rect.getHeight();
+            Rectangle2D bounds = script.getBounds();
+            double width  = bounds.getWidth();
+            double height = bounds.getHeight();
             inst.matrix.scale( 2048.0/width, 2048.0/height );
+            //inst.matrix.translate(-bounds.getX(), -bounds.getY());
         }
 
         if( instancename != null ) {

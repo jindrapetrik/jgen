@@ -146,6 +146,14 @@ public final class TextStyleChangeRecord extends FlashItem {
         if( font != null ) fob.writeWord(height);
     }
 
+    public boolean isX() {
+        return xOffset != Integer.MAX_VALUE;
+    }
+
+    public boolean isY() {
+        return yOffset != Integer.MAX_VALUE;
+    }
+
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"TextStyleChangeRecord: " );
         if( font != null ) out.println( indent+"    font="+font.getFontName()+", height="+height );

@@ -76,6 +76,7 @@ public class InsertMovieFileCommand extends GenericCommand {
         Script script = flashFile.getMainScript();
         script.resetMain();
         if( flashFile.isTemplate() ) {
+            script.removeFileDepGlobalCommands();
             script = script.copyScript();
             file.processScript(script, context);
         }

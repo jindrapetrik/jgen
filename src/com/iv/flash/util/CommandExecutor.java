@@ -51,6 +51,7 @@
 package com.iv.flash.util;
 
 import com.iv.flash.api.*;
+import com.iv.flash.log.*;
 import java.util.*;
 import java.text.*;
 import java.lang.reflect.*;
@@ -167,6 +168,146 @@ public class CommandExecutor {
         return Util.getVersion();
     }
 
+    /**
+     * Returns substring of specified string
+     *
+     * @param s      specified string
+     * @param from   start index
+     * @return substring
+     */
+    public String substr( String s, String from ) {
+        //System.out.println( "substr('"+s+"', '"+from+"')" );
+        try {
+            return s.substring( Util.toInt(from, -1) );
+        } catch( Exception e ) {
+            Log.log(e);
+            return "";
+        }
+    }
+
+    /**
+     * Returns substring of specified string
+     *
+     * @param s      specified string
+     * @param from   start index
+     * @param to     to index
+     * @return substring
+     */
+    public String substr( String s, String from, String to ) {
+        //System.out.println( "substr('"+s+"', '"+from+"', '"+to+"')" );
+        try {
+            return s.substring( Util.toInt(from, -1), Util.toInt(to, -1) );
+        } catch( Exception e ) {
+            Log.log(e);
+            return "";
+        }
+    }
+
+    /**
+     * Returns length of the specified string
+     *
+     * @param s      specified string
+     * @return length of the specified string
+     */
+    public String len( String s ) {
+        return Integer.toString(s.length());
+    }
+
+    /**
+     * Converts hex to decimal: 20 -> 32
+     *
+     * @param s      string in hex representation
+     * @return decimal representation
+     */
+    public String h2d( String s ) {
+        return Integer.toString(Integer.parseInt(s, 16));
+    }
+
+    /**
+     * Converts decimal to hex: 32 -> 20
+     *
+     * @param s      string in decimal representation
+     * @return hex representation
+     */
+    public String d2h( String s ) {
+        return Integer.toHexString(Integer.parseInt(s));
+    }
+
+    /**
+     * Converts decimal to binary: 4 -> 100
+     *
+     * @param s      string in decimal representation
+     * @return binary representation
+     */
+    public String d2b( String s ) {
+        return Integer.toBinaryString(Integer.parseInt(s));
+    }
+
+    /**
+     * Converts color to its web color representation
+     * <P>
+     * For example:
+     * <P>
+     * red -> #ffff0000
+     * green -> #ff00ff00
+     *
+     * @param s      color specified either by name or by webcolor
+     * @return web representation of color
+     */
+    public String color2web( String s ) {
+        AlphaColor c = Util.toColor(s, AlphaColor.black);
+        StringBuffer sb = new StringBuffer(10);
+        sb.append('#');
+        sb.append(Util.b2h(c.getAlpha()));
+        sb.append(Util.b2h(c.getRed()));
+        sb.append(Util.b2h(c.getGreen()));
+        sb.append(Util.b2h(c.getBlue()));
+        return sb.toString();
+    }
+
+    /**
+     * Returns red component of specified color in decimal
+     *
+     * @param s      specified color either by its name or by web color
+     * @return red component
+     */
+    public String red( String s ) {
+        AlphaColor c = Util.toColor(s, AlphaColor.black);
+        return Integer.toString(c.getRed());
+    }
+
+    /**
+     * Returns green component of specified color in decimal
+     *
+     * @param s      specified color either by its name or by web color
+     * @return green component
+     */
+    public String green( String s ) {
+        AlphaColor c = Util.toColor(s, AlphaColor.black);
+        return Integer.toString(c.getGreen());
+    }
+
+    /**
+     * Returns blue component of specified color in decimal
+     *
+     * @param s      specified color either by its name or by web color
+     * @return blue component
+     */
+    public String blue( String s ) {
+        AlphaColor c = Util.toColor(s, AlphaColor.black);
+        return Integer.toString(c.getBlue());
+    }
+
+    /**
+     * Returns alpha component of specified color in decimal
+     *
+     * @param s      specified color either by its name or by web color
+     * @return alpha component
+     */
+    public String alpha( String s ) {
+        AlphaColor c = Util.toColor(s, AlphaColor.black);
+        return Integer.toString(c.getAlpha());
+    }
 }
 
 

@@ -111,6 +111,16 @@ public final class Timeline extends IVVector {
     }
 
     /**
+     * Returns index of specified frame in the timeline or -1
+     *
+     * @param frame  specified frame
+     * @return index of specified frame in the timeline or -1
+     */
+    public int getFrameIndex( Frame frame ) {
+        return find(frame);
+    }
+
+    /**
      * Removes frame from this timeline at specified index
      *
      * @param index  specified index

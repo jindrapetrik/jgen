@@ -152,6 +152,13 @@ public final class FlashFile {
         return fileSize;
     }
 
+    /**
+     * Return framerate of the file
+     * <P>
+     * getFrameRate()>>8 = number of frames per second
+     *
+     * @return framerate of the file
+     */
     public int getFrameRate() {
         return frameRate;
     }
@@ -254,7 +261,7 @@ public final class FlashFile {
             file = (FlashFile) MediaCache.getMedia( fileName );
             if( file == null ) {
                 InputStream is = url.getInputStream();
-                file = FlashFile.parse(fileName, is);
+                file = FlashFile.parse(fileName, is, isFullParsing(), encoding);
                 MediaCache.addMedia( url, file, file.getFileSize(), cache );
             }
             addExternalFile( fileName, file );
@@ -470,7 +477,11 @@ public final class FlashFile {
      * @exception IVException
      */
     public static FlashFile parse( String fileName, InputStream is ) throws IVException {
-        FlashFile file = newFlashFileForParse( fileName );
+        return parse(fileName, is, false, null);
+    }
+
+    public static FlashFile parse( String fileName, InputStream is, boolean isFullParsing, String encoding ) throws IVException {
+        FlashFile file = newFlashFileForParse( fileName, isFullParsing, encoding );
 
         try {
             Parser parser = new Parser();
@@ -494,7 +505,11 @@ public final class FlashFile {
      * @exception IVException
      */
     public static FlashFile parse( String fileName, FlashBuffer fb ) throws IVException {
-        FlashFile file = newFlashFileForParse( fileName );
+        return parse(fileName, fb, false, null);
+    }
+
+    public static FlashFile parse( String fileName, FlashBuffer fb, boolean isFullParsing, String encoding ) throws IVException {
+        FlashFile file = newFlashFileForParse(fileName, isFullParsing, encoding);
         Parser parser = new Parser();
         parser.parseBuffer( fb, file );
         return file;
@@ -509,12 +524,18 @@ public final class FlashFile {
      * @exception FileNotFoundException
      */
     public static FlashFile parse( String fileName ) throws IVException, FileNotFoundException {
+        return parse(fileName, false, null);
+    }
+
+    public static FlashFile parse( String fileName, boolean isFullParsing, String encoding )
+        throws IVException, FileNotFoundException
+    {
         File file = new File(fileName);
         String path = file.getAbsolutePath();
 
         try {
-            FileInputStream is = new FileInputStream( file );
-            FlashFile flashFile = parse( path, is );
+            FileInputStream is = new FileInputStream(file);
+            FlashFile flashFile = parse(path, is, isFullParsing, encoding);
             return flashFile;
         } catch( FileNotFoundException e ) {
             throw e;
@@ -587,7 +608,7 @@ public final class FlashFile {
         main.printContent( out, "" );
     }
 
-    private static FlashFile newFlashFileForParse( String fileName ) {
+    private static FlashFile newFlashFileForParse( String fileName, boolean isFullParsing, String encoding ) {
         fileName = Util.translatePath(fileName);
         int index = fileName.lastIndexOf( Util.fileSeparator );
         String dir, name;
@@ -601,6 +622,8 @@ public final class FlashFile {
         FlashFile flashFile = new FlashFile();
         flashFile.setFileName( name );
         flashFile.setFileDir( dir );
+        flashFile.setFullParsing(isFullParsing);
+        flashFile.setEncoding(encoding);
         return flashFile;
     }
 

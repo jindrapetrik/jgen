@@ -70,6 +70,15 @@ public final class RemoveObject extends FlashObject {
 
     public RemoveObject() {}
 
+    public RemoveObject( int depth ) {
+        this.depth = depth;
+    }
+
+    public RemoveObject( int depth, FlashDef def ) {
+        this.depth = depth;
+        this.def = def;
+    }
+
     public int getTag() {
         if( def != null ) return Tag.REMOVEOBJECT;
         return Tag.REMOVEOBJECT2;

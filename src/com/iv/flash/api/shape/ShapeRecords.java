@@ -56,6 +56,7 @@ import java.util.*;
 
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.*;
 
 /**
  * Shape records.
@@ -251,6 +252,33 @@ public class ShapeRecords extends FlashItem {
     }
 
     /**
+     * Returns current pen position
+     *
+     * @return current pen position
+     */
+    public Point2D getCurrentPos() {
+        return new Point2D.Double(last_x, last_y);
+    }
+
+    /**
+     * Returns first pen position (first moveTo)
+     *
+     * @return first pen position
+     */
+    public Point2D getFirstPos() {
+        for( int i=0; i<shape_records.size(); i++ ) {
+            FlashItem item = (FlashItem) shape_records.elementAt(i);
+            if( item instanceof StyleChangeRecord ) {
+                StyleChangeRecord sr = (StyleChangeRecord) item;
+                if( (sr.getFlags()&StyleChangeRecord.MOVETO) == 0 ) continue;
+                return new Point2D.Double(sr.getDeltaX(), sr.getDeltaY());
+            }
+
+        }
+        return new Point2D.Double(0,0);
+    }
+
+    /**
      * Draw AWT Shape
      * <P>
      * All shape coordinates are in twixels!
@@ -372,11 +400,108 @@ public class ShapeRecords extends FlashItem {
         return addStyleChangeRecord();
     }
 
+    public static ShapeRecords parse( Parser p ) {
+        return new ShapeRecords(parseShapeRecords(p));
+    }
+
+    public static IVVector parseShapeRecords( Parser p ) {
+        IVVector shape_records = new IVVector();
+
+        // parse shape records
+        int nBits = p.getUByte();
+        int nFillBits = (nBits&0xf0)>>4;
+        int nLineBits = nBits&0x0f;
+        p.initBits();
+        for(;;) {
+            if( p.getBool() ) { // edge record
+                if( p.getBool() ) { // stright edge
+                    int nb = p.getBits(4)+2;
+                    if( p.getBool() ) { // general line
+                        int deltaX = p.getSBits(nb);
+                        int deltaY = p.getSBits(nb);
+                        shape_records.addElement( StrightEdgeRecord.newLine(deltaX, deltaY) );
+                    } else if( p.getBool() ) {  // vertical line
+                        int deltaY = p.getSBits(nb);
+                        shape_records.addElement( StrightEdgeRecord.newVLine(deltaY) );
+                    } else {    // horizontal line
+                        int deltaX = p.getSBits(nb);
+                        shape_records.addElement( StrightEdgeRecord.newHLine(deltaX) );
+                    }
+                } else { // curved edge
+                    int nb = p.getBits(4)+2;
+                    int cx = p.getSBits(nb);
+                    int cy = p.getSBits(nb);
+                    int ax = p.getSBits(nb);
+                    int ay = p.getSBits(nb);
+                    shape_records.addElement( new CurvedEdgeRecord(cx, cy, ax, ay) );
+                }
+            } else { // style-change record (non-edge)
+                int flags = p.getBits(5);
+                if( flags == 0 ) break; // end record
+                StyleChangeRecord scr = new StyleChangeRecord();
+                scr.setFlags( flags );
+
+                if( (flags & StyleChangeRecord.MOVETO) != 0 ) {
+                    int nMoveBits = p.getBits(5);
+                    scr.setDeltaX( p.getSBits(nMoveBits) );
+                    scr.setDeltaY( p.getSBits(nMoveBits) );
+                }
+
+                if( (flags & StyleChangeRecord.FILLSTYLE0) != 0 ) {
+                    scr.setFillStyle0( p.getBits(nFillBits) );
+                }
+
+                if( (flags & StyleChangeRecord.FILLSTYLE1) != 0 ) {
+                    scr.setFillStyle1( p.getBits(nFillBits) );
+                }
+
+                if( (flags & StyleChangeRecord.LINESTYLE) != 0 ) {
+                    scr.setLineStyle( p.getBits(nLineBits) );
+                }
+
+                shape_records.addElement( scr );
+
+                if( (flags&0x80) != 0 ) {
+                    break;
+                }
+            }
+        }
+
+        return shape_records;
+    }
+
+    /**
+     * Writes this shape records into specified buffer, writes end of records and flush the bits.
+     * Number of fill and line style bits is considered to be 0 (zero).
+     *
+     * @param fob    buffer
+     */
     public void write( FlashOutput fob ) {
         fob.initBits();
         shape_records.write(fob);
         fob.writeBits(0, 6);
         fob.flushBits();
+    }
+
+    /**
+     * Writes this shape records into specified buffer but does not flush last bits and
+     * does not write end of record, it has to be done separatedly.
+     *
+     * @param fob       specified buffer
+     * @param nFillBits number of fill bits
+     * @param nLineBits number of line bits
+     */
+    public void write( FlashOutput fob, int nFillBits, int nLineBits ) {
+        fob.initBits();
+        for( int i=0; i<shape_records.size(); i++ ) {
+            FlashItem item = (FlashItem) shape_records.elementAt(i);
+            if( item instanceof StyleChangeRecord ) {
+                StyleChangeRecord scr = (StyleChangeRecord) item;
+                scr.write(fob, nFillBits, nLineBits);
+            } else {
+                item.write(fob);
+            }
+        }
     }
 
     public void printContent( PrintStream out, String indent ) {

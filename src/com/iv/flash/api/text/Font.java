@@ -354,7 +354,7 @@ public final class Font {
             glyphs = new BareShape[ getNumGlyph() ];
             for( int i=0; i<glyphs.length; i++ ) {
                 p.init(fileBuffer, glyphOffsets[i], fileBuffer.length);
-                glyphs[i] = BareShape.parse(p);
+                glyphs[i] = BareShape.parseBareShape(p);
             }
         }
         return glyphs;
@@ -437,6 +437,12 @@ public final class Font {
         out.println();
         if( (flags&HAS_LAYOUT) != 0 ) {
             out.println( indent+"  hasLayout: ascent="+ascent+", descent="+descent+", leading="+leading );
+
+            out.println( indent+"  bounds: " );
+            Rectangle2D[] bounds = getGlyphBounds();
+            for( int i=0; i<bounds.length; i++ ) {
+                out.println( indent+"    index="+i+", rect: "+bounds[i].toString() );
+            }
             out.print( indent+"  AdvanceTable:" );
             for( int i=0; i<advanceTable.length; i++ ) {
                 if( (i%10) == 0 ) {

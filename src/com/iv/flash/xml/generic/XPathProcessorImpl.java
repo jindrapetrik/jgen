@@ -1,4 +1,8 @@
 /*
+ * $Id$
+ *
+ * ===========================================================================
+ *
  * The JGenerator Software License, Version 1.0
  *
  * Copyright (c) 2000 Dmitry Skavish (skavish@usa.net). All rights reserved.
@@ -7,7 +11,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +19,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -44,26 +48,60 @@
  *
  */
 
-package com.iv.flash.util;
+package com.iv.flash.xml.generic;
 
-import java.io.*;
-import com.iv.flash.api.*;
+import com.iv.flash.xml.*;
+
+import java.util.*;
+import org.w3c.dom.*;
+import javax.xml.transform.TransformerException;
+
+import com.caucho.xpath.*;
 
 /**
- * @deprecated
+ * XPath processor
+ * <P>
+ * Provides various methods for XPath processing
+ *
+ * @author Dmitry Skavish
  */
-public class FlashOutputBuffer extends FlashBuffer {
+public class XPathProcessorImpl implements XPathProcessor {
 
-    public FlashOutputBuffer( int size ) {
-        super( size );
+    /**
+     * Evaluates XPath to list of nodes.
+     *
+     * @param expr   XPath expression
+     * @param node   xml node to evaluated on
+     * @return result of xpath execution - iterator on nodes
+     * @exception Exception
+     */
+    public Iterator selectNodeList(String expr, Node node) throws Exception {
+        return new Iterator() {
+                public boolean hasNext() {
+                    return false;
+                }
+                public Object next() {
+                    throw new NoSuchElementException();
+                }
+                public void remove() {
+                }
+            };
     }
 
-    public FlashOutputBuffer( byte[] buf ) {
-        super( buf );
+    /**
+     * Evaluates XPath to one node.
+     *
+     * @param expr   XPath expression
+     * @param node   xml node to be evaluated on
+     * @return xml node
+     * @exception Exception
+     */
+    public Node selectSingleNode(String expr, Node node) throws Exception {
+        return null;
     }
-
-    public FlashOutputBuffer( byte[] buf, int size ) {
-        super( buf, size );
-    }
-
 }
+
+
+
+
+

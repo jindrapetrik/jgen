@@ -71,25 +71,19 @@ public class FilterUrl extends IVUrl {
 
     private static Hashtable filters = new Hashtable();
 
-    private Hashtable parms;
     private UrlFilter filter;
     private FlashFile flashFile;
 
     public FilterUrl( String surl, FlashFile flashFile ) throws IVException {
         this.flashFile = flashFile;
-        parms = parseQueryString( surl );
-        if( parms == null ) {
-            throw new IVException( Resource.INVALURL, surl );
-        }
+        parse( surl );
     }
 
-    public String getParameter( String name ) {
-        return (String) parms.get( name );
-    }
-
-    protected Hashtable parse( String s ) {
+    protected void parse( String s ) throws IVException {
         int idx = s.indexOf('?');
-        if( idx < 12 ) return null;
+        if( idx < 12 ) {
+            throw new IVException(Resource.INVALURL, s);
+        }
 
         String filterName = s.substring(12, idx);
         try {
@@ -103,19 +97,10 @@ public class FilterUrl extends IVUrl {
                 }
             }
         } catch( Exception e ) {
-            Log.log(e);
-            return null;
+            throw new IVException(e, Resource.INVALURL, e);
         }
-        Hashtable parms = new Hashtable();
-        s = s.substring(idx+1);
-        StringTokenizer st = new StringTokenizer(s,"&");
-        while( st.hasMoreTokens() ) {
-            String token = st.nextToken();
-            idx = token.indexOf('=');
-            if( idx == -1 ) return null;
-            parms.put( decode(token.substring(0, idx)), decode(token.substring(idx+1)) );
-        }
-        return parms;
+
+        parse(s, idx);
     }
 
     public String getName() {

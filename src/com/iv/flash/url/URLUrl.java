@@ -68,7 +68,6 @@ public class URLUrl extends IVUrl {
     private URLConnection conn;
     private long lastModified = 0;
     private long lastConnect = 0;
-    private Hashtable parms;
 
     /**
      * Creates URLUrl from URL
@@ -82,12 +81,16 @@ public class URLUrl extends IVUrl {
 
     public String getParameter( String name ) {
         if( parms == null ) {
-            parms = parseQueryString( getName() );
+            try {
+                parse( getName() );
+            } catch( IVException e ) {
+                Log.log(e);
+            }
             if( parms == null ) {
                 parms = new Hashtable();
             }
         }
-        return (String) parms.get( name );
+        return super.getParameter(name);
     }
 
     public String getName() {

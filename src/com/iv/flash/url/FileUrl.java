@@ -73,12 +73,12 @@ public class FileUrl extends IVUrl {
      * @exception IVException
      */
     public FileUrl( String absolutePath ) throws IVException {
-        int idx = absolutePath.indexOf('#');
+        int idx = absolutePath.lastIndexOf('#');
         if( idx >= 0 ) {
             ref = absolutePath.substring(idx+1);
             absolutePath = absolutePath.substring(0, idx);
         }
-        absolutePath = Util.translatePath(absolutePath);
+        absolutePath = parseFilePath(absolutePath);
         file = new File(absolutePath);
         check();
     }
@@ -91,7 +91,7 @@ public class FileUrl extends IVUrl {
      * @exception IVException
      */
     public FileUrl( String name, String path ) throws IVException {
-        file = new File(Util.translatePath(path), Util.translatePath(name));
+        file = new File(parseFilePath(path), Util.translatePath(name));
         check();
     }
 
@@ -103,16 +103,25 @@ public class FileUrl extends IVUrl {
      * @exception IVException
      */
     public FileUrl( String surl, FlashFile flashFile ) throws IVException {
-        int idx = surl.indexOf('#');
+        int idx = surl.lastIndexOf('#');
         if( idx >= 0 ) {
             ref = surl.substring(idx+1);
             surl = surl.substring(0, idx);
         }
-        String fileurl = Util.translatePath(surl);
+        String fileurl = parseFilePath(surl);
         file = new File(fileurl);
         if( !file.isAbsolute() && flashFile != null )
             file = new File(flashFile.getFileDir(), file.getPath());
         check();
+    }
+
+    private String parseFilePath( String s ) throws IVException {
+        int idx = s.indexOf('?');
+        if( idx >= 0 ) {
+            parse(s, idx);
+            s = s.substring(0,idx);
+        }
+        return Util.translatePath(s);
     }
 
     private void check() throws IVException {

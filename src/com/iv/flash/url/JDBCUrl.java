@@ -76,7 +76,6 @@ import com.iv.flash.log.*;
  */
 public class JDBCUrl extends IVUrl {
 
-    private Hashtable parms;
     private String driver;
     private String url;
     private String userid;
@@ -89,27 +88,20 @@ public class JDBCUrl extends IVUrl {
     */
 
     public JDBCUrl( String surl ) throws IVException {
-        parms = parseQueryString( surl );
-        if( parms == null ) {
-            throw new IVException( Resource.INVALURL, surl );
-        }
-        driver   = (String) parms.get("driver");
-        url      = (String) parms.get("url");
-        userid   = (String) parms.get("userid");
-        password = (String) parms.get("password");
-        query    = (String) parms.get("query");
-        /*  lock     = (String) parms.get("lock");
-            cache    = (String) parms.get("cache");
-            share    = (String) parms.get("share");
-            timeout  = (String) parms.get("timeout");
+        parse( surl );
+        driver   = getParameter("driver");
+        url      = getParameter("url");
+        userid   = getParameter("userid");
+        password = getParameter("password");
+        query    = getParameter("query");
+        /*  lock     = getParameter("lock");
+            cache    = getParameter("cache");
+            share    = getParameter("share");
+            timeout  = getParameter("timeout");
         */
         if( driver == null || url == null || query == null ) {
             throw new IVException( Resource.INVALURL, surl );
         }
-    }
-
-    public String getParameter( String name ) {
-        return (String) parms.get( name );
     }
 
     public String getName() {
@@ -137,16 +129,15 @@ public class JDBCUrl extends IVUrl {
 
         String[][] data = null;
 
+        Connection conn = null;
         try {
             Log.log( Resource.SQLQUERY, new Object[] {driver, url, userid, password, query} );
-
-            Connection con;
             if( userid == null ) {
-                con = DriverManager.getConnection(url);
+                conn = DriverManager.getConnection(url);
             } else {
-                con = DriverManager.getConnection(url, userid, password);
+                conn = DriverManager.getConnection(url, userid, password);
             }
-            Statement stmt = con.createStatement();
+            Statement stmt = conn.createStatement();
 
             ResultSet rs = stmt.executeQuery(query);
             ResultSetMetaData meta = rs.getMetaData();
@@ -174,10 +165,16 @@ public class JDBCUrl extends IVUrl {
                 data[i+1] = (String[]) lines.elementAt(i);
             }
 
-            con.close();
             return data;
         } catch( Exception e ) {
             throw new IOException( e.getMessage() );
+        } finally {
+            try {
+                if( conn != null )
+                    conn.close();
+            } catch( SQLException ee ) {
+                throw new IOException(ee.getMessage());
+            }
         }
     }
 

@@ -177,8 +177,7 @@ public class LazyShape extends FlashDef {
                     int nb = p.getBits(4)+2;
                     if( p.getBool() ) {
                         p.skipBits(nb+nb);  // general line
-                    }
-                    else {
+                    } else {
                         p.skipBits(1+nb);   // horiz or vert line
                     }
 

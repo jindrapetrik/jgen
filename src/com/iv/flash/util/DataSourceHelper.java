@@ -52,8 +52,11 @@ package com.iv.flash.util;
 
 import java.io.*;
 import java.util.*;
+
 import com.iv.flash.api.*;
 import com.iv.flash.url.*;
+import com.iv.flash.xml.*;
+
 import org.w3c.dom.*;
 
 /**

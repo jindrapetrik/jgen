@@ -48,6 +48,11 @@
  *
  */
 
+/*
+ * 12/11/2001 fixed alignment problems, bounds now taken into account
+ *
+ */
+
 package com.iv.flash.commands;
 
 import java.io.*;
@@ -128,8 +133,7 @@ public class GeneralListCommand extends GenericCommand {
             Script template = file.getScript(clipName);
             if( template == null ) {
                 Log.log( Resource.CMDSCRIPTNOTFOUND, clipName, "List" );
-            }
-            else {
+            } else {
                 Script myScript = template.copyScript();
                 file.processScript( myScript, myContext );
 
@@ -137,37 +141,42 @@ public class GeneralListCommand extends GenericCommand {
                 if( spaceIdx != -1 ) {
                     delta = Util.toInt( data[row][spaceIdx], 0 ) * 20;
                 }
-                int dx = x;
-                int dy = y;
                 Instance scInst = frame.addInstance(myScript, row, null, null);
                 if( instancenameIdx != -1 ) {
                     scInst.name = data[row][instancenameIdx];
                 }
 
                 Rectangle2D bounds = myScript.getBounds();
-                int width = (int) bounds.getWidth();
-                int height = (int) bounds.getHeight();
+                int myX = (int) bounds.getX();
+                int myY = (int) bounds.getY();
+                int myWidth = (int) bounds.getWidth();
+                int myHeight = (int) bounds.getHeight();
+
+                int dx = x;
+                int dy = y;
+
+                // calculate next item's coordinates
                 if( isVertical ) {
                     if( !isFixed ) {
-                        delta += height;
+                        delta += myHeight;
                     }
                     delta += itemspace;
                     y += delta;
                 } else {
                     if( !isFixed ) {
-                        delta += width;
+                        delta += myWidth;
                     }
                     delta += itemspace;
                     x += delta;
                 }
 
-                // alignment
+                // align current item
                 double shiftX, shiftY;
                 if( isVertical ) {
                     shiftX = winWidth;
-                    shiftY = height;
+                    shiftY = myHeight;
                 } else {
-                    shiftX = width;
+                    shiftX = myWidth;
                     shiftY = winHeight;
                 }
                 if( halign.equalsIgnoreCase("right") ) {
@@ -182,7 +191,7 @@ public class GeneralListCommand extends GenericCommand {
                     dy += shiftY/2;
                 }
                 // set matrix
-                AffineTransform matrix = AffineTransform.getTranslateInstance(dx,dy);
+                AffineTransform matrix = AffineTransform.getTranslateInstance(dx-myX,dy-myY);
                 scInst.matrix = matrix;
             }
         }
@@ -205,13 +214,13 @@ public class GeneralListCommand extends GenericCommand {
     }
 
     protected void addMask( Script parent, int frameNum ) {
+        addMask(parent, frameNum, getInstance());
+    }
+
+    protected void addMask( Script parent, int frameNum, Instance inst ) {
         if( mask ) {
-            // adding mask
-            Rectangle2D mask_rect = GeomHelper.newRectangle(0, 0, winWidth, winHeight);
-            int maskDepth = parent.reserveLayers( getInstance().depth, 1 );
-            Frame maskFrame = parent.getFrameAt(frameNum);
-            Instance maskInst = maskFrame.addInstance( getMask(mask_rect), maskDepth, getInstance().matrix, null);
-            maskInst.clip = getInstance().depth;
+            addMask(parent, frameNum, inst, winWidth, winHeight);
         }
     }
+
 }

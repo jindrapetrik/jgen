@@ -127,7 +127,7 @@ public abstract class Bitmap extends FlashDef {
         if( scale ) {
             myMatrix = AffineTransform.getScaleInstance( (double)width/bmWidth, (double)height/bmHeight );
         } else {
-            myMatrix = new AffineTransform();
+            myMatrix = center? new AffineTransform(): null;
         }
         if( center ) {
             myMatrix.translate( -bmWidth/2, -bmHeight/2 );

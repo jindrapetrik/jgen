@@ -153,9 +153,9 @@ public class Instance extends FlashObject {
     public int clip = -1;
 
     /**
-     * Layer depth or -1
+     * Layer depth
      */
-    public int depth = -1;
+    public int depth;
 
     /**
      * Instance name or null
@@ -302,8 +302,50 @@ public class Instance extends FlashObject {
         return command;
     }
 
+    /**
+     * Returns first nested non-script of this instance
+     * and its transformation matrix beginning from this instance
+     *
+     * @param m      collect transformations in this matrix
+     * @return first nested non-script
+     */
+    public FlashDef getFirstNestedFlashDef( AffineTransform m ) {
+        if( def == null ) return null;
+
+        if( matrix != null ) m.concatenate(matrix);
+
+        if( def instanceof Script ) {
+            Script script = (Script) def;
+            if( script.getFrameCount() > 0 ) {
+                Frame frame = script.getFrameAt(0);
+                for( int i=0; i<frame.size(); i++ ) {
+                    FlashObject fo = frame.getFlashObjectAt(i);
+                    if( fo instanceof Instance ) {
+                        FlashDef df = ((Instance)fo).getFirstNestedFlashDef(m);
+                        if( df != null ) return df;
+                    } else if( fo instanceof FlashDef ) {
+                        return (FlashDef) fo;
+                    }
+                }
+            }
+            return null;
+        } else {
+            return def;
+        }
+    }
+
     public void collectDeps( DepsCollector dc ) {
-        if( def != null ) dc.addDep(def);
+        // if this instance is mask (clip!=-1), then we need to get first nested
+        // FlashDef, preserve its transformation and discard everything else
+        if( clip != -1 && def instanceof Script ) {
+            AffineTransform m = new AffineTransform();
+            def = getFirstNestedFlashDef(m);
+            matrix = m;
+        }
+        if( def != null ) {
+            dc.addDep(def);
+            //System.out.println( "Instance.collectDeps: def="+def.getID() );
+        }
     }
 
     public void collectFonts( FontsCollector fc ) {
@@ -409,7 +451,9 @@ public class Instance extends FlashObject {
         ((Instance)item).name = name;
         ((Instance)item).actions = actions != null? (ClipActions) actions.getCopy( copier ): null;
         ((Instance)item).def = copier.copy(def);
-        ((Instance)item).command = command!=null? command.getCopy((Instance)item): null;
+        GenericCommand myCommand = command!=null? (GenericCommand) command.getCopy(copier): null;
+        if( myCommand != null ) myCommand.setInstance((Instance)item);
+        ((Instance)item).command = myCommand;
         return item;
     }
 

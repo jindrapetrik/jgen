@@ -55,6 +55,7 @@ import java.util.*;
 import java.net.*;
 
 import com.iv.flash.api.*;
+//import com.iv.flash.player.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.log.*;
@@ -66,10 +67,16 @@ import com.iv.flash.context.*;
  */
 public final class Generator {
 
+    private static final int GIF_IMAGE  = 0;
+    private static final int JPEG_IMAGE = 1;
+
+    private int imageType = -1;
+    private String outImageName;
+
     private String outFileName;
     private String inFileName;
 
-    public void doCommandLine( String[] args ) {
+    public void doCommandLine( String[] args, boolean preview ) {
 
         String dumpFileName = null;
 
@@ -77,7 +84,7 @@ public final class Generator {
         Log.setLogToConsole();
 
         CommandExecutor executor = new OfflineCommandExecutor();
-        StandardContext context = new CommandContext( executor );
+        Context context = new CommandContext( executor );
 
         GenericCommand setenv_cmd = null;
         String encoding = null;
@@ -89,9 +96,25 @@ public final class Generator {
                 help();
             } else if( args[i].equals("-log") ) {
                 Log.setLogToFile( true ); // true means commit
+            } else if( preview && args[i].equals("-l") ) {
+                if( i == l ) err( "Log file is not specified" );
+                String logFileName = args[++i];
+                new File(logFileName).delete();
+                Log.setLogToFile( logFileName, true );
+            } else if( preview && args[i].equals("-d") ) {
+                if( i == l ) err( "Debug level is not specified" );
+                i++;    // ignore
             } else if( args[i].equals("-swf") ) {
                 if( i == l ) err( "Output file is not specified" );
                 outFileName = args[++i];
+            } else if( args[i].equals("-gif") ) {
+                if( i == l ) err( "Output GIF file is not specified" );
+                outImageName = args[++i];
+                imageType = GIF_IMAGE;
+            } else if( args[i].equals("-jpg") ) {
+                if( i == l ) err( "Output JPEG file is not specified" );
+                outImageName = args[++i];
+                imageType = JPEG_IMAGE;
             } else if( args[i].equals("-dump") ) {
                 if( i == l ) err( "Dump file is not specified" );
                 dumpFileName = args[++i];
@@ -117,7 +140,10 @@ public final class Generator {
                 if( value.length() > 0 && value.charAt(0) == '"' && value.charAt( value.length()-1 ) == '"' ) {
                     value = value.substring(1, value.length()-1);
                 }
-                context.setValue(name, Util.processEscapes(value) );
+                ((StandardContext)context).setValue(name, Util.processEscapes(value) );
+            } else if( preview && args[i].equals("-t") ) {
+                if( i == l ) err( "Input file is not specified" );
+                inFileName = args[++i];
             } else {
                 inFileName = args[i];
                 if( i != l ) err( "Too many parameters" );
@@ -125,7 +151,7 @@ public final class Generator {
         }
 
         if( inFileName == null ) err( "Input file is not specified" );
-        if( outFileName == null ) {
+        if( outFileName == null && imageType == -1 ) {
             if( inFileName.endsWith(".swt") ) {
                 outFileName = inFileName.substring(0, inFileName.length()-3)+"swf";
             } else {
@@ -135,11 +161,11 @@ public final class Generator {
 
         FlashFile file;
         try {
-            file = FlashFile.parse( inFileName );
-
-            if( encoding != null && !encoding.equalsIgnoreCase( "Default" ) ) {
-              file.setEncoding( encoding );
+            if( encoding != null && encoding.equalsIgnoreCase( "Default" ) ) {
+                encoding = null;
             }
+
+            file = FlashFile.parse(inFileName, imageType!=-1, encoding);
 
             // set parsed file to command executor
             executor.setFlashFile(file);
@@ -150,8 +176,8 @@ public final class Generator {
                     FakeContext fakeContext = new FakeContext(context);
                     setenv_cmd.doCommand(file, fakeContext, file.getMainScript(), 0);
                     Context myContext = fakeContext.getContext();
-                    myContext.setParent( context );
-                    context = ( StandardContext ) myContext;
+                    myContext.setParent(context);   // it's supposedly already done
+                    context = myContext;
                 } catch( Exception e ) {
                     Log.log( new IVException(e, Resource.ERRDOCMD, new Object[] {
                                 file.getFullName(), "", "0", setenv_cmd.getCommandName() } ));
@@ -162,11 +188,19 @@ public final class Generator {
 
             file.processFile(context);
 
-            FlashOutput fob = file.generate();
+            if( outFileName != null ) {
+                FlashOutput fob = file.generate();
+                BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
+                bos.write( fob.getBuf(), 0, fob.getSize() );
+                bos.close();
+            }
 
-            BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( outFileName ) );
-            bos.write( fob.getBuf(), 0, fob.getSize() );
-            bos.close();
+            /*
+            if( imageType != -1 ) {
+                Player player = new Player(file);
+                player.play(outImageName);
+            }*/
+
         } catch( FileNotFoundException e ) {
             Log.log( Resource.FILENOTFOUND, inFileName );
         } catch( IVException e ) {
@@ -187,7 +221,7 @@ public final class Generator {
         Util.init();
 
         Generator gen = new Generator();
-        gen.doCommandLine(args);
+        gen.doCommandLine(args, false);
 
         System.exit(0);
     }
@@ -213,7 +247,9 @@ public final class Generator {
         System.err.println( "Options:" );
         System.err.println( "    -help                  displays usage text" );
         System.err.println( "    -log                   redirect messages to system log file" );
-        System.err.println( "    -swf <filename.swf>    output a Flash movie" );
+        System.err.println( "    -swf <filename.swf>    output as Flash movie" );
+        //System.err.println( "    -jpg <filename.jpg>    output as JPEG image" );
+        //System.err.println( "    -gif <filename.gif>    output as GIF image" );
         System.err.println( "    -param <name> <value>  specifies a named parameter" );
         System.err.println( "    -setenv1 <url>         specifies flash environment (Name,Value or XML)" );
         System.err.println( "    -setenv2 <url>         specifies flash environment (Name1,Name2... or XML)" );

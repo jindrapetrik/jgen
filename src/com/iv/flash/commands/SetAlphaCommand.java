@@ -65,7 +65,6 @@ public class SetAlphaCommand extends GenericCommand {
         int f = 256;
 
         Instance inst = getInstance();
-        file.processScript(inst.getScript(), context);
 
         if( percent != null ) {
             try {
@@ -80,7 +79,7 @@ public class SetAlphaCommand extends GenericCommand {
             }
         }
         if( inst.cxform == null ) {
-            inst.cxform = CXForm.newDefault(true);
+            inst.cxform = CXForm.newIdentity(true);
         }
         inst.cxform.setAlphaMul(f);
     }

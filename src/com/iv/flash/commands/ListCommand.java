@@ -70,9 +70,10 @@ public class ListCommand extends GeneralListCommand {
 
         Script script = getInstance().copyScript();
         Frame listFrame = script.newFrame();
-        listFrame.addInstance(listScript, 1, new AffineTransform(), null, "contents" );
+        Instance listInst = listFrame.addInstance(listScript, 1, null, null, "contents" );
 
-        addMask( parent, frameNum );
+        //addMask(parent, frameNum);
+        addMask(script, 0, listInst);
     }
 
 }

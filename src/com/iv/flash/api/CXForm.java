@@ -110,7 +110,7 @@ public final class CXForm extends FlashItem {
     /**
      * Creates color transformation
      *
-     * @param withAlpha if true create transformation with alpha
+     * @param withAlpha if true creates transformation with alpha
      */
     public CXForm( boolean withAlpha ) {
         this.withAlpha = withAlpha;
@@ -181,7 +181,7 @@ public final class CXForm extends FlashItem {
     }
 
     /**
-     * Creates CXForm with reduced or increased brightness
+     * Creates transformation which being applied to colors reduces or increases brightness
      *
      * @param f         value between -1.0 and 1.0<br>
      *                  from -1 to 0 - reduce brightness<br>
@@ -190,7 +190,7 @@ public final class CXForm extends FlashItem {
      * @return new transformation
      */
     public static CXForm newBrightness( double f, boolean withAlpha ) {
-        CXForm cx = newDefault(withAlpha);
+        CXForm cx = newIdentity(withAlpha);
         if( f < 0.0 ) {
             int ff = (int) ((1.0+f)*256.0);
             cx.setRedMul(ff);
@@ -209,21 +209,88 @@ public final class CXForm extends FlashItem {
         return cx;
     }
 
+    /**
+     * Creates identity transformation (no tranformation at all)
+     *
+     * @param withAlpha if true then create transformation with alpha
+     * @return default transformation
+     */
+    public static CXForm newIdentity( boolean withAlpha ) {
+        CXForm cx = new CXForm( withAlpha );
+        cx.initDefault();
+        return cx;
+    }
+
+    /**
+     * Creates transformation which being to applied to colors sets their alpha to specified value
+     *
+     * @param alpha  alpha in range 0..256
+     * @return transformation with specified alpha
+     */
+    public static CXForm newAlpha( int alpha ) {
+        CXForm cx = new CXForm(true);
+        cx.initDefault();
+        cx.aMul = alpha;
+        return cx;
+    }
+
     private void initDefault() {
         rMul = gMul = bMul = aMul = 256;
         rAdd = gAdd = bAdd = aAdd = 0;
     }
 
     /**
-     * Creates default transformation (no tranformation at all)
+     * Creates linear interpolation of the two specified transformation
      *
-     * @param withAlpha if true then create transformation with alpha
-     * @return default transformation
+     * @param t      coefficient of the interpolation [0..1]
+     * @param c1     first matrix
+     * @param c2     second matrix
+     * @return interpolation of two specified matrixes
      */
-    public static CXForm newDefault( boolean withAlpha ) {
-        CXForm cx = new CXForm( withAlpha );
-        cx.initDefault();
-        return cx;
+    public static CXForm interLinear( double t, CXForm c1, CXForm c2 ) {
+        double t1 = 1.0-t;
+        CXForm n = new CXForm();
+        n.withAlpha = c1.withAlpha||c2.withAlpha;
+        n.rAdd = (int) (c1.rAdd*t1+c2.rAdd*t);
+        n.gAdd = (int) (c1.gAdd*t1+c2.gAdd*t);
+        n.bAdd = (int) (c1.bAdd*t1+c2.bAdd*t);
+        n.aAdd = (int) (c1.aAdd*t1+c2.aAdd*t);
+        n.rMul = (int) (c1.rMul*t1+c2.rMul*t);
+        n.gMul = (int) (c1.gMul*t1+c2.gMul*t);
+        n.bMul = (int) (c1.bMul*t1+c2.bMul*t);
+        n.aMul = (int) (c1.aMul*t1+c2.aMul*t);
+        return n;
+
+    }
+    /**
+     * Transforms specified color
+     *
+     * @param color  specified color to be transformed
+     * @return new transformed color
+     */
+    public AlphaColor transform( AlphaColor color ) {
+        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256)+rAdd, 255));
+        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256)+gAdd, 255));
+        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256)+bAdd, 255));
+        int a = Math.max(0, Math.min(((color.getAlpha()*aMul)/256)+aAdd, 255));
+
+        return new AlphaColor(r, g, b, a);
+    }
+
+    /**
+     * Transforms specified color
+     *
+     * @param color  specified color to be transformed
+     * @return new transformed color
+     */
+    public Color transform( Color color ) {
+        if( color instanceof AlphaColor ) return transform((AlphaColor) color);
+
+        int r = Math.max(0, Math.min(((color.getRed()*rMul)/256)+rAdd, 255));
+        int g = Math.max(0, Math.min(((color.getGreen()*gMul)/256)+gAdd, 255));
+        int b = Math.max(0, Math.min(((color.getBlue()*bMul)/256)+bAdd, 255));
+
+        return new Color(r, g, b);
     }
 
     public static CXForm parse( Parser p, boolean withAlpha ) {
@@ -340,6 +407,7 @@ public final class CXForm extends FlashItem {
         ((CXForm)item).withAlpha = withAlpha;
         return item;
     }
+
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new CXForm(), copier );
     }

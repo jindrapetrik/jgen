@@ -52,6 +52,7 @@ package com.iv.flash.api.shape;
 
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.parser.*;
 import java.io.PrintStream;
 
 /**
@@ -64,17 +65,19 @@ public final class ShapeStyles extends FlashItem {
     /**
      * Vector of {@link FillStyle}s records
      */
-    public IVVector fillStyles = new IVVector();
+    public IVVector fillStyles;
 
     /**
      * Vector of {@link LineStyle}s records.
      */
-    public IVVector lineStyles = new IVVector();
+    public IVVector lineStyles;
 
     /**
      * Creates empty shapestyle
      */
-    public ShapeStyles() {}
+    public ShapeStyles() {
+        this(new IVVector(), new IVVector());
+    }
 
     public ShapeStyles( IVVector fillStyles, IVVector lineStyles ) {
         this.fillStyles = fillStyles;
@@ -177,6 +180,33 @@ public final class ShapeStyles extends FlashItem {
         }
     }
 
+    public static ShapeStyles parse( Parser p, boolean withAlpha ) {
+        // Get the number of fills.
+        int nFills = p.getUByte();
+        if( nFills == 255 ) {
+            nFills = p.getUWord();
+        }
+        IVVector fillStyles = new IVVector(nFills);
+
+        // Get each of the fill style.
+        for( int i=0; i<nFills; i++ ) {
+            fillStyles.addElement( FillStyle.parse(p, withAlpha) );
+        }
+
+        int nLines = p.getUByte();
+        if( nLines == 255 ) {
+            nLines = p.getUWord();
+        }
+        IVVector lineStyles = new IVVector(nLines);
+
+        // Get each of the line styles.
+        for( int i=0; i<nLines; i++ ) {
+            lineStyles.addElement( LineStyle.parse(p, withAlpha) );
+        }
+
+        return new ShapeStyles(fillStyles, lineStyles);
+    }
+
     public void write( FlashOutput fob ) {
         int fillStyleSize = fillStyles.size();
         if( fillStyleSize > 254 ) {
@@ -209,6 +239,6 @@ public final class ShapeStyles extends FlashItem {
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
-        return copyInto( new ShapeStyles(), copier );
+        return copyInto( new ShapeStyles(null, null), copier );
     }
 }

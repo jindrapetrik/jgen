@@ -57,7 +57,7 @@
  */
 
 
-package com.iv.flash.util;
+package com.iv.flash.xml.apache;
 
 import java.io.IOException;
 import javax.xml.parsers.DocumentBuilder;

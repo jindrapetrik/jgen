@@ -563,7 +563,7 @@ public final class Program extends FlashObject {
     }
 
     /**
-     * Gets a variable?s value.
+     * Gets a variable’s value.
      * <P>
      * <OL>
      * <LI>Pops name off the stack, which is a string naming the variable to get.
@@ -677,7 +677,7 @@ public final class Program extends FlashObject {
      * <LI>Pushes the result, B/A, to the stack.
      * <LI>If A is zero, the result is the string #ERROR#.
      * </OL>
-     * Note: When playing a Flash 5 .SWF, NaN, Infinity or ?Infinity is pushed to the stack instead of #ERROR#.
+     * Note: When playing a Flash 5 .SWF, NaN, Infinity or –Infinity is pushed to the stack instead of #ERROR#.
      * @since flash 4
      */
     public void divide() {
@@ -832,7 +832,7 @@ public final class Program extends FlashObject {
      * <LI>Pops number <B>count</B> off the stack.
      * <LI>Pops number <B>index</B> off the stack.
      * <LI>Pops string <B>string</B> off the stack.
-     * <LI>The substring of <B>string</B> starting at the <B>index</B>?th character and
+     * <LI>The substring of <B>string</B> starting at the <B>index</B>’th character and
      *     <B>count</B> characters in length is pushed to the stack.
      * <LI>If either <B>index</B> or <B>count</B> do not evaluate to integers, the result
      *     is the empty string.
@@ -913,7 +913,7 @@ public final class Program extends FlashObject {
      * <LI>Pops number <B>count</B> off the stack.
      * <LI>Pops number <B>index</B> off the stack.
      * <LI>Pops string <B>string</B> off the stack.
-     * <LI>The substring of <B>string</B> starting at the <B>index</B>?th character and
+     * <LI>The substring of <B>string</B> starting at the <B>index</B>’th character and
      *     <B>count</B> characters in length is pushed to the stack.
      * <LI>If either <B>index</B> or <B>count</B> do not evaluate to integers, the result
      *     is the empty string.
@@ -1293,7 +1293,7 @@ public final class Program extends FlashObject {
      * <P>
      * <OL>
      * <LI>BranchOffset bytes are added to the instruction pointer in the execution stream.
-     * <LI>The offsets is a signed quantity, enabling branches from ?32,768 bytes to 32,767 bytes.
+     * <LI>The offsets is a signed quantity, enabling branches from –32,768 bytes to 32,767 bytes.
      * <LI>An offset of 0 points to the action directly after the ActionJump action.
      * </OL>
      *
@@ -1315,7 +1315,7 @@ public final class Program extends FlashObject {
      *     BranchOffset bytes are added to the instruction pointer in the execution stream.
      * </OL>
      * Note: When playing a Macromedia Flash 5 .SWF, Condition is converted to a boolean and compared to true, not 0.
-     * The offset is a signed quantity, enabling branches from ?32768 bytes to 32767 bytes.
+     * The offset is a signed quantity, enabling branches from –32768 bytes to 32767 bytes.
      * An offset of 0 points to the action directly after the ActionIf action.
      *
      * @param offset specified offset
@@ -1362,7 +1362,7 @@ public final class Program extends FlashObject {
      * @param method Method specifies the method to use for the HTTP request.
      *               <UL>
      *               <LI>A value of 0 indicates that this is not a form request,
-     *               so the movie clip?s variables should not be encoded and submitted.
+     *               so the movie clip’s variables should not be encoded and submitted.
      *               <LI>A value of 1 specifies a HTTP GET request.
      *               <LI>A value of 2 specifies a HTTP POST request.
      *               <LI>If method is 1 (GET) or 2 (POST), the variables in the current
@@ -1415,7 +1415,7 @@ public final class Program extends FlashObject {
      * <OL>
      * <LI>Pops <b>frame</b> off the stack.
      * <LI>If <b>frame</b> is a number, the next frame of the movie to be displayed
-     *     will be the <b>frame</b>?th frame in the current movie clip.
+     *     will be the <b>frame</b>’th frame in the current movie clip.
      * <LI>If <b>frame</b> is a string, <b>frame</b> is treated as a frame label.
      *     If the specified label exists in the current movie clip,
      *     the labeled frame will become the current frame. Otherwise, the action is ignored.
@@ -1435,7 +1435,7 @@ public final class Program extends FlashObject {
      * <OL>
      * <LI>Pops <b>frame</b> off the stack.
      * <LI>If <b>frame</b> is a number, the next frame of the movie to be displayed
-     *     will be the <b>frame</b>?th frame in the current movie clip.
+     *     will be the <b>frame</b>’th frame in the current movie clip.
      * <LI>If <b>frame</b> is a string, <b>frame</b> is treated as a frame label.
      *     If the specified label exists in the current movie clip,
      *     the labeled frame will become the current frame. Otherwise, the action is ignored.
@@ -1517,9 +1517,9 @@ public final class Program extends FlashObject {
         body.writeByte( Actions.CallMethod );
     }
 
-    /* ---------------------------------------------------------------------
+    /* --------------------------------------------------------------------------------
      * Generating stuff
-     * --------------------------------------------------------------------- */
+     * -------------------------------------------------------------------------------- */
     static class ForwardRef {
         ForwardRef next;
         int jumpOffset;
@@ -1536,8 +1536,7 @@ public final class Program extends FlashObject {
     }
 
     // resolve forward references
-    private void resolveForwardReferences( ForwardRef[] forward_refs, 
-                                           FlashBuffer fob ) {
+    private void resolveForwardReferences( ForwardRef[] forward_refs, FlashBuffer fob ) {
         ForwardRef pred = null;
         ForwardRef cur = forward_refs[0];
         int curPos = getPos();
@@ -1557,9 +1556,9 @@ public final class Program extends FlashObject {
         }
     }
 
-    // -------------------------------------------------------------------- //
-    //                           R E A D E R                                //
-    // -------------------------------- ----------------------------------- //
+    // --------------------------------------------------------------------------------- //
+    //                                     R E A D E R                                   //
+    // --------------------------------------------------------------------------------- //
 
     protected final String getString() {
         return body.getString();

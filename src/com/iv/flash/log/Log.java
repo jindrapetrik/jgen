@@ -88,7 +88,17 @@ public class Log {
      * @param commit true - immediate commit to file, false - delayed commit
      */
     public static void setLogToFile( boolean commit ) {
-        String fileName = PropertyManager.getProperty( "com.iv.flash.logFile", "logs/generator.log" );
+        setLogToFile(PropertyManager.getProperty( "com.iv.flash.logFile", "logs/generator.log" ), commit);
+    }
+
+    /**
+     * Sets log to file
+     * <P>
+     * File specified in property com.iv.flash.logFile
+     *
+     * @param commit true - immediate commit to file, false - delayed commit
+     */
+    public static void setLogToFile( String fileName, boolean commit ) {
         setLogger( new FileLogger(fileName, commit) );
     }
 

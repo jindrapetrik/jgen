@@ -67,7 +67,7 @@ import com.iv.flash.api.text.*;
  */
 public final class DepsCollector {
 
-    protected Hashtable allCollected = new Hashtable();
+    protected Hashtable allGenerated = new Hashtable();
     protected IVVector[] collected = new IVVector[20];
     protected int current = -1;
     protected IVVector fonts;
@@ -83,14 +83,31 @@ public final class DepsCollector {
     }
 
     /**
-     * Collects flash item if it's not already there.
+     * Collects flash item
      *
      * @param item   item to collect
      */
     public void addDep( FlashItem item ) {
-        if( allCollected.containsKey(item) ) return;
-        allCollected.put(item,item);
         collected[current].addElement(item);
+    }
+
+    /**
+     * Returns true if specified item has been generated
+     *
+     * @param item   item to be checked as generated
+     * @return true if specified item has been generated
+     */
+    public boolean isGenerated( FlashItem item ) {
+        return allGenerated.containsKey(item);
+    }
+
+    /**
+     * Adds specified item to the list of generated item
+     *
+     * @param item   item to be added as generated
+     */
+    public void addGenerated( FlashItem item ) {
+        allGenerated.put(item,item);
     }
 
     /**
@@ -115,13 +132,17 @@ public final class DepsCollector {
      */
     public void startCollect() {
         collected[++current].reset();
+        //for( int i=0; i<current; i++ ) System.out.print( "  " );
+        //System.out.println( "start collect: current="+current );
     }
 
     /**
      * Stops current collection level.
      */
     public void endCollect() {
+        //for( int i=0; i<current; i++ ) System.out.print( "  " );
         --current;
+        //System.out.println( "end collect: current="+current );
     }
 
     /**
