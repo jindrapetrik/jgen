@@ -366,8 +366,60 @@ public final class Frame extends IVVector {
             FlashObject fo = (FlashObject) objects[i];
             if( !(fo instanceof Instance) ) continue;
             Instance instance = (Instance) fo;
+            GenericCommand cmd = null;
+
             if( instance.isCommand() ) {
-                GenericCommand cmd = (GenericCommand) instance.command;
+                // classic (pre-MX) behavior
+                cmd = (GenericCommand) instance.command;
+
+            } else if ( instance.actions != null && instance.actions.getActions().size() > 0 ) {
+                Hashtable vars = getCommandVars( instance.actions );
+
+                if ( vars != null ) {
+                    // get the Command class
+                    String className = (String) vars.get("JGeneratorCommand");
+                    className = "com.iv.flash.commands." + className + "Command";
+
+                    Class cmdClazz = com.iv.flash.cache.CommandCache.getCommandClass(className);
+                    if( cmdClazz == null ) {
+                        Log.logRB( Resource.CMDNOTFOUND, new Object[] {className} );
+                    }
+
+                    // instanciate it
+                    try {
+                        cmd = (GenericCommand) cmdClazz.newInstance();
+                    } catch( Exception e ) {
+                        Log.logRB(Resource.CMDNOTCREATED, new Object[] {className}, e);
+                    }
+
+                    if (cmd != null)
+                    {
+                        Enumeration keys = vars.keys();
+                        while (keys.hasMoreElements())
+                        {
+                            String key = (String) keys.nextElement();
+                            cmd.setParameter( key, (String) vars.get(key) );
+                        }
+
+                        // Embed it inside a MovieClip
+                        Script script = new Script(1);
+                        // set the instance to it
+                        int ID = instance.def.getID();
+                        script.setID(ID);
+                        instance.def = script;
+                        // get rid of the Components parameters
+                        instance.actions = null;
+                        // we must translate the instance matrix because it is 2048x2048 centered
+                        instance.matrix.translate(1024,1024);
+
+                        // set the command
+                        instance.setCommand(cmd);
+                        cmd.setInstance(instance);
+                    }
+                }
+            }
+
+            if( cmd != null ) {
                 try {
                     cmd.doCommand( file, context, parent, frame );
                 } catch( Throwable t ) {
@@ -410,6 +462,122 @@ public final class Frame extends IVVector {
                 }
             }
         }
+    }
+
+    /**
+     * Check the ClipActions to retrieve variable of Commands<br>
+     * if JGeneratorCommand variable exists in the clipEvent action
+     *
+     * @param actions ClipActions the ClipActions of the instance to test
+     * @return java.util.Hashtable the variables
+     */
+    public Hashtable getCommandVars( ClipActions actions ) {
+        Hashtable vars = new Hashtable();
+        IVVector acts = actions.getActions();
+        Object jgen = null;
+
+        for (int i = 0; i < acts.size(); i++)
+        {
+            ClipAction action = (ClipAction) acts.elementAt(i);
+            Program prog = action.getProgram();
+
+            FlashBuffer body = prog.body();
+            body.setPos(0);
+            String var = null;
+            String value = null;
+            boolean getouttathisloop = false;
+            String[] strings = null;
+
+            // loop to retrieve all the variables and set the Hashtable
+            for (;;)
+            {
+                int offset = body.getPos();
+                int code = body.getUByte();
+                boolean hasLength = (code&0x80) != 0;
+                int length = hasLength? body.getUWord(): 0;
+                int nextPos = body.getPos()+length;
+                switch( code )
+                {
+                    case Actions.None:
+                        body.setPos(nextPos);
+                        getouttathisloop = true;
+                        break;
+                    case Actions.PushData: {
+                        for( int l=length; l>0; ) {
+                            int type = body.getUByte();
+                            l--;
+                            switch( type ) {
+                                case 0:
+                                    String ss = body.getString();
+                                    if (var == null)
+                                        var = ss;
+                                    else
+                                        value = ss;
+                                    l-=ss.length()+1;
+                                    break;
+                                case 1:
+                                    value = new Float(Float.intBitsToFloat(body.getUDWord())).toString();
+                                    l-=4;
+                                    break;
+                                case 2:
+                                case 3:
+                                    break;
+                                case 4:
+                                    l--;
+                                    break;
+                                case 5:
+                                    value = new Boolean( body.getUByte()!=0 ).toString();
+                                    l--;
+                                    break;
+                                case 6:
+                                    long dbits = ( ((long)body.getUDWord())<<32 ) | (((long)body.getUDWord())&0xffffffffL);
+                                    value = new Double(Double.longBitsToDouble(dbits)).toString();
+                                    l-=8;
+                                    break;
+                                case 7:
+                                    value = new Integer(body.getUDWord()).toString();
+                                    l-=4;
+                                    break;
+                                case 8:
+                                    int index = body.getUByte();
+                                    if ( strings != null && index < strings.length )
+                                    {
+                                        if (var == null)
+                                            var = strings[index];
+                                        else
+                                            value = strings[index];
+                                    }
+                                    l--;
+                                    break;
+                            }
+                        }
+                        break;
+                    }
+                    case Actions.ConstantPool: {
+                        int num = body.getUWord();
+                        strings = new String[num];
+                        for( int j=0; j<num; j++ ) {
+                            strings[j] = body.getString();
+                        }
+                        break;
+                    }
+                    case Actions.SetVariable:
+                        if (var.equalsIgnoreCase("JGeneratorCommand"))
+                            jgen = value;
+
+                        vars.put( var, value );
+                        var = null;
+                        break;
+                }
+                if ( getouttathisloop )
+                    break;
+            }
+        }
+
+        if ( jgen != null )
+            return vars;
+        else
+            return null;
     }
 
     /**

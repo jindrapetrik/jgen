@@ -411,7 +411,7 @@ public final class FlashFile {
      * @exception IVException
      */
     public FlashFile processFile( Context context ) throws IVException {
-        if( !isTemplate() ) return this;
+        // if( !isTemplate() ) return this; // the following should now be done even if the source is swf
         processScript( main, new StandardContext( context ) );
         return this;
     }

@@ -140,7 +140,14 @@ public class GenericCommand extends FlashObject {
     public String getParameter( String name ) {
         for( int i=0; i<names.size(); i++ ) {
             String n = (String) names.elementAt(i);
-            if( n.equals(name) ) return (String) values.elementAt(i);
+            if( n.equals(name) )
+            {
+                String value = (String) values.elementAt(i);
+                if ( value == null || value.trim().length() == 0 )
+                    return null;
+                else
+                    return value;
+            }
         }
         return null;
     }
