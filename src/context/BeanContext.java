@@ -73,7 +73,7 @@ public class BeanContext extends GraphContext
     // The JPathContext provides XPath style access to the graph of objects
     // starting at root.
 
-    private org.apache.commons.jpath.JPathContext jpathContext;
+    private org.apache.commons.jxpath.JXPathContext jxpathContext;
 
     // This object is the root of the context. Can be a bean, a map, or any
     // other class for which JPath supports introspection.
@@ -114,7 +114,7 @@ public class BeanContext extends GraphContext
     {
         // Acquire the JPathContext if it is not already available
     
-        if ( jpathContext == null )
+        if ( jxpathContext == null )
         {
             acquireContext();
         }
@@ -122,7 +122,7 @@ public class BeanContext extends GraphContext
         // Process the path expression with the context and store the object
         // it selects in 'o'
     
-        Object o = jpathContext.getValue( path );
+        Object o = jxpathContext.getValue( path );
 
         // If o is null, that indicates that the path expression did not
         // select an object in the context. This is perfectly acceptable,
@@ -161,7 +161,7 @@ public class BeanContext extends GraphContext
     {
         // Acquire the JPathContext if it is not already available
     
-        if ( jpathContext == null )
+        if ( jxpathContext == null )
         {
             acquireContext();
         }
@@ -169,7 +169,7 @@ public class BeanContext extends GraphContext
         // Process the path expression with the context and store the object
         // it selects in 'o'
     
-        List list = jpathContext.eval( path );
+        List list = jxpathContext.eval( path );
 
         // If list is empty, that indicates that the path expression did not
         // select any objecta in the context. This is perfectly acceptable,
@@ -220,14 +220,14 @@ public class BeanContext extends GraphContext
     }
 
     /**
-     * Void the old jpathContext and require that a new one be acquired. This
+     * Void the old jxpathContext and require that a new one be acquired. This
      * MUST be called if the graph of object under the context hashtable
      * changes, for jpath to work properly.
      */
 
     public void resetContext()
     {
-        jpathContext = null;
+        jxpathContext = null;
     }
 
     /**
@@ -236,7 +236,7 @@ public class BeanContext extends GraphContext
 
     private void acquireContext()
     {
-        jpathContext = 
-            org.apache.commons.jpath.JPathContext.newContext( root );
+        jxpathContext = 
+            org.apache.commons.jxpath.JXPathContext.newContext( root );
     }
 }
