@@ -72,9 +72,11 @@ public class SetTintCommand extends GenericCommand {
         }
     }
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
+        Instance inst = getCommandInstance(file, context, parent, frameNum);
+
         // process corresponding flash def first
-        processFlashDef(file, context);
+        processFlashDef(inst, file, context);
 
         int percent = parseNumber( getParameter( context, "percent" ), 100, 100 );
         int red     = parseNumber( getParameter( context, "red" ), 0, 255 );
@@ -82,7 +84,6 @@ public class SetTintCommand extends GenericCommand {
         int blue    = parseNumber( getParameter( context, "blue" ), 0, 255 );
         //int alpha   = parseNumber( getParameter( context, "alpha" ), 255, 255 );
 
-        Instance inst = getInstance();
         CXForm cx = inst.cxform = CXForm.newIdentity(true);
 
         double perc = percent/100.0;

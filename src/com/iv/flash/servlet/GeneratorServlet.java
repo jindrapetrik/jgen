@@ -249,6 +249,16 @@ public class GeneratorServlet extends HttpServlet {
 
         FlashOutput fob = null;
 
+        /*
+        Runtime rt = Runtime.getRuntime();
+        Log.debug("free memory="+rt.freeMemory()+", total memory="+rt.totalMemory()+", free/total="+(rt.freeMemory()*100L/rt.totalMemory())+"%");
+        long cache_size = FontCache.getInstance().getSize();
+        cache_size += MediaCache.getInstance().getSize();
+        cache_size += RequestCache.getInstance().getSize();
+        cache_size += XMLCache.getInstance().getSize();
+        Log.debug("cache size="+cache_size);
+        */
+
         Log.logRB(Resource.REQUESTFROM, new Object[] {req.getRemoteHost()});
 
         // check for request cache parameters

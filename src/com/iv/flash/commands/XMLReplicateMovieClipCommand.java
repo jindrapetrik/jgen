@@ -94,20 +94,8 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
             contextList = GraphContext.sortValueList( contextList, sortby, order == 1 );
         }
 
-        // get the script to be replicated
-        String toReplicate = getParameter( context, "instancename" );
-        Instance inst = null;
-        Script template = null;
-
-        if ( toReplicate == null || toReplicate.trim().length() == 0) {
-            toReplicate = null;
-            inst = getInstance();
-            template = inst.getScript();
-        } else {
-            Script main = file.getMainScript();
-            inst = main.findInstance( toReplicate );
-            template = inst.getScript();
-        }
+        Instance inst = getCommandInstance(file, context, parent, frameNum);
+        Script template = inst.getScript();
 
         Script newScript = new Script(20);
 
@@ -134,7 +122,7 @@ public class XMLReplicateMovieClipCommand extends GenericXMLCommand {
 
         inst.setScript( newScript );
 
-        if( expand && toReplicate == null ) {
+        if( expand && !isComponent() ) {
             // create new frames if needed
             parent.getFrameAt(frameNum+totalFrames-1);
         }

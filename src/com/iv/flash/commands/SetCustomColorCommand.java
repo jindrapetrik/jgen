@@ -77,11 +77,11 @@ public class SetCustomColorCommand extends GenericCommand {
         return (percent*255)/100;
     }
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        // process corresponding flash def first
-        processFlashDef(file, context);
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
+        Instance inst = getCommandInstance(file, context, parent, frameNum);
 
-        Instance inst = getInstance();
+        // process corresponding flash def first
+        processFlashDef(inst, file, context);
 
         int percentred   = parsePercent( getParameter( context, "percentred" ) );
         int percentgreen = parsePercent( getParameter( context, "percentgreen" ) );

@@ -60,10 +60,9 @@ public class ReplaceSymbolCommand extends GenericCommand {
 
     public ReplaceSymbolCommand() {}
 
-    public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
+    public void doCommand( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
         boolean replace = getBoolParameter( context, "replace", true );
         String name = getParameter( context, "name" );
-        String toReplace = getParameter( context, "instancename" );
 
         if( replace ) {
             Script script = file.getScript(name);
@@ -73,15 +72,8 @@ public class ReplaceSymbolCommand extends GenericCommand {
             script = script.copyScript();
             file.processScript(script, context);
 
-            if ( toReplace != null) {
-                Script main = file.getMainScript();
-                Instance inst = main.findInstance( toReplace );
-                if (inst != null) {
-                    inst.setScript( script );
-                }
-            } else {
-                getInstance().setScript( script );
-            }
+            Instance inst = getCommandInstance(file, context, parent, frameNum);
+            inst.setScript( script );
         }
     }
 

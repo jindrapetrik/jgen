@@ -57,6 +57,7 @@ import java.awt.geom.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.api.*;
+import com.iv.flash.context.*;
 
 /**
  * This class represents DefineText tag.
@@ -319,6 +320,34 @@ public final class LazyText extends FlashDef implements TextBlock {
         }
     }
 
+/*    public void apply( Context context ) {
+        super.apply( context );
+        for( int i=0; i<records.size(); i++ ) {
+            Object o = records.elementAt(i);
+            if( o instanceof TextRecord ) {
+                TextRecord tr = (TextRecord) o;
+                String str = new String(tr.getText(), 0, tr.getSize());
+                String str1 = context.apply(str);
+                if( str == str1 ) continue;
+            }
+        }
+    }
+*/
+/*    protected boolean _isConstant() {
+        // the result of this method is cached in call to isConstant() (without underscore)
+        for( int i=0; i<records.size(); i++ ) {
+            Object o = records.elementAt(i);
+            if( o instanceof TextRecord ) {
+                TextRecord tr = (TextRecord) o;
+                int size = tr.getSize();
+                for( int j=0; j<size; j++ ) {
+                    if( tr.getChar(i) == '{' ) return false;
+                }
+            }
+        }
+        return true;
+    }
+*/
     public boolean isConstant() {
         return true;
     }

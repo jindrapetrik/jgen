@@ -112,7 +112,7 @@ public class GenericCommand extends FlashObject {
      *
      * @retun boolean
      */
-    public boolean getIsComponent() {
+    public boolean isComponent() {
         return isComponent;
     }
 
@@ -142,6 +142,99 @@ public class GenericCommand extends FlashObject {
 
     public void setInstance( Instance instance ) {
         this.instance = instance;
+    }
+
+    /**
+     * Returns an instance which is associated with commands modifying instances (like Replicate)
+     * <P>
+     * <OL>
+     * <LI>if this command is MX component then
+     *   <OL>
+     *     <LI>get parameter "instancename"
+     *     <LI>if this parameter is specified then search for an instance in the file with this name
+     *     <LI>if found then use it
+     *     <LI>if not found search in parent script for an instance which encloses this command.
+     *         by enclosing I mean that its bounds encloses the comamnd bounds
+     *   </OL>
+     * <LI>if this command is not an MX component then just use this command instance as an instance
+     * </OL>
+     *
+     * @param file     current flash file
+     * @param context  current context
+     * @param parent   parent script (where the command is placed)
+     * @param frameNum frame number where the command is instantiated
+     * @return the instance to which this command has to be applied
+     * @exception IVException
+     */
+    public Instance getCommandInstance( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
+        Instance inst = null;
+        if( isComponent() ) {
+            String instancename = getParameter(context, "instancename");
+            if( instancename != null ) {
+                instancename = instancename.trim();
+                if( instancename.length() != 0 ) {
+                    Script main = file.getMainScript();
+                    inst = main.findInstance(instancename);
+                }
+            }
+            if( inst == null ) {
+                // find enclosure
+
+                IVVector defs = new IVVector();
+                IVVector instances = new IVVector();
+
+                Timeline timeline = parent.getTimeline();
+                int maxFrameNum = Math.min(timeline.getFrameCount(), frameNum+1);
+                for( int i=0; i<maxFrameNum; i++ ) {
+                    Frame frame = timeline.getFrameAt(i);
+                    for( int k=0; k<frame.size(); k++ ) {
+                        FlashObject fo = frame.getFlashObjectAt(k);
+                        if( fo instanceof Instance ) {
+                            Instance myInst = (Instance) fo;
+                            int layer = myInst.depth;
+                            FlashDef def = myInst.def;
+                            if( def != null ) {
+                                defs.setElementAt(def, layer);
+                            }
+                            instances.setElementAt(myInst, layer);
+                        } else if( fo instanceof RemoveObject ) {
+                            RemoveObject ro = (RemoveObject) fo;
+                            int layer = ro.depth;
+                            defs.setElementAt(null, layer);
+                            instances.setElementAt(null, layer);
+                        }
+                    }
+                }
+
+                Point2D ptCmd = new Point2D.Double(-1024, -1024);
+                instance.matrix.transform(ptCmd, ptCmd);
+
+                int myDepth = instance.depth;   // depth of this command instance
+                for( int i=myDepth; --i>=0; ) {
+                    Instance myInst = (Instance) instances.elementAt(i);
+                    if( myInst == null ) continue;
+                    FlashDef def = (FlashDef) defs.elementAt(i);
+                    if( def == null || !(def instanceof Script) ) continue;     // ??? error
+                    Rectangle2D bounds = def.getBounds();
+                    if( bounds != null && myInst.matrix != null ) {
+                        bounds = GeomHelper.calcBounds(myInst.matrix, bounds);
+                    }
+                    if( bounds == null ) continue;
+                    if( bounds.contains(ptCmd) ) {
+                        inst = myInst;
+                        break;
+                    }
+                }
+            }
+        } else {
+            inst = instance;
+        }
+
+        if( inst == null ) {
+            throw new IVException(Resource.CMDINSTNOTFOUND, new Object[] {getCommandName()});
+        }
+
+        return inst;
     }
 
     public IVVector getParameterNames() {
@@ -374,9 +467,9 @@ public class GenericCommand extends FlashObject {
         return newText( file, msg, font, size, color, rect );
     }
 
-    protected void processFlashDef( FlashFile file, Context context ) throws IVException {
-        if( instance.def != null ) {
-            instance.def.process(file, context);
+    protected void processFlashDef( Instance inst, FlashFile file, Context context ) throws IVException {
+        if( inst.def != null ) {
+            inst.def.process(file, context);
         }
     }
 

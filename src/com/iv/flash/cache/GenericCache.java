@@ -51,6 +51,7 @@
 package com.iv.flash.cache;
 
 import com.iv.flash.api.*;
+import com.iv.flash.util.*;
 
 import java.util.*;
 
@@ -74,14 +75,14 @@ public abstract class GenericCache {
     }
 
     protected synchronized boolean addItem( CacheItem item ) {
-        //Log.log( Resource.STR, "Adding item to cache("+cacheSize+"): key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
+        //Log.debug("adding item to cache: "+getClass().getName()+", cachesize="+cacheSize+", key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
         if( !checkCacheSize( item.getSize() ) ) {
-            //Log.log( Resource.STR, "Adding item to cache("+cacheSize+") FAILED: key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
+            //Log.debug("  ... failed. cachesize="+cacheSize);
             return false;
         }
         cache.put( item.getKey(), item );
         cacheSize += item.getSize();
-        //Log.log( Resource.STR, "Adding item to cache("+cacheSize+") SUCCED: key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
+        //Log.debug("  ... succeed. cachesize="+cacheSize);
         return true;
     }
 

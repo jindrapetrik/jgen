@@ -124,6 +124,7 @@ public class Resource extends ListResourceBundle {
     public static final String SENDERROR            = "1_038";
     public static final String INLINECMDNOTFOUND    = "1_039";
     public static final String INLINECMDERROR       = "1_03a";
+    public static final String CMDINSTNOTFOUND      = "1_03b";
 
     private static final Object[][] contents = {
         {INFINITELOOP        , "Infinite loop in script processing"},
@@ -182,6 +183,7 @@ public class Resource extends ListResourceBundle {
         {JSERROR             , "JavaScript: {0}"},
         {INLINECMDNOTFOUND   , "Inline command {0} not found"},
         {INLINECMDERROR      , "Error executing inline command {0}"},
+        {CMDINSTNOTFOUND     , "Could not find an instance for command {0}. Set parameter 'instancename'."},
     };
 
     public Object[][] getContents() {
