@@ -162,7 +162,19 @@ public class GIFHelper
         int plus = 0;
         if (transparentIndex > -1)
             plus++;
-        byte[] map = new byte[colorMapSize*(3+plus) + bytePixels.length];
+        int maxpixels = bytePixels.length;
+        int falsewidth = width;
+		int added = 0;
+        if (width % 4 > 0)
+		{
+			while (falsewidth % 4 > 0)
+			{
+				falsewidth++;
+				added++;
+			}
+			maxpixels = falsewidth * height;
+		}
+        byte[] map = new byte[colorMapSize*(3+plus) + maxpixels];
         for (int i = 0; i < colorMapSize; i++)
         {
             if (transparentIndex > -1)
@@ -189,6 +201,20 @@ public class GIFHelper
                 map[(i*(3+plus))+2] = b[i];
             }
         }
+        if (width % 4 > 0)
+		{
+			byte[] tempPixels = new byte[maxpixels];
+			int idTemp = 0;
+			int idByte = 0;
+			for (int h = 0; h < height; h++)
+			{
+				for (int w = 0; w < width; w++)
+					tempPixels[idTemp++] = bytePixels[idByte++];
+				for (int i = 0; i < added; i++)
+					tempPixels[idTemp++] = 0x00;
+			}
+			bytePixels = tempPixels;
+		}
         System.arraycopy(bytePixels,0,map,(colorMapSize*(3+plus)),bytePixels.length);
         Deflater def = new Deflater();
         def.setInput(map);
