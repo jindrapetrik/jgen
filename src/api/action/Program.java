@@ -1043,8 +1043,10 @@ public final class Program extends FlashObject {
      * <P>
      * <OL>
      * <LI>Pops target off the stack. target identifies the movie clip to be dragged.
-     * <LI>Pops lockcenter off the stack. If lockcenter evaluates to a nonzero value, the center of the dragged movie clip is locked to the mouse position. Otherwise, the movie clip moves
-     *     relatively to the mouse position when the drag started.
+     * <LI>Pops lockcenter off the stack. If lockcenter evaluates to a nonzero value,
+     *     the center of the dragged movie clip is locked to the mouse position.
+     *     Otherwise, the movie clip moves relatively to the mouse position when
+     *     the drag started.
      * <LI>Pops constrain off the stack.
      * <LI>If constrain evaluates to a nonzero value:
      *     <OL>
