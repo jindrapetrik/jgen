@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,6 +50,45 @@ import java.io.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 
+/**
+ * Class defines a simple transform that can be applied to the color space of a graphic object.<BR>
+ * There are two types of transform possible:
+ * <P>
+ * 1. Multiplication Transforms<BR>
+ * 2. Addition Transforms<BR>
+ * <P>
+ * Multiplication transforms multiply the red, green, and blue components by an 8.8 fixed-point multiplication term.
+ * The fixed-point representation of 1.0 is 0x100 or 256 decimal.
+ * Therefore, the result of a multiplication operation should be divided by 256.<BR>
+ * <P>
+ * For any color (R,G,B,A) the transformed color (R', G', B', A') is calculated as follows:
+ * <P>
+ * R' = (R * RedMultTerm)    / 256<BR>
+ * G' = (G * GreenMultTerm)  / 256<BR>
+ * B' = (B * BlueMultTerm)   / 256<BR>
+ * A' = (A * AlphaMultTerm)  / 256<br>
+ * <P>
+ * Addition transforms simply add an addition term (positive or negative) to the red, green and blue components of
+ * the object being displayed.  If the result is greater than 255, the result is clamped to 255.
+ * If the result is less than zero, the result is clamped to zero.
+ * <P>
+ * For any color (R,G,B,A) the transformed color (R', G', B', A') is calculated as follows:
+ * <P>
+ * R' = max(0, min(R + RedAddTerm,    255))<BR>
+ * G' = max(0, min(G + GreenAddTerm,  255))<BR>
+ * B' = max(0, min(B + BlueAddTerm,   255))<BR>
+ * A' = max(0, min(A + AlphaAddTerm,  255))<br>
+ * <P>
+ * Addition and Multiplication transforms can be combined as below.
+ * The multiplication operation is performed first.
+ * <P>
+ * R' = max(0, min(((R * RedMultTerm)    / 256) + RedAddTerm,    255))<BR>
+ * G' = max(0, min(((G * GreenMultTerm)  / 256) + GreenAddTerm,  255))<BR>
+ * B' = max(0, min(((B * BlueMultTerm)   / 256) + BlueAddTerm,   255))<BR>
+ * A' = max(0, min(((A * AlphaMultTerm)  / 256) + AlphaAddTerm,  255))<br>
+ *
+ * @author Dmitry Skavish
+ */
 public final class CXForm extends FlashItem {
 
     private int rAdd;
@@ -64,6 +103,11 @@ public final class CXForm extends FlashItem {
 
     public CXForm() {}
 
+    /**
+     * Creates color transformation
+     *
+     * @param withAlpha if true create transformation with alpha
+     */
     public CXForm( boolean withAlpha ) {
         this.withAlpha = withAlpha;
     }
@@ -133,11 +177,13 @@ public final class CXForm extends FlashItem {
     }
 
     /**
-     * Create CXForm with reduced or increased brightness
+     * Creates CXForm with reduced or increased brightness
      *
-     * @param f value between -1.0 and 1.0<br>
-     *          from -1 to 0 - reduce brightness<br>
-     *          from 0 to 1  - increase brightness
+     * @param f         value between -1.0 and 1.0<br>
+     *                  from -1 to 0 - reduce brightness<br>
+     *                  from 0 to 1  - increase brightness
+     * @param withAlpha if true this transformation will be with alpha
+     * @return new transformation
      */
     public static CXForm newBrightness( double f, boolean withAlpha ) {
         CXForm cx = newDefault(withAlpha);
@@ -158,18 +204,24 @@ public final class CXForm extends FlashItem {
         }
         return cx;
     }
-    
+
     private void initDefault() {
         rMul = gMul = bMul = aMul = 256;
         rAdd = gAdd = bAdd = aAdd = 0;
     }
 
+    /**
+     * Creates default transformation (no tranformation at all)
+     *
+     * @param withAlpha if true then create transformation with alpha
+     * @return default transformation
+     */
     public static CXForm newDefault( boolean withAlpha ) {
         CXForm cx = new CXForm( withAlpha );
         cx.initDefault();
         return cx;
     }
-    
+
     public static CXForm parse( Parser p, boolean withAlpha ) {
         p.initBits();
         CXForm f = new CXForm();

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,33 +50,62 @@ import java.util.*;
 import com.iv.flash.util.PropertyManager;
 
 /**
- * Abstract generator context
- * contains variables with theirs values and reference to parent context
- * there is only one known implementation com.iv.flash.util.StandardContext
+ * Abstract generator context<BR>
+ * Contains variables with theirs values and reference to parent context<BR>
+ *
+ * @author Dmitry Skavish
  */
 public abstract class Context {
 
     private Context parent;
 
+    /**
+     * Sets parent context
+     *
+     * @param parent parent context
+     */
     public void setParent( Context parent ) {
         this.parent = parent;
     }
 
+    /**
+     * Returns parent context
+     *
+     * @return parent context
+     */
     public Context getParent() {
         return parent;
     }
 
+    /**
+     * Retrieves value by name
+     *
+     * @param name   name of variable, depending on property com.iv.flash.varCaseSensitive it's either case sensitive or not
+     * @return value of variable or null
+     */
     public String getValue( String name ) {
         if( !PropertyManager.varCaseSensitive ) name = name.toUpperCase();
         return _getValue( name );
     }
 
+    /**
+     * Sets value for variable
+     *
+     * @param name   name of variable
+     * @param value  value of variable
+     */
     public void setValue( String name, String value ) {}
 
     public abstract String _getValue( String name );
 
     /**
-     * Apply this context to the given string
+     * Applys this context to the given string<BR>
+     * In the given string replaces all constructions like: {variable_name}
+     * by corresponding variable's value or empty string if variable not found<BR>
+     * {{ treated as a single brace
+     *
+     * @param s      string to replace in
+     * @return string with all variables replaced by their values
      */
     public String apply( String s ) {
         if( s == null ) return s;

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,6 +51,12 @@ import java.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 
+/**
+ * Opaque RGB Color without alpha value
+ *
+ * @author Dmitry Skavish
+ * @see AlphaColor
+ */
 public class Color extends FlashItem {
 
     protected int r;
@@ -59,10 +65,22 @@ public class Color extends FlashItem {
 
     public Color() {}
 
+    /**
+     * Creates color from int
+     *
+     * @param rgb    color encoded as folows:  red<<16 | green<<8 | blue
+     */
     public Color( int rgb ) {
         setRGB( rgb );
     }
 
+    /**
+     * Creates Color from three components
+     *
+     * @param r      red
+     * @param g      green
+     * @param b      blue
+     */
     public Color( int r, int g, int b ) {
         this.r = r;
         this.g = g;
@@ -72,19 +90,28 @@ public class Color extends FlashItem {
     public int getRed() {
         return r;
     }
+
     public int getGreen() {
         return g;
     }
+
     public int getBlue() {
         return b;
     }
+
     public int getAlpha() {
         return 255;
     }
+
+    /**
+     * Returns color encoded into int
+     *
+     * @return color encoded as follows: red<<16 | green<<8 | blue
+     */
     public int getRGB() {
         return r<<16 | g<<8 | b;
     }
-    
+
     public void setRed( int r ) {
         this.r = r;
     }
@@ -95,22 +122,43 @@ public class Color extends FlashItem {
         this.b = b;
     }
 
+    /**
+     * Sets color encoded into int
+     *
+     * @param rgb   color encoded as folows:  red<<16 | green<<8 | blue
+     */
     public void setRGB( int rgb ) {
         r = (rgb&0x00ff0000)>>16;
         g = (rgb&0x0000ff00)>>8;
         b = (rgb&0x000000ff);
     }
 
+    /**
+     * Returns true or false depending on whether this object has alpha or not
+     */
+    public boolean hasAlpha() { return false; }
+
     public void write( FlashOutput fob ) {
         writeRGB( fob );
     }
 
+    /**
+     * Writes RGB color to FlashBuffer
+     *
+     * @param fob    flash buffer to write
+     */
     public void writeRGB( FlashOutput fob ) {
         fob.writeByte( r );
         fob.writeByte( g );
         fob.writeByte( b );
     }
 
+    /**
+     * Writes RGBA color to FlashBuffer<BR>
+     * Alpha is 255, i.e. color is opaque
+     *
+     * @param fob    flash buffer to write
+     */
     public void writeRGBA( FlashOutput fob ) {
         fob.writeByte( r );
         fob.writeByte( g );
@@ -122,14 +170,34 @@ public class Color extends FlashItem {
         out.println( indent+"Color: (0x"+Util.b2h(r)+",0x"+Util.b2h(g)+",0x"+Util.b2h(b)+")" );
     }
 
+    /**
+     * Parses color as RGB
+     *
+     * @param p      Parser to parse from
+     * @return always Color
+     */
     public static Color parseRGB( Parser p ) {
         return new Color(p.getUByte(),p.getUByte(),p.getUByte());
     }
 
+    /**
+     * Parses color as RGBA
+     *
+     * @param p      Parser to parse from
+     * @return always AlphaColor
+     */
     public static AlphaColor parseRGBA( Parser p ) {
         return new AlphaColor(p.getUByte(),p.getUByte(),p.getUByte(),p.getUByte());
     }
 
+    /**
+     * Parses color
+     *
+     * @param p         parser to parse from
+     * @param withAlpha if true then parse as AlphaColor<BR>
+     *                  if false then parse as Color
+     * @return Color or AlphaColor depending on parameter withAlpha
+     */
     public static Color parse( Parser p, boolean withAlpha ) {
         if( withAlpha ) return parseRGBA(p);
         return parseRGB(p);
@@ -163,6 +231,4 @@ public class Color extends FlashItem {
         return false;
     }
 
-    public boolean hasAlpha() { return false; }
-    
 }

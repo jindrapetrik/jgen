@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,31 +50,66 @@ import java.io.PrintStream;
 import com.iv.flash.util.*;
 
 /**
- * Class represents objects which can be placed on Flash timeline (usually tags) and generated back
+ * Abstract base class for flash objects which can be placed on Flash timeline (usually tags) and generated back
  *
+ * @author Dmitry Skavish
+ * @see FlashDef
+ * @see FlashItem
  */
 public abstract class FlashObject extends FlashItem {
 
+    /**
+     * Defines whether this object is constant for generator processing or not<BR>
+     * Possible values are:<BR>
+     * <UL>
+     * <LI>0 - it is not known yet whether this object is constant or not
+     * <LI>1 - this object is constant
+     * <LI>2 - this object is not a constant
+     *
+     * @see #isConstant
+     */
     private byte isConstant = (byte)0;
 
     /**
-     * Returns tag id of this object (not very useful and usable)
+     * Returns tag id of this object
+     *
+     * @return tag id of this object
+     * @see com.iv.flash.util.Tag
      */
     public abstract int getTag();
 
     /**
-     * Collects all dependencies this objects has (usually all definitions it uses)
+     * Collects all dependencies this objects has in given {@link DepsCollector}<br>
+     * For example object of {@link com.iv.flash.api.button.Button Button} class depends on objects of
+     * {@link FlashDef} class, i.e. consists of flash definitions.
+     * It means that all objects this object depends on have to generated
+     * <B>before</B> this object is generated.
+     *
+     * @param dc     collector of dependent objects
      */
     public void collectDeps( DepsCollector dc ) {}
 
     /**
      * Collects all possible fonts this object uses (if any)
+     *
+     * @param fc     fonts collector
      */
     public void collectFonts( FontsCollector fc ) {}
 
     /**
-     * Generates this object into FlashOutput, but first generates all dependencies
-     * Usually you don't want to override this method
+     * Generates this object to FlashOutput, but first generates all dependencies<br>
+     * Usually you don't need to override this method<BR>
+     * Method:<BR>
+     * <UL>
+     * <LI>collects all dependencies of this object
+     * <LI>writes these dependencies first to FlashOutput
+     * <LI>writes this object itself
+     * </UL>
+     *
+     * @param fob    buffer to write to
+     * @param dc     dependencies collector
+     * @see #write
+     * @see #collectDeps
      */
     public void generate( FlashOutput fob, DepsCollector dc ) {
         dc.startCollect();
@@ -89,21 +124,35 @@ public abstract class FlashObject extends FlashItem {
     }
 
     /**
-     * Apply given context to this object
+     * Applies given context to this object<BR>
+     * If this object is not constant ({@link #isConstant})
+     * then it may be altered by generator context if it has generator variables
+     * somewhere inside.<BR>
+     *
+     * @param context generator context to be applied to this object
      */
     public void apply( Context context ) {}
 
     /**
-     * Returns true if this object is not subject to generator substitutions or commands
+     * Returns true if this object is not subject to generator substitutions or commands<BR>
      * Override this method if you know the dynamic nature of content of your object and want
-     * to avoid unneccesary copying
+     * to avoid unneccesary copying or/and execution.<BR>
+     * Constant objects are not duplicated and are not processed by generator.<BR>
+     *
+     * @return true if object is constant
+     * @see #isConstant
      */
     protected boolean _isConstant() {
         return false;
     }
 
     /**
-     * Some sort of cache for _isConstant()
+     * Returns true if this object is not subject to generator substitutions or commands<BR>
+     * You usually don't need to override this method, this method is merely a cache for
+     * {@link #_isConstant} method.
+     *
+     * @return true if object is constant
+     * @see #isConstant
      */
     public boolean isConstant() {
         if( isConstant == (byte)0 ) {
@@ -113,8 +162,11 @@ public abstract class FlashObject extends FlashItem {
     }
 
     /**
-     * Returns bounds of the objects
-     * It's ok to return null (I mean JG will not crash, but results may be strange)
+     * Returns rectangular bounds of this object<BR>
+     * It's ok to return null if this object does not have any bounds,
+     * as for example {@link DoAction}
+     *
+     * @return bounds of this object or null
      */
     public Rect getBounds() {
         return null;

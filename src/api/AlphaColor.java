@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -52,7 +52,10 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 
 /**
- * AlphaClass class represents Color with alpha value
+ * Color with alpha value
+ *
+ * @author Dmitry Skavish
+ * @see Color
  */
 public final class AlphaColor extends Color {
 
@@ -68,14 +71,34 @@ public final class AlphaColor extends Color {
 
     public AlphaColor() {}
 
+    /**
+     * Creates AlphaColor from int
+     *
+     * @param rgba   color encoded as follows: alpha<<24 | red<<16 | green<<8 | blue
+     */
     public AlphaColor( int rgba ) {
         setRGBA( rgba );
     }
 
+    /**
+     * Creates opaque AlphaColor from three components
+     *
+     * @param r      red
+     * @param g      green
+     * @param b      blue
+     */
     public AlphaColor( int r, int g, int b ) {
         this( r, g, b, 255 );
     }
 
+    /**
+     * Creates AlphaColor from four components
+     *
+     * @param r      red
+     * @param g      green
+     * @param b      blue
+     * @param a      alpha
+     */
     public AlphaColor( int r, int g, int b, int a ) {
         super( r, g, b );
         this.a = a;
@@ -85,6 +108,11 @@ public final class AlphaColor extends Color {
         return a;
     }
 
+    /**
+     * Returns color encoded into int
+     *
+     * @return color encoded as follows: alpha<<24 | red<<16 | green<<8 | blue
+     */
     public int getRGBA() {
         return a<<24 | getRGB();
     }
@@ -92,12 +120,22 @@ public final class AlphaColor extends Color {
     public void setAlpha( int a ) {
         this.a = a;
     }
-    
+
+    /**
+     * Sets color encoded into int
+     *
+     * @param rgba   color encoded as folows:  alpha<<24 | red<<16 | green<<8 | blue
+     */
     public void setRGBA( int rgba ) {
         setRGB( rgba );
         this.a = (rgba&0xff000000)>>>24;
     }
 
+    /**
+     * Writes object into flash buffer
+     *
+     * @param fob    buffer to write
+     */
     public void write( FlashOutput fob ) {
         writeRGBA( fob );
     }
@@ -116,7 +154,9 @@ public final class AlphaColor extends Color {
     }
 
     /**
-     * Skip color without parsing
+     * Skips color without parsing
+     *
+     * @param p      parser to skip in
      */
     public static void skip( Parser p ) {
         p.skip(4);
@@ -127,6 +167,7 @@ public final class AlphaColor extends Color {
         ((AlphaColor)item).a = a;
         return item;
     }
+
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new AlphaColor(), copier );
     }
@@ -135,12 +176,23 @@ public final class AlphaColor extends Color {
         if( o instanceof AlphaColor ) {
             AlphaColor c = (AlphaColor) o;
             return r == c.r && g == c.g && b == c.b && a == c.a;
-        } else 
+        } else
             return a == 255 && super.equals( o );
     }
 
+    /**
+     * Returns true if this color has alpha<BR>
+     * Always returns true
+     *
+     * @return true
+     */
     public boolean hasAlpha() { return true; }
-    
+
+    /**
+     * Creates new AlphaColor from this one with reduced alpha component by half
+     *
+     * @return reduced color
+     */
     public AlphaColor getReducedColor() {
         double k = 0.5;
         //    return new Color( (int)(r*k), (int)(g*k), (int)(b*k), a );
@@ -149,6 +201,10 @@ public final class AlphaColor extends Color {
 
     /**
      * Returns color by name
+     *
+     * @param name   name of the color<BR>
+     *               see static initalizer
+     * @return color or null
      */
     public static AlphaColor getColor( String name ) {
         return (AlphaColor) colors.get(name.toLowerCase());

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,9 +51,37 @@ import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
 import com.iv.flash.commands.*;
 
+/**
+ * Class represents ExportAssets tag
+ * <p>
+ * The ExportAssets tag exports assets from the flash file so that other flash files
+ * can ImportAssets as linked assets.
+ * <p>
+ * ExportAssets makes repetitive portions of a flash movie or a series of flash movies
+ * available for import.  For example, ten flash movies that are all part of the same website can share an
+ * embedded custom font if one movie embeds the font and sets the font to "export".
+ * Exporting gives the font a special identifier string.  As well as sharing embedded fonts,
+ * a flash can share other symbol types (linked assets) like movie clips, buttons and sounds.
+ * <P>
+ * Objects of this class have two vectors:<BR>
+ * <ul>
+ * <li>vector of FlashDefs
+ * <li>vector of names under which these FlashDef's are exported
+ * </ul>
+ *
+ * @author Dmitry Skavish
+ * @see ImportAssets
+ */
 public class ExportAssets extends FlashObject {
 
+    /**
+     * vector of FlashDef objects (flash definitions)
+     */
     private IVVector defs;
+
+    /**
+     * vector of names of definitions (from {@link #defs} vector)
+     */
     private IVVector names;
 
     public ExportAssets() {}

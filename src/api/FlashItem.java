@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,21 +51,56 @@ import java.lang.reflect.Constructor;
 import com.iv.flash.util.*;
 
 /**
- * Superclass of all Flash entities
+ * Abstract base class for all Flash entities
+ * <P>
+ * All objects which can be parsed from swf file or generated into swf file are subclasses of this class
+ * <P>
+ * Object of this class can:<br>
+ * <UL>
+ * <LI>write itself to {@link FlashBuffer}
+ * <LI>print itself to {@link PrintStream}
+ * <LI>be copied through {@link ScriptCopier}
+ * </UL>
  *
- * Can write itself to FlashOutput
- * Can print its content to PrintStream
- * Can be copied through ScriptCopier
+ * @author Dmitry Skavish
  */
 public abstract class FlashItem {
 
+    /**
+     * Writes object to flash buffer
+     *
+     * @param fob    flash buffer to write
+     */
     public abstract void write( FlashOutput fob );
+
+    /**
+     * Prints object to {@link PrintStream}
+     *
+     * @param out    stream to print
+     * @param indent this string is printed before each line printed
+     */
     public abstract void printContent( PrintStream out, String indent );
 
+    /**
+     * Copies this flash item into empty given one through {@link ScriptCopier}<br>
+     * All subclasses of this class has to override this method if they have their own data
+     *
+     * @param item   item to copy to
+     * @param copier copier
+     * @return filled object
+     * @see #getCopy
+     */
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
         return item;
     }
 
+    /**
+     * Creates copy of this object using {@link ScriptCopier} class
+     *
+     * @param copier copier to use
+     * @return copy of this object
+     * @see #copyInto
+     */
     public FlashItem getCopy( ScriptCopier copier ) {
         try {
             Constructor c = getClass().getConstructor( new Class [] {} );

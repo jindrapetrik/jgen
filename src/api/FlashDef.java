@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -50,26 +50,52 @@ import java.io.PrintStream;
 import com.iv.flash.util.*;
 
 /**
- * Superclass for all Flash characters (definitions)
- * Definition has an id and optional name
+ * Abstract base class for all Flash definitions (characters in macromedia definition)<BR>
+ * Definition has an ID and an optional name<BR>
+ * ID is unique in the whole flash movie<BR>
+ * Set of Flash definitions defines a <B>library</B> in flash movie.
+ *
+ * @author Dmitry Skavish
+ * @see FlashItem
+ * @see FlashObject
  */
 public abstract class FlashDef extends FlashObject {
 
     private int id;
     private String name;
 
+    /**
+     * Returns ID of this definition
+     *
+     * @return definition ID
+     */
     public int getID() {
         return id;
     }
 
+    /**
+     * Sets ID to definition
+     *
+     * @param id     new ID
+     */
     public void setID( int id ) {
         this.id = id;
     }
 
+    /**
+     * Returns name of definition or null
+     *
+     * @return name of definition or null
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Sets name to definition
+     *
+     * @param name   new name
+     */
     public void setName( String name ) {
         this.name = name;
     }
