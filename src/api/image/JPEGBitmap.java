@@ -144,7 +144,7 @@ public class JPEGBitmap extends Bitmap {
         try {
             Log.log( "reEncodingJPEG", new Float(quality).toString() );
             int size = data.end-data.start;
-            InputStream is = new ByteArrayInputStream(data.buffer, data.start, size);
+            InputStream is = data.getInputStream();
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( is );
             BufferedImage image = decoder.decodeAsBufferedImage();
 

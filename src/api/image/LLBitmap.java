@@ -47,10 +47,13 @@
 package com.iv.flash.api.image;
 
 import java.io.*;
+import java.awt.image.*;
+import java.util.zip.*;
 import com.iv.flash.util.*;
 import com.iv.flash.url.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
+import com.sun.image.codec.jpeg.*;
 
 public class LLBitmap extends Bitmap {
 
@@ -166,6 +169,10 @@ public class LLBitmap extends Bitmap {
         }
     }
 
+    public boolean isAlpha() {
+        return tagCode == Tag.DEFINEBITSLOSSLESS2;
+    }
+
     public static LLBitmap newGIFBitmap( String fileName )
         throws IVException, IOException
     {
@@ -226,6 +233,26 @@ public class LLBitmap extends Bitmap {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"LossLessBitmap("+Tag.tagNames[tagCode]+"): id="+getID()+" name='"+getName()+"'");
+        out.print( indent+"  format="+(format==3?"8 bit":(format==4?"16 bit":"32 bit")) );
+        out.println( ", colorTableSize="+colorTableSize+", width="+bounds.getWidth()+", height="+bounds.getHeight() );
+
+        // print zlib data info
+/*        try {
+            InflaterInputStream zin = new InflaterInputStream( zlibData.getInputStream() );
+            FlashBuffer fob = new FlashBuffer(zin);
+            System.out.println( "size="+fob.getSize() );
+            out.println( indent+" colortable: RGB"+(isAlpha()?"A":"")+"["+(colorTableSize+1)+"]" );
+            int size = (isAlpha()?4:3)*(colorTableSize+1);
+            Util.dump(fob.getBuf(),0,size,out);
+
+            int datasize = fob.getSize()-size;
+            int width = bounds.getWidth();
+            int height = bounds.getHeight();
+            int datasize1 = ((width+3)&~0x03)*height;
+            out.println( indent+" colordata: UI8["+datasize+"] (rounded(width)*height="+datasize1+")" );
+            Util.dump(fob.getBuf(),size,datasize,out);
+        } catch( IOException e ) {
+        }*/
     }
 
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
@@ -240,5 +267,59 @@ public class LLBitmap extends Bitmap {
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new LLBitmap(), copier );
     }
+
+/*
+    public JPEGBitmap convertToJPEG( float quality ) {
+
+        if( isAlpha() ) {
+            Log.log( "str", "Alpha channel has been stripped from image during conversion to JPEG" );
+        }
+
+        InflaterInputStream zin = new InflaterInputStream( zlibData.getInputStream() );
+        FlashBuffer fob = new FlashBuffer(zin);
+
+        int width = bounds.getWidth();
+        int height = bounds.getHeight();
+        int scansize = (width+3)&~0x03;
+        int datasize = scansize*height;
+
+        int pixelsize = isAlpha()?4:3;
+        int bitsperpixel;
+
+        // if 8bit image, then get rid of color table
+        if( format == 3 ) {
+            bitsperpixel = 24;
+            //int newscansize = (width*3+3)&~0x03;
+            int newscansize = scansize*3;
+            FrashBuffer fb = new FlashBuffer(newscansize*height);
+            byte[] newtable = fb.getBuf();
+            byte[] table = fob.getBuf();
+            int dataend = fob.getSize();
+            int pos = (colorTableSize+1)*pixelsize;
+            int newpos = 0;
+            for( ; pos<dataend; pos++ ) {
+                int idx = table[pos];
+                newtable[newpos++] = table[idx];    // R
+                newtable[newpos++] = table[idx+1];  // G
+                newtable[newpos++] = table[idx+2];  // B
+            }
+            fob = fb;
+        } else if( isAlpha() ) {
+            // get rid of alpha
+        }
+
+        DataBuffer db = new DataBufferByte(fob.getBuf(), fob.getSize());
+        WritableRaster raster = Raster.createPackedRaster(db,width,height,,null);
+        Raster raster = Raster.createRaster(sm,db,null);
+
+        fob = new FlashBuffer(fob.getSize()/4);
+        OutputStream os = fob.getOutputStream();
+        JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
+        JPEGEncodeParam params = encoder.getDefaultJPEGEncodeParam(raster,colorID);
+        params.setQuality(quality,true);
+
+        encoder.encode(raster,params);
+
+    }*/
 }
 

@@ -126,15 +126,19 @@ public class FlashBuffer {
      */
     public FlashBuffer( InputStream is ) throws IOException {
         size = 0;
-        int count = is.available();
-        if( count <= 0 ) count = 4096;
-        buf = new byte[count];
-        for(;;) {
-            count = is.read(buf, size, buf.length - size);
-            if( count == -1 ) break;
-            size += count;
-            if( size == buf.length )
-                ensureCapacity(buf.length + 4096 * 4);
+        try {
+            int count = is.available();
+            if( count <= 0 ) count = 4096;
+            buf = new byte[count];
+            for(;;) {
+                count = is.read(buf, size, buf.length - size);
+                if( count == -1 ) break;
+                size += count;
+                if( size == buf.length )
+                    ensureCapacity(buf.length + 4096 * 4);
+            }
+        } finally {
+            is.close();
         }
         pos = 0;
         bitBuf = 0;
