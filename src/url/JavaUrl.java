@@ -86,7 +86,7 @@ public class JavaUrl extends IVUrl {
             return null;
         }
         Hashtable parms = new Hashtable();
-        if( idx == -1 ) return null;
+        if( idx == -1 ) return parms;
         s = s.substring(idx+1);
         StringTokenizer st = new StringTokenizer(s,"&");
         while( st.hasMoreTokens() ) {
