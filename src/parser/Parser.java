@@ -52,11 +52,7 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.util.*;
 
-public final class Parser extends Util {
-
-    // File buffer & size
-    private byte[] fileBuf;
-    private int filePos;
+public final class Parser extends FlashBuffer {
 
     private int tagStartPos;
     private int tagDataPos;
@@ -64,173 +60,18 @@ public final class Parser extends Util {
     private int tagEndPos;
     private int tagCode;
 
-    private int bitPos;
-    private int bitBuf;
-
     // file
     private FlashFile file;
 
     public Parser() {
-        filePos = 0;
-        initBits();
-    }
-
-    public int getByte() {
-        return fileBuf[filePos++];
-    }
-
-    public int getUByte() {
-        return fileBuf[filePos++] & 0xff; //getUByte(fileBuf[filePos++]); perfomance improvement
-    }
-
-    public int getWord() {
-        int r = getWord(fileBuf[filePos], fileBuf[filePos+1]);
-        filePos += 2;
-        return r;
-    }
-
-    public int getUWord() {
-        int r = getUWord(fileBuf[filePos], fileBuf[filePos+1]);
-        filePos += 2;
-        return r;
-    }
-
-    public int getDWord() {
-        int r = getDWord(fileBuf[filePos], fileBuf[filePos+1], fileBuf[filePos+2], fileBuf[filePos+3]);
-        filePos += 4;
-        return r;
-    }
-
-    public int getUDWord() {
-        int r = getUDWord(fileBuf[filePos], fileBuf[filePos+1], fileBuf[filePos+2], fileBuf[filePos+3]);
-        filePos += 4;
-        return r;
     }
 
     public boolean getBool() {
-        return (getBits(1) == 1);
+        return getBits(1) == 1;
     }
-
-    public void initBits() {
-        bitPos = 0;
-        bitBuf = 0;
-    }
-
-    public int getPos() {
-        return filePos;
-    }
-
-    public void setPos( int pos ) {
-        filePos = pos;
-    }
-
-    public byte[] getBuf() {
-        return fileBuf;
-    }
-
-    public void skip( int inc ) {
-        filePos += inc;
-    }
-
-    public void skipBits( int n ) {
-        for (;;) {
-            int s = n - bitPos;
-            if( s > 0 ) {
-                n -= bitPos;
-                // get the next buffer
-                bitBuf = getUByte();
-                bitPos = 8;
-            } else {
-                // Consume a portion of the buffer
-                s = -s;
-                bitPos = s;
-                bitBuf &= (1<<s)-1;   // mask off the consumed bits
-                break;
-            }
-        }
-    }
-
-    // !according to profiler this is probably the most time consuming operation !
-    // below there is a new version, but I did not test it thoroughly, it's about 30% percent faster
-    public int getBits( int n ) {
-        // get n bits from the stream.
-        int v = 0;
-
-        for (;;) {
-            int s = n - bitPos;
-            if( s > 0 ) {
-                // Consume the entire buffer
-                v |= bitBuf << s;
-                n -= bitPos;
-
-                // get the next buffer
-                bitBuf = getUByte();
-                bitPos = 8;
-            } else {
-                // Consume a portion of the buffer
-                s = -s;
-                v |= bitBuf >> s;
-                bitPos = s;
-                bitBuf &= (1<<s)-1;   // mask off the consumed bits
-                return v;
-            }
-        }
-    }
-
-    // new version of getBits, but I did not test it much, it's about 30% percent faster
-    public int new_getBits( int n ) {
-        // get n bits from the stream.
-        
-        int s = n-bitPos;
-        if( s > 0 ) {
-            // Consume the entire buffer
-            int v = bitBuf << s;
-            n -= bitPos;
-
-            // get the next buffer
-            if( n <= 8 ) {
-                bitBuf = getUByte();
-                bitPos = 8;
-            } else if( n <= 16 ) {
-                bitBuf = (getUByte()<<8) | getUByte();
-                bitPos = 16;
-            } else if( n <= 24 ) {
-                bitBuf = (getUByte()<<16) | (getUByte()<<8) | getUByte();
-                bitPos = 24;
-            } else {
-                bitBuf = (getUByte()<<24) | (getUByte()<<16) | (getUByte()<<8) | getUByte();
-                bitPos = 32;
-            }
-            bitPos -= n;
-            v |= bitBuf >> bitPos;
-            bitBuf &= (1<<bitPos)-1;
-            return v;
-        }
-        
-        // Consume a portion of the buffer
-        s = -s;
-        int v = bitBuf >> s;
-        bitPos = s;
-        bitBuf &= (1<<s)-1;   // mask off the consumed bits
-        return v;
-    }
-
-    public int getSBits( int n ) {
-        // get n bits from the string with sign extension.
-        // get the number as an unsigned value.
-        int v = getBits(n);
-
-        // Is the number negative?
-        if( (v & (1<<(n-1))) != 0 ) {
-            // Yes. Extend the sign.
-            v |= -1 << n;
-        }
-
-        return v;
-    }
-
+    
     public int getTag() {
-        tagStartPos = filePos;
+        tagStartPos = getPos();
         int code = getUWord();
         int length = code & 0x3f;
         code = code >> 6;
@@ -239,30 +80,11 @@ public final class Parser extends Util {
             length = getUDWord();
         }
 
-        tagDataPos = filePos;
+        tagDataPos = getPos();
         tagLength  = length;
         tagCode    = code;
         tagEndPos  = tagDataPos+length;
         return code;
-    }
-
-    public String getString() {
-        int sp = filePos;
-        while( fileBuf[filePos++] != 0 );
-        return new String( fileBuf, sp, filePos-sp-1 );
-    }
-
-    public String getString( int length ) {
-        int sp = filePos;
-        filePos += length;
-        return new String(fileBuf, sp, length);
-    }
-
-    public byte[] getBytes( int length ) {
-        byte[] ba = new byte[length];
-        System.arraycopy(fileBuf, filePos, ba, 0, length);
-        filePos += length;
-        return ba;
     }
 
     public void addDef( FlashDef def ) {
@@ -298,23 +120,21 @@ public final class Parser extends Util {
     }
 
     public FlashObject newUnknownTag() {
-        return new UnparsedTag( tagCode, fileBuf, tagStartPos, tagEndPos );
+        return new UnparsedTag( tagCode, getBuf(), tagStartPos, tagEndPos );
     }
 
     public void skipLastTag() {
-        filePos = tagEndPos;
+         setPos( tagEndPos );
     }
 
     public FlashFile getFile() {
         return file;
     }
-
+    
     /**
      * Parse input stream 
      */
     public void parseStream( InputStream is, FlashFile file ) throws IVException, IOException {
-
-        this.file = file;
 
         byte[] fileHdr = new byte[8];
 
@@ -326,20 +146,14 @@ public final class Parser extends Util {
             throw new IVException( "illegalHeader", file.getFullName() );
         }
 
-        file.setVersion( (int) fileHdr[3] );
-
         // get the file size.
-        int fileSize = getUDWord(fileHdr[4], fileHdr[5], fileHdr[6], fileHdr[7]);
+        int fileSize = Util.getUDWord(fileHdr[4], fileHdr[5], fileHdr[6], fileHdr[7]);
 
         if( fileSize < 21 ) {
             throw new IVException( "fileTooShort", file.getFullName() );
         }
 
-        try {
-            fileBuf = new byte[fileSize];
-        } catch( OutOfMemoryError e ) {
-            throw new IVException( "fileTooBig", file.getFullName() );
-        }
+        byte[] fileBuf = new byte[fileSize];
 
         // Copy the data already read from the file.
         System.arraycopy(fileHdr, 0, fileBuf, 0, 8);
@@ -352,14 +166,42 @@ public final class Parser extends Util {
         }
         is.close();
 
-        filePos = 8;
+        parseBuffer( fileBuf, file );
+    }
 
+    /**
+     * Parse FlashBuffer
+     */
+    public void parseBuffer( FlashBuffer fb, FlashFile file ) throws IVException {
+        this.file = file;
+        init( fb.getBuf(), 0 );
+        parse();
+    }
+
+    /**
+     * Parse array
+     */
+    public void parseBuffer( byte[] buffer, FlashFile file ) throws IVException {
+        this.file = file;
+        init( buffer, 0 );
+        parse();
+    }
+
+    protected void parse() throws IVException {
+
+        // get version
+        file.setVersion( (int) getByteAt(3) );
+
+        setPos(8);
+        
         // get frame size
         file.setFrameSize( Rect.parse(this) );
+        
+        // get frame rate
         file.setFrameRate( getUWord() );
 
         // parse main script
         file.setMainScript( Script.parse( this, true ) );
     }
-
+    
 }

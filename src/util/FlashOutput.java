@@ -51,7 +51,7 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.api.text.*;
 
-public class FlashOutput extends FlashOutputBuffer {
+public class FlashOutput extends FlashBuffer {
 
     // definitions caches
     private FlashItem jpegTables;

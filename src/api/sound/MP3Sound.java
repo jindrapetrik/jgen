@@ -23,19 +23,12 @@ public class MP3Sound extends Sound
 
     public static MP3Sound newMP3Sound( IVUrl url ) throws IVException, IOException 
     {
-        return newMP3Sound( url, false );
+        return newMP3Sound( Util.readUrl( url ) );
     }
     
-    /** Create MP3Sound from url and cache */
-
-    public static MP3Sound newMP3Sound( IVUrl url, boolean cache ) throws IVException, IOException 
-    {
-        return newMP3Sound( Util.readUrl( url, cache ) );
-    }
-
     /** Create MP3Sound from buffer */
 
-    public static MP3Sound newMP3Sound( FlashOutputBuffer fob ) throws IVException, IOException 
+    public static MP3Sound newMP3Sound( FlashBuffer fob ) throws IVException, IOException 
     {
         byte [] buffer;
 
@@ -46,11 +39,11 @@ public class MP3Sound extends Sound
         // Read the mp3 frames and put the into an array in memory. Must read
         // before extracting properties.
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        FlashBuffer fb = new FlashBuffer( fob.getSize() );
 
         while ( ( buffer = mp3.nextFrame() ) != null )
         {
-            out.write( buffer, 0, buffer.length );
+            fb.writeArray( buffer, 0, buffer.length );
         }
 
         MP3Sound sound = new MP3Sound();
@@ -83,12 +76,16 @@ public class MP3Sound extends Sound
         sound.delaySeek = 0;
 
         // Datamarker containing just valid MP3 frames
-
-        sound.data = new DataMarker( out.toByteArray(), 0, out.size() );
+        // no copying here!
+        sound.data = new DataMarker( fb.getBuf(), 0, fb.getSize() );
 
         return sound;
     }
 
+    public int getSize() {
+        return data.buffer.length;
+    }
+    
     /** Write MP3Sound to output buffer */
 
     public void write( FlashOutput fob ) 

@@ -241,6 +241,7 @@ public class GeneratorServlet extends HttpServlet {
                 
                 if( wrapAssets && 
                     (fileName.endsWith( ".jpg.swt" ) ||
+                     fileName.endsWith( ".png.swt" ) ||
                      fileName.endsWith( ".gif.swt" )) )
                 {
                     fob = wrapImage( fileName.substring(0, fileName.length()-4), context );
@@ -304,13 +305,13 @@ public class GeneratorServlet extends HttpServlet {
     protected FlashOutput wrapImage( String fileName, Context context ) 
         throws ServletException, IVException, IOException 
     {
-        Bitmap bitmap;
-        
-        if( fileName.endsWith( ".gif" ) ) {
-            bitmap = LLBitmap.newGIFBitmap(fileName, true);
-        } else {
-            bitmap = JPEGBitmap.newJPEGBitmap(fileName, true);
+        IVUrl url = IVUrl.newUrl(fileName);
+
+        Bitmap bitmap = (Bitmap) MediaCache.getMedia(url);
+        if( bitmap == null ) {
+            bitmap = Bitmap.newBitmap(url);
         }
+        MediaCache.addMedia(url, bitmap, bitmap.getSize(), true);
         
         int width = Util.toInt(context.getValue("width"), -1) * 20;
         int height = Util.toInt(context.getValue("height"), -1) * 20;
@@ -344,7 +345,13 @@ public class GeneratorServlet extends HttpServlet {
         Script script = new Script(1);
         script.setMain();
         
-        MP3Sound sound = MP3Sound.newMP3Sound( IVUrl.newUrl(fileName), true );
+        IVUrl url = IVUrl.newUrl(fileName);
+
+        MP3Sound sound = (MP3Sound) MediaCache.getMedia(url);
+        if( sound == null ) {
+            sound = MP3Sound.newMP3Sound( url );
+        }
+        MediaCache.addMedia(url, sound, sound.getSize(), true);
 
         // Set the delay if provided
         int delay = Util.toInt(context.getValue("delay"), 0);

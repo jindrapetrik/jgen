@@ -22,32 +22,26 @@ public class MP3SoundCommand extends GenericCommand
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException 
     {
         // Get object parameters
-    
         String filename = getParameter( context, "filename", "" );
-        
         boolean cache = getBoolParameter( context, "cache", false );
-
         boolean stream = getBoolParameter( context, "stream", false );
-
         int delay = getIntParameter( context, "delay", 0 );        
-        
         String instancename = getParameter( context, "instancename" );
 
-        // Load the MP3 
-
-        MP3Sound sound;
-		
         IVUrl url = IVUrl.newUrl( filename, file );
 
         Script script = getInstance().copyScript();
             
         if ( stream )
         {
-            SoundStreamBuilder ssb;
-
+            SoundStreamBuilder ssb = null;
             try
             {
-                ssb = SoundStreamBuilder.newSoundStreamBuilder( url, cache, file.getFrameRate() );
+                if( cache ) ssb = (SoundStreamBuilder) MediaCache.getMedia(url);
+                if( ssb == null ) {
+                    ssb = SoundStreamBuilder.newSoundStreamBuilder( url, file.getFrameRate() );
+                }
+                if( cache ) MediaCache.addMedia(url, ssb, ssb.getSize(), cache);
 
                 SoundStreamHead head = ssb.getSoundStreamHead();
 
@@ -78,18 +72,20 @@ public class MP3SoundCommand extends GenericCommand
             }
             catch( IOException e ) 
             {
-                throw new IVException( e, "errCmdFileRead", filename, "MP3Sound" );
+                throw new IVException( e, "errCmdFileRead", filename, getCommandName() );
             }
         }
         else
         {
-            try
-            {
-                sound = MP3Sound.newMP3Sound( url, cache );
-            }
-            catch( IOException e ) 
-            {
-                throw new IVException( e, "errCmdFileRead", filename, "MP3Sound" );
+            MP3Sound sound = null;
+            try {
+                if( cache ) sound = (MP3Sound) MediaCache.getMedia(url);
+                if( sound == null ) {
+                    sound = MP3Sound.newMP3Sound(url);
+                }
+                if( cache ) MediaCache.addMedia(url, sound, sound.getSize(), cache);
+            } catch( IOException e ) {
+                throw new IVException( e, "errCmdFileRead", filename, getCommandName() );
             }
         
             // Set the delay if provided

@@ -96,6 +96,10 @@ public class JPEGBitmap extends Bitmap {
         p.addDefToLibrary( jpegTablesName, tables );
     }
 
+    public int getSize() {
+        return data.buffer.length;
+    }
+    
     public Rect getBounds() {
         if( bounds != null ) return bounds;
         try {
@@ -112,31 +116,19 @@ public class JPEGBitmap extends Bitmap {
         }
     }
 
-    public static JPEGBitmap newJPEGBitmap( IVUrl url ) 
-        throws IVException, IOException 
-    {
-        return newJPEGBitmap( url, false );
-    }
-    
-    public static JPEGBitmap newJPEGBitmap( IVUrl url, boolean cache ) 
-        throws IVException, IOException 
-    {
-        return newJPEGBitmap( Util.readUrl(url, cache) );
-    }
-    
     public static JPEGBitmap newJPEGBitmap( String fileName ) 
         throws IVException, IOException 
     {
-        return newJPEGBitmap( fileName, false );
+        return newJPEGBitmap( IVUrl.newUrl(fileName));
     }
     
-    public static JPEGBitmap newJPEGBitmap( String fileName, boolean cache ) 
+    public static JPEGBitmap newJPEGBitmap( IVUrl url ) 
         throws IVException, IOException 
     {
-        return newJPEGBitmap( Util.readUrl( IVUrl.newUrl(fileName), cache) );
+        return newJPEGBitmap( Util.readUrl(url) );
     }
     
-    public static JPEGBitmap newJPEGBitmap( FlashOutputBuffer fob ) throws IVException {
+    public static JPEGBitmap newJPEGBitmap( FlashBuffer fob ) throws IVException {
         JPEGBitmap bitmap = new JPEGBitmap();
         bitmap.setTag( Tag.DEFINEBITSJPEG2 );
         DataMarker data = new DataMarker(fob.getBuf(), 0, fob.getSize());

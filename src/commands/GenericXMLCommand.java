@@ -52,6 +52,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 
 import java.io.*;
+import java.util.*;
 import javax.xml.transform.*;
 
 import org.apache.xerces.parsers.DOMParser;
@@ -62,16 +63,28 @@ import org.w3c.dom.*;
 import org.w3c.dom.traversal.*;
 import org.xml.sax.SAXException;
 
+/**
+ * Base class for most XML commands
+ */
 public class GenericXMLCommand extends GenericCommand {
 
     private String datasource;
     private String select;
     
+    /**
+     * Init common parameters of xml based commands
+     */
     protected void initParms( Context context ) throws IVException {
         datasource   = getParameter( context, "datasource" );
         select       = getParameter( context, "select" );
     }
 
+    /**
+     * Retrieve nearest parent XMLContext from contexts' stack
+     *
+     * @param context context to start searching from
+     * @return found xmlcontext or null
+     */
     protected XMLContext retrieveXMLContext( Context context ) {
         while( context != null && !(context instanceof XMLContext) ) {
             context = context.getParent();
@@ -79,6 +92,14 @@ public class GenericXMLCommand extends GenericCommand {
         return (XMLContext) context;
     }
     
+    /**
+     * Return XMLContext for this command, either by creating one from datasource parameter
+     * or returning nearest parent XMLContext or null
+     *
+     * @param file current FlashFile
+     * @param context current context for this command
+     * @return XMLContext for the command or null
+     */
     protected XMLContext getXMLContext( FlashFile file, Context context ) throws IVException {
         if( datasource != null ) {
             Node node = null;
@@ -93,6 +114,12 @@ public class GenericXMLCommand extends GenericCommand {
         return retrieveXMLContext( context );
     }
 
+    /**
+     * Select set of nodes from given XMLContext
+     *
+     * @param context given XMLContext to select from
+     * @return list of selected nodes (may be empty)
+     */
     protected NodeList select( XMLContext context ) throws IVException {
         if( select == null ) {
             select = "*";   // get all children
@@ -104,9 +131,81 @@ public class GenericXMLCommand extends GenericCommand {
         }
     }
     
-    protected XPath getXPathParameter( String name, String def ) {
+    /**
+     * Convert NodeList to ArrayList
+     */
+    protected ArrayList toArrayList( NodeList nl ) {
+        int len = nl.getLength();
+        ArrayList al = new ArrayList(len);
+        for( int i=0; i<len; i++ ) {
+            al.add( nl.item(i) );
+        }
+        return al;
+    }
+
+    /**
+     * Sort given NodeList using given XPath 'sortby' as a key
+     *
+     * @param nl NodeList to sort (sort in place)
+     * @param sortby XPath expression to sort on
+     * @param ascending if true then sort in ascending order, otherwise in descending
+     * @return sorted ArrayList
+     */
+    protected ArrayList sort( NodeList nl, XPath sortby, final boolean ascending, boolean sort ) {
+        int len = nl.getLength();
+        // create array to sort
+        ArrayList items = new ArrayList(len);
+        
+        XPathContext xpath_context = new XPathContext();
+        // evaluate keys
+        for( int i=0; i<len; i++ ) {
+            Node node = (Node) nl.item(i);
+            if( sort ) {
+                String key;
+                try {
+                    XObject xo = XMLHelper.evalXPath(xpath_context, node, sortby);
+                    key = XMLHelper.getXObjectData(xo);
+                } catch( TransformerException e ) {
+                    Log.log(e);
+                    key = "";
+                }
+                items.add( new SortListNode(node,key) );
+            } else {
+                items.add( new SortListNode(node,"") );
+            }
+        }
+        
+        if( !sort ) return items;
+        
+        // sort
+        Collections.sort( items, new java.util.Comparator() {
+                public int compare( Object o1, Object o2 ) {
+                    SortListNode i1 = (SortListNode) o1;
+                    SortListNode i2 = (SortListNode) o2;
+                    if( ascending ) {
+                        return i1.key.compareTo( i2.key );
+                    } else {
+                        return i2.key.compareTo( i1.key );
+                    }
+                }
+            }
+        );
+        
+        return items;
+    }
+    
+    /**
+     * Get command's parameter by name, substitute possible variables using given context
+     * and compile it to XPath
+     *
+     * @param context context to apply for parameter
+     * @param name name of the parameter
+     * @param def default value
+     * @return compiled XPath or null
+     */
+    protected XPath getXPathParameter( Context context, String name, String def ) {
         try {
-            String expr = getParameter( name );
+            String expr = getParameter( context, name );
             if( expr == null ) expr = def;
             if( expr == null ) return null;
             return XMLHelper.getXPath(expr);
@@ -122,7 +221,15 @@ public class GenericXMLCommand extends GenericCommand {
         }
     }
     
-    protected String getParameter( XMLContext context, XPath xpath, String def ) {
+    /**
+     * Evaluate given XPath in given XMLContext and return the result as a String
+     *
+     * @param context XMLContext to evaluate XPath in
+     * @param xpath XPath which will be executed
+     * @param def default value returned in case of any errors
+     * @return result as a string
+     */
+    protected String evalStringParameter( XMLContext context, XPath xpath, String def ) {
         try {
             XObject xo = context.eval(xpath);
             return xo.toString();
@@ -132,7 +239,15 @@ public class GenericXMLCommand extends GenericCommand {
         }
     }
     
-    protected boolean getBoolParameter( XMLContext context, XPath xpath, boolean def ) {
+    /**
+     * Evaluate given XPath in given XMLContext and return the result as a boolean
+     *
+     * @param context XMLContext to evaluate XPath in
+     * @param xpath XPath which will be executed
+     * @param def default value returned in case of any errors
+     * @return result as boolean
+     */
+    protected boolean evalBoolParameter( XMLContext context, XPath xpath, boolean def ) {
         try {
             XObject xo = context.eval(xpath);
             if( xo.getType() == XObject.CLASS_BOOLEAN ) return xo.bool();
@@ -143,11 +258,27 @@ public class GenericXMLCommand extends GenericCommand {
         }
     }
     
-    protected int getIntParameter( XMLContext context, XPath xpath, int def ) {
-        return (int) getDoubleParameter( context, xpath, def );
+    /**
+     * Evaluate given XPath in given XMLContext and return the result as a int
+     *
+     * @param context XMLContext to evaluate XPath in
+     * @param xpath XPath which will be executed
+     * @param def default value returned in case of any errors
+     * @return result as a int
+     */
+    protected int evalIntParameter( XMLContext context, XPath xpath, int def ) {
+        return (int) evalDoubleParameter( context, xpath, def );
     }
     
-    protected double getDoubleParameter( XMLContext context, XPath xpath, double def ) {
+    /**
+     * Evaluate given XPath in given XMLContext and return the result as a double
+     *
+     * @param context XMLContext to evaluate XPath in
+     * @param xpath XPath which will be executed
+     * @param def default value returned in case of any errors
+     * @return result as a double
+     */
+    protected double evalDoubleParameter( XMLContext context, XPath xpath, double def ) {
         try {
             XObject xo = context.eval(xpath);
             if( xo.getType() == XObject.CLASS_NUMBER ) return xo.num();
@@ -157,4 +288,6 @@ public class GenericXMLCommand extends GenericCommand {
             return def;
         }
     }
+    
 }
+

@@ -88,48 +88,52 @@ public class LLBitmap extends Bitmap {
 
     public void write( FlashOutput fob ) {
 
-		int tagSize = 2+1+4+((colorTableSize<0)?0:(format==3?1:(format==4?2:4)))+zlibData.length();
-		// following is a workaround for special less than 8 bits images :
-		if (format == 3)
-		{
-			if (tagSize >= 0x3f)
-				fob.writeLongTag( tagCode, tagSize );
-			else
-			{
-				fob.writeByte( 0x3f ); // does apparently mean reverse order ?
-				int tg = ( tagSize | (tagCode<<6) );
-				fob.writeByte( (byte) (tg>>8) ); // MSB first
-				fob.writeByte( (byte) (tg) ); // LSB then
-				// 3 bytes padding
-				fob.writeWord( 0 );
-				fob.writeByte( 0x00 );
-			}
-		}
-		else
-        	fob.writeTag(tagCode, tagSize);
+        int tagSize = 2+1+4+((colorTableSize<0)?0:(format==3?1:(format==4?2:4)))+zlibData.length();
+        // following is a workaround for special less than 8 bits images :
+        if (format == 3)
+        {
+            if (tagSize >= 0x3f)
+                fob.writeLongTag( tagCode, tagSize );
+            else
+            {
+                fob.writeByte( 0x3f ); // does apparently mean reverse order ?
+                int tg = ( tagSize | (tagCode<<6) );
+                fob.writeByte( (byte) (tg>>8) ); // MSB first
+                fob.writeByte( (byte) (tg) ); // LSB then
+                // 3 bytes padding
+                fob.writeWord( 0 );
+                fob.writeByte( 0x00 );
+            }
+        }
+        else
+            fob.writeTag(tagCode, tagSize);
         fob.writeDefID( this );
         fob.writeByte(format);
         fob.writeWord(getWidth());
         fob.writeWord(getHeight());
         if (colorTableSize>=0) // the colorTableSize should not be written if the color table is empty !
         {
-			switch( format ) {
-				case 3:
-					fob.writeByte( colorTableSize );
-					break;
-				/*
-				case 4:
-					fob.writeWord( colorTableSize );
-					break;
-				case 5:
-					fob.writeDWord( colorTableSize );
-					break;
-				*/
-			}
-		}
+            switch( format ) {
+                case 3:
+                    fob.writeByte( colorTableSize );
+                    break;
+                /*
+                case 4:
+                    fob.writeWord( colorTableSize );
+                    break;
+                case 5:
+                    fob.writeDWord( colorTableSize );
+                    break;
+                */
+            }
+        }
         zlibData.write(fob);
     }
 
+    public int getSize() {
+        return zlibData.buffer.length;
+    }
+    
     public Rect getBounds() { return bounds; }
     public void setBounds( Rect rect ) { this.bounds = rect; }
 
@@ -162,31 +166,19 @@ public class LLBitmap extends Bitmap {
         }
     }
 
-    public static LLBitmap newGIFBitmap( IVUrl url )
-        throws IVException, IOException
-    {
-        return newGIFBitmap( url, false );
-    }
-
-    public static LLBitmap newGIFBitmap( IVUrl url, boolean cache )
-        throws IVException, IOException
-    {
-        return newGIFBitmap( Util.readUrl(url, cache) );
-    }
-
     public static LLBitmap newGIFBitmap( String fileName )
         throws IVException, IOException
     {
-        return newGIFBitmap( fileName, false );
+        return newGIFBitmap( IVUrl.newUrl(fileName) );
     }
-
-    public static LLBitmap newGIFBitmap( String fileName, boolean cache )
+    
+    public static LLBitmap newGIFBitmap( IVUrl url )
         throws IVException, IOException
     {
-        return newGIFBitmap( Util.readUrl( IVUrl.newUrl(fileName), cache) );
+        return newGIFBitmap( Util.readUrl(url) );
     }
 
-    public static LLBitmap newGIFBitmap( FlashOutputBuffer fob ) throws IVException {
+    public static LLBitmap newGIFBitmap( FlashBuffer fob ) throws IVException {
         LLBitmap bitmap = new LLBitmap();
         try {
             GIFHelper gh = new GIFHelper();
@@ -203,31 +195,19 @@ public class LLBitmap extends Bitmap {
         return bitmap;
     }
 
-    public static LLBitmap newPNGBitmap( IVUrl url )
-        throws IVException, IOException
-    {
-        return newPNGBitmap( url, false );
-    }
-
-    public static LLBitmap newPNGBitmap( IVUrl url, boolean cache )
-        throws IVException, IOException
-    {
-        return newPNGBitmap( Util.readUrl(url, cache) );
-    }
-
     public static LLBitmap newPNGBitmap( String fileName )
         throws IVException, IOException
     {
-        return newPNGBitmap( fileName, false );
+        return newPNGBitmap( IVUrl.newUrl(fileName) );
     }
 
-    public static LLBitmap newPNGBitmap( String fileName, boolean cache )
+    public static LLBitmap newPNGBitmap( IVUrl url )
         throws IVException, IOException
     {
-        return newPNGBitmap( Util.readUrl( IVUrl.newUrl(fileName), cache) );
+        return newPNGBitmap( Util.readUrl(url) );
     }
 
-    public static LLBitmap newPNGBitmap( FlashOutputBuffer fob ) throws IVException {
+    public static LLBitmap newPNGBitmap( FlashBuffer fob ) throws IVException {
         LLBitmap bitmap = new LLBitmap();
         try {
             PNGHelper pnh = new PNGHelper();

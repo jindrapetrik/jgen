@@ -77,16 +77,7 @@ public class JGExample2 extends JGExample {
 
         Frame frame = script.newFrame();        // create new frame and add to the end of the timeline
 
-        Bitmap bitmap;
-
-        if( imagefile.toLowerCase().endsWith( ".gif" ) ) {
-            bitmap = LLBitmap.newGIFBitmap(imagefile, true);
-        } else if( imagefile.toLowerCase().endsWith( ".png" ) ) {
-			bitmap = LLBitmap.newPNGBitmap(imagefile, true);
-		} else {
-            bitmap = JPEGBitmap.newJPEGBitmap(imagefile, true);
-        }
-
+        Bitmap bitmap = Bitmap.newBitmap( imagefile );
         // create bitmap instance
         Instance inst = bitmap.newInstance();
 

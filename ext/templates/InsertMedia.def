@@ -1,0 +1,108 @@
+[Begin_Command]
+	Name						Insert Media
+	Type						1
+	Token						com.iv.flash.commands.InsertMedia
+	Resource					Generator.Rsrc
+	ResID						321
+	
+	[Value]
+		Name					File Name
+		Type					Browse
+		Token					filename
+		DValue
+		HelpString				File name of the media to insert.  An absolute or relative path, an HTTP, FTP, fgftp, fgjdbc, or fgjava URL referencing an external gif, jpeg, png, swf or swt file are valid.
+
+	[Value]
+		Name					Cache
+		Type					List
+		Token					cache
+		DValue					false
+		ValueList				false
+		ValueList				true
+		HelpString				Specifies whether media file is cached on server.
+
+	[Value]
+		Name					Scale To Fit
+		Type					List
+		Token					scale
+		DValue					true
+		ValueList				true
+		ValueList				false
+		HelpString				Specifies whether to scale the media to fit the object's bounding box. Does not reduce the size of the inserted media.
+
+	[Value]
+		Name					Scale Width To
+		Type					Number
+		Token					scalex
+		DValue					
+		HelpString				If specified the media's width will be scaled to this value.
+
+	[Value]
+		Name					Scale Height To
+		Type					Number
+		Token					scaley
+		DValue					
+		HelpString				If specified the media's height will be scaled to this value.
+
+	[Value]
+		Name					Horizontal Alignment
+		Type					List
+		Token					halign
+		DValue					left
+		ValueList				left
+		ValueList				center
+		ValueList				right
+		HelpString				Horizontal alignment for the center points of the media.
+
+	[Value]
+		Name					Vertical Alignment
+		Type					List
+		Token					valign
+		DValue					top
+		ValueList				top
+		ValueList				center
+		ValueList				bottom
+		HelpString				Vertical alignment for the center points of the media.
+
+	[Value]
+		Name					Export As
+		Type					List
+		Token					export
+		DValue					JPEG
+		ValueList				JPEG
+		ValueList				Lossless
+		HelpString				Specifies the compression method used when exporting the image to .swf format.
+
+	[Value]
+		Name					JPEG Quality
+		Type					String
+		Token					quality
+		DValue					100
+		HelpString				Specifies the quality setting for JPEG compression when exporting the image to .swf format.
+
+	[Value]
+		Name					Mask to Box
+		Type					List
+		Token					mask
+		DValue					false
+		ValueList				false
+		ValueList				true
+		HelpString				Specifies whether to crop the display. True shows only data that fits inside the object's bounding box.  False displays all data.
+
+	[Value]
+		Name					Expand Frames
+		Type					List
+		Token					expand
+		DValue					true
+		ValueList				true
+		ValueList				false
+		HelpString				Specifies whether to expand the parent timeline to accomodate all frames or to play back in one frame (only for .sw?)
+
+	[Value]
+		Name					Instance name
+		Type					String
+		Token					instancename				
+		HelpString				Identifies the instance of the object so that it can be used with actions such as Tell Target and Set Property.
+
+[End_Command]
+

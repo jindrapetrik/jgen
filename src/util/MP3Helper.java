@@ -72,9 +72,10 @@ public class MP3Helper
      *
      */
 
-    public MP3Helper( FlashOutputBuffer fob ) throws IOException, IVException
+    public MP3Helper( FlashBuffer fob ) throws IOException, IVException
     {
-        in = new ByteArrayInputStream( fob.getBuf() );
+        // this call does not copy data! (skavish 05/03/2001)
+        in = fob.getInputStream();
     }
 
     /**

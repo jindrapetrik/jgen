@@ -66,7 +66,7 @@ public final class DataMarker {
         return end-start;
     }
 
-    public void write( FlashOutputBuffer fob ) {
+    public void write( FlashBuffer fob ) {
         fob.writeArray(buffer, start, end-start);
     }
 

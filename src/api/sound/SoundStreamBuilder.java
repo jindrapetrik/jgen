@@ -32,33 +32,30 @@ public class SoundStreamBuilder
     /** Saves us the trouble of mark and reset */
 
     private byte[] firstFrameCache = null;
+    
+    /** Data size (skavish 05/03/2001) */
+    private int dataSize = 0;
 
     /** Create SoundStreamBuilder from url and frame rate */
 
     public static SoundStreamBuilder newSoundStreamBuilder( IVUrl url, int rate ) throws IOException, IVException
     {
-        return newSoundStreamBuilder( url, false, rate );
-    }
-
-    /** Create SoundStreamBuilder from url, cache, and frame rate */
-    
-    public static SoundStreamBuilder newSoundStreamBuilder( IVUrl url, boolean cache, int rate ) throws IOException, IVException
-    {
-        return newSoundStreamBuilder( Util.readUrl( url, cache ), rate );
+        return newSoundStreamBuilder( Util.readUrl( url ), rate );
     }
 
     /** Create a SoundStreamBuilder for the provided buffer and frame rate */
 
-    public static SoundStreamBuilder newSoundStreamBuilder( FlashOutputBuffer fob, int rate ) throws IOException, IVException
+    public static SoundStreamBuilder newSoundStreamBuilder( FlashBuffer fob, int rate ) throws IOException, IVException
     {
         SoundStreamBuilder o = new SoundStreamBuilder();
     
         o.mp3 = new MP3Helper( fob );
         o.frameRate = rate >> 8;
+        o.dataSize = fob.getSize();
 
         return o;
     }
-
+    
     /** Get the SoundStreamHead object for this sound */
 
     public SoundStreamHead getSoundStreamHead() throws IOException, IVException
@@ -153,6 +150,13 @@ public class SoundStreamBuilder
         o.data = new DataMarker( out.toByteArray(), 0, out.size() );
 
         return o;
+    }
+
+    /**
+     * Return data size
+     */
+    public int getSize() {
+        return dataSize;
     }
 
 }

@@ -52,6 +52,7 @@ import com.iv.flash.util.*;
 import com.iv.flash.log.*;
 
 import java.io.*;
+import java.util.*;
 
 import org.apache.xpath.*;
 import org.apache.xml.utils.*;
@@ -95,12 +96,12 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         else if( sorder.equalsIgnoreCase("ascending") ) order = 1;
         else order = 0;
         
-        halign       = getXPathParameter( "halign", "'left'" );
-        valign       = getXPathParameter( "valign", "'top'" );
-        itemspace    = getXPathParameter( "itemspace", "0" );
-        clip         = getXPathParameter( "clip", "name()" );
-        sortby       = getXPathParameter( "sortby", "'none'" );
-        itemname     = getXPathParameter( "itemname", null );
+        halign       = getXPathParameter( context, "halign", "'left'" );
+        valign       = getXPathParameter( context, "valign", "'top'" );
+        itemspace    = getXPathParameter( context, "itemspace", "0" );
+        clip         = getXPathParameter( context, "clip", "name()" );
+        sortby       = getXPathParameter( context, "sortby", "'none'" );
+        itemname     = getXPathParameter( context, "itemname", null );
     }
 
     protected Script makeList( FlashFile file, Context context, Script parent, int frameNum ) throws IVException {
@@ -116,15 +117,16 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
         Frame frame = listScript.newFrame();
         int x = STARTX, y = STARTY;
 
+        // sort items
+        ArrayList al = sort( nl, sortby, order == 1, order != 0 );
         // process datasource
         int layer = 1;
-        int num = nl.getLength();
+        int num = al.size();
         for( int i=0; i<num; i++ ) {
-            Node node = nl.item(i);
-            //System.out.println( "Node: "+node.getNodeName() );
+            Node node = ((SortListNode)al.get(i)).node;
             XMLContext myContext = new XMLContext(xcontext, node);
 
-            String clipName = getParameter( myContext, clip, "" );
+            String clipName = evalStringParameter( myContext, clip, "" );
             Script template = file.getScript(clipName);
             if( template == null ) {
                 Log.log( "cmdScriptNotFound", clipName, getCommandName() );
@@ -135,13 +137,13 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
 
                 int delta = 0;
                 if( itemspace != null ) {
-                    delta = getIntParameter( myContext, itemspace, 0 ) * 20;
+                    delta = evalIntParameter( myContext, itemspace, 0 ) * 20;
                 }
                 Matrix matrix = new Matrix();
                 matrix.translate(x,y);
                 Instance scInst = frame.addInstance(myScript, layer++, matrix, null);
                 if( itemname != null ) {
-                    scInst.name = getParameter( myContext, itemname, "item"+i );
+                    scInst.name = evalStringParameter( myContext, itemname, "item"+i );
                 }
 
                 Rect bounds = myScript.getBounds();
@@ -159,8 +161,8 @@ public class GeneralXMLListCommand extends GenericXMLCommand {
                     x += delta;
                 }
 
-                String s_halign = getParameter( myContext, halign, "left" );
-                String s_valign = getParameter( myContext, valign, "top" );
+                String s_halign = evalStringParameter( myContext, halign, "left" );
+                String s_valign = evalStringParameter( myContext, valign, "top" );
                 
                 // alignment
                 double shiftX, shiftY;

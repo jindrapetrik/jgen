@@ -70,13 +70,21 @@ public class InsertPngFileCommand extends GenericCommand {
         String instancename = getParameter( context, "instancename" );
 
         Instance inst = getInstance();
+        IVUrl url = IVUrl.newUrl(filename, file);
 
-        LLBitmap bitmap;
-		try {
-			IVUrl url = IVUrl.newUrl(filename, file);
-			bitmap = LLBitmap.newPNGBitmap(url, cache);
-		} catch( IOException e ) {
-			throw new IVException( e, "errCmdFileRead", filename, "InsertPNG" );
+        Bitmap bitmap = null;
+        try {
+            if( cache ) {
+                bitmap = (Bitmap) MediaCache.getMedia(url);
+            }
+            if( bitmap == null ) {
+                bitmap = LLBitmap.newPNGBitmap(url);
+            }
+            if( cache ) {
+                MediaCache.addMedia(url, bitmap, bitmap.getSize(), cache);
+            }
+        } catch( IOException e ) {
+            throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
         }
 
         Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );

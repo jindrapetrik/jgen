@@ -39,3 +39,4 @@ errReadingJpg,     1, Error reading JPEG stream
 errDoCmd,          1, Error occured in file '&0', movie clip '&1', frame '&2', command '&3':
 errReadingPng,     1, Error reading PNG stream
 pngInterNotSup,    1, Interlaced PNG is not supported in this version
+unsupMedia,        1, Unsupported media file '&0'

@@ -69,13 +69,21 @@ public class InsertJpegFileCommand extends GenericCommand {
         String instancename = getParameter( context, "instancename" );
 
         Instance inst = getInstance();
+        IVUrl url = IVUrl.newUrl(filename, file);
 
-        JPEGBitmap bitmap;
+        Bitmap bitmap = null;
         try {
-            IVUrl url = IVUrl.newUrl(filename, file);
-            bitmap = JPEGBitmap.newJPEGBitmap(url, cache);
+            if( cache ) {
+                bitmap = (Bitmap) MediaCache.getMedia(url);
+            }
+            if( bitmap == null ) {
+                bitmap = JPEGBitmap.newJPEGBitmap(url);
+            }
+            if( cache ) {
+                MediaCache.addMedia(url, bitmap, bitmap.getSize(), cache);
+            }
         } catch( IOException e ) {
-            throw new IVException( e, "errCmdFileRead", filename, "InsertJPEG" );
+            throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
         }
 
         Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );

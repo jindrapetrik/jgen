@@ -48,6 +48,11 @@ public abstract class Sound extends FlashDef
         return true;
     }
 
+    /**
+     * Return data size
+     */
+    public abstract int getSize();
+    
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) 
     {
         super.copyInto( item, copier );

@@ -200,7 +200,7 @@ public final class FlashFile {
         try {
             IVUrl url = IVUrl.newUrl(fileName, this);
             fileName = url.getName();
-            FlashFile file = (FlashFile) externalFiles.get(fileName);
+            FlashFile file = getExternalFile( fileName );
             if( file != null ) return file;
             // try to retrive from media cache
             file = (FlashFile) MediaCache.getMedia( fileName );
@@ -209,11 +209,36 @@ public final class FlashFile {
                 file = FlashFile.parse(fileName, is);
                 MediaCache.addMedia( url, file, file.getFileSize(), cache );
             }
-            externalFiles.put(fileName, file);
+            addExternalFile( fileName, file );
             return file;
         } catch( IOException e ) {
             throw new IVException( e, "errReadingFile", fileName );
         }
+    }
+
+    /**
+     * Adds external file to the file (if it is not here yet)
+     */
+/*    public synchronized FlashFile addExternalFile( IVUrl url, FlashBuffer fb, boolean cache ) throws IVException {
+        fileName = url.getName();
+        FlashFile file = getExternalFile( fileName );
+        if( file != null ) return file;
+        // try to retrive from media cache
+        file = (FlashFile) MediaCache.getMedia( fileName );
+        if( file == null ) {
+            file = FlashFile.parse(fileName, fb);
+            MediaCache.addMedia( url, file, file.getFileSize(), cache );
+        }
+        addExternalFile( fileName, file );
+        return file;
+    }*/
+    
+    public FlashFile getExternalFile( String filename ) {
+        return (FlashFile) externalFiles.get( filename );
+    }
+
+    public void addExternalFile( String filename, FlashFile file ) {
+        externalFiles.put( filename, file );
     }
 
     public synchronized FlashFile getDefaultSymbolFile() {
@@ -355,35 +380,29 @@ public final class FlashFile {
      * Parses Flash file
      */
     public static FlashFile parse( String fileName, InputStream is ) throws IVException {
-
-        fileName = Util.translatePath(fileName);
-        int index = fileName.lastIndexOf( Util.fileSeparator );
-        String dir, name;
-        if( index >= 0 ) {
-            dir = fileName.substring(0, index);
-            name = fileName.substring(index+1);
-        } else {
-            dir = "";
-            name = fileName;
-        }
-        FlashFile flashFile = new FlashFile();
-        flashFile.setFileName( name );
-        flashFile.setFileDir( dir );
-
+        FlashFile file = newFlashFileForParse( fileName );
+        
         try {
             Parser parser = new Parser();
-
-            parser.parseStream( is, flashFile );
-
-            return flashFile;
+            parser.parseStream( is, file );
+            return file;
         } catch( IOException e ) {
-            throw new IVException( e, "errParseTemplate", flashFile.getFullName() );
+            throw new IVException( e, "errParseTemplate", file.getFullName() );
         } finally {
             try {
                 is.close();
             } catch( Exception ee ) {}
-
         }
+    }
+
+    /**
+     * Parses Flash file
+     */
+    public static FlashFile parse( String fileName, FlashBuffer fb ) throws IVException {
+        FlashFile file = newFlashFileForParse( fileName );
+        Parser parser = new Parser();
+        parser.parseBuffer( fb, file );
+        return file;
     }
 
     public static FlashFile parse( String fileName ) throws IVException, FileNotFoundException {
@@ -411,6 +430,23 @@ public final class FlashFile {
         return file;
     }
 
+    private static FlashFile newFlashFileForParse( String fileName ) {
+        fileName = Util.translatePath(fileName);
+        int index = fileName.lastIndexOf( Util.fileSeparator );
+        String dir, name;
+        if( index >= 0 ) {
+            dir = fileName.substring(0, index);
+            name = fileName.substring(index+1);
+        } else {
+            dir = "";
+            name = fileName;
+        }
+        FlashFile flashFile = new FlashFile();
+        flashFile.setFileName( name );
+        flashFile.setFileDir( dir );
+        return flashFile;
+    }
+    
     /**
      * Copy file
      *

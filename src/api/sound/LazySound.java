@@ -84,6 +84,10 @@ public class LazySound extends Sound {
         data.write(fob);
     }
 
+    public int getSize() {
+        return data.buffer.length;
+    }
+    
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {
     
         super.copyInto( item, copier );

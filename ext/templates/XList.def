@@ -105,12 +105,10 @@
 
 	[Value]
 		Name					Sort By
-		Type					List
+		Type					String
 		Token					sortby
-		DValue					'none'
-		ValueList				'none'
-		ValueList				@sortby
-		HelpString				An xpath expression on current node returning a string to sort on (or none).
+		DValue					@sortby
+		HelpString				An xpath expression on current node returning a string to sort on.
 
 	[Value]
 		Name					Item instance name

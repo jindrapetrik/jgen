@@ -84,6 +84,11 @@ public abstract class Bitmap extends FlashDef {
     public int getHeight() { return getBounds().getHeight(); }
     
     /**
+     * Return size of the image in bytes, which it's occupied in memory
+     */
+    public abstract int getSize();
+    
+    /**
      * Create instance of this bitmap<br>
      * No scaling, no translating
      *
@@ -126,6 +131,44 @@ public abstract class Bitmap extends FlashDef {
         inst.matrix = myMatrix;
         
         return inst;
+    }
+
+    public static Bitmap newBitmap( String fileName )
+        throws IVException, IOException
+    {
+        return newBitmap( IVUrl.newUrl(fileName) );
+    }
+    
+    public static Bitmap newBitmap( IVUrl url )
+        throws IVException, IOException
+    {
+        Bitmap bitmap = newBitmap( Util.readUrl(url) );
+        if( bitmap != null ) return bitmap;
+        throw new IVException( "unsupMedia", url.getName() );
+    }
+
+    /**
+     * Create bitmap from buffer
+     * 
+     */
+    public static Bitmap newBitmap( FlashBuffer fb ) throws IVException {
+        // check the type of the bitmap
+        fb.setPos(0);
+        int b0 = fb.getUByte();
+        int b1 = fb.getUByte();
+        int b2 = fb.getUByte();
+        int b3 = fb.getUByte();
+        fb.setPos(0);
+        
+        if( b0 == 0xff && b1 == 0xd8 ) {  // jpeg: 0xff, 0xd8
+            return JPEGBitmap.newBitmap(fb);
+        } else if( b0 == 'G' && b1 == 'I' && b2 == 'F' ) {  // gif: 'GIF'
+            return LLBitmap.newGIFBitmap(fb);
+        } else if( b0 == 0x89 && b1 == 0x50 && b2 == 0x4e && b3 == 0x47 ) { // png
+            return LLBitmap.newPNGBitmap(fb);
+        } else {
+            return null;
+        }
     }
     
     protected FlashItem copyInto( FlashItem item, ScriptCopier copier ) {

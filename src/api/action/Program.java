@@ -77,13 +77,13 @@ public final class Program extends FlashObject {
     public static final int PROP_XMOUSE       = 20;
     public static final int PROP_YMOUSE       = 21;
 
-    private FlashOutputBuffer body;
+    private FlashBuffer body;
 
     public Program() {
-        body = new FlashOutputBuffer(50);
+        body = new FlashBuffer(50);
     }
 
-    protected Program( FlashOutputBuffer body ) {
+    protected Program( FlashBuffer body ) {
         this.body = body;
     }
 
@@ -91,7 +91,7 @@ public final class Program extends FlashObject {
         int bufLength = end-start;
         byte[] myBuf = new byte[bufLength];
         System.arraycopy(buf, start, myBuf, 0, bufLength);
-        body = new FlashOutputBuffer( myBuf, bufLength );
+        body = new FlashBuffer( myBuf, bufLength );
     }
 
     public int getLength() {
@@ -121,10 +121,10 @@ public final class Program extends FlashObject {
     }
 
     // resolve forward references
-    private void resolveForwardReferences( ForwardRef[] forward_refs, FlashOutputBuffer fob ) {
+    private void resolveForwardReferences( ForwardRef[] forward_refs, FlashBuffer fob ) {
         ForwardRef pred = null;
         ForwardRef cur = forward_refs[0];
-        int curPos = body.getReadingPos();
+        int curPos = getPos();
         while( cur != null ) {
             if( cur.targetOffset == curPos ) {
                 fob.writeWordAt( fob.getPos()-cur.jumpOffset-2, cur.jumpOffset );
@@ -143,13 +143,13 @@ public final class Program extends FlashObject {
 
     public void apply( Context context ) {
         int[] new_offs = new int[getLength()];
-        FlashOutputBuffer fob = new FlashOutputBuffer(getLength()+10);
+        FlashBuffer fob = new FlashBuffer(getLength()+10);
 
         ForwardRef[] forward_refs = new ForwardRef[] { null };
-        body.setReadingPos(0);
+        setPos(0);
     Loop:
         for(;;) {
-            int curPos = body.getReadingPos();
+            int curPos = getPos();
             boolean isFRef = new_offs[curPos] == -1;
             new_offs[curPos] = fob.getPos();
             if( isFRef ) resolveForwardReferences(forward_refs, fob);
@@ -157,7 +157,7 @@ public final class Program extends FlashObject {
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
             fob.writeByte(code);
-            int nextPos = body.getReadingPos()+length;
+            int nextPos = getPos()+length;
 
             switch( code ) {
                 case Actions.None:
@@ -197,19 +197,19 @@ public final class Program extends FlashObject {
                 }
                 case Actions.PushData: {
                     // quick check whether we have vars or not
-                    int start = body.getReadingPos();
+                    int start = getPos();
                     int l = length;
                     while( --l >= 0 ) {
                         if( getUByte() == '{' ) break;
                     }
                     // reset position
-                    body.setReadingPos( start );
+                    setPos( start );
                     if( l <= 0 ) { // no vars
                         fob.writeWord(length);
-                        body.copyArrayTo(fob, length);
+                        body.getTo(fob, length);
                     } else { // probably some vars, let's parse fair
-                        FlashOutputBuffer fb = new FlashOutputBuffer( length+5 );
-                        while( body.getReadingPos() < nextPos ) {
+                        FlashBuffer fb = new FlashBuffer( length+5 );
+                        while( getPos() < nextPos ) {
                             int type = getUByte();
                             fb.writeByte( type );
                             switch( type ) {
@@ -229,7 +229,7 @@ public final class Program extends FlashObject {
                                     // since we don't know what is this it's safer to skip everything
                                     // it has to be investigated further
                                     // after this while loop will break !
-                                    body.copyArrayTo(fb, nextPos-body.getReadingPos());
+                                    body.getTo(fb, nextPos-getPos());
                                     break;
                             }
                         }
@@ -242,7 +242,7 @@ public final class Program extends FlashObject {
                 case Actions.Jump: {
                     fob.writeWord(2);
                     int offset = getWord();
-                    int target_off = body.getReadingPos()+offset;
+                    int target_off = getPos()+offset;
                     if( offset <= 0 ) {
                         int new_off = new_offs[target_off] - (fob.getPos()+2);  // has to be negative
                         fob.writeWord(new_off);
@@ -295,7 +295,7 @@ public final class Program extends FlashObject {
                     fob.writeWord(num);
                     for( int i=0; i<num; i++ ) fob.writeStringZ(getString());
                     int codesize = getUWord();
-                    int target_off = body.getReadingPos()+codesize;
+                    int target_off = getPos()+codesize;
                     new_offs[target_off] = -1;  // mark this offset as having forward reference (just for optimization)
                     addForwardRef( forward_refs, new ForwardRef( fob.getPos(), target_off ) );
                     fob.skip(2);
@@ -304,11 +304,11 @@ public final class Program extends FlashObject {
                 default:
                     if( hasLength ) {
                         fob.writeWord(length);
-                        body.copyArrayTo(fob, length);
+                        body.getTo(fob, length);
                     }
                     break;
             }
-            body.setReadingPos(nextPos);
+            setPos(nextPos);
         }
         body = fob;
     }
@@ -331,6 +331,12 @@ public final class Program extends FlashObject {
     public final int getUDWord() {
         return body.getUDWord();
     }
+    public final int getPos() { 
+        return body.getPos(); 
+    }
+    public final void setPos( int pos ) {
+        body.setPos(pos);
+    }
 
     public void write( FlashOutput fob ) {
         fob.writeFOB( body );
@@ -338,14 +344,14 @@ public final class Program extends FlashObject {
 
     public void printContent( PrintStream out, String indent ) {
         out.println( indent+"Actions: " );
-        body.setReadingPos(0);
+        setPos(0);
 
         for(;;) {
-            int offset = body.getReadingPos();
+            int offset = getPos();
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
-            int nextPos = body.getReadingPos()+length;
+            int nextPos = getPos()+length;
 
             out.print( indent+"   "+Util.w2h(offset)+": "+Actions.getActionName(code)+"  " );
             switch( code ) {
@@ -395,7 +401,7 @@ public final class Program extends FlashObject {
                 case Actions.JumpIfTrue:
                 case Actions.Jump: {
                     int off = getWord();
-                    out.println( "offset="+off+" (goto "+Util.w2h(body.getReadingPos()+off)+")" );
+                    out.println( "offset="+off+" (goto "+Util.w2h(getPos()+off)+")" );
                     break;
                 }
                 case Actions.GotoExpression:
@@ -421,7 +427,7 @@ public final class Program extends FlashObject {
                         if( i != num-1 ) out.print( ", " );
                     }
                     int codesize = getUWord();
-                    out.println( " ) codesize="+codesize+" (until "+Util.w2h(body.getReadingPos()+codesize)+")" );
+                    out.println( " ) codesize="+codesize+" (until "+Util.w2h(getPos()+codesize)+")" );
                     break;
                 }
                 case Actions.With:
@@ -432,17 +438,17 @@ public final class Program extends FlashObject {
                     out.println();
                     break;
             }
-            body.setReadingPos(nextPos);
+            setPos(nextPos);
         }
     }
 
     protected boolean _isConstant() {
-        body.setReadingPos(0);
+        setPos(0);
         for(;;) {
             int code = getUByte();
             boolean hasLength = (code&0x80) != 0;
             int length = hasLength? getUWord(): 0;
-            int pos = body.getReadingPos();
+            int pos = getPos();
 
             switch( code ) {
                 case Actions.None:
@@ -476,7 +482,7 @@ public final class Program extends FlashObject {
                     if( Util.hasVar(getString()) ) return false;
                     break;
             }
-            body.setReadingPos( pos+length );
+            setPos( pos+length );
         }
     }
 
