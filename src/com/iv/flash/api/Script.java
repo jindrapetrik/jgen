@@ -244,7 +244,7 @@ public final class Script extends FlashDef {
      * @param p      parser
      * @param isMain true if script to be parsed is main
      * @return new parsed script
-     * @exception IVException
+     * @throws IVException when parsing errors occur
      */
     public static Script parse( Parser p, boolean isMain ) throws IVException {
         int objID = -1;
@@ -516,11 +516,11 @@ public final class Script extends FlashDef {
     }
 
     /**
-     * Removes global commands from this script which have to appear
-     * only once in a file. For example: MovieSetCommand
-     * <p>
-     * Usually all templates loaded into another one need to have these global
-     * commands stripped out
+     * Removes global commands from this script which have to appear only once in a file. For
+     * example: MovieSetCommand
+     * <p/>
+     * Usually all templates loaded into another one need to have these global commands stripped
+     * out
      */
     public void removeFileDepGlobalCommands() {
         if( gl_commands == null ) return;
@@ -535,11 +535,10 @@ public final class Script extends FlashDef {
 
     /**
      * Finds nested script's instance by name
-     * <P>
-     * Searches instance of a script in this script
-     * and in all nested scripts by instance's name.
+     * <p/>
+     * Searches instance of a script in this script and in all nested scripts by instance's name.
      *
-     * @param name   name of the instance to be searched
+     * @param name name of the instance to be searched
      * @return found Script or null
      */
     public Instance findInstance( String name ) {
@@ -564,7 +563,10 @@ public final class Script extends FlashDef {
      *
      * @param file    file to be used when processing this script
      * @param context context to be used when processing this script
-     * @exception IVException
+     * @throws IVException when errors during processing
+     * @see Timeline#process(FlashFile file,Context context)
+     * @see GenericCommand#doCommand(FlashFile file,Context context,Script parent,int frame)
+     * @see Timeline#doCommand(FlashFile file,Context context,Script parent)
      */
     public void process( FlashFile file, Context context ) throws IVException {
         FakeContext fakeContext;
@@ -607,13 +609,13 @@ public final class Script extends FlashDef {
 
     /**
      * Appends specified script to the end of this script
-     * <p>
-     * Removes all hanging instances of this script, i.e. for every instance
-     * which is still on the timeline by the of this script put RemoveObject
-     * tag in the last frame of the timeline. Then adds all frames of the specified
-     * script to the end of this one.
+     * <p/>
+     * Removes all hanging instances of this script, i.e. for every instance which is still on the
+     * timeline by the of this script put RemoveObject tag in the last frame of the timeline. Then
+     * adds all frames of the specified script to the end of this one.
      *
-     * @param sc     script to be appended
+     * @param sc script to be appended
+     * @see Frame#append(Frame f)
      */
     public void appendScript( Script sc ) {
         Timeline scTm = sc.getTimeline();
@@ -632,11 +634,12 @@ public final class Script extends FlashDef {
 
     /**
      * Removes all hanging instances of the timeline in the specified frame
-     * <p>
-     * Traverses this script and for every hanging instance (instance which is
-     * still on the timeline by the last frame) puts RemoveObject tag in the specified frame.
+     * <p/>
+     * Traverses this script and for every hanging instance (instance which is still on the timeline
+     * by the last frame) puts RemoveObject tag in the specified frame.
      *
      * @param lastFrame frame to put RemoveObject tags in
+     * @see Frame#removeInstance(int depth)
      */
     public void removeAllInstances( Frame lastFrame ) {
         IVVector layers = getOccupiedLayers();
@@ -649,10 +652,11 @@ public final class Script extends FlashDef {
 
     /**
      * Calculates bounds of this script
-     * <p>
+     * <p/>
      * Takes masks into account too
      *
      * @return bounds of this script
+     * @see GeomHelper#calcBounds(AffineTransform m,Rectangle2D src)
      */
     public Rectangle2D getBounds() {
         Rectangle2D rect = null;
@@ -720,16 +724,16 @@ public final class Script extends FlashDef {
 
     /**
      * Reserves specified number of layers beginning from the specified one
-     * <p>
-     * Traverses the timeline and moves all the instances which are on layers
-     * greater than the specified one by the specified number.
-     * <P>
-     * For example if we have instances A, B, C, D on layers 2,3,4,5,
-     * then if we call reserveLayers(3,2) we will have:
-     * A on 2, B on 5, C on 6, D on 7, so there will be two available layers depths: 3 and 4.
+     * <p/>
+     * Traverses the timeline and moves all the instances which are on layers greater than the
+     * specified one by the specified number.
+     * <p/>
+     * For example if we have instances A, B, C, D on layers 2,3,4,5, then if we call
+     * reserveLayers(3,2) we will have: A on 2, B on 5, C on 6, D on 7, so there will be two
+     * available layers depths: 3 and 4.
      *
-     * @param from   reserve layers beginning from this one
-     * @param num    number of layers to be reserved
+     * @param from reserve layers beginning from this one
+     * @param num  number of layers to be reserved
      * @return 'from' layer
      */
     public int reserveLayers( int from, int num ) {
@@ -776,7 +780,7 @@ public final class Script extends FlashDef {
     /**
      * Creates interpolation of the two specified matrixes
      *
-     * @param t      coefficient of the interpolation [0..1]
+     * @param t           coefficient of the interpolation [0..1]
      * @param startMatrix first matrix
      * @param endMatrix   second matrix
      * @return interpolation of the two specified matrixes
@@ -799,14 +803,14 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def        symbol to be tweened
-     * @param layer      layer on which to place the symbol and do the tweening
-     * @param startFrame start frame
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param startFrame  start frame
      * @param startMatrix start transformation matrix
-     * @param startCXF   start color matrix (optional)
-     * @param endFrame   end frame (included)
-     * @param endMatrix  end transformation matrix
-     * @param endCXF     end color matrix (optional)
+     * @param startCXF    start color matrix (optional)
+     * @param endFrame    end frame (included)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
      * @return last frame
      */
     public Frame addTweening( FlashDef def, int layer,
@@ -819,14 +823,14 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def        symbol to be tweened
-     * @param layer      layer on which to place the symbol and do the tweening
-     * @param startFrame start frame
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param startFrame  start frame
      * @param startMatrix start transformation matrix
-     * @param startCXF   start color matrix (optional)
-     * @param endFrame   end frame (included)
-     * @param endMatrix  end transformation matrix
-     * @param endCXF     end color matrix (optional)
+     * @param startCXF    start color matrix (optional)
+     * @param endFrame    end frame (included)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer,
@@ -839,16 +843,15 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def        symbol to be tweened
-     * @param layer      layer on which to place the symbol and do the tweening
-     * @param startFrame start frame
-     * @param startMatrix
-     *                   start transformation matrix
-     * @param startCXF   start color matrix (optional)
-     * @param endFrame   end frame (included)
-     * @param endMatrix  end transformation matrix
-     * @param endCXF     end color matrix (optional)
-     * @param name       instance name
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param startFrame  start frame
+     * @param startMatrix start transformation matrix
+     * @param startCXF    start color matrix (optional)
+     * @param endFrame    end frame (included)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
+     * @param name        instance name
      * @return last frame
      */
     public Frame addTweening( FlashDef def, int layer,
@@ -861,16 +864,15 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def       symbol to be tweened
-     * @param layer     layer on which to place the symbol and do the tweening
-     * @param startFrame start frame
-     * @param startMatrix
-     *                   start transformation matrix
-     * @param startCXF   start color matrix (optional)
-     * @param endFrame   end frame (included)
-     * @param endMatrix  end transformation matrix
-     * @param endCXF     end color matrix (optional)
-     * @param name       instance name
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param startFrame  start frame
+     * @param startMatrix start transformation matrix
+     * @param startCXF    start color matrix (optional)
+     * @param endFrame    end frame (included)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
+     * @param name        instance name
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer,
@@ -883,14 +885,14 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def       symbol to be tweened
-     * @param layer     layer on which to place the symbol and do the tweening
-     * @param frame     first frame to start the tweening
-     * @param num       number of frames for the tweening (in addition to the first frame)
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param frame       first frame to start the tweening
+     * @param num         number of frames for the tweening (in addition to the first frame)
      * @param startMatrix start transformation matrix
-     * @param startCXF  start color matrix (optional)
-     * @param endMatrix end transformation matrix
-     * @param endCXF    end color matrix (optional)
+     * @param startCXF    start color matrix (optional)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
      * @return last frame
      */
     public Frame addTweening( FlashDef def, int layer, Frame frame, int num,
@@ -902,14 +904,14 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def       symbol to be tweened
-     * @param layer     layer on which to place the symbol and do the tweening
-     * @param frame     first frame to start the tweening
-     * @param num       number of frames for the tweening (in addition to the first frame)
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param frame       first frame to start the tweening
+     * @param num         number of frames for the tweening (in addition to the first frame)
      * @param startMatrix start transformation matrix
-     * @param startCXF  start color matrix (optional)
-     * @param endMatrix end transformation matrix
-     * @param endCXF    end color matrix (optional)
+     * @param startCXF    start color matrix (optional)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
      * @return last frame
      */
     public Frame addBiTweening( FlashDef def, int layer, Frame frame, int num,
@@ -921,16 +923,19 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def       symbol to be tweened
-     * @param layer     layer on which to place the symbol and do the tweening
-     * @param frame     first frame to start the tweening
-     * @param num       number of frames for the tweening (in addition to the first frame)
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param frame       first frame to start the tweening
+     * @param num         number of frames for the tweening (in addition to the first frame)
      * @param startMatrix start transformation matrix
-     * @param startCXF  start color matrix (optional)
-     * @param endMatrix end transformation matrix
-     * @param endCXF    end color matrix (optional)
-     * @param name      instance name (optional), is set on first instance
+     * @param startCXF    start color matrix (optional)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
+     * @param name        instance name (optional), is set on first instance
      * @return last frame
+     * @see CXForm#interpolate(double t,CXForm c1,CXForm c2)
+     * @see Script#interpolate(double t,AffineTransform startMatrix,AffineTransform endMatrix)
+     * @see Frame#addInstance(FlashDef def,int depth,AffineTransform matrix,CXForm cxform,String name)
      */
     public Frame addTweening( FlashDef def, int layer, Frame frame, int num,
                               AffineTransform startMatrix, CXForm startCXF,
@@ -955,18 +960,20 @@ public final class Script extends FlashDef {
     /**
      * Adds simple motion and color tweening to this script
      *
-     * @param def       symbol to be tweened
-     * @param layer     layer on which to place the symbol and do the tweening
-     * @param frame     first frame to start the tweening
-     * @param num       number of frames for the tweening (in addition to the first frame)
-     * @param startMatrix
-     *                  start transformation matrix
-     * @param startCXF  start color matrix (optional)
-     * @param endMatrix end transformation matrix
-     * @param endCXF    end color matrix (optional)
-     * @param name      instance name (optional), is set on first instance
-     * @param isOut     direction of easing
+     * @param def         symbol to be tweened
+     * @param layer       layer on which to place the symbol and do the tweening
+     * @param frame       first frame to start the tweening
+     * @param num         number of frames for the tweening (in addition to the first frame)
+     * @param startMatrix start transformation matrix
+     * @param startCXF    start color matrix (optional)
+     * @param endMatrix   end transformation matrix
+     * @param endCXF      end color matrix (optional)
+     * @param name        instance name (optional), is set on first instance
+     * @param isOut       direction of easing
      * @return last frame
+     * @see CXForm#interpolate(double t,CXForm c1,CXForm c2)
+     * @see Script#interpolate(double t,AffineTransform startMatrix,AffineTransform endMatrix)
+     * @see Frame#addInstance(FlashDef def,int depth,AffineTransform matrix,CXForm cxform,String name)
      */
     public Frame addBiTweening( FlashDef def, int layer, Frame frame, int num,
                                 AffineTransform startMatrix, CXForm startCXF,
@@ -992,7 +999,9 @@ public final class Script extends FlashDef {
     /**
      * Fades out everything on the timeline during the specified number of frames
      *
-     * @param num    number of frames
+     * @param num number of frames
+     * @see CXForm#interpolate(double t,CXForm c1,CXForm c2)
+     * @see CXForm#newAlpha(int alpha)
      */
     public void fadeOut( int num ) {
         IVVector layers = getOccupiedLayers();
@@ -1076,6 +1085,7 @@ public final class Script extends FlashDef {
      * Creates new frame and adds it to the end of the timeline
      *
      * @return new added frame
+     * @see Timeline#newFrame
      */
     public Frame newFrame() {
         return timeline.newFrame();
@@ -1085,11 +1095,16 @@ public final class Script extends FlashDef {
      * Returns last frame of this script
      *
      * @return last frame of this script
+     * @see Timeline#getFrameAt(int index)
+     * @see Script#getFrameCount
      */
     public Frame getLastFrame() {
         return timeline.getFrameAt(getFrameCount() - 1);
     }
 
+    /**
+     * @see Timeline#isConstant
+     */
     public boolean isConstant() {
         return timeline.isConstant();
     }
@@ -1114,6 +1129,9 @@ public final class Script extends FlashDef {
         return copyInto(new Script(), copier);
     }
 
+    /**
+     * @see Timeline#collectDeps(DepsCollector dc)
+     */
     public void collectDeps( DepsCollector dc ) {
         //System.out.println( "Script.collectDeps" );
         timeline.collectDeps(dc);
@@ -1144,7 +1162,8 @@ public final class Script extends FlashDef {
     /**
      * Merges the same fonts into one
      *
-     * @param fonts  vector of fonts (FontDefs)
+     * @param fonts vector of fonts (FontDefs)
+     * @see FontDef#mergeFonts(Font f1,Font f2)
      */
     protected static void mergeFonts( IVVector fonts ) {
         // vector of Object[] {(String)font_key, (IVVector) text_blocks}

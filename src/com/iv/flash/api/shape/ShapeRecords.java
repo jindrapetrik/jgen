@@ -124,9 +124,9 @@ public class ShapeRecords extends FlashItem {
      * Draws curve record.<p>
      * All coordinates are in twixels.
      *
-     * @param anchor0 first anchor point
+     * @param anchor1 first anchor point
      * @param control control point
-     * @param anchor1 second anchor point
+     * @param anchor2 second anchor point
      */
     public void drawCurve( Point2D anchor1, Point2D control, Point2D anchor2 ) {
         drawCurve((int) anchor1.getX(), (int) anchor1.getY(),
