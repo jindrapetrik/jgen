@@ -95,8 +95,9 @@ public final class Generator {
             if( args[i].equals("-help") ) {
                 help();
             } else if( args[i].equals("-log") ) {
-                Log.setLogToFile();
-                logInit = true;
+                err("Option -log is deprecated, please use -log4j instead");
+                //Log.setLogToFile();
+                //logInit = true;
             } else if( args[i].equals("-log4j") ) {
                 logInit = true;
             } else if( args[i].equals("-compress") ) {
@@ -113,12 +114,12 @@ public final class Generator {
                     err("Unknown verbose level "+level);
                     Log.setInfoLevel();
                 }
-            } else if( preview && args[i].equals("-logfile") ) {
+            /*} else if( preview && args[i].equals("-logfile") ) {
                 if( i == l ) err( "Log file is not specified" );
                 String logFileName = args[++i];
                 new File(logFileName).delete();
                 Log.setLogToFile(logFileName);
-                logInit = true;
+                logInit = true;*/
             } else if( preview && args[i].equals("-d") ) {
                 if( i == l ) err( "Debug level is not specified" );
                 i++;    // ignore
@@ -272,7 +273,7 @@ public final class Generator {
 
     public static void help() {
         System.err.println( "JGenerator Version "+Util.getVersion() );
-        System.err.println( "Copyright (c) Dmitry Skavish, 2000-2002. All rights reserved." );
+        System.err.println( "Copyright (c) JZox, Inc. 2000-2002. All rights reserved." );
         System.err.println( "" );
         System.err.println( "Usage: jgenerate [options] <filename.swt>" );
         System.err.println( "" );
@@ -285,10 +286,10 @@ public final class Generator {
         System.err.println( "    -setenv2 <url>         specifies flash environment (Name1,Name2... or XML)" );
         System.err.println( "    -encoding <encoding>   specifies default encoding of all datasources" );
         System.err.println( "    -dump <filename>       dump template content into specified file" );
-        System.err.println( "    -log                   redirects output to system log file" );
-        System.err.println( "    -logfile <filename>    redirects output to specified log file" );
+        //System.err.println( "    -log                   redirects output to system log file" );
+        //System.err.println( "    -logfile <filename>    redirects output to specified log file" );
+        System.err.println( "    -log4j                 use log4j configuration for output" );
         System.err.println( "    -verbose <level>       verbose level: fatal, error, warn, info, debug" );
-        System.err.println( "    -log4j                 lets log4j perform default initialization" );
         System.err.println( "    -time                  print processing time" );
         System.err.println( "    -compress              compress output (Flash MX)" );
         System.err.println( "    -help                  displays usage text" );

@@ -92,6 +92,8 @@ public class MultipleUrlsReader implements LineReader {
         current++;
         if( current >= urls.size() ) return null;
         changeCurrent();
+        // skip first line which is a title !!!
+        readLine();
         return readLine();
     }
 

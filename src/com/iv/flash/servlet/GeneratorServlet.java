@@ -68,6 +68,9 @@ import com.iv.flash.api.image.*;
 import com.iv.flash.api.sound.*;
 import com.iv.flash.context.*;
 
+import org.apache.log4j.*;
+import org.apache.log4j.spi.*;
+
 /**
  * Generator servlet
  * processes http requests from clients
@@ -99,13 +102,6 @@ public class GeneratorServlet extends HttpServlet {
         String propFileName = getInitParameter("com.iv.flash.propertiesFile");
 
         Util.init(installDir, propFileName);
-
-        /* do not set log to file, let log4j initialize itself, either by:
-            - getting value of log4j.configuration property as url of properties file
-                or
-            - gettting resource /log4j.properties
-         */
-         //Log.setLogToFile();
 
         // initialize stat manager
         StatManager.init();

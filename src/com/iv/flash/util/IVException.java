@@ -142,15 +142,18 @@ public class IVException extends Exception {
 
     public String getMessage() {
         if( message == null ) {
-            String ourMsg = bundle==null? Log.getMessage(key, parms): Log.getMessage(bundle, key, parms);
             StringBuffer msg = new StringBuffer();
-            if (ourMsg != null) {
-                msg.append(ourMsg);
+            String ourMsg = "";
+            if( key != null ) {
+                ourMsg = bundle==null? Log.getMessage(key, parms): Log.getMessage(bundle, key, parms);
+                if( ourMsg != null ) {
+                    msg.append(ourMsg);
+                }
             }
-            if (getCause() != null) {
+            if( getCause() != null ) {
                 String causeMsg = getCause().getMessage();
-                if (causeMsg != null) {
-                    if (ourMsg != null) {
+                if( causeMsg != null ) {
+                    if( ourMsg != null ) {
                         msg.append("\n\t-> ");
                     }
                     msg.append(causeMsg);

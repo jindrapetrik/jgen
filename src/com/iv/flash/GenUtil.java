@@ -61,9 +61,9 @@ import com.iv.flash.context.*;
 /**
  * @deprecated It is now prefered to use the API directly since it has gotten
  *             easier to use, and supports more advanced features. This class
- *             only provides an interface to the most basic capabilities of 
+ *             only provides an interface to the most basic capabilities of
  *             JGenerator.
- * 
+ *
  * The class provides high-level API to the JGenerator<br>
  * <br>
  * Usage:<br>
@@ -155,9 +155,7 @@ public final class GenUtil {
      */
     public static void init( String installDir, boolean logToFile ) {
         Util.init(installDir);
-        if( logToFile ) {
-            Log.setLogToFile();
-        } else {
+        if( !logToFile ) {
             Log.setLogToConsole();
         }
     }

@@ -57,6 +57,7 @@ import java.util.*;
 
 import org.apache.log4j.*;
 import org.apache.log4j.spi.*;
+import org.apache.log4j.helpers.*;
 
 /**
  * Logger
@@ -74,6 +75,15 @@ import org.apache.log4j.spi.*;
  * this class's log method it will call corresponding log4j method based
  * on the first character of the message key, otherwise you can call any of
  * log4j methods directly or using new Log methods with the same signature.
+ * <P>
+ * The default initialization procedure:
+ * <UL>
+ * <LI>get property com.iv.flash.log4j.configuration from iv.property file
+ * <LI>if it exists and contains valid url or file name (either relative to jgen home or absolute)
+ * then use this url to initialize log4j (it can be either xml or property based configuration)
+ * <LI>if the property does not exist or is not valid then use standard log4 initialization procedure,
+ * i.e. read system property log4j.configuration etc
+ * </UL>
  *
  * @author Dmitry Skavish
  */
@@ -86,6 +96,27 @@ public class Log {
     private static final String consolePattern = "%r [%p] - %m%n";
 
     static {
+
+        String log4j_conf = PropertyManager.getProperty("com.iv.flash.log4j.configuration");
+
+        if( log4j_conf != null ) {
+            URL url = null;
+            try {
+                url = new URL(log4j_conf);
+            } catch( MalformedURLException e ) {
+                File file = Util.getSysFile(log4j_conf);
+                try {
+                    url = file.toURL();
+                } catch( MalformedURLException ee ) {
+                }
+            }
+
+            // configure log4j
+            if( url != null ) {
+                OptionConverter.selectAndConfigure(url, null, LogManager.getLoggerRepository());
+            }
+        }
+
         logger = Logger.getLogger("com.iv.flash.Generator");
         logger.setResourceBundle(Resource.getInstance());
     }
@@ -123,19 +154,21 @@ public class Log {
      * <P>
      * File specified in property com.iv.flash.logFile
      *
+     * @deprecated logging system is configured now using log4j configuration file
      */
-    public static void setLogToFile() {
+ /*   public static void setLogToFile() {
         String fileName = PropertyManager.getProperty("com.iv.flash.logFile", "logs/generator.log");
         File file = Util.getSysFile(fileName);
         fileName = file.getAbsolutePath();
         setLogToFile(fileName);
     }
-
+*/
     /**
      * Sets log to the specified file
      *
+     * @deprecated logging system is configured now using log4j configuration file
      */
-    public static void setLogToFile( String fileName ) {
+/*    public static void setLogToFile( String fileName ) {
         try {
             logger.removeAllAppenders();
             logger.addAppender(new FileAppender(new PatternLayout(filePattern), fileName, true));
@@ -144,7 +177,7 @@ public class Log {
             log(e);
         }
     }
-
+*/
     /**
      * Logs IVException
      * <P>

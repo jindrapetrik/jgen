@@ -99,7 +99,7 @@ public class XMLContextImpl extends XMLContext {
         try {
             String value = XPath.evalString(path, node);
 
-            if( value != null /*&& !isUndefined( xo )*/ ) {
+            if( value != null && value.length() > 0 /*&& !isUndefined( xo )*/ ) {
                 return value;
             }
         } catch( com.caucho.xpath.XPathException e ) {

@@ -76,11 +76,13 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @exception Exception
      */
     public Iterator selectNodeList(String expr, Node node) throws TransformerException {
+        //final NodeList list = XPathAPI.selectNodeList(node, expr);
         final NodeList list = XPathHelper.selectNodeList(new XPathContext(), node, expr);
+        final int n = list.getLength();
         return new Iterator() {
                 int cur = 0;
                 public boolean hasNext() {
-                    return cur < list.getLength();
+                    return cur < n;
                 }
                 public Object next() {
                     if( !hasNext() ) throw new NoSuchElementException();
@@ -100,6 +102,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      * @exception Exception
      */
     public Node selectSingleNode(String expr, Node node) throws TransformerException {
+        //return XPathAPI.selectSingleNode(node, expr);
         return XPathHelper.selectSingleNode(new XPathContext(), node, expr);
     }
 }

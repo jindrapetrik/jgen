@@ -77,6 +77,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      */
     public Iterator selectNodeList(String expr, Node node) throws TransformerException {
         try {
+            //com.iv.flash.util.Log.info("selectNodeList("+expr+", node="+node.getNodeName()+")");
             return XPath.select(expr, node);
         } catch( XPathException e ) {
             throw new TransformerException(e);
@@ -93,6 +94,7 @@ public class XPathProcessorImpl implements XPathProcessor {
      */
     public Node selectSingleNode(String expr, Node node) throws TransformerException {
         try {
+            //com.iv.flash.util.Log.info("selectSingleNode("+expr+", node="+node.getNodeName()+")");
             Iterator it = XPath.select(expr, node);
             if( it.hasNext() ) return (Node) it.next();
             return null;

@@ -100,24 +100,27 @@ public class XMLContextImpl extends XMLContext {
     public String getValue( String path ) {
         // Evaluate the XPath in this context
 
-        //System.out.println( "XMLContext.getValue("+path+")" );
+        //System.out.println( "XMLContext(node="+node.getNodeName()+").getValue("+path+")" );
         try {
-            XObject xo = eval( path );
+            XObject xo = XPathHelper.evalXPath(xpathContext, node, path);
 
-            if( xo != null && ! isUndefined( xo ) ) {
-                String res =  XPathHelper.getXObjectData( xo );
-                //System.out.println( "res='"+res+"'" );
+            //System.out.println("xo class: "+xo.getClass().getName());
+            String res = XPathHelper.getXObjectData(xo); //xo.toString();
+            if( res != null ) {
+                //System.out.println("   res='"+res+"'" );
                 return res;
             }
         } catch( TransformerException e ) {
+            // Log.log(e);
             // ignore this exception, it usually means that it is not an
             // xpath, but just a variable
         } catch( Exception e ) {
             Log.logRB(e);
         }
 
+        //System.out.println("   (node="+node.getNodeName()+") go to parent with "+path+"" );
         String res = getValueFromParent( path );
-        //System.out.println( "res from parent='"+res+"'" );
+        //System.out.println( "   res from parent='"+res+"'" );
         return res;
     }
 
@@ -132,20 +135,19 @@ public class XMLContextImpl extends XMLContext {
     public List getValueList( String path ) {
         // Evaluate the path into an XObject
 
-        XObject xo;
-
+        //System.out.println( "XMLContext.getValueList("+path+")" );
         try {
-            xo = eval(path);
+            //NodeList nlist = XPathAPI.selectNodeList(node, path);
+            NodeList nlist = XPathHelper.selectNodeList(xpathContext, node, path);
 
-            // If the path evaluated to a nodeset, fill a list with those nodes
-
-            if ( xo != null && xo.getType() == XObject.CLASS_NODESET ) {
-                ArrayList list = new ArrayList();
-                NodeIterator iter = xo.nodeset();
-                Node n;
-
-                while ( ( n = iter.nextNode() ) != null ) {
-                    list.add( new XMLContextImpl( this, n ) );
+            int l = nlist.getLength();
+            if( l > 0 ) {
+                ArrayList list = new ArrayList(l);
+                //System.out.println("   items ("+l+"):");
+                for( int i=0; i<l; i++ ) {
+                    Node node = nlist.item(i);
+                    //System.out.println("     node: "+node.getNodeName());
+                    list.add( new XMLContextImpl( this, node ) );
                 }
 
                 return list;
@@ -172,12 +174,13 @@ public class XMLContextImpl extends XMLContext {
      * @return result of XPath execution
      * @exception TransformerException
      */
-    private XObject eval( String expr ) throws TransformerException {
+/*    private XObject eval( String expr ) throws TransformerException {
+        //XObject xo = XPathAPI.eval(node, expr);
+        //System.out.println("XMLContext.eval("+node.getNodeName()+", "+expr+", type="+xo.getTypeString()+")=bebe");
         XPath xpath = XPathHelper.getXPath(node, expr);
-
         return eval( xpath );
     }
-
+*/
     /**
      * Executes specified XPath in this context or nearest xml parent.
      *
@@ -185,12 +188,12 @@ public class XMLContextImpl extends XMLContext {
      * @return result of xpath execution
      * @exception TransformerException
      */
-    private XObject eval( XPath xpath ) throws TransformerException {
+/*    private XObject eval( XPath xpath ) throws TransformerException {
         XObject xo = XPathHelper.evalXPath( xpathContext, node, xpath );
 
         return isUndefined( xo ) ? null : xo;
     }
-
+*/
     /**
      * Check whether the specified XObject undefined or not.
      *
@@ -198,12 +201,19 @@ public class XMLContextImpl extends XMLContext {
      * @return true if specified xobject is undefined
      * @exception TransformerException
      */
-    private boolean isUndefined( XObject xo ) throws TransformerException {
+/*    private boolean isUndefined( XObject xo ) throws TransformerException {
         if( xo == null ) return true;
         int type = xo.getType();
 
+        System.out.println("isUndefined(type="+xo.getTypeString()+")="+xo);
+        if( type == XObject.CLASS_NODESET )
+            System.out.println("  length="+XPathHelper.getNodeList(xo).getLength());
+        //return type == XObject.CLASS_UNKNOWN;
         return ( type == XObject.CLASS_UNKNOWN ||
                  ( type == XObject.CLASS_NODESET
-                   && XPathHelper.getNodeList( xo ).getLength() == 0 ) );
-    }
+                   && XPathHelper.getNodeList(xo).getLength() == 0 ) );
+        return ( type == XObject.CLASS_UNKNOWN ||
+                 ( type == XObject.CLASS_NODESET
+                   && xo.nodeset().nextNode() == null ) );
+    }*/
 }

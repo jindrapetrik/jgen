@@ -87,19 +87,27 @@ import org.xml.sax.InputSource;
  */
 public class XPathHelper {
 
-    private static XMLPrefixResolver defaultResolver = new XMLPrefixResolver();
     private static Hashtable xpaths = new Hashtable();
+    private static Hashtable prefix_resolvers = new Hashtable();
 
-    public static PrefixResolver getPrefixResolver( Node node ) {
-        // Create an object to resolve namespace prefixes.
-        // XPath namespaces are resolved from the input context node's document element
-        // if it is a root node, or else the current context node (for lack of a better
-        // resolution space, given the simplicity of this sample code).
-        /*PrefixResolverDefault prefixResolver = new PrefixResolverDefault(
-          (node.getNodeType() == Node.DOCUMENT_NODE)
-          ? ((Document) node).getDocumentElement() : node);
-        return prefixResolver;*/
-        return defaultResolver;
+    public synchronized static PrefixResolver getPrefixResolver( Node node ) {
+        if( prefix_resolvers.size() > 300 ) prefix_resolvers.clear();
+
+        PrefixResolver pr = (PrefixResolver) prefix_resolvers.get(node);
+        if( pr == null ) {
+            // Create an object to resolve namespace prefixes.
+            // XPath namespaces are resolved from the input context node's document element
+            // if it is a root node, or else the current context node (for lack of a better
+            // resolution space, given the simplicity of this sample code).
+            pr = new PrefixResolverDefault(
+                        (node.getNodeType() == Node.DOCUMENT_NODE)?
+                            ((Document) node).getDocumentElement() :
+                            node
+                );
+            prefix_resolvers.put(node, pr);
+        }
+
+        return pr;
     }
 
     /**
@@ -114,10 +122,13 @@ public class XPathHelper {
      * @exception TransformerException
      */
     public synchronized static XPath getXPath( Node node, String expr ) throws TransformerException {
+        if( xpaths.size() > 300 ) xpaths.clear();
+
         XPath xpath = (XPath) xpaths.get( expr );
-        if( xpath != null ) return xpath;
-        xpath = new XPath(expr, null, getPrefixResolver(node), XPath.SELECT, null);
-        xpaths.put( expr, xpath );
+        if( xpath == null ) {
+            xpath = new XPath(expr, null, getPrefixResolver(node), XPath.SELECT, null);
+            xpaths.put( expr, xpath );
+        }
         return xpath;
     }
 
@@ -148,7 +159,11 @@ public class XPathHelper {
     public static XObject evalXPath( XPathContext xpathContext, Node node, XPath xpath )
         throws TransformerException
     {
-        return xpath.execute(xpathContext, node, getPrefixResolver(node));
+        // Execute the XPath, and have it return the result
+        // return xpath.execute(xpathSupport, contextNode, prefixResolver);
+        int ctxtNode = xpathContext.getDTMHandleFromNode(node);
+
+        return xpath.execute(xpathContext, ctxtNode, getPrefixResolver(node));
     }
 
     /**
@@ -224,10 +239,6 @@ public class XPathHelper {
      */
     public static NodeList getNodeList( XObject xo ) throws TransformerException {
         return xo.nodelist();
-        //NodeSet nodeset = xo.mutableNodeset();
-//        if( !nodeset.getShouldCacheNodes() )
-//            nodeset.setShouldCacheNodes(true);
-        //return (NodeList) nodeset;
     }
 
     /**
@@ -261,40 +272,40 @@ public class XPathHelper {
     }
 
     public static String getXObjectData( XObject xo ) {
-        /*switch( xo.getType() ) {
+        switch( xo.getType() ) {
+            case XObject.CLASS_UNKNOWN:
+                return null;
             case XObject.CLASS_BOOLEAN:
             case XObject.CLASS_STRING:
             case XObject.CLASS_NULL:
             case XObject.CLASS_NUMBER:
-            case XObject.CLASS_UNKNOWN:
             case XObject.CLASS_UNRESOLVEDVARIABLE:
             case XObject.CLASS_RTREEFRAG:
                 return xo.toString();
                 //break;
             case XObject.CLASS_NODESET:
                 try {
-                    NodeIterator ni = xo.nodeset();
+                    NodeList nl = xo.nodelist();
                     StringBuffer sb = new StringBuffer();
-                    Node node;
-                    while( (node=ni.nextNode()) != null ) {
-                        getNodeData(node, sb);
-                        //sb.append(node.toString());
+                    int l = nl.getLength();
+                    if( l == 0 ) return null;
+                    for( int i=0; i<l; i++ ) {
+                        Node node = nl.item(i);
+                        sb.append(getNodeData(node));
                     }
                     return sb.toString();
-                    //return xo.str();
                 } catch( javax.xml.transform.TransformerException e ) {
                 }
-        }*/
-        return xo.toString();
+        }
+        return null;
+        //return xo.toString();
     }
 
-/*
     public static void getNodeData(Node node, StringBuffer buf) {
-
         switch( node.getNodeType() ) {
-            case Node.DOCUMENT_FRAGMENT_NODE :
-            case Node.DOCUMENT_NODE :
-            case Node.ELEMENT_NODE :
+            case Node.DOCUMENT_FRAGMENT_NODE:
+            case Node.DOCUMENT_NODE:
+            case Node.ELEMENT_NODE:
                 {
                     for( Node child = node.getFirstChild(); null != child;
                        child = child.getNextSibling() ) {
@@ -323,6 +334,5 @@ public class XPathHelper {
                 break;
         }
     }
-*/
 }
 
