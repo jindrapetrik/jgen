@@ -32,10 +32,20 @@
         <pathelement location="${junit.jar}"/>
     </path>
 
+    <!-- Fileset that determines what parts of source are built -->
+
+    <fileset id="source" dir="${src.dir}">
+    
+        <exclude name="servlet/**" unless="build.includes.servlet"/>
+        
+        <exclude name="**/*Test.class" unless="build.includes.tests"/>
+        
+    </fileset>
+
     <!-- =================================================================== -->
     <!-- Prepares the build directories                                      -->
     <!-- =================================================================== -->
-    
+
     <target name="prepare">
     
         <mkdir dir="${build.dir}"/>
@@ -56,45 +66,71 @@
         <mkdir dir="${build.src}"/>
         
         <copy todir="${build.src}/com/iv/flash">
-        
-            <fileset dir="${src.dir}"/>
-        
+            <fileset refid="source"/>
         </copy>
         
+    </target>
+
+    <!-- Special targets to make developing with and IDE easier -->
+
+    <target name="prepare.ide.src" depends="prepare">
+    
+        <copy todir="ide-src/com/iv/flash">
+            <fileset dir="${src.dir}" includes="**/*.java"/>
+        </copy>
+        
+    </target>
+    
+    <target name="restore.ide.src" depends="prepare">
+    
+        <copy todir="${src.dir}">
+            <fileset dir="ide-src/com/iv/flash" includes="**/*.java"/>
+        </copy>
+
     </target>
 
     <!-- =================================================================== -->
     <!-- Compile entire source tree                                          -->
     <!-- =================================================================== -->
     
-    <target name="compile" depends="prepare, prepare.src, compile.base, compile.servlet"/>
+    <target name="compile" depends="prepare, prepare.src">
+
+        <javac srcdir="${build.src}" 
+               destdir="${build.classes}"
+               debug="${debug}"
+               deprecation="${deprecation}"
+               optimize="${optimize}">
+            <classpath refid="classpath"/>
+        </javac>
+
+    </target>
+
+    <!-- =================================================================== -->
+    <!-- Runs the unit tests - Broken                                        -->
+    <!-- =================================================================== -->
+
+    <!--
     
-    <target name="compile.base">
-
-        <javac srcdir="${build.src}" 
-               destdir="${build.classes}"
-               includes="**/*.java"
-               excludes="com/iv/flash/servlet/**"
-               debug="${debug}"
-               deprecation="${deprecation}"
-               optimize="${optimize}">
-            <classpath refid="classpath"/>
-        </javac>
-
+    <target name="unittests" depends="compile">
+        <junit printsummary="true">
+            <classpath>
+                <path refid="classpath"/>
+                <pathelement path="${build.classes}"/>
+            </classpath>
+            <formatter type="plain"/>
+            <sysproperty key="com.iv.flash.installDir" value="${jgen.home}"/>
+            <batchtest>
+                <fileset dir="${build.classes}">
+                    <include name="**/*Test.class" />
+                    <exclude name="**/RaceTest.class"/>
+                    <exclude name="**/SiteTest.class"/>
+                </fileset>
+            </batchtest>
+        </junit>
     </target>
 
-    <target name="compile.servlet" if="build.includes.servlet">
+    -->
 
-        <javac srcdir="${build.src}" 
-               destdir="${build.classes}"
-               includes="com/iv/flash/servlet/**"
-               debug="${debug}"
-               deprecation="${deprecation}"
-               optimize="${optimize}">
-            <classpath refid="classpath"/>
-        </javac>
-
-    </target>
     <!-- =================================================================== -->
     <!-- Creates the JAR                                                     -->
     <!-- =================================================================== -->
