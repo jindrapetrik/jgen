@@ -63,7 +63,7 @@ import java.io.PrintStream;
  *
  * @author Dmitry Skavish
  */
-public final class TextField extends FlashDef {
+public final class TextField extends FlashDef implements TextBlock {
 
     public static final int HASLAYOUT = 0x2000;
     public static final int NOSELECT = 0x1000;
@@ -111,9 +111,9 @@ public final class TextField extends FlashDef {
         this.font = font;
         this.height = height;
         this.color = color;
-        if( font != null ) flags = HASFONT;
-        if( color != null ) flags |= HASTEXTCOLOR;
-        if( initText != null ) flags |= HASTEXT;
+        if (font != null) flags = HASFONT;
+        if (color != null) flags |= HASTEXTCOLOR;
+        if (initText != null) flags |= HASTEXT;
     }
 
     /**
@@ -132,7 +132,7 @@ public final class TextField extends FlashDef {
      */
     public void setMaxLength( int maxlength ) {
         this.maxlength = maxlength;
-        if( maxlength>=0 )
+        if (maxlength >= 0)
             flags |= HASMAXLENGTH;
         else
             flags &= ~HASMAXLENGTH;
@@ -147,7 +147,7 @@ public final class TextField extends FlashDef {
     public void setFont( Font font, int height ) {
         this.font = font;
         this.height = height;
-        if( font != null )
+        if (font != null)
             flags |= HASFONT;
         else
             flags &= ~HASFONT;
@@ -205,7 +205,7 @@ public final class TextField extends FlashDef {
      */
     public void setInitText( String initText ) {
         this.initText = initText;
-        if( initText != null )
+        if (initText != null)
             flags |= HASTEXT;
         else
             flags &= ~HASTEXT;
@@ -314,7 +314,7 @@ public final class TextField extends FlashDef {
      */
     public void setColor( AlphaColor color ) {
         this.color = color;
-        if( color != null )
+        if (color != null)
             flags |= HASTEXTCOLOR;
         else
             flags &= ~HASTEXTCOLOR;
@@ -343,20 +343,20 @@ public final class TextField extends FlashDef {
         // get flags
         int flags = o.flags = p.getUWord();
 
-        if( (flags&HASFONT) != 0 ) {
+        if ((flags&HASFONT) != 0) {
             o.font = ((FontDef) p.getDef(p.getUWord())).getFont();
             o.height = p.getUWord();
         }
 
-        if( (flags&HASTEXTCOLOR) != 0 ) {
+        if ((flags&HASTEXTCOLOR) != 0) {
             o.color = Color.parseRGBA(p);
         }
 
-        if( (flags&HASMAXLENGTH) != 0 ) {
+        if ((flags&HASMAXLENGTH) != 0) {
             o.maxlength = p.getUWord();
         }
 
-        if( (flags&HASLAYOUT) != 0 ) {
+        if ((flags&HASLAYOUT) != 0) {
             o.align = p.getUByte();
             o.leftmargin = p.getUWord();
             o.rightmargin = p.getUWord();
@@ -366,24 +366,60 @@ public final class TextField extends FlashDef {
 
         o.varName = p.getStringEncoded();
 
-        if( (flags&HASTEXT) != 0 ) {
+        if ((flags&HASTEXT) != 0) {
             o.initText = p.getStringEncoded();
         }
 
         return o;
     }
 
+    // ------------------------------------------------------- //
+    //                 TextBlock implementation                //
+    /**
+     * Layouts this text.
+     * <p>
+     * Does nothing, because the text is already laid out.
+     */
+    public void layout() {
+    }
+
+    /**
+     * Returns vector of {@link TextRecord}s from this text
+     * of specified font.
+     *
+     * @param font   font of text records to be returned
+     * @return text records of specified font
+     */
+    public IVVector getTextRecords( Font font ) {
+        return null;
+    }
+
+    /**
+     * Updates records' font.
+     * <P>
+     * Changes one specified font into another in all records.
+     * In text records also updates indexes.
+     *
+     * @param old_font old font
+     * @param new_font new font
+     */
+    public void changeFont( Font old_font, Font new_font ) {
+        if (font == old_font)
+            setFont(new_font, getHeight());
+    }
+    // - - - -
+
     public void collectDeps( DepsCollector dc ) {
-        if( (flags&HASFONT) != 0 ) {
+        if ((flags&HASFONT) != 0) {
             dc.addDep(font);
         }
     }
 
     public void collectFonts( FontsCollector fc ) {
-        if( (flags&HASFONT) != 0 ) {
-            FontDef fdef = fc.addFont(font, null);
-            if( (flags&USEOUTLINES) != 0 ) {
-                if( !PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText) ) {
+        if ((flags&HASFONT) != 0) {
+            FontDef fdef = fc.addFont(font, this);
+            if ((flags&USEOUTLINES) != 0) {
+                if (!PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText)) {
                     fdef.setWriteLayout(true);
                     fdef.setWriteAllChars(true);    // we don't know what characters will be needed, so we direct to write all
                 }
@@ -392,7 +428,7 @@ public final class TextField extends FlashDef {
     }
 
     public void write( FlashOutput fob ) {
-        if( (flags&USEOUTLINES) != 0 && PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText) ) {
+        if ((flags&USEOUTLINES) != 0 && PropertyManager.mxLibraryFontID.equalsIgnoreCase(initText)) {
             int start = fob.getPos();     // save for tag
             fob.skip(2);
             fob.writeDefID(this);
@@ -409,20 +445,20 @@ public final class TextField extends FlashDef {
             fob.write(bounds);
             fob.writeWord(flags);
 
-            if( (flags&HASFONT) != 0 ) {
+            if ((flags&HASFONT) != 0) {
                 fob.writeFontID(font);
                 fob.writeWord(height);
             }
 
-            if( (flags&HASTEXTCOLOR) != 0 ) {
+            if ((flags&HASTEXTCOLOR) != 0) {
                 color.write(fob);
             }
 
-            if( (flags&HASMAXLENGTH) != 0 ) {
+            if ((flags&HASMAXLENGTH) != 0) {
                 fob.writeWord(maxlength);
             }
 
-            if( (flags&HASLAYOUT) != 0 ) {
+            if ((flags&HASLAYOUT) != 0) {
                 fob.writeByte(align);
                 fob.writeWord(leftmargin);
                 fob.writeWord(rightmargin);
@@ -432,7 +468,7 @@ public final class TextField extends FlashDef {
 
             fob.writeStringZEncoded(varName);
 
-            if( (flags&HASTEXT) != 0 ) {
+            if ((flags&HASTEXT) != 0) {
                 fob.writeStringZEncoded(initText);
             }
 
@@ -445,19 +481,19 @@ public final class TextField extends FlashDef {
         out.println(indent + "TextField: id=" + getID() + ", flags=" + Util.w2h(flags));
         out.println(indent + "    " + bounds);
 
-        if( (flags&HASFONT) != 0 ) {
+        if ((flags&HASFONT) != 0) {
             out.println(indent + "    font=" + font.getFontName() + " height=" + height);
         }
 
-        if( (flags&HASTEXTCOLOR) != 0 ) {
+        if ((flags&HASTEXTCOLOR) != 0) {
             color.printContent(out, indent + "    ");
         }
 
-        if( (flags&HASMAXLENGTH) != 0 ) {
+        if ((flags&HASMAXLENGTH) != 0) {
             out.println(indent + "    maxlength=" + maxlength);
         }
 
-        if( (flags&HASLAYOUT) != 0 ) {
+        if ((flags&HASLAYOUT) != 0) {
             out.println(indent + "    align=" + align);
             out.println(indent + "    leftmargin=" + leftmargin);
             out.println(indent + "    rightmargin=" + rightmargin);
@@ -467,7 +503,7 @@ public final class TextField extends FlashDef {
 
         out.println(indent + "    varName='" + varName + "'");
 
-        if( (flags&HASTEXT) != 0 ) {
+        if ((flags&HASTEXT) != 0) {
             out.println(indent + "    initText='" + initText + "'");
         }
     }

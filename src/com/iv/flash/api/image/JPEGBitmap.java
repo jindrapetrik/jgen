@@ -90,7 +90,7 @@ public class JPEGBitmap extends Bitmap {
         o.data = new DataMarker(p.getBuf(), p.getPos(), p.getTagEndPos());
         o.readyToGen = true;
         o.tagCode = p.getTagCode();
-        if( o.tagCode == Tag.DEFINEBITS ) {
+        if (o.tagCode == Tag.DEFINEBITS) {
             o.jpegTables = p.getDefFromLibrary(jpegTablesName);
         }
         return o;
@@ -108,15 +108,15 @@ public class JPEGBitmap extends Bitmap {
     }
 
     public Rectangle2D getBounds() {
-        if( bounds != null ) return bounds;
+        if (bounds != null) return bounds;
         parseData();
         return bounds;
     }
 
     public void collectDeps( DepsCollector dc ) {
-        if( jpegTables != null ) {
-            dc.addDep(jpegTables);
-        }
+//        if( jpegTables != null ) {
+//            dc.addDep(jpegTables);
+//        }
     }
 
     public static JPEGBitmap newJPEGBitmap( String fileName )
@@ -143,7 +143,7 @@ public class JPEGBitmap extends Bitmap {
         bounds = GeomHelper.newRectangle(0, 0, info.width, info.height);
 
         // check if it's not progressive jpeg or gray
-        if( info.type == 0 && info.num_comps == 3 ) {
+        if (info.type == 0 && info.num_comps == 3) {
             readyToGen = true;
         } else {
             readyToGen = false;
@@ -168,7 +168,7 @@ public class JPEGBitmap extends Bitmap {
 
             info = JPEGHelper.getInfo(data.buffer, data.start, data.end);
             // Need to color convert from greyscale to RGB
-            if( info.num_comps != 3 ) {
+            if (info.num_comps != 3) {
                 ColorConvertOp op = new ColorConvertOp(image.getColorModel().getColorSpace(),
                                                        ColorSpace.getInstance(ColorSpace.CS_LINEAR_RGB), null);
                 image = op.filter(image, null);
@@ -188,7 +188,7 @@ public class JPEGBitmap extends Bitmap {
             data.end = fob.getSize();
             data.start = 0;
             readyToGen = true;
-        } catch( IOException e ) {
+        } catch (IOException e) {
             Log.log(e);
         }
     }
@@ -224,7 +224,7 @@ public class JPEGBitmap extends Bitmap {
             data.end = fob.getSize();
             data.start = 0;
             readyToGen = true;
-        } catch( IOException e ) {
+        } catch (IOException e) {
             Log.log(e);
         }
     }
@@ -240,12 +240,20 @@ public class JPEGBitmap extends Bitmap {
     }
 */
     public void write( FlashOutput fob ) {
-        if( !readyToGen ) {
+        if (!readyToGen) {
             processImage(.75f);
         }
-        fob.writeTag(tagCode, 2 + data.length());
-        fob.writeDefID(this);
-        data.write(fob);
+        if (tagCode == Tag.DEFINEBITS && jpegTables != null) {
+            fob.writeTag(Tag.DEFINEBITSJPEG2,
+                         2 + data.length() + ((JPEGTables) jpegTables).data.length());
+            fob.writeDefID(this);
+            ((JPEGTables) jpegTables).data.write(fob);
+            data.write(fob);
+        } else {
+            fob.writeTag(tagCode, 2 + data.length());
+            fob.writeDefID(this);
+            data.write(fob);
+        }
     }
 
     public void printContent( PrintStream out, String indent ) {
@@ -287,7 +295,7 @@ public class JPEGBitmap extends Bitmap {
 
     private static class JPEGTables extends FlashDef {
 
-        DataMarker data;
+        public DataMarker data;
 
         public JPEGTables() {
         }
@@ -305,6 +313,5 @@ public class JPEGBitmap extends Bitmap {
             data.write(fob);
         }
     }
-
 }
 
