@@ -56,7 +56,6 @@ public class SetEnvironment2Command extends GenericCommand {
 
     public SetEnvironment2Command() {}
 
-
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String datasource = getParameter( context, "datasource" );
         if( datasource != null ) {

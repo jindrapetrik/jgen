@@ -54,8 +54,8 @@ import java.io.*;
 
 public class GeneralListCommand extends GenericCommand {
 
-    public static final int STARTX = 20;
-    public static final int STARTY = 20;
+    public static final int STARTX = 0;     // 20
+    public static final int STARTY = 0;     // 20
 
     protected String  datasource;
     protected String  halign;

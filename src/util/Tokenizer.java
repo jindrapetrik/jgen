@@ -79,7 +79,7 @@ public final class Tokenizer {
             quotes = false;
             start = cur;
         }
-        int end = cur;
+        int end;
 
     mainLoop:
         for(;;) {
@@ -117,8 +117,7 @@ public final class Tokenizer {
         }
 
         // trimming
-        while( start < end && line.charAt(start) == ' ' ) start++;
-        while( start < end && line.charAt(end) == ' ' ) end--;
+        while( start < end && line.charAt(end-1) == ' ' ) end--;
         
         return line.substring(start, end);
     }

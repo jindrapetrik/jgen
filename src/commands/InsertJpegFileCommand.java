@@ -62,7 +62,7 @@ public class InsertJpegFileCommand extends GenericCommand {
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String filename = getParameter( context, "filename", "" );
-        String scale = getParameter( context, "scale", "false" );
+        boolean scale = getBoolParameter( context, "scale", false );
         //    String export = context.apply( getParameter("export","JPEG") );
         //    String quality = context.apply( getParameter("quality","80") );
         boolean cache = getBoolParameter( context, "cache", false );
@@ -113,7 +113,7 @@ public class InsertJpegFileCommand extends GenericCommand {
 
         Script script = inst.setScript( new Script(1) );
         Matrix myMatrix = new Matrix();
-        if( scale.equalsIgnoreCase("true") ) {
+        if( scale ) {
             myMatrix.scale( 2048.0/bmWidth, 2048.0/bmHeight );
         }
         myMatrix.translate( -(myMatrix.getScaleX()*bmWidth)/2, -(myMatrix.getScaleY()*bmHeight)/2 );

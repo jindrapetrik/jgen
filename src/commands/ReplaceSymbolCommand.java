@@ -55,9 +55,10 @@ public class ReplaceSymbolCommand extends GenericCommand {
     public ReplaceSymbolCommand() {}
 
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
-        String replace = getParameter( context, "replace", "true" );
+        boolean replace = getBoolParameter( context, "replace", true );
         String name = getParameter( context, "name" );
-        if( replace.equalsIgnoreCase("true") ) {
+        
+        if( replace ) {
             Script script = file.getScript(name);
             if( script == null ) {
                 throw new IVException( "cmdScriptNotFound", name, "ReplaceSymbol" );
