@@ -375,46 +375,46 @@ public final class Program extends FlashObject {
                     out.println( "label='"+getString()+"'" );
                     break;
                 case Actions.PushData: {
-                    int type = getUByte();
-                    if( type == 0 ) {
-                        out.println( "value(string)='"+getString()+"'" );
-                    } else if( type == 1 ) {
-                        out.println( "value(float)='"+getUDWord()+"'" );
-                    } else {  // flash5
-                        out.println( "values: " );
-                        int l = length;
-                        for(;;) {
-                            l--;
-                            switch( type ) {
-                                case 2:
-                                    out.println( indent+"          NULL" );
-                                    break;
-                                case 3:
-                                    out.println( indent+"          UNKNOWN" );
-                                    break;
-                                case 4:
-                                    out.println( indent+"          register="+getUByte() );
-                                    l--;
-                                    break;
-                                case 5:
-                                    out.println( indent+"          boolean="+(getUByte()!=0) );
-                                    l--;
-                                    break;
-                                case 6:
-                                    out.println( indent+"          double="+Util.d2h(getUDWord())+Util.d2h(getUDWord()) );
-                                    l-=8;
-                                    break;
-                                case 7:
-                                    out.println( indent+"          int="+getUDWord() );
-                                    l-=4;
-                                    break;
-                                case 8:
-                                    out.println( indent+"          pool_index="+getUByte() );
-                                    l--;
-                                    break;
-                            }
-                            if( l <= 0 ) break;
-                            type = getUByte();
+                    out.println( "values: " );
+                    for( int l=length; l>0; ) {
+                        int type = getUByte();
+                        l--;
+                        switch( type ) {
+                            case 0:
+                                String ss = getString();
+                                out.println( indent+"          string='"+ss+"'" );
+                                l-=ss.length()+1;
+                                break;
+                            case 1:
+                                out.println( indent+"          float="+Util.d2h(getUDWord()) );
+                                l-=4;
+                                break;
+                            case 2:
+                                out.println( indent+"          NULL" );
+                                break;
+                            case 3:
+                                out.println( indent+"          UNKNOWN" );
+                                break;
+                            case 4:
+                                out.println( indent+"          register="+getUByte() );
+                                l--;
+                                break;
+                            case 5:
+                                out.println( indent+"          boolean="+(getUByte()!=0) );
+                                l--;
+                                break;
+                            case 6:
+                                out.println( indent+"          double="+Util.d2h(getUDWord())+Util.d2h(getUDWord()) );
+                                l-=8;
+                                break;
+                            case 7:
+                                out.println( indent+"          int="+getUDWord() );
+                                l-=4;
+                                break;
+                            case 8:
+                                out.println( indent+"          pool_index="+getUByte() );
+                                l--;
+                                break;
                         }
                     }
                     break;
