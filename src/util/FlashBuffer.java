@@ -629,4 +629,26 @@ public class FlashBuffer {
             return size-curPos;
         }
     }
+
+    /*-----------------------------------------------------------------------
+     *                       OutputStream
+     *-----------------------------------------------------------------------*/
+
+    public OutputStream getOutputStream() {
+        return new FlashBufferOutputStream();
+    }
+
+    public class FlashBufferOutputStream extends OutputStream {
+
+        public FlashBufferOutputStream() {
+        }
+
+        public void write(int b) {
+            writeByte(b);
+        }
+
+        public void write(byte b[], int off, int len) {
+            writeArray(b,off,len);
+        }
+    }
 }

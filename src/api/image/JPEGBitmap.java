@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -47,11 +47,13 @@
 package com.iv.flash.api.image;
 
 import java.io.*;
+import java.awt.image.BufferedImage;
 import com.iv.flash.url.*;
 import com.iv.flash.util.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.api.*;
-//import com.sun.image.codec.jpeg.*;
+import com.iv.flash.log.*;
+import com.sun.image.codec.jpeg.*;
 
 public class JPEGBitmap extends Bitmap {
 
@@ -60,22 +62,15 @@ public class JPEGBitmap extends Bitmap {
     private FlashItem jpegTables;
     private Rect bounds;
 
-    private static class JPEGTables extends FlashDef {
-        DataMarker data;
-        public JPEGTables() {}
-        public int getTag() { return Tag.JPEGTABLES; }
-        public void setData( DataMarker data ) { this.data = data; }
-        public void write( FlashOutput fob ) {
-            fob.writeTag(Tag.JPEGTABLES, data.length());
-            data.write(fob);
-        }
-    }
-    
+    /** true - ready to be generated, false - not ready, has to be converted */
+    private boolean readyToGen;
+
     public JPEGBitmap() {}
 
     public void setData( DataMarker data ) {
         this.data = data;
         this.bounds = null;
+        this.readyToGen = false;
     }
 
     public static Bitmap parse( Parser p ) {
@@ -99,14 +94,10 @@ public class JPEGBitmap extends Bitmap {
     public int getSize() {
         return data.buffer.length;
     }
-    
+
     public Rect getBounds() {
         if( bounds != null ) return bounds;
-        try {
-            parseData();
-        } catch( IVException e ) {
-            // it should not normally happen
-        }
+        parseData();
         return bounds;
     }
 
@@ -116,50 +107,68 @@ public class JPEGBitmap extends Bitmap {
         }
     }
 
-    public static JPEGBitmap newJPEGBitmap( String fileName ) 
-        throws IVException, IOException 
+    public static JPEGBitmap newJPEGBitmap( String fileName )
+        throws IVException, IOException
     {
         return newJPEGBitmap( IVUrl.newUrl(fileName));
     }
-    
-    public static JPEGBitmap newJPEGBitmap( IVUrl url ) 
-        throws IVException, IOException 
+
+    public static JPEGBitmap newJPEGBitmap( IVUrl url )
+        throws IVException, IOException
     {
         return newJPEGBitmap( Util.readUrl(url) );
     }
-    
+
     public static JPEGBitmap newJPEGBitmap( FlashBuffer fob ) throws IVException {
         JPEGBitmap bitmap = new JPEGBitmap();
         bitmap.setTag( Tag.DEFINEBITSJPEG2 );
         DataMarker data = new DataMarker(fob.getBuf(), 0, fob.getSize());
         bitmap.setData(data);
-        bitmap.parseData();
+        //bitmap.parseData();
         return bitmap;
     }
-    
-    private void parseData() throws IVException {
+
+    private void parseData() {
         bounds = new Rect();
         int id = JPEGHelper.getBounds(data.buffer, data.start, data.end, bounds);
-        
+
         // check if it's not progressive jpeg
-        if( id == JPEGHelper.M_SOF0 ) return;
-        
-        throw new IVException( "jpegProgrNotSup" );
-        
-/*      try {
-            JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( new ByteArrayInputStream(data.buffer, data.start, data.end-data.start) );
-            decoder.decodeAsRaster();
-            JPEGDecodeParam parms = decoder.getJPEGDecodeParam();
-            Rect rect = new Rect(0, 0, parms.getWidth(), parms.getHeight());
-            return rect;
-        } catch( Exception e ) {
-            System.err.println( e.getMessage() );
-            return null;
+        if( id == JPEGHelper.M_SOF0 ) {
+            readyToGen = true;
+        } else {
+            readyToGen = false;
         }
-*/
     }
-    
+
+    public void processImage( float quality ) {
+        try {
+            Log.log( "reEncodingJPEG", new Float(quality).toString() );
+            int size = data.end-data.start;
+            InputStream is = new ByteArrayInputStream(data.buffer, data.start, size);
+            JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( is );
+            BufferedImage image = decoder.decodeAsBufferedImage();
+
+            FlashBuffer fob = new FlashBuffer(size);
+            OutputStream os = fob.getOutputStream();
+            JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
+            JPEGEncodeParam params = encoder.getDefaultJPEGEncodeParam(image);
+            params.setQuality(quality,true);
+
+            encoder.encode(image,params);
+
+            data.buffer = fob.getBuf();
+            data.end = fob.getSize();
+            data.start = 0;
+            readyToGen = true;
+        } catch( IOException e ) {
+            Log.log( e );
+        }
+    }
+
     public void write( FlashOutput fob ) {
+        if( !readyToGen ) {
+            processImage(.75f);
+        }
         fob.writeTag(tagCode, 2+data.length());
         fob.writeDefID( this );
         data.write(fob);
@@ -174,11 +183,24 @@ public class JPEGBitmap extends Bitmap {
         ((JPEGBitmap)item).data = (DataMarker) data.getCopy();
         ((JPEGBitmap)item).jpegTables = jpegTables;
         ((JPEGBitmap)item).bounds = (Rect) bounds.getCopy(copier);
+        ((JPEGBitmap)item).readyToGen = readyToGen;
         return item;
     }
 
     public FlashItem getCopy( ScriptCopier copier ) {
         return copyInto( new JPEGBitmap(), copier );
     }
+
+    private static class JPEGTables extends FlashDef {
+        DataMarker data;
+        public JPEGTables() {}
+        public int getTag() { return Tag.JPEGTABLES; }
+        public void setData( DataMarker data ) { this.data = data; }
+        public void write( FlashOutput fob ) {
+            fob.writeTag(Tag.JPEGTABLES, data.length());
+            data.write(fob);
+        }
+    }
+
 }
 

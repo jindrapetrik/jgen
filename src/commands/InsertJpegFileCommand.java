@@ -63,18 +63,18 @@ public class InsertJpegFileCommand extends GenericCommand {
     public void doCommand( FlashFile file, Context context, Script parent, int frame ) throws IVException {
         String filename = getParameter( context, "filename", "" );
         boolean scale = getBoolParameter( context, "scale", false );
-        //    String export = context.apply( getParameter("export","JPEG") );
-        //    String quality = context.apply( getParameter("quality","80") );
+        String export = getParameter( context, "export", "JPEG" );
+        int quality = getIntParameter( context, "quality", 100 );
         boolean cache = getBoolParameter( context, "cache", false );
         String instancename = getParameter( context, "instancename" );
 
         Instance inst = getInstance();
         IVUrl url = IVUrl.newUrl(filename, file);
 
-        Bitmap bitmap = null;
+        JPEGBitmap bitmap = null;
         try {
             if( cache ) {
-                bitmap = (Bitmap) MediaCache.getMedia(url);
+                bitmap = (JPEGBitmap) MediaCache.getMedia(url);
             }
             if( bitmap == null ) {
                 bitmap = JPEGBitmap.newJPEGBitmap(url);
@@ -84,6 +84,10 @@ public class InsertJpegFileCommand extends GenericCommand {
             }
         } catch( IOException e ) {
             throw new IVException( e, "errCmdFileRead", url.getName(), getCommandName() );
+        }
+
+        if( quality < 100 ) {
+            bitmap.processImage( quality/100f );
         }
 
         Instance myInst = bitmap.newInstance( 2048, 2048, scale, true );

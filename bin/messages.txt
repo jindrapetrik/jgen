@@ -28,7 +28,7 @@ errReadingFile,    1, Error reading file '&0'
 fileNotFound,      1, File '&0' not found
 unknownError,      1, Unexpected exception caught, please send the log file to developers
 str,               1, '&0'
-jpegProgrNotSup,   1, Progressive JPEG is not supported in this version
+reEncodingJPEG,    2, reEncoding JPEG image with quality &0
 invlExternalFont,  1, Cannot find any fonts in file '&0'
 clipOrDefsym,      1, Table object has to have either Clip column or DefaultSymbol
 rowsOrCols,        1, Invalid number of rows or columns in command &0
