@@ -68,8 +68,7 @@ public class IVVector implements Cloneable {
     }
 
     public IVVector( IVVector data ) {
-        top = data.size();
-        objects = new Object[top];
+        init( data.size()+1, data.size() );
         System.arraycopy(data.objects, 0, objects, 0, top);
     }
 
@@ -168,7 +167,11 @@ public class IVVector implements Cloneable {
     }
 
     protected final void init( int capacity ) {
-        top = 0;
+        init( capacity, 0 );
+    }
+
+    protected final void init( int capacity, int top ) {
+        this.top = top;
         if( capacity <= 0 ) capacity = 1;
         objects = new Object[capacity];
     }
