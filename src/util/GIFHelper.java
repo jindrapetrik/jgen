@@ -146,8 +146,8 @@ public class GIFHelper
   /**
   * Launch the loadGIF routine
   */
-    public void doRead(byte[] buffer, int start, int end) throws IOException {
-        input = (InputStream) new ByteArrayInputStream(buffer,start,end);
+    public void doRead(byte[] buffer) throws IOException {
+        input = (InputStream) new ByteArrayInputStream(buffer, 0, buffer.length);
         loadGIF(input);
     }
 
@@ -268,7 +268,7 @@ public class GIFHelper
     private void loadGIF (InputStream input) throws IOException
     {
         if (!(input instanceof BufferedInputStream))
-            input = new BufferedInputStream (input);
+        	input = new BufferedInputStream (input);
 
         // Use a DataInputStream to have EOFException if file  is corrupted
         DataInputStream dataInput = new DataInputStream (input);

@@ -133,7 +133,7 @@ public class LLBitmap extends Bitmap {
     public int getSize() {
         return zlibData.buffer.length;
     }
-    
+
     public Rect getBounds() { return bounds; }
     public void setBounds( Rect rect ) { this.bounds = rect; }
 
@@ -171,7 +171,7 @@ public class LLBitmap extends Bitmap {
     {
         return newGIFBitmap( IVUrl.newUrl(fileName) );
     }
-    
+
     public static LLBitmap newGIFBitmap( IVUrl url )
         throws IVException, IOException
     {
@@ -182,7 +182,7 @@ public class LLBitmap extends Bitmap {
         LLBitmap bitmap = new LLBitmap();
         try {
             GIFHelper gh = new GIFHelper();
-            gh.doRead(fob.getBuf(), 0, fob.getSize());
+            gh.doRead(fob.getBuf());
             bitmap.setWidth(gh.getWidth());
             bitmap.setHeight(gh.getHeight());
             bitmap.setFormat(3); // GIF image are always 8 bits
