@@ -56,7 +56,7 @@ import java.util.*;
 
 public abstract class GenericCache {
 
-    protected HashMap cache = new HashMap();
+    protected Hashtable cache = new Hashtable();
     protected int cacheSize = 0;
     protected CacheSettings settings = new CacheSettings();
 
