@@ -83,6 +83,7 @@ public class JPEGHelper {
         if( Util.getUByte(b[p])!=0xff || Util.getUByte(b[p+1])!=M_SOI ) return null;
 
         JPEGBitmap.JPEGInfo info = new JPEGBitmap.JPEGInfo();
+        // Default to progressive
         info.type = 1;
 
         p += 2;   // skip SOI
@@ -96,18 +97,20 @@ public class JPEGHelper {
                         return info;    // no SOF0
                     case M_SOF0:
                     case M_SOF1:
-                    case M_SOF2:
                     case M_SOF3:
                     case M_SOF5:
-                    case M_SOF6:
                     case M_SOF7:
                     case M_SOF9:
-                    case M_SOF10:
                     case M_SOF11:
                     case M_SOF13:
-                    case M_SOF14:
-                    case M_SOF15: {
-                       info.type = 0;
+                    case M_SOF15:
+                        // Not progressive
+                        info.type = 0;
+                        // Fall through
+                    case M_SOF2:
+                    case M_SOF6:
+                    case M_SOF10:
+                    case M_SOF14: {
                        info.precision = b[p+4];
                        info.height = Util.getUWord(b[p+6], b[p+5]);
                        info.width = Util.getUWord(b[p+8], b[p+7]);
@@ -116,7 +119,7 @@ public class JPEGHelper {
                        //compID[1] = GB(fp+13);
                        //compID[2] = GB(fp+16);
                        return info;
-                   }
+                    }
                 }
                 p += len+2;
             } else {
