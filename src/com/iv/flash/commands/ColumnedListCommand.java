@@ -96,11 +96,11 @@ public class ColumnedListCommand extends GenericCommand {
         data_source = getParameter(context,"data_source","");
         instance_name = getParameter(context,"instance_name","");
         columns = getIntParameter(context,"columns",0);
-        column_spacing = getIntParameter(context,"column_spacing",0);
-        column_padding = getIntParameter(context,"column_padding",0);
+        column_spacing = getIntParameter(context,"column_spacing",0)*20;
+        column_padding = getIntParameter(context,"column_padding",0)*20;
         rows = getIntParameter(context,"rows",0);
-        row_spacing = getIntParameter(context,"row_spacing",0);
-        row_padding = getIntParameter(context,"row_padding",0);
+        row_spacing = getIntParameter(context,"row_spacing",0)*20;
+        row_padding = getIntParameter(context,"row_padding",0)*20;
         url_mask = getBoolParameter(context,"url_mask",false);
         window = getParameter(context,"window","_blank");
         if(data_source.equals("")) Log.error("ColumnedListCommand Error\nA data source was not specified in authoring environment.");
