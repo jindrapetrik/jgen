@@ -57,6 +57,8 @@ import java.text.*;
 
 public class StatUnit implements Serializable {
 
+    static final long serialVersionUID = -6212560619436466903L;
+
     private long startTime;
     private long endTime;
     private long totalSize = 0;
