@@ -335,7 +335,7 @@ public final class Frame extends IVVector {
         name = context.apply( name );
         for( int i=0; i<top; i++ ) {
             FlashObject fo = (FlashObject) objects[i];
-            fo.process(file,context);
+            file.processObject(fo, context);
         }
     }
 
