@@ -124,7 +124,7 @@ public class Actions {
     public static final int NewObject                = 0x40;
     public static final int DefineLocal2             = 0x41;
     public static final int InitArray                = 0x42;
-    public static final int InitObject               = 0x42;  // !!!!!!!!!!!!!! same as above
+    public static final int InitObject               = 0x43;
     public static final int TypeOf                   = 0x44;
     public static final int TargetPath               = 0x45;
     public static final int Enumerate                = 0x46;
