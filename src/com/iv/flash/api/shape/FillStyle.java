@@ -299,12 +299,12 @@ public final class FillStyle extends FlashItem {
             case TILED_BITMAP:
                 out.println( indent+"FillStyle (TILED_BITMAP):" );
                 out.println( indent+"    "+matrix );
-                out.println( indent+"    bitmapID="+bitmap.getID() );
+                out.println( indent+"    bitmapID="+ (bitmap == null ? 0xffff : bitmap.getID()) );
                 break;
             case CLIPPED_BITMAP:
                 out.println( indent+"FillStyle (CLIPPED_BITMAP):" );
                 out.println( indent+"    "+matrix );
-                out.println( indent+"    bitmapID="+bitmap.getID() );
+                out.println( indent+"    bitmapID="+ (bitmap == null ? 0xffff : bitmap.getID()) );
                 break;
         }
     }
