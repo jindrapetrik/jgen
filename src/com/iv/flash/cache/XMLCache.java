@@ -68,6 +68,10 @@ public class XMLCache extends GenericCache {
     private XMLCache() {
     }
 
+    public static XMLCache getInstance() {
+        return instance;
+    }
+
     public static CacheSettings getSettings() {
         return instance.getMySettings();
     }

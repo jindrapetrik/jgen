@@ -148,6 +148,7 @@ public class GeneratorServlet extends HttpServlet {
             showTextError( fullMessage, res );
         } else {
             try {
+                if( fullMessage == null ) fullMessage = t.getClass().getName();
                 StandardContext context = new StandardContext();
                 context.setValue( "bulkErrMessage", fullMessage );
                 context.setValue( "template_name", fileName );
@@ -284,6 +285,16 @@ public class GeneratorServlet extends HttpServlet {
             } catch( FileNotFoundException e ) {
                 Log.logRB(Resource.FILENOTFOUND, new Object[] {fileName});
                 res.sendError( res.SC_NOT_FOUND );
+                return;
+            } catch( OutOfMemoryError e ) {
+                // the only known possible problem with memory may be in a caches, so clean them up
+                FontCache.getInstance().clear();
+                MediaCache.getInstance().clear();
+                RequestCache.getInstance().clear();
+                XMLCache.getInstance().clear();
+                System.gc();
+                Log.logRB(Resource.PROCESSERROR, new Object[] {fileName}, e);
+                showError(e, fileName, res);
                 return;
             } catch( Throwable e ) {
                 Log.logRB(Resource.PROCESSERROR, new Object[] {fileName}, e);

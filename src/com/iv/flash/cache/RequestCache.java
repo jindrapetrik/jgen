@@ -61,6 +61,10 @@ public class RequestCache extends GenericCache {
     private RequestCache() {
     }
 
+    public static RequestCache getInstance() {
+        return instance;
+    }
+
     public static CacheSettings getSettings() {
         return instance.getMySettings();
     }

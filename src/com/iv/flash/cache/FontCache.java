@@ -61,6 +61,10 @@ public class FontCache extends GenericCache {
     private FontCache() {
     }
 
+    public static FontCache getInstance() {
+        return instance;
+    }
+
     public static CacheSettings getSettings() {
         return instance.getMySettings();
     }

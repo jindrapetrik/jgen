@@ -63,6 +63,10 @@ public class MediaCache extends GenericCache {
     private MediaCache() {
     }
 
+    public static MediaCache getInstance() {
+        return instance;
+    }
+
     public static CacheSettings getSettings() {
         return instance.getMySettings();
     }

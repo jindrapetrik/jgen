@@ -68,6 +68,11 @@ public abstract class GenericCache {
         return cacheSize;
     }
 
+    public synchronized void clear() {
+        cache.clear();
+        cacheSize = 0;
+    }
+
     protected synchronized boolean addItem( CacheItem item ) {
         //Log.log( Resource.STR, "Adding item to cache("+cacheSize+"): key='"+item.getKey()+"', expireAfter="+(new Date(item.getExpireAfter()))+", size="+item.getSize() );
         if( !checkCacheSize( item.getSize() ) ) {
