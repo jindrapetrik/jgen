@@ -116,40 +116,69 @@ public abstract class XMLFactory {
             try {
                 docFactory = DocumentBuilderFactory.newInstance();
             } catch( Exception e ) {
-                docFactory = new com.iv.flash.xml.apache.DocumentBuilderFactoryImpl();
+            }
+            if (docFactory == null) {
+                try {
+                    Class clazz = Class.forName("com.iv.flash.xml.apache.DocumentBuilderFactoryImpl");
+                    docFactory = (DocumentBuilderFactory) clazz.newInstance();
+                } catch( Exception e ) {
+                    Log.logRB(e);
+                }
             }
         }
 
-        String name = docFactory.getClass().getName();
-        if( name.startsWith("org.apache.") ) {
-            // change default apache factory with ours, because default one very strict to errors
-            docFactory = new com.iv.flash.xml.apache.DocumentBuilderFactoryImpl();
-            name = docFactory.getClass().getName();
-        }
+        if (docFactory != null) {
 
-        try {
+            String name = docFactory.getClass().getName();
+            if( name.startsWith("org.apache.xerces") ) {
+                // change default apache factory with ours, because default one very strict to errors
+                try {
+                    Class clazz = Class.forName("com.iv.flash.xml.apache.DocumentBuilderFactoryImpl");
+                    DocumentBuilderFactory docFactory2 = (DocumentBuilderFactory) clazz.newInstance();
+                    docFactory = docFactory2;
+                    name = docFactory.getClass().getName();
+                } catch( Exception e ) {
+                }
+            }
+
             docFactory.setExpandEntityReferences(false);
             docFactory.setIgnoringComments(true);
             docFactory.setNamespaceAware(true);
             docFactory.setValidating(false);
 
-            if( name.startsWith("com.iv.flash.xml.apache.") ) {
-                instance = new com.iv.flash.xml.apache.XMLFactoryImpl(docFactory);
+            // Use XML factory if specified
+            String xmlFactoryName = PropertyManager.getProperty("com.iv.flash.XMLFactory", null);
+            if (xmlFactoryName != null) {
+                try {
+                    instance = constructFactory(xmlFactoryName, docFactory);
+                } catch( Exception e ) {
+                    Log.logRB(e);
+                }
+            }
+            // Otherwise find a factory to match the DocumentBuilderFactory
+            else if( name.startsWith("com.iv.flash.xml.apache.") ) {
+                try {
+                    instance = constructFactory("com.iv.flash.xml.apache.XMLFactoryImpl", docFactory);
+                } catch( Exception e ) {
+                    Log.logRB(e);
+                }
             } else if( name.startsWith("com.caucho.") ) {
                 // instance = new com.iv.flash.xml.caucho.XMLFactoryImpl(docFactory);
                 try {
-                    Class caucho_factory = Class.forName("com.iv.flash.xml.caucho.XMLFactoryImpl");
-                    Constructor constr = caucho_factory.getConstructor(new Class[] {DocumentBuilderFactory.class});
-                    instance = (XMLFactory) constr.newInstance(new Object[] {docFactory});
+                    instance = constructFactory("com.iv.flash.xml.caucho.XMLFactoryImpl", docFactory);
                 } catch( Exception e ) {
                     Log.logRB(e);
                 }
             } else {
                 instance = new com.iv.flash.xml.generic.XMLFactoryImpl(docFactory);
             }
-        } catch( ParserConfigurationException e ) {
-            Log.logRB(e);
         }
+    }
+
+    private static XMLFactory constructFactory(String factoryName, DocumentBuilderFactory docFactory) throws Exception {
+        Class factory = Class.forName(factoryName);
+        Constructor constr = factory.getConstructor(new Class[] {DocumentBuilderFactory.class});
+        return (XMLFactory) constr.newInstance(new Object[] {docFactory});
     }
 }
 
