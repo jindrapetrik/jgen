@@ -1,0 +1,99 @@
+<configuration>
+
+<fonts>
+
+ <!-- Sans-serif / Helvetica == Arial -->
+
+ <font embed-file="Arial.fft" metrics-file="" kerning="yes">
+    <font-triplet name="sans-serif" style="normal" weight="normal"/>
+    <font-triplet name="Helvetica" style="normal" weight="normal"/>
+    
+    <!-- FIXME: Symbol and ZapfDingbats are mapped to Arial 
+         until I can trace the URW versions to FFT files -->
+    <font-triplet name="Symbol" style="normal" weight="normal"/>
+    <font-triplet name="ZapfDingbats" style="normal" weight="normal"/>
+ </font>
+
+ <font embed-file="IArial.fft" metrics-file="" kerning="yes">
+    <font-triplet name="sans-serif" style="oblique" weight="normal"/>
+    <font-triplet name="sans-serif" style="italic" weight="normal"/>
+    <font-triplet name="Helvetica" style="oblique" weight="normal"/>
+    <font-triplet name="Helvetica" style="italic" weight="normal"/>
+ </font>
+
+ <font embed-file="BArial.fft" metrics-file="" kerning="yes">
+    <font-triplet name="sans-serif" style="normal" weight="bold"/>
+    <font-triplet name="Helvetica" style="normal" weight="bold"/>
+ </font>
+
+ <font embed-file="BIArial.fft" metrics-file="" kerning="yes">
+    <font-triplet name="sans-serif" style="oblique" weight="bold"/>
+    <font-triplet name="sans-serif" style="italic" weight="bold"/>
+    <font-triplet name="Helvetica" style="oblique" weight="bold"/>
+    <font-triplet name="Helvetica" style="italic" weight="bold"/>
+ </font>
+
+ <!-- Serif / Times / Any == Times New Roman -->
+
+ <font embed-file="TimesGNewGRoman.fft" metrics-file="" kerning="yes">
+    <font-triplet name="serif" style="normal" weight="normal"/>
+    <font-triplet name="Times" style="normal" weight="normal"/>
+    <font-triplet name="any" style="normal" weight="normal"/>
+ </font>
+
+ <font embed-file="ITimesGNewGRoman.fft" metrics-file="" kerning="yes">
+    <font-triplet name="serif" style="oblique" weight="normal"/>
+    <font-triplet name="serif" style="italic" weight="normal"/>
+    <font-triplet name="Times" style="oblique" weight="normal"/>
+    <font-triplet name="Times" style="italic" weight="normal"/>
+    <font-triplet name="any" style="oblique" weight="normal"/>
+    <font-triplet name="any" style="italic" weight="normal"/>
+ </font>
+
+ <font embed-file="BTimesGNewGRoman.fft" metrics-file="" kerning="yes">
+    <font-triplet name="serif" style="normal" weight="bold"/>
+    <font-triplet name="Times" style="normal" weight="bold"/>
+    <font-triplet name="any" style="normal" weight="bold"/>
+ </font>
+
+ <font embed-file="BITimesGNewGRoman.fft" metrics-file="" kerning="yes">
+    <font-triplet name="serif" style="oblique" weight="bold"/>
+    <font-triplet name="serif" style="italic" weight="bold"/>
+    <font-triplet name="Times" style="oblique" weight="bold"/>
+    <font-triplet name="Times" style="italic" weight="bold"/>
+    <font-triplet name="any" style="oblique" weight="bold"/>
+    <font-triplet name="any" style="italic" weight="bold"/>
+ </font>
+
+ <!-- Monospace / Courier == Courier New -->
+
+ <font embed-file="CourierGNew.fft" metrics-file="" kerning="yes">
+    <font-triplet name="monospace" style="normal" weight="normal"/>
+    <font-triplet name="Courier" style="normal" weight="normal"/>
+ </font>
+
+ <font embed-file="ICourierGNew.fft" metrics-file="" kerning="yes">
+    <font-triplet name="monospace" style="oblique" weight="normal"/>
+    <font-triplet name="monospace" style="italic" weight="normal"/>
+    <font-triplet name="Courier" style="oblique" weight="normal"/>
+    <font-triplet name="Courier" style="italic" weight="normal"/>
+ </font>
+
+ <font embed-file="BCourierGNew.fft" metrics-file="" kerning="yes">
+    <font-triplet name="monospace" style="normal" weight="bold"/>
+    <font-triplet name="Courier" style="normal" weight="bold"/>
+ </font>
+
+ <font embed-file="BICourierGNew.fft" metrics-file="" kerning="yes">
+    <font-triplet name="monospace" style="oblique" weight="bold"/>
+    <font-triplet name="monospace" style="italic" weight="bold"/>
+    <font-triplet name="Courier" style="oblique" weight="bold"/>
+    <font-triplet name="Courier" style="italic" weight="bold"/>
+ </font>
+
+</fonts>
+
+</configuration>
+
+
+
