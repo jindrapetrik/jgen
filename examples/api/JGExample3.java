@@ -53,7 +53,6 @@ import com.iv.flash.api.shape.*;
 import com.iv.flash.api.text.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
 
 /**
  * Draws a text

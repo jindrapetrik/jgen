@@ -50,7 +50,6 @@ import java.util.*;
 import com.iv.flash.api.*;
 import com.iv.flash.parser.*;
 import com.iv.flash.util.*;
-import com.iv.flash.log.*;
 
 /**
  * Superclass for all API examples
@@ -58,11 +57,11 @@ import com.iv.flash.log.*;
 public class JGExample {
 
     public static void err( String msg ) {
-        Log.err( msg );
+        Log.error( msg );
     }
 
     public static void err( Exception e ) {
-        Log.err( e );
+        Log.error( e );
     }
 
     public static void init() {
@@ -79,9 +78,9 @@ public class JGExample {
         } catch( IVException e ) {
             Log.log(e);
         } catch( IOException e ) {
-            Log.log( e, Resource.ERRWRITINGFILE, filename );
+            Log.logRB(Resource.ERRWRITINGFILE, new Object[] {filename}, e);
         } catch( RuntimeException e ) {
-            Log.log( e, Resource.UNKNOWNERROR );
+            Log.logRB(Resource.UNKNOWNERROR, e);
         }
     }
 
