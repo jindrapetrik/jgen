@@ -33,6 +33,9 @@
         <pathelement location="${commons-jpath.jar}"/>
         <pathelement location="${junit.jar}"/>
         <pathelement location="${log4j.jar}"/>
+        <pathelement location="${jaxen-core.jar}"/>
+        <pathelement location="${jaxen-dom.jar}"/>
+        <pathelement location="${saxpath.jar}"/>
     </path>
 
     <!-- Fileset that determines what parts of source are built -->
@@ -42,6 +45,7 @@
         <exclude name="com/iv/flash/servlet/**" unless="build.includes.servlet"/>
         <exclude name="com/iv/flash/xml/apache/**" unless="build.includes.apache"/>
         <exclude name="com/iv/flash/xml/caucho/**" unless="build.includes.caucho"/>
+        <exclude name="com/iv/flash/xml/jaxen/**" unless="build.includes.jaxen"/>
         
         <exclude name="**/*Test.java" unless="build.includes.tests"/>
         
@@ -81,7 +85,6 @@
     <!-- =================================================================== -->
       
     <target name="compile" depends="prepare, prepare.src">
-
         <javac srcdir="${build.src}" 
                destdir="${build.classes}"
                debug="${debug}"
