@@ -140,7 +140,7 @@ public class JPEGBitmap extends Bitmap {
         bounds = new Rect(0,0,info.width,info.height);
 
         // check if it's not progressive jpeg or gray
-        if( info.type == 1 && info.num_comps == 3 ) {
+        if( info.type == 0 && info.num_comps == 3 ) {
             readyToGen = true;
         } else {
             readyToGen = false;
