@@ -125,6 +125,7 @@ public class Resource_fr extends Resource {
         {JSERROR             , "JavaScript: {0}"},
         {INLINECMDNOTFOUND   , "Commande interne {0} non trouv\u00E9e"},
         {INLINECMDERROR      , "Erreur lors de l'ex\u00E9cution de la commande interne {0}"},
+        {CMDINSTNOTFOUND     , "Impossible de trouver une instance pour la commande {0}. Saisissez le param\u00E8tre 'instancename'."},
     };
 
     public Object[][] getContents() {
