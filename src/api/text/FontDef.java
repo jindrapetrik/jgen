@@ -260,10 +260,10 @@ public final class FontDef extends FlashDef {
 
         if( isNeedMerge ) {
             font = mergeFonts( font, font2 );
-            FontCache.removeFont( key );
+            FontCache.removeFont( fontKey );
         }
 
-        FontCache.addFont( key, font );
+        FontCache.addFont( fontKey, font );
         fontDef.font = font;
     }
 
