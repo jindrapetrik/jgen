@@ -643,4 +643,12 @@ public final class Script extends FlashDef {
         return timeline.newFrame();
     }
 
+    /**
+     * Return last frame of the script
+     *
+     * @return last frame
+     */
+    public Frame getLastFrame() {
+        return timeline.getFrameAt( getFrameCount()-1 );
+    }
 }
