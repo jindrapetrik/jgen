@@ -134,13 +134,7 @@ public final class Frame extends IVVector {
      * @see Instance
      */
     public Instance addInstance( FlashDef def, int depth, AffineTransform matrix, CXForm cxform ) {
-        Instance inst = new Instance();
-        inst.def = def;
-        inst.depth = depth;
-        inst.matrix = matrix;
-        inst.cxform = cxform;
-        addFlashObject( inst );
-        return inst;
+        return addInstance(def, depth, matrix, cxform, null);
     }
 
     /**
