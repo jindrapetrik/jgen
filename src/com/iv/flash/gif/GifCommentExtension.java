@@ -19,7 +19,8 @@ class GifCommentExtension
 
         readDataBlocks(ins, d_comment);
 
-        throw new GifException("Not tested Yet");
+        // Dmitry Skavish: This causes problems loading perfect gifs, so I just commented it out.
+        //throw new GifException("Not tested Yet");
     }
 
     public void write( OutputStream outs )
@@ -35,5 +36,3 @@ class GifCommentExtension
     // Comment Extension          Opt. (*)   0xFE (254)  yes    89a
     private StringBuffer d_comment = new StringBuffer();
 }
-
-;
