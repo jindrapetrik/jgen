@@ -137,6 +137,13 @@ public final class TextLayout {
             }
         }
 
+        /**
+         * Trims this line from the end
+         * <P>
+         * Removes all spaces from the end
+         *
+         * @return width in twixels of all removed spaces
+         */
         public int trimEnd() {
             int w = 0;
             while( lastRecord != null ) {
@@ -151,6 +158,13 @@ public final class TextLayout {
             return w;
         }
 
+        /**
+         * Trims this line from the start
+         * <P>
+         * Removes all spaces from the start
+         *
+         * @return width in twixels of all removed spaces
+         */
         public int trimStart() {
             int w = 0;
             for(;;) {

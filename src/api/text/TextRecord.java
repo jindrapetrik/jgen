@@ -228,6 +228,13 @@ public final class TextRecord extends FlashItem {
         add( index, advance );
     }
 
+    /**
+     * Trims this record from the end
+     * <P>
+     * Removes all spaces from the end
+     *
+     * @return width in twixels of all removed spaces
+     */
     public int trimEnd() {
         int i;
         int w = 0;
@@ -239,6 +246,13 @@ public final class TextRecord extends FlashItem {
         return w;
     }
 
+    /**
+     * Trims this record from the start
+     * <P>
+     * Removes all spaces from the start
+     *
+     * @return width in twixels of all removed spaces
+     */
     public int trimStart() {
         int i;
         int w = 0;
