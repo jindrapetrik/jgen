@@ -93,7 +93,7 @@ public class GeneralListCommand extends GenericCommand {
             throw new IVException( e, "errDataRead", datasource, getCommandName() );
         }
 
-        if( data.length < 2 ) {
+        if( data.length < 1 ) {
             throw new IVException( "invalDataSource", datasource, getCommandName() );
         }
 

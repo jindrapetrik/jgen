@@ -53,6 +53,14 @@ import com.iv.flash.log.*;
 import java.io.*;
 import org.w3c.dom.*;
 
+/**
+ * Set environment in the following format:<BR>
+ * NAME,VALUE<BR>
+ * name1, value1<BR>
+ * name2, value2<BR>
+ * name3, value3<BR>
+ * name4, value4<BR>
+ */
 public class SetEnvironmentCommand extends GenericCommand {
 
     public SetEnvironmentCommand() {}

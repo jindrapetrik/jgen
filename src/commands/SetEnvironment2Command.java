@@ -53,6 +53,13 @@ import com.iv.flash.log.*;
 import java.io.*;
 import org.w3c.dom.*;
 
+/**
+ * Set environment in the following format:<BR>
+ * name1,   name2,   name3<BR>
+ * value11, value12, value13<BR>
+ * value21, value22, value23<BR>
+ * <P>Only first line of values is considered
+ */
 public class SetEnvironment2Command extends GenericCommand {
 
     public SetEnvironment2Command() {}
@@ -80,7 +87,7 @@ public class SetEnvironment2Command extends GenericCommand {
             // some problems, so we check for String[][]
             if( data instanceof String[][] ) {
                 String[][] sdata = (String[][]) data;
-                if( sdata.length < 2 ) {
+                if( sdata.length < 1 ) {
                     throw new IVException( "invalDataSource", datasource, getCommandName() );
                 }
 
@@ -91,12 +98,15 @@ public class SetEnvironment2Command extends GenericCommand {
                 } else {
                     myContext = context;
                 }
-                try {
-                    for( int i=0; i<sdata[0].length; i++ ) {
-                        myContext.setValue( context.apply(sdata[0][i]), context.apply(sdata[1][i]) );
+
+                if( sdata.length > 1 ) {
+                    try {
+                        for( int i=0; i<sdata[0].length; i++ ) {
+                            myContext.setValue( context.apply(sdata[0][i]), context.apply(sdata[1][i]) );
+                        }
+                    } catch( ArrayIndexOutOfBoundsException e ) {
+                        throw new IVException( "invalDataSource", datasource, getCommandName() );
                     }
-                } catch( ArrayIndexOutOfBoundsException e ) {
-                    throw new IVException( "invalDataSource", datasource, getCommandName() );
                 }
             } else {
                 if( context instanceof FakeContext ) {

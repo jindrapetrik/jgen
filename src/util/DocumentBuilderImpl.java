@@ -80,70 +80,47 @@ import org.apache.xerces.parsers.DOMParser;
 import org.apache.xerces.dom.DOMImplementationImpl;
 
 /**
- * Standard DocumentBuilderImpl from apache<BR>
- * Modified to ignore fatal errors in parser for JGenerator by Dmitry Skavish<BR>
+ * Standard DocumentBuilderImpl from apache
+ * <p>
+ * Modifications for JGenerator:<br>
+ *   - ignore fatal errors in parser<br>
+ *   - pool of DOM parser with locking and releasing<br>
  *
+ * @author Dmitry Skavish
  * @author Rajiv Mordani
  * @author Edwin Goei
- * @version $Revision$
  */
 public class DocumentBuilderImpl extends DocumentBuilder {
 
-    /** Xerces features */
+    /** Size of parser's pool */
+    private static final int MAX_PARSERS = 5;
 
-    static final String XERCES_FEATURE_PREFIX = "http://apache.org/xml/features/";
-    static final String CREATE_ENTITY_REF_NODES_FEATURE = "dom/create-entity-ref-nodes";
-    static final String INCLUDE_IGNORABLE_WHITESPACE = "dom/include-ignorable-whitespace";
-    static final String CONTINUE_AFTER_FATAL_ERROR = "continue-after-fatal-error";
+    /* Xerces features */
+    private static final String XERCES_FEATURE_PREFIX = "http://apache.org/xml/features/";
+    private static final String CREATE_ENTITY_REF_NODES_FEATURE = "dom/create-entity-ref-nodes";
+    private static final String INCLUDE_IGNORABLE_WHITESPACE = "dom/include-ignorable-whitespace";
+    private static final String CONTINUE_AFTER_FATAL_ERROR = "continue-after-fatal-error";
+    private static final String VALIDATING_PARSER = "http://xml.org/sax/features/validation";
+    private static final String NAMESPACE_AWARE = "http://xml.org/sax/features/namespaces";
 
     private DocumentBuilderFactory dbf;
 
     private EntityResolver er = null;
     private ErrorHandler eh = null;
-    private DOMParser domParser = null;
+
+    /* Parsers' pool */
+    private DOMParser[] parsers = new DOMParser[MAX_PARSERS];
+    private boolean[] locks     = new boolean[MAX_PARSERS];
 
     private boolean namespaceAware = false;
     private boolean validating = false;
 
-    DocumentBuilderImpl(DocumentBuilderFactory dbf) throws ParserConfigurationException
+    DocumentBuilderImpl(DocumentBuilderFactory dbf)
+        throws ParserConfigurationException
     {
         this.dbf = dbf;
-
-        domParser = new DOMParser();
-
-        try {
-            // Validation
-            validating = dbf.isValidating();
-            String validation = "http://xml.org/sax/features/validation";
-            domParser.setFeature(validation, false);
-
-            // If validating, provide a default ErrorHandler that prints
-            // validation errors with a warning telling the user to set an
-            // ErrorHandler
-            //if (validating) {
-            //    setErrorHandler(new DefaultValidationErrorHandler());
-            //}
-
-            // "namespaceAware" ==  SAX Namespaces feature
-            namespaceAware = dbf.isNamespaceAware();
-            domParser.setFeature("http://xml.org/sax/features/namespaces", namespaceAware);
-
-            // Set various parameters obtained from DocumentBuilderFactory
-            domParser.setFeature(XERCES_FEATURE_PREFIX +
-                                 INCLUDE_IGNORABLE_WHITESPACE,
-                                 !dbf.isIgnoringElementContentWhitespace());
-            domParser.setFeature(XERCES_FEATURE_PREFIX +
-                                 CREATE_ENTITY_REF_NODES_FEATURE,
-                                 !dbf.isExpandEntityReferences());
-            domParser.setFeature(XERCES_FEATURE_PREFIX +
-                                 CONTINUE_AFTER_FATAL_ERROR, true );
-
-            // XXX No way to control dbf.isIgnoringComments() or
-            // dbf.isCoalescing()
-        } catch( SAXException e ) {
-            // Handles both SAXNotSupportedException, SAXNotRecognizedException
-            throw new ParserConfigurationException(e.getMessage());
-        }
+        this.validating = dbf.isValidating();
+        this.namespaceAware = dbf.isNamespaceAware();
     }
 
     /**
@@ -164,16 +141,14 @@ public class DocumentBuilderImpl extends DocumentBuilder {
             throw new IllegalArgumentException("InputSource cannot be null");
         }
 
-        if( er != null ) {
-            domParser.setEntityResolver(er);
+        DOMParser parser = lockDOMParser();
+        try {
+            parser.parse(is);
+            Document doc = parser.getDocument();
+            return doc;
+        } finally {
+            releaseDOMParser(parser);
         }
-
-        if( eh != null ) {
-            domParser.setErrorHandler(eh);
-        }
-
-        domParser.parse(is);
-        return domParser.getDocument();
     }
 
     public boolean isNamespaceAware() {
@@ -184,13 +159,72 @@ public class DocumentBuilderImpl extends DocumentBuilder {
         return validating;
     }
 
-    public void setEntityResolver(org.xml.sax.EntityResolver er) {
+    public void setEntityResolver( org.xml.sax.EntityResolver er ) {
         this.er = er;
     }
 
-    public void setErrorHandler(org.xml.sax.ErrorHandler eh) {
+    public void setErrorHandler( org.xml.sax.ErrorHandler eh ) {
         // If app passes in a ErrorHandler of null, then ignore all errors
         // and warnings
         this.eh = (eh == null) ? new DefaultHandler() : eh;
     }
+
+    /**
+     * Create DOM parser
+     *
+     * @return created parser
+     * @exception ParserConfigurationException
+     */
+    private DOMParser createDOMParser() throws SAXException {
+        DOMParser domParser = new DOMParser();
+
+        domParser.setFeature(VALIDATING_PARSER, false);
+
+        // "namespaceAware" ==  SAX Namespaces feature
+        domParser.setFeature(NAMESPACE_AWARE, namespaceAware);
+
+        // Set various parameters obtained from DocumentBuilderFactory
+        domParser.setFeature(XERCES_FEATURE_PREFIX+INCLUDE_IGNORABLE_WHITESPACE,
+                             !dbf.isIgnoringElementContentWhitespace());
+        domParser.setFeature(XERCES_FEATURE_PREFIX+CREATE_ENTITY_REF_NODES_FEATURE,
+                             !dbf.isExpandEntityReferences());
+        domParser.setFeature(XERCES_FEATURE_PREFIX+CONTINUE_AFTER_FATAL_ERROR, true );
+
+        // XXX No way to control dbf.isIgnoringComments() or
+        // dbf.isCoalescing()
+
+        if( er != null ) domParser.setEntityResolver(er);
+        if( eh != null ) domParser.setErrorHandler(eh);
+
+        return domParser;
+    }
+
+    private synchronized DOMParser lockDOMParser() throws SAXException {
+        for(;;) {
+            for( int i=0; i<MAX_PARSERS; i++ ) {
+                if( !locks[i] ) {
+                    if( parsers[i] == null ) {
+                        parsers[i] = createDOMParser();
+                    }
+                    locks[i] = true;
+                    return parsers[i];
+                }
+            }
+            try {
+                wait();
+            } catch( InterruptedException e ) {
+            }
+        }
+    }
+
+    private synchronized void releaseDOMParser( DOMParser p ) {
+        for( int i=0; i<MAX_PARSERS; i++ ) {
+            if( parsers[i] == p ) {
+                locks[i] = false;
+                notify();
+                break;
+            }
+        }
+    }
+
 }

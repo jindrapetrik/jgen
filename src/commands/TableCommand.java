@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -59,7 +59,7 @@ import java.util.*;
 /*
  * 03/23/2001 fixed some problems with help from Patrick Talbot
  */
- 
+
 /**
  * Insert Table command
  *
@@ -115,7 +115,7 @@ public class TableCommand extends GenericCommand {
             return parseSizing( s );
         }
     }
-    
+
     protected int parseSizing( String s ) {
         if( s.equalsIgnoreCase("fixed")  ) return FIXED;
         if( s.equalsIgnoreCase("auto")   ) return AUTO;
@@ -190,7 +190,7 @@ public class TableCommand extends GenericCommand {
             throw new IVException( e, "errDataRead", datasource, getCommandName() );
         }
 
-        if( data.length < 2 ) {
+        if( data.length < 1 ) {
             throw new IVException( "invalDataSource", datasource, getCommandName() );
         }
 
@@ -293,9 +293,9 @@ public class TableCommand extends GenericCommand {
         if( isLabels ) {
             if( labelformat == null ) labelformat = "Arial";
             // map generator font names to font names from DefaultSymbolFile
-            if( labelformat.equals( "Times" ) ) labelformat = "Times New Roman"; 
-            else if( labelformat.equals( "Courier" ) ) labelformat = "Courier New"; 
-            
+            if( labelformat.equals( "Times" ) ) labelformat = "Times New Roman";
+            else if( labelformat.equals( "Courier" ) ) labelformat = "Courier New";
+
             labelFont = getFont( file, labelformat );
         }
 
@@ -352,20 +352,20 @@ public class TableCommand extends GenericCommand {
             file.processScript( myScript, myContext );
 
             Instance myInst = putSymbolInCell( frame, myScript, cellRects[col][row], layer++, sizing, true );
-            
+
             Matrix matrix = myInst.matrix;
             if( halign.equalsIgnoreCase("right") ) {
                 matrix.translateX( cellWidth );
             } else if( halign.equalsIgnoreCase("center") ) {
                 matrix.translateX( cellWidth/2 );
             }
-                      
+
             if( valign.equalsIgnoreCase("bottom") ) {
                 matrix.translateY( cellHeight );
             } else if( valign.equalsIgnoreCase("center") ) {
                 matrix.translateY( cellHeight/2 );
             }
-                    
+
             col++;
             if( col >= totalCols ) {
                 row++;
