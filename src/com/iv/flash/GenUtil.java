@@ -59,6 +59,11 @@ import com.iv.flash.util.*;
 import com.iv.flash.context.*;
 
 /**
+ * @deprecated It is now prefered to use the API directly since it has gotten
+ *             easier to use, and supports more advanced features. This class
+ *             only provides an interface to the most basic capabilities of 
+ *             JGenerator.
+ * 
  * The class provides high-level API to the JGenerator<br>
  * <br>
  * Usage:<br>
