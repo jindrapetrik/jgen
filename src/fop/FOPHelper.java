@@ -103,14 +103,14 @@ public class FOPHelper
     {
         SWFRenderer renderer = new SWFRenderer();
         Driver driver = new Driver();
-        XMLReader parser = ( XMLReader ) new SAXParser( );
 
-        driver.addElementMapping( "org.apache.fop.fo.StandardElementMapping" );
-        driver.addElementMapping( "org.apache.fop.svg.SVGElementMapping" );
+        // driver.addElementMapping( "org.apache.fop.fo.StandardElementMapping" );
+        // driver.addElementMapping( "org.apache.fop.svg.SVGElementMapping" );
+
         driver.setRenderer( renderer );
-        driver.buildFOTree( parser, this.foInput );
-        driver.format();
-        driver.render();
+        driver.setInputSource( this.foInput );
+
+        driver.run();
 
         // Store results
 
