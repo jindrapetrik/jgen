@@ -137,6 +137,20 @@ public abstract class FlashObject extends FlashItem {
     public void process( FlashFile file, Context context ) throws IVException {}
 
     /**
+     * Returns true of this object was processed
+     *
+     * @return true of this object was processed
+     */
+    public boolean isProcessed() {
+        return true;
+    }
+
+    /**
+     * Sets this object as processed
+     */
+    public void setProcessed() {}
+
+    /**
      * Applies given context to this object<BR>
      * If this object is not constant ({@link #isConstant})
      * then it may be altered by generator context if it has generator variables

@@ -394,16 +394,28 @@ public final class FlashFile {
      * @exception IVException
      */
     public Script processScript( Script script, Context context ) throws IVException {
+        return (Script) processObject(script, context);
+    }
+
+    /**
+     * Processes the specified object in the specified context
+     *
+     * @param fobj    specified object
+     * @param context specified context
+     * @return processed object
+     * @exception IVException
+     */
+    public FlashObject processObject( FlashObject fobj, Context context ) throws IVException {
         processCount++;
         if( processCount < 50 ) {
             if( context == null ) context = new StandardContext();
-            script.process(this, context);
+            fobj.process(this, context);
         } else {
             throw new IVException( "infiniteLoop" );
         }
         processCount--;
-        script.setProcessed();
-        return script;
+        fobj.setProcessed();
+        return fobj;
     }
 
     /**
