@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -53,17 +53,17 @@ import java.util.*;
 public class RequestCache extends GenericCache {
 
     private static RequestCache instance = new RequestCache();
-    
+
     private RequestCache() {
     }
 
     public static CacheSettings getSettings() {
         return instance.getMySettings();
     }
-    
+
     /**
      * Get cached request
-     * 
+     *
      * @param key cache key
      */
      public static FlashOutput getRequest( String key ) {
@@ -74,22 +74,22 @@ public class RequestCache extends GenericCache {
 
     /**
      * Add request to cache
-     * 
+     *
      * @param key cache key
      * @param fob FlashOutput object to add
-     * @param expireAfter time in seconds after which the request will be expired
+     * @param lifespan time in milliseconds after which the request will be expired
      */
-    public static void addRequest( String key, FlashOutput fob, int timeToLive ) {
+    public static void addRequest( String key, FlashOutput fob, long lifespan ) {
         long now = System.currentTimeMillis();
-        if( timeToLive == -1 ) {
-            timeToLive = getSettings().getDefaultExpire();
+        if( lifespan < 0 ) {
+            lifespan = getSettings().getDefaultExpire();
         }
-        if( timeToLive == 0 ) {
-            timeToLive = Integer.MAX_VALUE;
+        if( lifespan == 0 ) {
+            lifespan = Long.MAX_VALUE-now;
         }
-        long expire = now + timeToLive*1000L;
+        long expire = now + lifespan;
         CacheItem item = new CacheItem( key, fob, fob.getSize(), now, expire );
         instance.addItem( item );
     }
-    
+
 }

@@ -72,7 +72,7 @@ public class PropertyManager {
 
     private static void loadCacheProperties( CacheSettings cs, String prefix ) {
         cs.setMaxSize( getIntProperty( prefix+"CacheMaxSize", 0 ) );
-        cs.setDefaultExpire( getIntProperty( prefix+"CacheDefaultExpire", 0 ) );
+        cs.setDefaultExpire( (long) (getDoubleProperty( prefix+"CacheDefaultExpire", 0.0 )*1000) );
         cs.setForce( getBoolProperty( prefix+"CacheForce", false ) );
         cs.setRecycle( getBoolProperty( prefix+"CacheRecycle", false ) );
         cs.setCheckModifiedSince( getBoolProperty( prefix+"CacheCheckModifiedSince", false ) );
@@ -80,7 +80,7 @@ public class PropertyManager {
 
     private static void saveCacheProperties( CacheSettings cs, String prefix ) {
         setProperty( prefix+"CacheMaxSize", cs.getMaxSize() );
-        setProperty( prefix+"CacheDefaultExpire", cs.getDefaultExpire() );
+        setProperty( prefix+"CacheDefaultExpire", cs.getDefaultExpire()/1000.0 );
         setProperty( prefix+"CacheForce", cs.isForce() );
         setProperty( prefix+"CacheRecycle", cs.isRecycle() );
         setProperty( prefix+"CacheCheckModifiedSince", cs.isCheckModifiedSince() );

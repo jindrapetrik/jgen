@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -60,17 +60,17 @@ import org.w3c.dom.Document;
 public class XMLCache extends GenericCache {
 
     private static XMLCache instance = new XMLCache();
-    
+
     private XMLCache() {
     }
 
     public static CacheSettings getSettings() {
         return instance.getMySettings();
     }
-    
+
     /**
      * Get cached Document
-     * 
+     *
      * @param key cache key
      */
      public static Document getXMLDocument( IVUrl url ) {
@@ -79,7 +79,7 @@ public class XMLCache extends GenericCache {
 
     /**
      * Get cached Document
-     * 
+     *
      * @param key cache key
      */
      public static Document getXMLDocument( String key ) {
@@ -90,43 +90,45 @@ public class XMLCache extends GenericCache {
 
     /**
      * Add Document to cache
-     * 
+     *
      * @param url url of xml doc to cache
      * @param doc xml document
      */
     public static void addXMLDocument( IVUrl url, Document doc ) {
         // check whether we need to cache or not
-        int timeToLive = getSettings().getDefaultExpire();
+        long lifespan = getSettings().getDefaultExpire();
         if( !getSettings().isForce() ) {
             String gxcStr = url.getParameter( "gxc" );
             if( gxcStr != null ) {
                 if( !Util.toBool(gxcStr, false) ) return;
-                timeToLive = Util.toInt( url.getParameter( "gxe" ), timeToLive );
+                String v = url.getParameter( "gxe" );
+                if( v != null ) {
+                    lifespan = Util.toLong( v, -1L )*1000L;
+                }
             } else {
                 return;
             }
         }
-        // yes, let's cache the document
         long now = System.currentTimeMillis();
-        if( timeToLive <= 0 ) {
-            timeToLive = Integer.MAX_VALUE;
+        if( lifespan <= 0 ) {
+            lifespan = Long.MAX_VALUE-now;
         }
-        long expire = now + timeToLive*1000L;
+        long expire = now + lifespan;
         CacheItem item = new XMLCacheItem( url, doc, now, expire, getSettings().isCheckModifiedSince() );
         instance.addItem( item );
     }
-    
+
     protected boolean isModified( CacheItem item ) {
         if( !getSettings().isCheckModifiedSince() ) return super.isModified( item );
         XMLCacheItem it = (XMLCacheItem) item;
         it.getUrl().refresh();
         return it.lastModified() != it.getUrl().lastModified();
     }
-    
+
     public static class XMLCacheItem extends CacheItem {
         private long lastModified = 0;
         private IVUrl url;
-        
+
         public XMLCacheItem( IVUrl url, Document doc, long cacheTime, long expireAfter, boolean isCheckModifiedSince ) {
             super( url.getName(), doc, 1, cacheTime, expireAfter );
             this.url = url;
@@ -134,9 +136,9 @@ public class XMLCache extends GenericCache {
                 this.lastModified = url.lastModified();
             }
         }
-        
+
         public IVUrl getUrl() { return url; }
         public long lastModified() { return lastModified; }
     }
-    
+
 }

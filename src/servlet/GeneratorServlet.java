@@ -242,12 +242,12 @@ public class GeneratorServlet extends HttpServlet {
         FlashOutput fob = null;
 
         // check for request cache parameters
-        int timeToLive = -1;
+        long lifespan = -1L;
         String key = null;
         boolean grc = Util.toBool( req.getParameter("grc"), false ); // request cache
         grc = grc || RequestCache.getSettings().isForce();
         if( grc ) {
-            timeToLive = Util.toInt( req.getParameter("gre"), -1 );    // time in seconds
+            lifespan = Util.toInt( req.getParameter("gre"), -1 )*1000L;
             // try to retrieve file from cache
             key = fileName+"?"+req.getQueryString();
             fob = RequestCache.getRequest( key );
@@ -272,7 +272,6 @@ public class GeneratorServlet extends HttpServlet {
                     fob = process( fileName, context );
                 }
 
-                processTime = System.currentTimeMillis()-processTime;
             } catch( FileNotFoundException e ) {
                 Log.log( "fileNotFound", fileName );
                 res.sendError( res.SC_NOT_FOUND );
@@ -282,10 +281,11 @@ public class GeneratorServlet extends HttpServlet {
                 return;
             }
         }
+        processTime = System.currentTimeMillis()-processTime;
 
         // cache the result
         if( needToCache ) {
-            RequestCache.addRequest( key, fob, timeToLive );
+            RequestCache.addRequest( key, fob, lifespan );
         }
 
         // everything is ok, send movie to the client

@@ -7,7 +7,7 @@
  * modification, are permitted provided that the following conditions are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -15,14 +15,14 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *    "This product includes software developed by Dmitry Skavish 
+ *    any, must include the following acknowlegement:
+ *    "This product includes software developed by Dmitry Skavish
  *     (skavish@usa.net, http://www.flashgap.com/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The name "The JGenerator" must not be used to endorse or promote 
- *    products derived from this software without prior written permission. 
+ * 4. The name "The JGenerator" must not be used to endorse or promote
+ *    products derived from this software without prior written permission.
  *    For written permission, please contact skavish@usa.net.
  *
  * 5. Products derived from this software may not be called "The JGenerator"
@@ -51,27 +51,27 @@ import java.util.*;
 public final class CacheSettings {
 
     private int maxSize = 0;
-    private int defaultExpire = 0;
+    private long defaultExpire = 0;
     private boolean recycle = true;
     private boolean force = false;
     private boolean checkModifiedSince = false;
-    
+
     public CacheSettings() {
     }
 
     public int getMaxSize() { return maxSize; }
     public void setMaxSize( int maxSize ) { this.maxSize = maxSize; }
-    
-    public int getDefaultExpire() { return defaultExpire; }
-    public void setDefaultExpire( int defaultExpire ) { this.defaultExpire = defaultExpire; }
-    
+
+    public long getDefaultExpire() { return defaultExpire; }
+    public void setDefaultExpire( long defaultExpire ) { this.defaultExpire = defaultExpire; }
+
     public boolean isRecycle() { return recycle; }
     public void setRecycle( boolean r ) { this.recycle = r; }
-    
+
     public boolean isForce() { return force; }
     public void setForce( boolean f ) { this.force = f; }
-    
+
     public boolean isCheckModifiedSince() { return this.checkModifiedSince; }
     public void setCheckModifiedSince( boolean c ) { this.checkModifiedSince = c; }
-    
+
 }
