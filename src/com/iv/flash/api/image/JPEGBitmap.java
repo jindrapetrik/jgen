@@ -51,6 +51,8 @@
 package com.iv.flash.api.image;
 
 import java.io.*;
+import java.awt.color.ColorSpace;
+import java.awt.image.ColorConvertOp;
 import java.awt.image.BufferedImage;
 import java.awt.image.Raster;
 import java.awt.geom.*;
@@ -163,6 +165,13 @@ public class JPEGBitmap extends Bitmap {
             InputStream is = data.getInputStream();
             JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder( is );
             BufferedImage image = decoder.decodeAsBufferedImage();
+
+            // Need to color convert from greyscale to RGB
+            if (info.num_comps != 3) {
+                ColorConvertOp op = new ColorConvertOp(image.getColorModel().getColorSpace(),
+                    ColorSpace.getInstance(ColorSpace.CS_LINEAR_RGB), null);
+                image = op.filter(image, null);
+            }
 
             bounds = GeomHelper.newRectangle(0,0,image.getWidth(),image.getHeight());
 
