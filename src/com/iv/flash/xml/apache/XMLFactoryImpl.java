@@ -75,7 +75,7 @@ public class XMLFactoryImpl extends XMLFactory {
         // install new builtin functions
         org.apache.xpath.compiler.FunctionTable.installFunction("serialize-node", new FuncSerialize());
         org.apache.xpath.compiler.FunctionTable.installFunction("serialize", new FuncSerialize1());
-        org.apache.xpath.compiler.FunctionTable.installFunction("myposition", new FuncMyPosition());
+        //org.apache.xpath.compiler.FunctionTable.installFunction("myposition", new FuncMyPosition());
     }
 
     public DocumentBuilder getDocumentBuilder() {
