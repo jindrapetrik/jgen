@@ -320,6 +320,9 @@ public final class Script extends FlashDef {
                     p.addDefToLibrary( name, def );
                     break;
                 }
+                case Tag.FREECHARACTER:
+                    tFrame.addElement( FreeCharacter.parse( p ) );
+                    break;
                 /* Streaming sound tags */
                 case Tag.SOUNDSTREAMHEAD:
                 case Tag.SOUNDSTREAMHEAD2:
