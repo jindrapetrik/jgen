@@ -101,7 +101,7 @@
                destdir="${build.classes}"
                includes="**/*.java"
                excludes="com/iv/flash/servlet/**"
-
+               deprecation="on"
                optimize="on"
 
                classpath="${build.classpath}"/>
@@ -113,7 +113,7 @@
         <javac srcdir="${build.src}" 
                destdir="${build.classes}"
                includes="com/iv/flash/servlet/**"
-
+               deprecation="on"
                optimize="on"
 
                classpath="${build.classpath}"/>

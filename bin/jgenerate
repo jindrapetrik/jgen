@@ -1,10 +1,9 @@
 #!/bin/bash
 
 #set your jgenerator here
-export jgeneratorDir=../.
+export jgeneratorDir=/home/jtaylor/projects/jgenerator-cvs/jgen/
 #set your java path here
-export javaDir=/usr/java/jdk1.2.2/bin
 
 export CLASSPATH=$jgeneratorDir/lib/jgen.jar:$jgeneratorDir/lib/xalan.jar:$jgeneratorDir/lib/xerces.jar:$CLASSPATH
 
-$javaDir/java -Div.flash.installDir=$jgeneratorDir com.iv.flash.Generator $1
+java -Div.flash.installDir=$jgeneratorDir com.iv.flash.Generator $1 $2 $3 $4 $5 $6 $7 $8 $9
