@@ -72,18 +72,9 @@ public class LLBitmap extends Bitmap {
         int width = p.getUWord();
         int height = p.getUWord();
         o.bounds = new Rect(0, 0, width, height);
-        switch( o.format ) {
-            case 3:
-                o.colorTableSize = p.getUByte();
-                break;
-            /* in those case there is no color table, thus no color table size !
-            case 4:
-                //o.colorTableSize = p.getUWord();
-                break;
-            case 5:
-                //o.colorTableSize = p.getUDWord();
-                break;
-            */
+        // in the other cases there is no color table, thus no color table size !
+        if( o.format == 3 ) {
+            o.colorTableSize = p.getUByte();
         }
         o.zlibData = new DataMarker( p.getBuf(), p.getPos(), p.getTagEndPos() );
         return o;
@@ -91,7 +82,7 @@ public class LLBitmap extends Bitmap {
 
     public void write( FlashOutput fob ) {
 
-        int tagSize = 2+1+4+((colorTableSize<0)?0:(format==3?1:(format==4?2:4)))+zlibData.length();
+        int tagSize = 2+1+4+((colorTableSize>=0&&format==3)?1:0)+zlibData.length();
         // following is a workaround for special less than 8 bits images :
         if (format == 3)
         {
@@ -114,21 +105,9 @@ public class LLBitmap extends Bitmap {
         fob.writeByte(format);
         fob.writeWord(getWidth());
         fob.writeWord(getHeight());
-        if (colorTableSize>=0) // the colorTableSize should not be written if the color table is empty !
-        {
-            switch( format ) {
-                case 3:
-                    fob.writeByte( colorTableSize );
-                    break;
-                /*
-                case 4:
-                    fob.writeWord( colorTableSize );
-                    break;
-                case 5:
-                    fob.writeDWord( colorTableSize );
-                    break;
-                */
-            }
+        // the colorTableSize should not be written if the color table is empty !
+        if( colorTableSize>=0 && format == 3 ) {
+            fob.writeByte( colorTableSize );
         }
         zlibData.write(fob);
     }
