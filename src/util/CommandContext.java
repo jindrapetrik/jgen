@@ -49,6 +49,13 @@ package com.iv.flash.util;
 import com.iv.flash.api.*;
 import java.util.*;
 
+/**
+ * Context which can execute command along with substitution of variables
+ *
+ * $Author$
+ * @author Dmitry Skavish
+ * @version $Revision$
+ */
 public class CommandContext extends StandardContext {
 
     private CommandExecutor executor;
