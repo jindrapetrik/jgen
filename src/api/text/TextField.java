@@ -136,7 +136,7 @@ public final class TextField extends FlashDef {
     public void collectFonts( FontsCollector fc ) {
         if( (flags&HASFONT) != 0 ) {
             FontDef fdef = fc.addFont( font, null );
-            if( font != null ) fdef.setWriteLayout( true );
+            if( (flags&USEOUTLINES) != 0 ) fdef.setWriteLayout( true );
         }
     }
 
@@ -147,14 +147,12 @@ public final class TextField extends FlashDef {
 
         if( l > 22 ) {
             fob.skip(6);    // 6 - long tag
-        }
-        else {
+        } else {
             fob.skip(2);
         }
 
         fob.writeDefID( this );
         bounds.write(fob);
-        //fob.writeWord(flags&~USEOUTLINES);
         fob.writeWord(flags);
 
         if( (flags&HASFONT) != 0 ) {

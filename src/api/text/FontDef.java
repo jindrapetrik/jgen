@@ -95,7 +95,7 @@ public final class FontDef extends FlashDef {
     }
 
     public void setWriteLayout( boolean v ) {
-      isWriteLayout = v;
+      this.isWriteLayout = v;
     }
 
     public boolean isWriteLayout() {
@@ -304,9 +304,8 @@ public final class FontDef extends FlashDef {
         fob.skip(6);
 
         fob.writeFontID( font );
-        isWriteLayout = isWriteLayout && ((font.flags&Font.HAS_LAYOUT) != 0);
         if( isWriteLayout ) {
-            fob.writeWord( font.flags|Font.HAS_LAYOUT );
+            fob.writeWord( font.flags );
         } else {
             fob.writeWord( font.flags&~Font.HAS_LAYOUT );
         }
@@ -381,7 +380,7 @@ public final class FontDef extends FlashDef {
             }
         }
 
-        if( isWriteLayout ) {
+        if( isWriteLayout && ((font.flags&Font.HAS_LAYOUT) != 0) ) {
             fob.writeWord( font.ascent );
             fob.writeWord( font.descent );
             fob.writeWord( font.leading );
@@ -391,10 +390,8 @@ public final class FontDef extends FlashDef {
 
             // copy bounds table
             fob.writeArray( font.fileBuffer, font.boundsOffset, font.boundsLength );
-            //Rect r = new Rect(0,0,1024,1024);
-            //for( int i=0; i<nGlyph; i++ ) r.write(fob);
 
-            // get kerning table
+            // write kerning tables
             int nKern = font.kernLeftCodes.length;
             fob.writeWord( nKern );
             if( (font.flags&Font.WIDE_CODES) != 0 ) {
