@@ -366,6 +366,23 @@ public final class FlashFile {
         }
     }
 
+    public FlashFile copyFile() {
+        FlashFile file = new FlashFile();
+        file.setFileName( fileName );
+        file.setFileDir( fileDir );
+        file.setVersion( version );
+        file.setFrameSize( (Rect) frameSize.getCopy(null) );
+        file.setFrameRate( frameRate );
+        file.setFileSize( fileSize );
+        file.processCount = processCount;
+        file.isTemplate = isTemplate;
+        file.main = main.copyScript();
+//        file.defsByID = defsByID.
+//        file.defsByName = defsByName.
+//        file.externalFiles = externalFiles.
+        return file;
+    }
+    
     public void printContent( PrintStream out ) {
         out.println( "Flash: version="+version+" size="+getFileSize() );
         out.println( "  frame: ("+(frameSize.getXMin()/20)+","+(frameSize.getYMin()/20)+") "+
